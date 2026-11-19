@@ -2397,7 +2397,7 @@ export function GameSession({
   useEffect(() => {
     const handleRestartShortcut = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent;
-      if (keyboardEvent.code !== 'KeyR' || keyboardEvent.repeat || keyboardEvent.isComposing) return;
+      if (keyboardEvent.code !== 'KeyR' || keyboardEvent.repeat || keyboardEvent.isComposing || keyboardEvent.ctrlKey || keyboardEvent.metaKey || keyboardEvent.altKey) return;
       if (restartConfirmOpen) {
         keyboardEvent.preventDefault();
         cancelRestart();
@@ -2429,7 +2429,7 @@ export function GameSession({
   useEffect(() => {
     const handleSettingsShortcut = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent;
-      if (keyboardEvent.code !== 'KeyS' || keyboardEvent.repeat || keyboardEvent.isComposing) return;
+      if (keyboardEvent.code !== 'KeyS' || keyboardEvent.repeat || keyboardEvent.isComposing || keyboardEvent.ctrlKey || keyboardEvent.metaKey || keyboardEvent.altKey) return;
       if (exitOpen || settingsOpen) return;
       keyboardEvent.preventDefault();
       openSettings();
@@ -2463,7 +2463,7 @@ export function GameSession({
   useEffect(() => {
     const handleEndgameUndoShortcut = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent;
-      if (keyboardEvent.code !== 'KeyZ' || keyboardEvent.repeat || keyboardEvent.isComposing) return;
+      if (keyboardEvent.code !== 'KeyZ' || keyboardEvent.repeat || keyboardEvent.isComposing || keyboardEvent.ctrlKey || keyboardEvent.metaKey || keyboardEvent.altKey) return;
       if (countdownDigit !== null || state.mode !== 'endgame' || state.status !== 'playing' || exitOpen || restartConfirmOpen || settingsOpen) return;
       keyboardEvent.preventDefault();
       requestEndgameUndo();

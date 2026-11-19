@@ -134,6 +134,7 @@ export class GameRuntime {
     });
     this.renderer.setFrameCallback(this.frame);
     this.input = new InputController((action) => this.handleAction(action, true), this.platform.windowTarget(), this.onWindowBlur);
+    this.input.setEnabled?.(this.inputEnabled);
     this.removeVisibilityListener = this.platform.listenVisibility(this.onVisibilityChange);
     this.onState?.(this.state, []);
     this.renderer.render(this.state, [], 0);
@@ -279,6 +280,7 @@ export class GameRuntime {
   setInputEnabled(enabled: boolean): void {
     if (this.inputEnabled === enabled) return;
     this.inputEnabled = enabled;
+    this.input?.setEnabled?.(enabled);
     this.input?.clearHeld();
   }
 
@@ -398,6 +400,7 @@ export class GameRuntime {
     if (shouldPrimeAudio) void this.audio.prime();
     if (action === 'pause') {
       if (this.state.status === 'playing') this.apply({ type: 'pause' });
+      else if (this.state.status === 'paused') this.apply({ type: 'resume' });
       this.input?.clearHeld();
       return;
     }

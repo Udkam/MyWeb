@@ -44,6 +44,7 @@ export class InputController {
   };
 
   private sequence = 0;
+  private enabled = true;
 
   constructor(
     private readonly emit: (action: InputAction) => void,
@@ -53,6 +54,12 @@ export class InputController {
     this.target?.addEventListener('keydown', this.onKeyDown, { passive: false });
     this.target?.addEventListener('keyup', this.onKeyUp, { passive: false });
     this.target?.addEventListener('blur', this.onBlur);
+  }
+
+  setEnabled(enabled: boolean): void {
+    if (this.enabled === enabled) return;
+    this.enabled = enabled;
+    if (!enabled) this.clearHeld();
   }
 
   press(action: InputAction): void {
@@ -133,6 +140,9 @@ export class InputController {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (!this.enabled || event.ctrlKey || event.metaKey || event.altKey || isFormControlTarget(event.target)) {
+      return;
+    }
     const action = KEY_BINDINGS[event.code];
     if (!action) return;
     event.preventDefault();
@@ -142,12 +152,28 @@ export class InputController {
   private readonly onKeyUp = (event: KeyboardEvent): void => {
     const action = KEY_BINDINGS[event.code];
     if (!action) return;
+    if (
+      (action === 'left' || action === 'right' || action === 'soft-drop')
+      && this.held[action].pressed
+    ) {
+      this.release(action);
+    }
+    if (!this.enabled || event.ctrlKey || event.metaKey || event.altKey || isFormControlTarget(event.target)) {
+      return;
+    }
     event.preventDefault();
-    this.release(action);
   };
 
   private readonly onBlur = (): void => {
     this.clearHeld();
     this.suspend?.();
   };
+}
+
+function isFormControlTarget(target: EventTarget | null): boolean {
+  if (!target || typeof target !== 'object') return false;
+  const element = target as { tagName?: unknown; isContentEditable?: unknown };
+  if (element.isContentEditable === true) return true;
+  const tag = typeof element.tagName === 'string' ? element.tagName.toUpperCase() : '';
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }

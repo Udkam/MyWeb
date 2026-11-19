@@ -111,4 +111,67 @@ describe('InputController', () => {
     expect(actions).toEqual(['pause']);
     input.destroy();
   });
+
+  it('does not hijack modifier shortcuts, form controls, or keys while disabled', () => {
+    const actions: InputAction[] = [];
+    const target = new EventTarget() as Window;
+    const input = new InputController((action) => actions.push(action), target);
+
+    const ctrlP = new Event('keydown', { cancelable: true }) as KeyboardEvent;
+    Object.defineProperty(ctrlP, 'code', { value: 'KeyP' });
+    Object.defineProperty(ctrlP, 'ctrlKey', { value: true });
+    target.dispatchEvent(ctrlP);
+    expect(ctrlP.defaultPrevented).toBe(false);
+
+    const sliderArrow = new Event('keydown', { cancelable: true }) as KeyboardEvent;
+    Object.defineProperty(sliderArrow, 'code', { value: 'ArrowLeft' });
+    Object.defineProperty(sliderArrow, 'target', { value: { tagName: 'INPUT' } });
+    target.dispatchEvent(sliderArrow);
+    expect(sliderArrow.defaultPrevented).toBe(false);
+
+    input.setEnabled(false);
+    const disabledSpace = new Event('keydown', { cancelable: true }) as KeyboardEvent;
+    Object.defineProperty(disabledSpace, 'code', { value: 'Space' });
+    target.dispatchEvent(disabledSpace);
+    expect(disabledSpace.defaultPrevented).toBe(false);
+
+    expect(actions).toEqual([]);
+    input.destroy();
+  });
+
+  it('still releases held movement keys when released with a modifier key or changed focus target', () => {
+    const actions: InputAction[] = [];
+    const target = new EventTarget() as Window;
+    const input = new InputController((action) => actions.push(action), target);
+
+    const pressLeft = new Event('keydown', { cancelable: true }) as KeyboardEvent;
+    Object.defineProperty(pressLeft, 'code', { value: 'ArrowLeft' });
+    target.dispatchEvent(pressLeft);
+    expect(actions).toEqual(['left']);
+
+    const releaseWithCtrl = new Event('keyup', { cancelable: true }) as KeyboardEvent;
+    Object.defineProperty(releaseWithCtrl, 'code', { value: 'ArrowLeft' });
+    Object.defineProperty(releaseWithCtrl, 'ctrlKey', { value: true });
+    target.dispatchEvent(releaseWithCtrl);
+    expect(releaseWithCtrl.defaultPrevented).toBe(false);
+
+    for (let tick = 0; tick < DAS_TICKS + ARR_TICKS * 3; tick += 1) input.step();
+    expect(actions).toEqual(['left']);
+
+    const pressRight = new Event('keydown', { cancelable: true }) as KeyboardEvent;
+    Object.defineProperty(pressRight, 'code', { value: 'ArrowRight' });
+    target.dispatchEvent(pressRight);
+    expect(actions).toEqual(['left', 'right']);
+
+    const releaseOnInput = new Event('keyup', { cancelable: true }) as KeyboardEvent;
+    Object.defineProperty(releaseOnInput, 'code', { value: 'ArrowRight' });
+    Object.defineProperty(releaseOnInput, 'target', { value: { tagName: 'INPUT' } });
+    target.dispatchEvent(releaseOnInput);
+    expect(releaseOnInput.defaultPrevented).toBe(false);
+
+    for (let tick = 0; tick < DAS_TICKS + ARR_TICKS * 3; tick += 1) input.step();
+    expect(actions).toEqual(['left', 'right']);
+
+    input.destroy();
+  });
 });
