@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-19 — Repair npm installation and release audit
+
+- Registry URLs for all 163 locked packages now use npm's official registry.
+  Preserved integrity hashes for unchanged releases and the optional WASM peer
+  previously required by the Vercel installation.
+- Updated Vitest and its companion packages to 4.1.12, Vite to 8.1.6, and undici
+  to 7.30.1. Kept the existing Vite and jsdom dependency ranges and audit gate.
+- A clean install and official-registry audit reported zero vulnerabilities.
+  Typecheck, 791 tests (17 skipped), production build, and 12 browser release
+  smoke scenes passed locally against the dependency checkpoint.
+
 ## 2026-10-30 — Retire rejected game and simplify MyWeb branches
 
 - The user rejected Cutlass Wake / IRONMOLT and stopped production. Its Goal is
