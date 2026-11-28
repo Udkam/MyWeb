@@ -624,7 +624,12 @@ export function boot(): void {
       const r = bar ? bar.getBoundingClientRect() : el.topbar.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     },
-    portalScreen: () => (started ? world.getPortalScreenAnchor() : null),
+    portalScreen: () => {
+      if (!started) return null;
+      const r = el.startWaveBtn.getBoundingClientRect();
+      if (!el.startWaveBtn.hidden && r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      return world.getPortalScreenAnchor();
+    },
     portalGateScreen: () => (started ? world.getPortalGateScreen() : null),
     portalHitTest: (x: number, y: number) => world.portalHit(x, y),
     soundMode: () => sound.getMode(),
