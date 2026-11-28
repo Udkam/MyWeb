@@ -164,6 +164,22 @@ describe('run progression and economy', () => {
     expect(run.nudgesLeft).toBeGreaterThanOrEqual(1);
   });
 
+  it('persists core damage across waves instead of healing', () => {
+    const run = new Run(7);
+    roster(run);
+    const battle = run.startBattle()!;
+    battle.hp = 7;
+    battle.coreDamage = 3;
+    battle.debugEndVictory();
+    const finish = run.finishBattle(true);
+    expect(finish.won).toBe(true);
+    expect(run.hp).toBe(7);
+    expect(run.wave).toBe(2);
+    const next = run.startBattle()!;
+    expect(next.initialHp).toBe(7);
+    expect(next.hp).toBe(7);
+  });
+
   it('defeat ends the run with the correct ending', () => {
     const run = new Run(6);
     roster(run);
