@@ -1,0 +1,138 @@
+/* ════════════════════════════════════════════════════════════════
+   Base · reset / typography / accessibility
+   ════════════════════════════════════════════════════════════════ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-app);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+b,
+strong {
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 700;
+}
+
+canvas {
+  display: block;
+}
+
+#game canvas,
+#boot-canvas,
+button,
+.tab-btn,
+.wild-slot,
+.tray-item {
+  user-select: none;
+}
+
+/* 可读文本允许选中 */
+p,
+span,
+small,
+em,
+.tt-line,
+.cd-desc {
+  user-select: text;
+}
+
+::selection {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tabular,
+.res-num,
+.rp-kpi b,
+.overlay-stat b,
+.si-price,
+.price-row,
+.bc-reward,
+.wr-num b,
+.cd-stats b,
+.summary-cell b,
+.dmg-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 细滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

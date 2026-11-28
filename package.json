@@ -1,0 +1,28 @@
+{
+  "name": "subagent-exe",
+  "private": true,
+  "version": "1.1.0",
+  "description": "SUBAGENT.OS · 今天我是 AI 助手 — 高清 Q 版桌面沙箱滚轮召唤 × 吞并 × 温度推杆",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "node scripts/verify2a.mjs",
+    "verify:v9": "node scripts/v9-check.mjs",
+    "verify:v11": "node scripts/v11-check.mjs",
+    "verify:b2": "node scripts/v12-batch2-check.mjs",
+    "verify:b3": "node scripts/v12-batch3-check.mjs",
+    "verify:b4": "node scripts/v12-batch4-check.mjs",
+    "verify:play": "node scripts/v12-playthrough-check.mjs",
+    "verify:v121": "node scripts/v121-check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  }
+}
