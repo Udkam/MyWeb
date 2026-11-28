@@ -1,6 +1,6 @@
 import type { UnitLineId } from '../core/types';
 import { UNIT_LINE_BY_ID } from '../data/units';
-import { Pix, bevel, ellipse, fill, line, orb, px, ramp, spark } from './pix';
+import { Pix, bevel, ellipse, fill, line, orb, pixText, px, ramp, spark } from './pix';
 import { hexShade } from './ink';
 
 /** v13：48×48（棱彩 56×56）立体像素立绘，★1→★3 显著变形。 */
@@ -90,6 +90,15 @@ function humanoid(
 
 function crownAndAura(p: Pix, cx: number, topY: number, star: number, accent: string, frame: number): void {
   if (star >= 3) {
+    // ★3：金冠 + 流光能量披风 + 浮游武装
+    p.ctx.save();
+    p.ctx.globalAlpha = 0.72;
+    for (const side of [-1, 1] as const) {
+      fill(p, cx + side * 10 - (side < 0 ? 4 : 0), topY + 4, 4, 16, accent);
+      fill(p, cx + side * 14 - (side < 0 ? 3 : 0), topY + 7, 3, 13, '#FCD34D');
+      fill(p, cx + side * 17 - (side < 0 ? 2 : 0), topY + 11, 2, 8, '#FDE68A');
+    }
+    p.ctx.restore();
     fill(p, cx - 7, topY - 4, 14, 2, '#F59E0B');
     for (let i = -2; i <= 2; i++) {
       const h = i === 0 ? 5 : Math.abs(i) === 1 ? 3 : 2;
@@ -156,33 +165,62 @@ function drawFirewall(p: Pix, cx: number, gy: number, star: number, branch: stri
     c.trim = branch === 'A' ? '#38BDF8' : '#C084FC';
     c.cloth2 = hexShade(c.cloth, branch === 'A' ? 0.22 : 0.34);
   }
-  c.metal = '#C8CFD9';
-  const bob = frame === 1 ? 0 : 1;
-  humanoid(p, cx, gy, star, c, { bulky: true, bob });
-  const topY = gy - 28 + bob;
-  // 巨盾
-  bevel(p, cx - 22, topY + 6, 10, 17, ramp('#2563EB'));
-  fill(p, cx - 20, topY + 8, 6, 13, '#93C5FD');
-  fill(p, cx - 19, topY + 9, 4, 2, '#E0F2FE');
-  fill(p, cx - 18, topY + 14, 2, 2, '#1D4ED8');
+  const bob = frame === 1 ? 1 : 0;
+  // 矮壮重装体态：短腿宽躯干，塔盾驻地
+  fill(p, cx + 5, gy - 9, 6, 7, '#2D3442');
+  fill(p, cx + 4, gy - 3, 8, 3, '#1B1F2A');
+  fill(p, cx - 8, gy - 9, 6, 7, '#2D3442');
+  fill(p, cx - 10, gy - 3, 8, 3, '#1B1F2A');
+  bevel(p, cx - 11, gy - 23 + bob, 23, 15, ramp('#B4530A'));
+  fill(p, cx - 9, gy - 21 + bob, 19, 3, '#F0A64B');
+  fill(p, cx - 3, gy - 19 + bob, 6, 8, '#7C3A0A');
+  fill(p, cx - 9, gy - 12 + bob, 18, 2, '#1B1F2A');
+  // 重盔 + 发光目镜
+  bevel(p, cx - 5, gy - 33 + bob, 14, 11, ramp('#3A4252'));
+  fill(p, cx - 3, gy - 30 + bob, 10, 3, '#8AD4FF');
+  fill(p, cx + 1, gy - 30 + bob, 2, 2, '#FFFFFF');
+  fill(p, cx - 5, gy - 34 + bob, 14, 2, '#C8CFD9');
+  fill(p, cx + 7, gy - 36 + bob, 2, 3, '#FBBF24');
+  // 右手短警棍
+  line(p, cx + 11, gy - 18 + bob, cx + 17, gy - 25 + bob, '#8A94A8', 2);
+  px(p, cx + 17, gy - 26 + bob, '#E04832');
+  // 403 巨型防爆塔盾（占身高 75%，驻地）
+  const sx = cx - 25;
+  const sy = gy - 35 + bob;
+  bevel(p, sx, sy, 14, 31, ramp('#1D4ED8'));
+  fill(p, sx + 2, sy + 2, 10, 27, '#2563EB');
+  fill(p, sx + 3, sy + 3, 8, 3, '#93C5FD');
+  fill(p, sx + 2, sy + 7, 10, 1, '#60A5FA');
+  fill(p, sx + 2, sy + 23, 10, 1, '#1E3A8A');
+  pixText(p, '403', sx + 3, sy + 12, '#E0F2FE', 1);
+  for (const [rx, ry] of [
+    [sx + 2, sy + 2],
+    [sx + 11, sy + 2],
+    [sx + 2, sy + 27],
+    [sx + 11, sy + 27],
+  ] as const) {
+    px(p, rx, ry, '#C8CFD9');
+  }
+  fill(p, sx + 6, sy + 18, 2, 2, '#1E3A8A');
   if (star >= 2) {
-    // 双翼蓝金能量城墙巨盾
-    for (const side of [-1, 1]) {
-      fill(p, cx + side * 20, topY + 4, 4, 14, side < 0 ? '#3B82F6' : '#F59E0B');
-      fill(p, cx + side * 23, topY + 6, 3, 10, side < 0 ? '#93C5FD' : '#FDE68A');
-      fill(p, cx + side * 25, topY + 8, 2, 6, '#E0F2FE');
-    }
+    // ★2：塔盾展开能量副翼
+    fill(p, sx - 3, sy + 6, 3, 14, '#38BDF8');
+    fill(p, sx - 5, sy + 9, 2, 9, '#93C5FD');
+    fill(p, sx + 14, sy + 4, 4, 16, '#F59E0B');
+    fill(p, sx + 18, sy + 7, 2, 11, '#FDE68A');
   }
   if (star >= 3) {
+    // ★3：身后金色城墙力场 + 浮游盾
     for (let i = 0; i < 4; i++) {
-      const ox = cx - 15 + i * 10;
-      fill(p, ox, topY - 6, 6, 3, '#E2E8F0');
-      fill(p, ox + 2, topY - 4, 2, 1, '#38BDF8');
+      const ox = cx - 16 + i * 9;
+      fill(p, ox, gy - 42 + bob, 6, 4, '#FDE68A');
+      fill(p, ox + 2, gy - 40 + bob, 2, 1, '#FFFBEB');
     }
+    fill(p, cx + 3, gy - 45 + bob, 12, 2, '#FCD34D');
   }
-  if (branch === 'A') fill(p, cx + 12, gy - 4, 4, 2, '#F87171');
-  if (branch === 'B') fill(p, cx - 14, gy - 4, 4, 2, '#7DD3FC');
-  crownAndAura(p, cx, topY - 9, star, '#C87A0A', frame);
+  if (branch === 'A') fill(p, cx + 12, gy - 6, 4, 2, '#F87171');
+  if (branch === 'B') fill(p, cx - 14, gy - 6, 4, 2, '#7DD3FC');
+  crownAndAura(p, cx, gy - 43, star, '#C87A0A', frame);
 }
 
 function drawCrawler(p: Pix, cx: number, gy: number, star: number, branch: string | undefined, frame: number): void {
@@ -263,33 +301,60 @@ function drawRegex(p: Pix, cx: number, gy: number, star: number, branch: string 
     c.cloth2 = hexShade(c.cloth, branch === 'A' ? 0.22 : 0.34);
   }
   const bob = frame === 1 ? 1 : 0;
-  humanoid(p, cx, gy, star, c, { coat: true, bob });
-  const topY = gy - 27 + bob;
-  // 长风衣下摆
-  fill(p, cx - 9, topY + 16, 18, 9, '#0F3F3A');
-  fill(p, cx - 7, topY + 18, 4, 7, '#115E59');
-  // 狙击枪
-  line(p, cx + 4, topY + 10, cx + 22, topY + 6, '#1F2937', 3);
-  line(p, cx + 12, topY + 9, cx + 18, topY + 8, '#94A3B8', 1);
-  fill(p, cx + 20, topY + 4, 3, 3, '#0D9488');
-  // 瞄准镜
-  fill(p, cx + 6, topY + 6, 4, 2, '#0F172A');
-  fill(p, cx + 7, topY + 6, 2, 1, '#67E8F9');
+  // 修长风衣剪影：细腿 + 长下摆
+  fill(p, cx - 5, gy - 9, 3, 7, '#134E4A');
+  fill(p, cx + 3, gy - 9, 3, 7, '#134E4A');
+  fill(p, cx - 7, gy - 3, 5, 2, '#0F172A');
+  fill(p, cx + 3, gy - 3, 5, 2, '#0F172A');
+  bevel(p, cx - 7, gy - 25 + bob, 14, 17, ramp('#0F766E'));
+  fill(p, cx - 5, gy - 23 + bob, 10, 2, '#2DD4BF');
+  fill(p, cx - 8, gy - 10 + bob, 18, 8, '#115E59');
+  fill(p, cx - 6, gy - 6 + bob, 3, 5, '#134E4A');
+  fill(p, cx + 5, gy - 5 + bob, 3, 4, '#134E4A');
+  // 头与单眼青光瞄准镜
+  orb(p, cx + 1, gy - 31 + bob, 6, 5.4, ramp(c.skin), { dither: false });
+  fill(p, cx - 5, gy - 36 + bob, 12, 4, '#1F2937');
+  fill(p, cx - 5, gy - 34 + bob, 3, 6, '#1F2937');
+  fill(p, cx + 1, gy - 31 + bob, 5, 3, '#0F172A');
+  fill(p, cx + 3, gy - 31 + bob, 2, 2, '#67E8F9');
+  px(p, cx + 3, gy - 30 + bob, '#FFFFFF');
+  // 斜架对角超长导轨激光狙击枪
+  const gunX0 = cx - 18;
+  const gunY0 = gy - 5 + bob;
+  const gunX1 = cx + 21;
+  const gunY1 = gy - 25 + bob;
+  line(p, gunX0, gunY0, gunX1, gunY1, '#0B1220', 4);
+  line(p, gunX0, gunY0, gunX1, gunY1, '#475569', 2);
+  line(p, gunX0 + 4, gunY0 - 2, gunX1 - 2, gunY1 + 2, '#67E8F9', 1);
+  // 枪托与握把
+  fill(p, gunX0 - 2, gunY0 - 1, 6, 4, '#1F2937');
+  fill(p, cx + 1, gy - 15 + bob, 4, 6, '#1F2937');
+  // 枪口准星
+  fill(p, gunX1 - 1, gunY1 - 2, 3, 3, '#0D9488');
+  px(p, gunX1 + 2, gunY1 - 1, '#99F6E4');
+  px(p, gunX1 + 4, gunY1 - 1, '#67E8F9');
+  // 架枪支架
+  line(p, cx + 7, gy - 12 + bob, cx + 10, gy - 2, '#1F2937', 1);
   if (star >= 2) {
-    fill(p, cx - 13, topY + 2, 5, 12, '#0F766E');
-    fill(p, cx - 16, topY + 4, 3, 8, '#5EEAD4');
-    fill(p, cx + 9, topY + 2, 3, 6, '#0D9488');
+    // 肩甲 + A/B 专精翼片
+    fill(p, cx - 9, gy - 24 + bob, 5, 4, '#94A3B8');
+    fill(p, cx - 9, gy - 24 + bob, 5, 1, '#E2E8F0');
+    fill(p, cx + 5, gy - 24 + bob, 4, 3, '#94A3B8');
+    fill(p, cx - 12, gy - 22 + bob, 3, 10, branch === 'A' ? '#F59E0B' : '#0D9488');
+    fill(p, cx - 14, gy - 20 + bob, 2, 7, branch === 'A' ? '#FDE68A' : '#5EEAD4');
   }
   if (star >= 3) {
+    // 浮游瞄准棱镜
     for (let i = 0; i < 3; i++) {
-      const ox = cx + 14 + Math.round(Math.cos(frame + i * 2) * 6);
-      const oy = topY - 2 + i * 5;
+      const ox = cx + 14 + Math.round(Math.cos(frame * 0.7 + i * 2.1) * 5);
+      const oy = gy - 38 + i * 4;
       fill(p, ox, oy, 4, 2, '#99F6E4');
+      px(p, ox + 1, oy + 2, '#67E8F9');
     }
   }
   if (branch === 'A') fill(p, cx - 6, gy - 4, 3, 2, '#F59E0B');
   if (branch === 'B') fill(p, cx + 6, gy - 4, 3, 2, '#F87171');
-  crownAndAura(p, cx, topY - 8, star, '#0D9488', frame);
+  crownAndAura(p, cx + 1, gy - 40, star, '#0D9488', frame);
 }
 
 function drawDaemon(p: Pix, cx: number, gy: number, star: number, branch: string | undefined, frame: number): void {
