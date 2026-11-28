@@ -189,22 +189,37 @@ try {
     const pipeText = await page.locator('#pipe-count').textContent();
     check(`${vp.name}: 工作流管道连接`, pipeOk?.ok === true && pipeText?.includes('1/'), `${pipeText}`);
     await shot('02d-pipe');
-    await page.evaluate(() => window.__v9.addUnit('firewall', 'normal'));
+    await page.evaluate(() => {
+      window.__v9.addUnit('firewall', 'normal');
+      window.__v9.addUnit('firewall', 'normal');
+      window.__v9.addUnit('firewall', 'normal');
+    });
     await page.waitForTimeout(300);
     const beforeRecycle = await state();
+    const overBtn = await page.locator('#btn-start-wave').textContent();
+    check(`${vp.name}: 超编锁止态`, beforeRecycle.units.length === 6 && overBtn.includes('超编'), overBtn);
     const spare = beforeRecycle.units.find((u) => u.lineId === 'firewall');
     await page.evaluate((uid) => window.__v9.setPos(uid, 0.52, 0.82), spare.uid);
     await page.waitForTimeout(150);
     const posSpare = await page.evaluate((uid) => window.__v9.unitScreen(uid), spare.uid);
     const recyclePos = await page.evaluate(() => window.__v9.recycleSlotScreen());
-    await dragUnit(posSpare, recyclePos);
+    await page.mouse.move(posSpare.x, posSpare.y);
+    await page.mouse.down();
+    await page.waitForTimeout(80);
+    await page.mouse.move(recyclePos.x, recyclePos.y, { steps: 14 });
+    await page.waitForTimeout(300);
+    const recyclePreview = await page.locator('#recycle-preview').textContent();
+    check(`${vp.name}: 回收舱实时精确金额`, /松手回收/.test(recyclePreview) && /50/.test(recyclePreview), recyclePreview);
+    await shot('02e-recycle-preview');
+    await page.mouse.up();
+    await page.waitForTimeout(450);
     const afterRecycle = await state();
     check(
       `${vp.name}: 拖入回收舱返还 Token`,
-      afterRecycle.units.length === beforeRecycle.units.length - 1 && afterRecycle.gold >= beforeRecycle.gold + 50,
+      afterRecycle.units.length === 5 && afterRecycle.gold >= beforeRecycle.gold + 50,
       `${beforeRecycle.gold}→${afterRecycle.gold}`,
     );
-    await shot('02e-recycle');
+    await shot('02f-recycle');
 
     // 拉杆 → 停轮 → 顶栏结算
     const lever = await page.evaluate(() => window.__v9.leverScreen());
@@ -245,6 +260,18 @@ try {
     const shopCards = await page.locator('.shop-card').count();
     const serviceCards = await page.locator('.fn-card').count();
     check(`${vp.name}: 插件 3 + 服务 3`, shopCards === 3 && serviceCards === 3, `${shopCards}/${serviceCards}`);
+    await page.evaluate(() => window.__v9.addCurrency(1200, 12));
+    const bagBefore = (await state()).bag.length;
+    await page.locator('.shop-card').first().click();
+    await page.waitForTimeout(450);
+    const bagAfter = (await state()).bag.length;
+    check(`${vp.name}: 购买插件入库`, bagAfter >= bagBefore, `${bagBefore}→${bagAfter}`);
+    await shot('07b-shop-buy');
+    await page.locator('.fn-card[data-action="feed"]').click();
+    await page.waitForTimeout(500);
+    const fed = await state();
+    check(`${vp.name}: 投喂白米饭服务卡`, fed.fishFed >= 1, `fed=${fed.fishFed}`);
+    await shot('07c-shop-feed');
 
     // 图册：3×3 翻页 + 5 章节 + ★3 预览
     await page.evaluate(() => window.__v9.setTab('stats'));
@@ -260,6 +287,11 @@ try {
     await page.click('.codex-pager button:last-child');
     await page.waitForTimeout(350);
     await shot('10-codex-page2');
+    await page.click('.codex-chapters .codex-chapter:nth-child(2)');
+    await page.waitForTimeout(400);
+    const mobCards = await page.locator('.codex-grid-fixed .codex-card').count();
+    check(`${vp.name}: 异常工单 3×3 章节`, mobCards === 9, `cards=${mobCards}`);
+    await shot('10b-codex-mobs');
 
     // 规则手册
     await page.evaluate(() => window.__v9.openRules());

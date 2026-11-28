@@ -1667,3 +1667,67 @@
 .rm-advanced span {
   white-space: nowrap;
 }
+
+/* 下舱改为上下两行：3 枚宽幅万能牌横排 + 秘典行，杜绝竖排挤字 */
+#wild-dock .wd-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  height: 100%;
+}
+
+#wild-dock .wd-left,
+#wild-dock .wd-right {
+  width: 100%;
+  height: auto;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 2px;
+}
+
+#wild-dock .dock-title {
+  flex-direction: row;
+  align-items: baseline;
+}
+
+#wild-dock .dock-title em {
+  font-size: 9px;
+}
+
+#wild-cards {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+#wild-dock .wild-slot {
+  height: 38px;
+  flex-direction: row;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+#wild-dock .wild-slot b,
+#wild-dock .wild-slot small {
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+#wild-dock .tome-line {
+  gap: 5px;
+}
+
+#wild-dock .tome-hint {
+  display: none;
+}
+
+@media (max-width: 1500px) {
+  #wild-dock .wild-slot b,
+  #wild-dock .wild-slot small {
+    font-size: 9px;
+  }
+  #wild-dock .tome-pips i {
+    width: 9px;
+    height: 9px;
+  }
+}
