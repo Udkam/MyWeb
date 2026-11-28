@@ -341,34 +341,34 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: clamp(336px, 25.5vw, 384px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) 80px;
+  grid-template-columns: clamp(348px, 25.5vw, 376px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 76px;
   gap: 10px 14px;
   align-items: stretch;
 }
 
-/* ── 左侧采样机机身 ───────────────────────────────────────── */
-#machine-frame {
+/* ── 左侧一体式采样主机（上舱滚轮 + 下舱装填） ───────────── */
+#machine-col {
   grid-column: 1;
-  grid-row: 1;
+  grid-row: 1 / span 2;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#machine-frame {
+  flex: 1 1 auto;
   position: relative;
   min-height: 0;
   min-width: 0;
-  background: var(--surface-shell);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-xl);
-  padding: 8px;
-  box-shadow: var(--sh-raise);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
   overflow: hidden;
-}
-
-#machine-frame::before {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  pointer-events: none;
 }
 
 #machine-canvas {
@@ -508,18 +508,33 @@
 
 /* ── 底部 Dock 布局 ───────────────────────────────────────── */
 #wild-dock {
-  grid-column: 1;
-  grid-row: 2;
+  flex: 0 0 136px;
   min-height: 0;
   overflow: hidden;
+  padding: 8px 11px;
+  border: 1.5px solid var(--line-ink);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f2eee6 0%, #e6e0d4 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 4px 10px rgba(30, 26, 18, 0.08);
 }
 
 .wd-frame {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
   align-items: center;
+}
+
+#wild-dock .dock-title {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+#wild-dock .dock-title em {
+  font-size: 10px;
+  max-width: 100%;
 }
 
 .wd-left,
@@ -554,11 +569,12 @@
   grid-row: 2;
   margin-right: var(--tabs-w);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 218px;
+  grid-template-columns: 216px minmax(0, 1fr) 236px;
   gap: 10px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  padding: 8px 10px;
 }
 
 .pd-items {

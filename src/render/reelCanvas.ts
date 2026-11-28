@@ -1,7 +1,7 @@
 import type { Run } from '../core/run';
 import type { Quality, SpinPlan, SpinWin, SymbolId } from '../core/types';
 import { QUALITIES, QUALITY_META, SYMBOLS, SYMBOL_BY_ID } from '../data/units';
-import { drawPixelEllipse, drawRoundText, drawSpriteC, drawStarPixel, getSymbolSprite, measureRoundText } from './pixel';
+import { drawPixelEllipse, drawRoundText, drawSpriteC, drawStarPixel, getSymbolSprite } from './pixel';
 
 export interface AnchorRect {
   left: number;
@@ -63,15 +63,15 @@ const GAP = 2;
 const REEL_X = 26;
 const REEL_W = CELL_W * 3 + GAP * 2;
 const NUDGE_H = 26;
-const REEL_TOP = 106;
-const BOTTOM_PAD = 84;
+const REEL_TOP = 116;
 const ROD_LEN = 148;
 const BALL_R = 17;
 const SHAFT_X = 332;
 const LEVER_ZONE_X0 = 296;
 const LEVER_ZONE_X1 = 362;
 const POOL_BTN = { x: 324, y: 76, w: 22, h: 22 };
-const BATCH_BTN = { x: 172, y: 30, w: 78, h: 34 };
+const BATCH_BTN = { x: 240, y: 30, w: 92, h: 34 };
+const BILLING = { x: 78, y: 26, w: 154, h: 44 };
 const PET_AREA = { x: 18, y: 24, w: 46, h: 46 };
 
 const INK = '#1D222C';
@@ -173,8 +173,9 @@ export class MachineRenderer {
     this.scaleY = (ch * dpr) / this.H;
     this.ctx.setTransform(this.scaleX, 0, 0, this.scaleY, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
-    this.cellH = Math.max(108, Math.min(242, Math.floor((this.H - REEL_TOP - BOTTOM_PAD) / 3)));
-    this.reelY = REEL_TOP;
+    // 锁定近正方形 3×3 紧凑滚轮：格子高 84~92，符号占 74%，绝不随窗口拉成细长烟囱
+    this.cellH = Math.max(84, Math.min(92, Math.floor((this.H - 470) / 3)));
+    this.reelY = 116;
     this.reelH = this.cellH * 3;
     this.nudgeY = this.reelY + this.reelH + 10;
     this.shaftY = Math.round(this.reelY + this.reelH * 0.52);
@@ -528,7 +529,9 @@ export class MachineRenderer {
     this.drawStatusBar(ctx, run);
     this.drawOdds(ctx, run);
     this.drawReels(ctx);
+    if (run.armedWild && run.wildCards > 0) this.drawWildReticle(ctx);
     this.drawNudges(ctx, run);
+    this.drawLowerManual(ctx);
     this.drawLever(ctx, run);
     if (overdrive) this.drawOverdriveGlow(ctx);
     ctx.restore();
@@ -559,26 +562,61 @@ export class MachineRenderer {
     // 底部机座暗边
     ctx.fillStyle = BASE_DARK;
     ctx.fillRect(CASE_MARGIN + 12, CASE_MARGIN + caseH - 12, W - CASE_MARGIN * 2 - 42, 4);
-    // 底部让位区：散热格栅 + 出币槽，消除纵向空洞
-    const bottomTop = this.nudgeY + NUDGE_H + 18;
-    if (this.H - 30 > bottomTop) {
-      const innerW = W - CASE_MARGIN * 2 - 40;
+    // 下部机舱：散热格栅 + 宽口金属出奖槽（不再让 TOKEN OUT 压边框）
+    const chuteW = 236;
+    const chuteX = (W - 18 - chuteW) / 2;
+    const chuteY = this.H - 66;
+    const bottomTop = this.nudgeY + NUDGE_H + 22;
+    if (chuteY - 10 > bottomTop) {
+      const innerW = W - CASE_MARGIN * 2 - 44;
       ctx.save();
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = BASE_DARK;
-      for (let y = bottomTop; y < this.H - 34; y += 5) {
-        ctx.fillRect(CASE_MARGIN + 22, y, innerW - 30, 1);
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = '#A9A396';
+      for (let y = bottomTop; y < chuteY - 16; y += 6) {
+        ctx.fillRect(CASE_MARGIN + 24, y, innerW - 34, 1);
       }
       ctx.restore();
-      const slotY = this.H - 32;
-      ctx.fillStyle = '#2C3340';
-      ctx.beginPath();
-      ctx.roundRect(W / 2 - 46, slotY, 92, 10, 4);
-      ctx.fill();
-      ctx.fillStyle = '#C8C3B6';
-      ctx.fillRect(W / 2 - 38, slotY + 4, 76, 2);
-      drawRoundText(ctx, 'TOKEN OUT', W / 2, slotY + 17, 7.5, MUTED, 'center', false, false);
+      // 两侧黄黑警示斜纹托架
+      for (const side of [-1, 1] as const) {
+        const bx = side < 0 ? chuteX - 18 : chuteX + chuteW + 4;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx, chuteY + 2, 14, 28);
+        ctx.clip();
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#C99A2E' : '#1E242E';
+          ctx.beginPath();
+          ctx.moveTo(bx - 8 + i * 8, chuteY + 2);
+          ctx.lineTo(bx - 3 + i * 8, chuteY + 2);
+          ctx.lineTo(bx - 9 + i * 8, chuteY + 30);
+          ctx.lineTo(bx - 14 + i * 8, chuteY + 30);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
     }
+    ctx.fillStyle = '#20262F';
+    ctx.beginPath();
+    ctx.roundRect(chuteX, chuteY, chuteW, 32, 7);
+    ctx.fill();
+    ctx.strokeStyle = SHELL_EDGE;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#080B11';
+    ctx.beginPath();
+    ctx.roundRect(chuteX + 7, chuteY + 5, chuteW - 14, 15, 5);
+    ctx.fill();
+    const litWin = this.lastWins.length > 0 && this.winsT <= 2.4;
+    if (litWin) {
+      const q = this.lastWins.find((w) => w.quality)?.quality;
+      ctx.fillStyle = q ? QUALITY_DOT[q] : AMBER;
+      ctx.globalAlpha = 0.28 + Math.sin(this.time * 0.02) * 0.16;
+      ctx.fillRect(chuteX + 10, chuteY + 7, chuteW - 20, 11);
+      ctx.globalAlpha = 1;
+    }
+    drawRoundText(ctx, 'REWARD OUT', W / 2 - 9, chuteY + 13, 8.5, litWin ? '#FFF3C4' : '#8A93A2', 'center', false, false);
+    drawRoundText(ctx, 'SUBAGENT SAMPLER MK.V', W / 2 - 9, chuteY + 26, 6.5, '#6B7484', 'center', false, false);
     if (overdrive) {
       ctx.save();
       ctx.globalAlpha = 0.5 + Math.sin(this.time * 0.008) * 0.2;
@@ -591,20 +629,58 @@ export class MachineRenderer {
     }
   }
 
-  // ── 状态栏：宠物 / 大号计费 / 并发胶囊 ────────────────────
+  // ── 状态栏：宠物 / 内凹琥珀数码计费屏 / 并发胶囊 ──────────
   private drawStatusBar(ctx: CanvasRenderingContext2D, run: Run): void {
     const overdrive = run.overdriveSpins > 0;
     this.drawPet(ctx, run);
     const preview = run.spinCostPreview();
     const label = preview.free ? `FREE ×${overdrive ? run.overdriveSpins : Math.max(1, run.freeSpins)}` : `${preview.cost}`;
-    const color = preview.free ? (overdrive ? '#9333EA' : GREEN) : run.gold >= preview.cost ? AMBER : ORANGE;
-    const priceSize = preview.free ? 14 : preview.cost >= 1000 ? 16 : 19;
-    const widen = measureRoundText(ctx, label, priceSize);
+    const color = preview.free ? (overdrive ? '#C084FC' : '#34D399') : run.gold >= preview.cost ? '#FBBF24' : '#FF6B57';
+    // 深石板黑内凹 LED 计费屏
+    ctx.fillStyle = '#141923';
+    ctx.beginPath();
+    ctx.roundRect(BILLING.x, BILLING.y, BILLING.w, BILLING.h, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#2C3340';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.fillRect(BILLING.x + 3, BILLING.y + 3, BILLING.w - 6, 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.fillRect(BILLING.x + 3, BILLING.y + BILLING.h - 4, BILLING.w - 6, 1);
+    const priceSize = preview.free ? 15 : preview.cost >= 1000 ? 17 : 21;
     if (!preview.free) {
-      drawSpriteC(ctx, getSymbolSprite('gold_bag'), 132 - widen / 2 - 11, 46, 18);
+      drawSpriteC(ctx, getSymbolSprite('gold_bag'), BILLING.x + 16, BILLING.y + 16, 16);
     }
-    drawRoundText(ctx, label, 132, 46, priceSize, color, 'center', false);
-    // 并发倍率胶囊：×1 单抽 / ×2 · 3费 / ×3 · 6费
+    drawRoundText(
+      ctx,
+      label,
+      BILLING.x + (preview.free ? 30 : 34),
+      BILLING.y + 17,
+      priceSize,
+      color,
+      'left',
+      false,
+      false,
+    );
+    const stageRoman = ['I', 'II', 'III', 'IV', 'V', 'VI'][Math.min(5, run.stageIndex)] ?? 'I';
+    const pairIn = (run.stageSpins % 2) + 1;
+    drawRoundText(
+      ctx,
+      `STAGE ${stageRoman} · 抽次 ${pairIn}/2`,
+      BILLING.x + 10,
+      BILLING.y + 33,
+      8.5,
+      '#FBBF24',
+      'left',
+      false,
+      false,
+    );
+    for (let i = 0; i < 2; i++) {
+      ctx.fillStyle = pairIn > i ? '#FBBF24' : '#3A4354';
+      ctx.fillRect(BILLING.x + BILLING.w - 24 + i * 10, BILLING.y + 29, 7, 5);
+    }
+    // 并发倍率拨片键：×1 单抽 / ×2 · 3费 / ×3 · 6费
     const active = run.batch > 1;
     const mode = run.concurrentMode();
     const modeLabel = run.batch === 1 ? '×1 单抽' : `×${run.batch} · ${mode.costMult}费`;
@@ -626,12 +702,25 @@ export class MachineRenderer {
       false,
       false,
     );
-    // 狂热免费/停稳提示仅一行细字，绝不与价格重叠
+    // 狂热 / 余额不足 / 停稳提示：一行细字，绝不与价格重叠
     let hint = '';
     if (overdrive) hint = 'FATE OVERDRIVE · 狂热免费';
     else if (preview.free) hint = '本波免费采样';
     else if (this.spinning) hint = '采样中 · 停稳统一结算';
-    if (hint) drawRoundText(ctx, hint, 132, 66, 8.5, overdrive ? '#9333EA' : SECONDARY, 'center', false, false);
+    else if (run.gold < preview.cost) hint = 'TOKEN 不足 · 回收/结算后再拉杆';
+    if (hint) {
+      drawRoundText(
+        ctx,
+        hint,
+        BILLING.x + BILLING.w / 2,
+        BILLING.y + BILLING.h + 9,
+        8.5,
+        overdrive ? '#C084FC' : run.gold < preview.cost && !preview.free ? ORANGE : SECONDARY,
+        'center',
+        false,
+        false,
+      );
+    }
   }
 
   private drawPet(ctx: CanvasRenderingContext2D, run: Run): void {
@@ -789,6 +878,100 @@ export class MachineRenderer {
       ctx.strokeRect(winX - 2, this.reelY - 2, winW + 4, this.reelH + 4);
       ctx.restore();
     }
+    this.drawRivets(ctx);
+  }
+
+  /** 8 枚中奖连线铆钉灯：左四（横线×3 + 副对角）· 右四（竖线×3 + 主对角）。 */
+  private drawRivets(ctx: CanvasRenderingContext2D): void {
+    const active = this.lastWins.length > 0 && this.winsT <= 2.4;
+    const rows = new Set<number>();
+    const cols = new Set<number>();
+    let d1 = false;
+    let d2 = false;
+    if (active) {
+      for (const w of this.lastWins) {
+        const cells = w.cells;
+        if (cells.every(([r]) => r === cells[0][0])) rows.add(cells[0][0]);
+        if (cells.every(([, c]) => c === cells[0][1])) cols.add(cells[0][1]);
+        if (cells.some(([r, c]) => r === 0 && c === 0) && cells.some(([r, c]) => r === 2 && c === 2)) d1 = true;
+        if (cells.some(([r, c]) => r === 0 && c === 2) && cells.some(([r, c]) => r === 2 && c === 0)) d2 = true;
+      }
+    }
+    const qualityWin = this.lastWins.find((w) => w.quality)?.quality;
+    const lit = qualityWin ? QUALITY_META[qualityWin].color : active ? '#FCD34D' : '#6B7484';
+    const leftX = REEL_X - 10;
+    const rightX = REEL_X + REEL_W + 10;
+    const bottomY = this.reelY + this.reelH + 12;
+    const studs: { x: number; y: number; on: boolean }[] = [
+      { x: leftX, y: this.reelY + this.cellH * 0.5, on: rows.has(0) },
+      { x: leftX, y: this.reelY + this.cellH * 1.5, on: rows.has(1) },
+      { x: leftX, y: this.reelY + this.cellH * 2.5, on: rows.has(2) },
+      { x: leftX, y: bottomY, on: d2 },
+      { x: rightX, y: this.reelY + this.cellH * 0.5, on: cols.has(0) },
+      { x: rightX, y: this.reelY + this.cellH * 1.5, on: cols.has(1) },
+      { x: rightX, y: this.reelY + this.cellH * 2.5, on: cols.has(2) },
+      { x: rightX, y: bottomY, on: d1 },
+    ];
+    for (const stud of studs) {
+      ctx.fillStyle = '#2C3340';
+      ctx.beginPath();
+      ctx.arc(stud.x, stud.y, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1A1F28';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (stud.on) {
+        ctx.save();
+        ctx.globalAlpha = 0.75 + Math.sin(this.time * 0.03) * 0.25;
+        ctx.fillStyle = lit;
+        ctx.beginPath();
+        ctx.arc(stud.x, stud.y, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath();
+        ctx.arc(stud.x, stud.y, 6.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#141923';
+        ctx.beginPath();
+        ctx.arc(stud.x, stud.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  /** 装填万能牌后：中心格金色准星锁框。 */
+  private drawWildReticle(ctx: CanvasRenderingContext2D): void {
+    const x0 = REEL_X + CELL_W + GAP;
+    const y0 = this.reelY + this.cellH;
+    ctx.save();
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+    ctx.fillRect(x0 + 3, y0 + 3, CELL_W - 6, this.cellH - 6);
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(x0 + 5, y0 + 5, CELL_W - 10, this.cellH - 10);
+    ctx.setLineDash([]);
+    const corner = 10;
+    for (const [cx, cy, sx, sy] of [
+      [x0 + 3, y0 + 3, 1, 1],
+      [x0 + CELL_W - 3, y0 + 3, -1, 1],
+      [x0 + 3, y0 + this.cellH - 3, 1, -1],
+      [x0 + CELL_W - 3, y0 + this.cellH - 3, -1, -1],
+    ] as const) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + sy * corner);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + sx * corner, cy);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(20, 25, 35, 0.82)';
+    ctx.beginPath();
+    ctx.roundRect(x0 + CELL_W / 2 - 34, y0 + 9, 68, 12, 6);
+    ctx.fill();
+    drawRoundText(ctx, '🃏 WILD 锁定', x0 + CELL_W / 2, y0 + 15, 7.5, '#FBBF24', 'center', false, false);
+    ctx.restore();
   }
 
   private drawWinFrame(ctx: CanvasRenderingContext2D): void {
@@ -845,7 +1028,7 @@ export class MachineRenderer {
     const spin = this.spin;
     const nudge = this.nudgeAnim;
     const cx = Math.round(x + CELL_W / 2);
-    const symSize = Math.min(CELL_W - 6, Math.round(this.cellH * 0.58));
+    const symSize = Math.max(46, Math.min(Math.round(CELL_W * 0.74), Math.round(this.cellH * 0.82)));
     const drawSym = (sym: SymbolId, sx: number, sy: number, alpha = 1, scale = 1): void => {
       drawSpriteC(ctx, getSymbolSprite(sym), Math.round(sx), Math.round(sy), symSize * scale, false, alpha);
       if (alpha < 0.5) return;
@@ -1025,6 +1208,59 @@ export class MachineRenderer {
       false,
       false,
     );
+  }
+
+  /** 下舱值班速查铭牌：用操作说明填满机身高柜的留白。 */
+  private drawLowerManual(ctx: CanvasRenderingContext2D): void {
+    const top = this.nudgeY + NUDGE_H + 24;
+    const bottom = this.H - 92;
+    const h = bottom - top;
+    if (h < 64) return;
+    const x = 24;
+    const w = 270;
+    ctx.fillStyle = '#E9E4D8';
+    ctx.beginPath();
+    ctx.roundRect(x, top, w, h, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#C9C4B8';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillRect(x + 6, top + 4, w - 12, 1);
+    for (const [sx, sy] of [
+      [x + 7, top + 7],
+      [x + w - 7, top + 7],
+      [x + 7, top + h - 7],
+      [x + w - 7, top + h - 7],
+    ] as const) {
+      ctx.fillStyle = '#B7B1A3';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawRoundText(ctx, 'OPERATOR MANUAL · 值班速查', x + w / 2, top + 15, 9, '#4B5464', 'center', false, false);
+    const lines = [
+      ['1', '拉杆 3×3 · 横/竖/斜三连出货'],
+      ['2', '同名拖拽升星 · 异种吞噬继承印记'],
+      ['3', '普攻/受击攒能量 · 满格自动施放'],
+      ['4', '守卫阻挡前排 · 远程点杀绕后飞蝠'],
+      ['5', '守护左侧核心 · 耐久跨波次保留'],
+    ];
+    const rowH = 21;
+    const maxRows = Math.max(1, Math.min(lines.length, Math.floor((h - 46) / rowH)));
+    for (let i = 0; i < maxRows; i++) {
+      const ly = top + 34 + i * rowH;
+      ctx.fillStyle = '#1D222C';
+      ctx.beginPath();
+      ctx.roundRect(x + 12, ly - 7, 12, 12, 3);
+      ctx.fill();
+      drawRoundText(ctx, lines[i][0], x + 18, ly, 7.5, '#FAF8F3', 'center', false, false);
+      drawRoundText(ctx, lines[i][1], x + 30, ly, 8.6, '#5A6272', 'left', false, false);
+    }
+    if (h > 200) {
+      const oy = top + 42 + maxRows * rowH;
+      drawRoundText(ctx, 'ODDS · 70.9 / 21 / 7.0 / 1.0 / 0.1', x + w / 2, oy, 8, '#8A93A2', 'center', false, false);
+    }
   }
 
   // ── 外挂式 L 型金属拉杆 ─────────────────────────────────────

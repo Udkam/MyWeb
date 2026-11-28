@@ -1160,12 +1160,12 @@ export class WorldRenderer {
     ctx.lineWidth = 1.6;
     ctx.stroke();
     const label = battle
-      ? '⚔ 战斗中 · 阻塞涌入'
+      ? '⚠ INGRESS · 阻塞涌入'
       : run.phase === 'prep'
         ? bossWave
-          ? '☠ 解封迎战 BOSS'
-          : `⚡ 拉闸接单 · WAVE ${run.wave}`
-        : '待重启工作台';
+          ? '☠ INGRESS · BOSS 封条'
+          : 'INGRESS GATE · 待拉闸'
+        : 'STANDBY';
     drawRoundText(ctx, label, cx, plaqueY + 10, 9.5, battle ? '#FFB4B4' : hover ? '#451A03' : '#E6EDF7', 'center', false, false);
     ctx.restore();
     // 刷怪脉冲
@@ -1488,14 +1488,14 @@ export class WorldRenderer {
   private allySize(u: Unit | null): number {
     const star = u?.star ?? 1;
     const apex = u && (u.lineId === 'rsi' || u.lineId === 'pnp' || u.lineId === 'turing');
-    const base = apex ? 108 : star >= 3 ? 98 : star === 2 ? 84 : 72;
+    const base = apex ? 122 : star >= 3 ? 112 : star === 2 ? 98 : 84;
     const tier = this.devourTier(u);
     return tier === 2 ? base + 8 : tier === 1 ? base + 3 : base;
   }
 
   private enemySize(e: BattleEnemy): number {
-    if (e.isBoss) return e.maxHp > 3000 ? 236 : 206;
-    return 64 + e.scale * 24 + (e.variant === 'elite' ? 12 : 0) + (e.variant === 'mutated' ? 4 : 0);
+    if (e.isBoss) return e.maxHp > 3000 ? 252 : 224;
+    return 72 + e.scale * 24 + (e.variant === 'elite' ? 14 : 0) + (e.variant === 'mutated' ? 4 : 0);
   }
 
   private drawAllyUnit(

@@ -51,7 +51,7 @@ import {
   FINE_TUNE,
 } from '../data/units';
 import { ITEM_BY_ID, CAT_META, ITEMS } from '../data/items';
-import { BOSSES, BOSS_BY_ID, MOBS, waveTotal } from '../data/bosses';
+import { BOSSES, BOSS_BY_ID, MOBS, waveGroups, waveTotal } from '../data/bosses';
 import { TEMPS } from '../data/temperature';
 import { ALL_ENDINGS, ALL_EGGS, CODEX_TOTALS } from '../core/codex';
 import { sound } from '../audio/sound';
@@ -124,6 +124,15 @@ const el = {
   toasts: $('#toasts'),
   overlay: $('#overlay'),
   fxCanvas: $('#fx-canvas') as HTMLCanvasElement,
+  telemetryBtn: $('btn-telemetry') as HTMLButtonElement,
+  startWaveBtn: $('btn-start-wave') as HTMLButtonElement,
+  fieldRail: $('#field-rail'),
+  railTelemetry: $('#rail-telemetry'),
+  railInspector: $('#rail-inspector'),
+  railTelemetryBody: $('#rail-telemetry-body'),
+  railInspectorBody: $('#rail-inspector-body'),
+  railTelemetryTitle: $('#rail-telemetry-title'),
+  recyclePreview: $('#recycle-preview'),
 };
 
 let run!: Run;
@@ -148,7 +157,6 @@ let playerMoved = false;
 let pointerOnWorld = false;
 let waveReportOpen = false;
 let waveReportTimer = 0;
-let reportRefreshAt = 0;
 let liveDpsRefreshAt = 0;
 let liveDpsOn = false;
 let pipeMode = false;
@@ -169,6 +177,13 @@ let inspectorAnchor: AnchorRect | null = null;
 let waveSig = '';
 let lastMouse = { x: 0, y: 0 };
 let layoutRaf = 0;
+let railTelemetryOpen = false;
+let railInspectorSel: { kind: 'ally' | 'enemy'; id: number } | null = null;
+let railAcc = 0;
+let startBtnSig = '';
+let telemetryBtnSig = '';
+let railTelemetryBuiltFor = '';
+let railInspectorBuiltFor = '';
 
 interface BattleReportData {
   wave: number;
@@ -468,7 +483,11 @@ export function boot(): void {
       }
       return res;
     },
-    toggleReport: () => setTab(tab === 'report' ? 'field' : 'report'),
+    toggleReport: () => {
+      if (!started) return;
+      if (railTelemetryOpen) closeRailPane('telemetry');
+      else openRailTelemetry();
+    },
     openRules: () => openRules(),
     startOnboarding: () => startOnboarding(true),
     finishOnboarding: () => dismissOnboarding(true),
@@ -821,11 +840,12 @@ function startGame(): void {
   bindReportLayer();
   bindDockEvents();
   bindLiveToggle();
+  bindRailEvents();
   bindRulesEvents();
   resetRun();
   lastFrame = performance.now();
   requestAnimationFrame(frame);
-  window.setTimeout(() => toast('拉下机械拉杆 · 3×3 暖白滚筒已就绪 · 右侧书签可查看悬赏令与战报', 'good'), 600);
+  window.setTimeout(() => toast('拉下机械拉杆 · 3×3 暖白滚筒已就绪 · 战斗数据在右上「📊 遥测」随时查看', 'good'), 600);
   window.setTimeout(() => maybeShowOnboarding(), 900);
 }
 
@@ -864,6 +884,7 @@ function resetRun(): void {
   renderBountyLayer();
   renderReportPage();
   renderFineTune();
+  closeRail();
   setTab('field');
   updateTopbar(true);
   renderWaveProgress(true);
@@ -913,9 +934,31 @@ function frame(now: number): void {
   refreshTopbar();
   renderWaveProgress();
   refreshTabs();
-  if (tab === 'report' && battle && performance.now() - reportRefreshAt > 200) {
-    reportRefreshAt = performance.now();
-    renderReportPage();
+  renderStartButton();
+  renderTelemetryButton();
+  if (tab === 'field') {
+    el.recycleSlot.classList.toggle('drag-ready', !!dragging);
+    if (dragging) {
+      const du = run.units.find((u) => u.uid === dragging?.uid);
+      const refund = du ? (du.star >= 3 ? 260 : du.star === 2 ? 120 : 50) : 0;
+      el.recyclePreview.textContent = `松手回收 → +${refund} Token`;
+    } else {
+      el.recyclePreview.textContent = '★1:50 / ★2:120 / ★3:260';
+    }
+    railAcc += dt;
+    if (railAcc >= 0.2) {
+      railAcc = 0;
+      if (railTelemetryOpen) {
+        const sig = `${telemetryMode()}:${battle ? battle.wave : run.wave}:${run.phase}:${run.units.length}:${battle ? battle.allies.length : 0}`;
+        if (sig !== railTelemetryBuiltFor) buildRailTelemetry();
+        syncRailTelemetry();
+      }
+      if (railInspectorSel) {
+        const sig = `${railInspectorSel.kind}:${railInspectorSel.id}:${battle ? battle.wave : 'prep'}`;
+        if (sig !== railInspectorBuiltFor) buildRailInspector();
+        syncRailInspector();
+      }
+    }
   }
   if (liveDpsOn && battle && tab === 'field' && performance.now() - liveDpsRefreshAt > 250) {
     liveDpsRefreshAt = performance.now();
@@ -1153,24 +1196,20 @@ function renderWaveProgress(force = false): void {
   el.waveProgress.classList.toggle('compact', compact);
   const mid = run.bossPair.mid;
   const final = run.bossPair.final;
-  let subtitle = '';
-  if (run.wave <= 4) subtitle = `距中期 Boss【${mid.name}】还有 ${5 - run.wave} 波`;
-  else if (run.wave === 5) subtitle = `⚠️ 中期审判 Boss 战：【${mid.name} · ${mid.epithet}】（悬停节点查看情报）`;
-  else if (run.wave <= 9) subtitle = `距终局大魔王【${final.name}】还有 ${10 - run.wave} 波`;
-  else subtitle = `🔥 终局死线决战：【${final.name} · ${final.epithet}】（悬停节点查看情报）`;
-  if (battle) subtitle = `WAVE ${battle.wave} 交付中 · 清理 ${battle.kills}/${battle.total} · 击破全部异常工单进入下一波`;
   const nodes: string[] = [];
   for (let i = 1; i <= 10; i++) {
     const cleared = i < run.wave;
     const current = i === run.wave && run.phase !== 'over';
     const bossNode = i === 5 || i === 10;
-    const label = bossNode ? (i === 5 ? '💀5 审判' : '👹10 终局') : current ? `[第 ${i} 波]` : `${i}`;
+    const label = cleared ? '✓' : bossNode ? (i === 5 ? '💀5' : '👹10') : current ? `第${i}波` : `${i}`;
     const cls = ['wp-node', cleared ? 'cleared' : '', current ? 'current' : '', bossNode ? 'boss' : ''].join(' ');
-    nodes.push(`<button class="${cls}" data-wave="${i}"><i>${cleared ? '✓' : label}</i></button>`);
+    nodes.push(`<button class="${cls}" data-wave="${i}" title="${bossNode ? (i === 5 ? '中期审判 Boss 节点' : '终局 Boss 节点') : `第 ${i} 波`}"><i>${label}</i></button>`);
     if (i < 10) nodes.push('<span class="wp-link"></span>');
   }
-  const warnBoss = run.wave === 5 || run.wave === 10 || battle?.boss;
-  el.waveProgress.innerHTML = `<div class="wp-nodes">${nodes.join('')}</div><div class="wp-sub${warnBoss ? ' warn' : ''}">${subtitle}</div>`;
+  if (battle) {
+    nodes.push(`<span class="wp-live">交战中 ${battle.kills}/${battle.total}</span>`);
+  }
+  el.waveProgress.innerHTML = `<div class="wp-nodes">${nodes.join('')}</div>`;
   el.waveProgress.querySelectorAll<HTMLElement>('.wp-node.boss').forEach((node) => {
     node.addEventListener('mouseenter', () => {
       const wave = Number(node.dataset.wave);
@@ -1178,6 +1217,408 @@ function renderWaveProgress(force = false): void {
     });
     node.addEventListener('mouseleave', hideTooltip);
   });
+}
+
+// ── v15：拉闸接单大按钮 / 右上遥测 / 右侧边缘停靠双舱 ─────────
+let railSelMeta: { name: string; sub: string; trait: string } | null = null;
+
+function railIsOpen(): boolean {
+  return railTelemetryOpen || railInspectorSel !== null;
+}
+
+function syncRailLayout(): void {
+  const open = railIsOpen() && tab === 'field';
+  el.fieldRail.hidden = !open;
+  el.railTelemetry.hidden = !railTelemetryOpen;
+  el.railInspector.hidden = railInspectorSel === null;
+  const stacked = railTelemetryOpen && railInspectorSel !== null;
+  el.fieldRail.dataset.stacked = stacked ? '1' : '0';
+  if (started) {
+    const width = open ? el.fieldRail.getBoundingClientRect().width || 292 : 0;
+    world.setRightInset(width);
+  }
+  renderStartButton(true);
+  renderTelemetryButton(true);
+}
+
+function closeRailPane(kind: 'telemetry' | 'inspector'): void {
+  if (kind === 'telemetry') railTelemetryOpen = false;
+  else {
+    railInspectorSel = null;
+    railSelMeta = null;
+    inspectorLockedUid = null;
+  }
+  if (!railIsOpen()) {
+    el.fieldRail.hidden = true;
+    if (started) world.setRightInset(0);
+  }
+  syncRailLayout();
+  sound.click();
+}
+
+function closeRail(): void {
+  railTelemetryOpen = false;
+  railInspectorSel = null;
+  railSelMeta = null;
+  inspectorLockedUid = null;
+  el.fieldRail.hidden = true;
+  if (started) world.setRightInset(0);
+  renderTelemetryButton(true);
+  renderStartButton(true);
+}
+
+function openRailTelemetry(): void {
+  railTelemetryOpen = true;
+  railTelemetryBuiltFor = '';
+  buildRailTelemetry();
+  syncRailLayout();
+  syncRailTelemetry();
+  sound.click();
+}
+
+function selectRailAlly(id: number): void {
+  railInspectorSel = { kind: 'ally', id };
+  railInspectorBuiltFor = '';
+  inspectorLockedUid = id;
+  el.tooltip.hidden = true;
+  buildRailInspector();
+  syncRailLayout();
+  syncRailInspector();
+}
+
+function selectRailEnemy(id: number, meta: { name: string; sub: string; trait: string }): void {
+  railInspectorSel = { kind: 'enemy', id };
+  railSelMeta = meta;
+  railInspectorBuiltFor = '';
+  inspectorLockedUid = -1;
+  el.tooltip.hidden = true;
+  buildRailInspector();
+  syncRailLayout();
+  syncRailInspector();
+}
+
+function renderTelemetryButton(force = false): void {
+  if (!started) return;
+  const visible = tab === 'field';
+  el.telemetryBtn.hidden = !visible;
+  if (!visible) return;
+  let label = '📊 遥测 ▾';
+  if (battle) {
+    const dps = Math.round(battle.totalDealt / Math.max(0.6, battle.elapsed));
+    label = `📊 团队 ${dps} DPS ▾`;
+  } else if (run.phase === 'prep' && lastBattleData && run.wave > 1) {
+    const mvpId = lastBattleData.allies[0]?.lineId;
+    const mvp = mvpId ? UNIT_LINE_BY_ID[mvpId].name : '—';
+    label = `📊 上波复盘 · MVP ${mvp} ▾`;
+  } else if (run.phase === 'prep') {
+    label = '📊 本波编队预览 ▾';
+  } else {
+    label = '📊 战报复盘 ▾';
+  }
+  if (force || label !== telemetryBtnSig) {
+    el.telemetryBtn.innerHTML = label;
+    telemetryBtnSig = label;
+  }
+  el.telemetryBtn.classList.toggle('on', railTelemetryOpen);
+}
+
+function renderStartButton(force = false): void {
+  if (!started) return;
+  const visible = tab === 'field' && run.phase === 'prep' && !battle && !el.stageFrame.hidden;
+  if (!visible) {
+    el.startWaveBtn.hidden = true;
+    startBtnSig = '';
+    return;
+  }
+  const empty = run.fieldCount() === 0;
+  const over = run.isOverCap();
+  const sig = `${run.wave}:${empty}:${over}:${run.fieldCount()}:${run.popCap}:${railIsOpen()}:${run.phase}`;
+  el.startWaveBtn.hidden = false;
+  if (force || sig !== startBtnSig) {
+    startBtnSig = sig;
+    el.startWaveBtn.classList.toggle('locked', empty);
+    el.startWaveBtn.classList.toggle('over', !empty && over);
+    const label = empty
+      ? '🔒 请先拉杆召唤智能体'
+      : over
+        ? `⚠️ 超编 ${run.fieldCount()}/${run.popCap} · 请合并或回收`
+        : `⚡ 拉闸接单 · WAVE ${run.wave}`;
+    const sub = empty
+      ? '拉下右侧红球 · 3×3 三连出货'
+      : over
+        ? '拖入回收槽或吞并后再开战'
+        : `迎击 ${waveTotal(run.wave)} 份工单 [Enter]`;
+    el.startWaveBtn.innerHTML = `${label}<small>${sub}</small>`;
+    el.startWaveBtn.disabled = empty || over;
+  }
+  const anchor = world.getPortalGateScreen();
+  const stageRect = el.stageFrame.getBoundingClientRect();
+  const canvasRect = el.worldCanvas.getBoundingClientRect();
+  let left = anchor.x - stageRect.left;
+  if (railIsOpen()) {
+    const railW = el.fieldRail.getBoundingClientRect().width || 292;
+    left = Math.min(left, stageRect.width - railW - 120);
+  }
+  const offset = Math.round(Math.max(86, Math.min(124, canvasRect.height * 0.16)));
+  el.startWaveBtn.style.left = `${Math.round(left)}px`;
+  el.startWaveBtn.style.top = `${Math.round(anchor.y - stageRect.top - offset)}px`;
+}
+
+function telemetryMode(): 'live' | 'recap' | 'preview' {
+  if (battle) return 'live';
+  if (lastBattleData) return 'recap';
+  return 'preview';
+}
+
+function buildRailTelemetry(): void {
+  if (!started || !railTelemetryOpen) return;
+  const mode = telemetryMode();
+  const sig = `${mode}:${battle ? battle.wave : run.wave}:${run.phase}:${run.units.length}`;
+  if (sig === railTelemetryBuiltFor) return;
+  railTelemetryBuiltFor = sig;
+  const body = el.railTelemetryBody;
+  if (mode === 'live' && battle) {
+    el.railTelemetryTitle.textContent = `📊 实时战报舱 · WAVE ${battle.wave}`;
+    const ids = battle.allies
+      .filter((a) => !a.temp && a.unit)
+      .sort((x, y) => y.dealt - x.dealt)
+      .slice(0, 4)
+      .map((a) => a.id);
+    body.innerHTML = `<div class="rl-kpis">
+        <div class="rl-kpi">实时团队 DPS<b data-live-dps>0</b></div>
+        <div class="rl-kpi">核心耐久<b data-live-core>${battle.hp}/${battle.initialHp}</b></div>
+        <div class="rl-kpi">累计伤害<b data-live-dealt>0</b></div>
+        <div class="rl-kpi">交战时长<b data-live-time>00:00</b></div>
+      </div>
+      <div class="rl-spark" data-live-spark>${Array.from({ length: 20 }, () => '<i class="rl-null"></i>').join('')}</div>
+      <div class="rl-top" data-live-top>${ids
+        .map((id) => {
+          const a = battle?.allies.find((x) => x.id === id);
+          if (!a) return '';
+          return `<div class="rl-top-row" data-ally-id="${id}">
+            <span data-rail-hero="${a.lineId}"></span>
+            <div><div>${UNIT_LINE_BY_ID[a.lineId].name}</div><div class="rl-top-bar"><i data-bar></i></div></div>
+            <b data-num>0</b>
+          </div>`;
+        })
+        .join('')}</div>
+      <div class="rl-events" data-live-events></div>`;
+    body.querySelectorAll<HTMLElement>('[data-rail-hero]').forEach((node) => {
+      const id = node.dataset.railHero as UnitLineId | undefined;
+      if (id) node.appendChild(spriteCanvas(getHeroSprite(id), 18));
+    });
+    return;
+  }
+  if (mode === 'recap' && lastBattleData) {
+    const d = lastBattleData;
+    const mvpId = d.allies[0]?.lineId;
+    el.railTelemetryTitle.textContent = `📊 上波复盘 · WAVE ${d.wave}`;
+    const maxDealt = Math.max(1, ...d.allies.map((a) => a.dealt));
+    body.innerHTML = `<div class="rl-kpis">
+        <div class="rl-kpi">MVP<b>${mvpId ? UNIT_LINE_BY_ID[mvpId].name : '—'}</b></div>
+        <div class="rl-kpi">团队总伤害<b>${Math.round(d.totalDealt)}</b></div>
+        <div class="rl-kpi">核心剩余<b>${Math.max(0, Math.round(d.hp))}/${d.maxHp}</b></div>
+        <div class="rl-kpi">交战时长<b>${d.elapsed.toFixed(1)}s</b></div>
+      </div>
+      <div class="rl-preview-row"><span>战利品</span><b>+${run.lastWaveReport?.gold ?? 0} Token · +${run.lastWaveReport?.gems ?? 0} 晶石</b></div>
+      <div class="rl-top">${d.allies
+        .slice(0, 5)
+        .map(
+          (a) => `<div class="rl-top-row"><span data-rail-hero="${a.lineId}"></span>
+            <div><div>${UNIT_LINE_BY_ID[a.lineId].name} <small>${'★'.repeat(a.star)}</small></div>
+            <div class="rl-top-bar"><i style="--pct:${Math.round((a.dealt / maxDealt) * 100)}%"></i></div></div>
+            <b>${a.dealt}</b></div>`,
+        )
+        .join('')}</div>
+      <div class="rl-events">${d.eventLog
+        .slice(-4)
+        .map((e) => `<div class="rl-event"><b>${e.tag}</b>${e.detail}</div>`)
+        .join('')}</div>
+      <button class="rl-more" data-show-wave-report="1">查看完整战报与事件轴</button>`;
+    body.querySelectorAll<HTMLElement>('[data-rail-hero]').forEach((node) => {
+      const id = node.dataset.railHero as UnitLineId | undefined;
+      if (id) node.appendChild(spriteCanvas(getHeroSprite(id), 18));
+    });
+    return;
+  }
+  el.railTelemetryTitle.textContent = `📊 本波编队预览 · WAVE ${run.wave}`;
+  const groups = waveGroups(run.wave);
+  const boss = run.isBossWave() ? (run.wave === 5 ? run.bossPair.mid : run.bossPair.final) : null;
+  const enemies = groups
+    .map((g) => `<div class="rl-preview-row"><span>${MOBS.find((m) => m.id === g.mob)?.name ?? g.mob}${g.elite ? ' · 精英' : ''}</span><b>×${g.count}</b></div>`)
+    .join('');
+  const totalHp = run.units.reduce((s, u) => s + u.maxHp, 0);
+  const totalAtk = run.units.reduce((s, u) => s + u.atk, 0);
+  body.innerHTML = `<div class="rl-preview-row"><span>本波敌军总数</span><b>${waveTotal(run.wave)} 份工单</b></div>
+    ${enemies}
+    ${boss ? `<div class="rl-preview-row"><span>☠ 本波 Boss</span><b>${boss.name}</b></div>` : ''}
+    <div class="rl-preview-row"><span>当前上阵</span><b>${run.fieldCount()}/${run.popCap}</b></div>
+    <div class="rl-preview-row"><span>阵容总生命</span><b>${totalHp}</b></div>
+    <div class="rl-preview-row"><span>阵容总攻击</span><b>${Math.round(totalAtk * 10) / 10}</b></div>
+    <div class="rl-preview-row"><span>核心耐久</span><b>${run.hp}/${run.maxHp}</b></div>
+    <p class="rl-note">开战前点开也有情报价值：按上表补齐前排守卫与后排远程，点击「⚡ 拉闸接单」迎击。</p>`;
+}
+
+function buildRailInspector(): void {
+  if (!started || !railInspectorSel) return;
+  const sel = railInspectorSel;
+  const sig = `${sel.kind}:${sel.id}:${battle ? battle.wave : 'prep'}`;
+  if (sig === railInspectorBuiltFor) return;
+  railInspectorBuiltFor = sig;
+  const body = el.railInspectorBody;
+  if (sel.kind === 'ally') {
+    const unit = run.units.find((u) => u.uid === sel.id);
+    const ally = battle?.allies.find((a) => a.id === sel.id);
+    if (!unit && !ally) {
+      body.innerHTML = '<div class="rl-empty">该单位已不在场</div>';
+      return;
+    }
+    const lineId = (unit?.lineId ?? ally?.lineId) as UnitLineId;
+    const line = UNIT_LINE_BY_ID[lineId];
+    const star = unit?.star ?? ally?.star ?? 1;
+    const quality = (unit?.quality ?? ally?.quality ?? 'normal') as Quality;
+    const marks = unit?.marks ?? ally?.marks ?? [];
+    const skillLabel = ally ? `能量 ${Math.round(ally.energy)}/${ally.maxEnergy}` : `满能量 ${line.maxEnergy}`;
+    body.innerHTML = `<div class="ins-head">
+        <div class="ins-portrait" data-rail-portrait="hero:${lineId}" data-quality="${quality}"></div>
+        <div class="ins-title"><b class="ins-name">${line.name}</b>
+          <div class="ins-chips">${qualityChip(quality)}<span class="ins-star">${'★'.repeat(star)}</span><span class="ins-role">${line.role}</span></div>
+        </div>
+      </div>
+      <div class="ins-stats">
+        <div class="ins-stat"><span>❤️ 生命</span><b data-live-al-hp>—</b></div>
+        <div class="ins-stat"><span>⚔️ 攻击</span><b data-live-al-atk>—</b></div>
+        <div class="ins-stat"><span>🛡 护盾</span><b data-live-al-shield>—</b></div>
+        <div class="ins-stat"><span>⚡ 能量</span><b data-live-al-energy>—</b></div>
+        <div class="ins-stat"><span>💥 伤害</span><b data-live-al-dealt>—</b></div>
+        <div class="ins-stat"><span>🎯 击杀</span><b data-live-al-kills>—</b></div>
+      </div>
+      <div class="ins-sec"><b class="ins-sec-title">⚡ 主动技：${line.skillName}（${skillLabel}）</b><p>${line.skillDesc}</p></div>
+      <div class="ins-sec"><b class="ins-sec-title">🧬 印记 (${marks.length})</b>
+        <div class="ins-mark own"><b>【${MARKS[line.mark].name}】</b><span>${MARKS[line.mark].desc}</span></div>
+        ${marks.map((m) => `<div class="ins-mark"><b>🧬 ${MARKS[m].name}</b><span>${MARKS[m].desc}</span></div>`).join('')}
+      </div>
+      <div class="ins-note" data-live-al-state>${battle ? '交战中 · 数据每 200ms 刷新' : '备战期 · 点击拉闸接单开战'}</div>`;
+  } else {
+    const enemy = battle?.enemies.find((e) => e.id === sel.id);
+    const meta = railSelMeta;
+    body.innerHTML = `<div class="ins-head">
+        <div class="ins-portrait enemy" data-rail-portrait="enemy:${enemy?.mobId ?? 'voice'}"></div>
+        <div class="ins-title"><b class="ins-name">${enemy?.boss?.name ?? enemy?.mob.name ?? meta?.name ?? '异常工单'}</b>
+          <div class="ins-chips"><span class="tt-q enemy-chip">${enemy?.isBoss ? 'BOSS' : '异常工单'}</span><span class="ins-role">${enemy?.boss?.epithet ?? meta?.sub ?? ''}</span></div>
+        </div>
+      </div>
+      <div class="ins-stats">
+        <div class="ins-stat"><span>❤️ 生命</span><b data-live-en-hp>—</b></div>
+        <div class="ins-stat"><span>⚔️ 攻击</span><b data-live-en-atk>—</b></div>
+        <div class="ins-stat"><span>🛡 护盾</span><b data-live-en-shield>—</b></div>
+        <div class="ins-stat"><span>🏃 移速</span><b data-live-en-speed>—</b></div>
+      </div>
+      <div class="ins-sec"><b class="ins-sec-title">👾 讨伐情报</b><p>${enemy?.boss?.desc ?? enemy?.mob.trait ?? meta?.trait ?? ''}</p></div>
+      <div class="ins-note" data-live-en-state>${enemy ? '交战中 · 已被锁定' : '已击破 / 不在场'}</div>`;
+  }
+  body.querySelectorAll<HTMLElement>('[data-rail-portrait]').forEach((node) => {
+    const spec = node.dataset.railPortrait;
+    if (!spec) return;
+    const [kind, id] = spec.split(':');
+    if (kind === 'hero') node.appendChild(spriteCanvas(getHeroSprite(id as UnitLineId), 54));
+    else node.appendChild(spriteCanvas(getEnemySprite(id as MobId), 54));
+  });
+}
+
+function fmtLive(n: number): string {
+  return n >= 10000 ? `${(n / 1000).toFixed(1)}k` : `${Math.round(n)}`;
+}
+
+function syncRailTelemetry(): void {
+  if (!railTelemetryOpen || !battle || telemetryMode() !== 'live') return;
+  const bt = battle;
+  const body = el.railTelemetryBody;
+  const set = (sel: string, text: string): void => {
+    const node = body.querySelector<HTMLElement>(sel);
+    if (node) node.textContent = text;
+  };
+  set('[data-live-dps]', String(Math.round(bt.totalDealt / Math.max(0.6, bt.elapsed))));
+  set('[data-live-core]', `${Math.max(0, bt.hp)}/${bt.initialHp}`);
+  set('[data-live-dealt]', fmtLive(bt.totalDealt));
+  set('[data-live-time]', fmtClock(bt.elapsed));
+  const spark = body.querySelectorAll<HTMLElement>('[data-live-spark] i');
+  const windowData = bt.dpsWindow.slice(-20);
+  const maxDps = Math.max(1, ...windowData.map((d) => d.dps));
+  spark.forEach((bar, i) => {
+    const d = windowData[i - (20 - windowData.length)];
+    if (!d) {
+      bar.className = 'rl-null';
+      bar.style.setProperty('--h', '2px');
+      return;
+    }
+    bar.className = i === spark.length - 1 ? 'now' : d.hot ? 'hot' : '';
+    bar.style.setProperty('--h', `${Math.max(3, Math.round((d.dps / maxDps) * 42))}px`);
+  });
+  const top = [...bt.allies].filter((a) => !a.temp && a.unit).sort((x, y) => y.dealt - x.dealt).slice(0, 4);
+  const maxDealt = Math.max(1, ...top.map((a) => a.dealt));
+  for (const a of top) {
+    const row = body.querySelector<HTMLElement>(`.rl-top-row[data-ally-id="${a.id}"]`);
+    if (!row) continue;
+    const bar = row.querySelector<HTMLElement>('[data-bar]');
+    if (bar) bar.style.setProperty('--pct', `${Math.round((a.dealt / maxDealt) * 100)}%`);
+    const num = row.querySelector<HTMLElement>('[data-num]');
+    if (num) num.textContent = `${Math.round(a.dealt / Math.max(1, bt.elapsed))} DPS`;
+  }
+  const events = body.querySelector<HTMLElement>('[data-live-events]');
+  if (events) {
+    const recent = bt.eventLog.slice(-4).reverse();
+    events.innerHTML = recent.length
+      ? recent.map((e) => `<div class="rl-event"><b>[${fmtClock(e.time)}] ${e.tag}</b>${e.detail}</div>`).join('')
+      : '<div class="rl-empty">暂无事件记录</div>';
+  }
+}
+
+function syncRailInspector(): void {
+  if (!railInspectorSel) return;
+  const body = el.railInspectorBody;
+  const set = (sel: string, text: string): void => {
+    const node = body.querySelector<HTMLElement>(sel);
+    if (node) node.textContent = text;
+  };
+  if (railInspectorSel.kind === 'ally') {
+    const ally = battle?.allies.find((a) => a.id === railInspectorSel?.id);
+    const unit = run.units.find((u) => u.uid === railInspectorSel?.id);
+    if (ally) {
+      set('[data-live-al-hp]', `${Math.ceil(ally.hp)}/${Math.round(ally.maxHp)}`);
+      set('[data-live-al-atk]', `${Math.round(ally.atk * 10) / 10}`);
+      set('[data-live-al-shield]', `${Math.round(ally.shield)}`);
+      set('[data-live-al-energy]', `${Math.round(ally.energy)}/${ally.maxEnergy}`);
+      set('[data-live-al-dealt]', fmtLive(ally.dealt));
+      set('[data-live-al-kills]', String(ally.kills));
+      set('[data-live-al-state]', ally.bannedT > 0 ? `⛔ 风控封禁 ${ally.bannedT.toFixed(1)}s · 无法普攻与回能` : '交战中 · 数据每 200ms 刷新');
+    } else if (unit) {
+      set('[data-live-al-hp]', `${unit.maxHp}`);
+      set('[data-live-al-atk]', `${Math.round(unit.atk * 10) / 10}`);
+      set('[data-live-al-shield]', '0');
+      set('[data-live-al-energy]', `${unit.startEnergy}/${unit.maxEnergy}`);
+      set('[data-live-al-dealt]', `${unit.damage}`);
+      set('[data-live-al-kills]', `${unit.kills}`);
+      set('[data-live-al-state]', '备战期 · 点击拉闸接单开战');
+    } else {
+      set('[data-live-al-hp]', '已阵亡');
+      set('[data-live-al-state]', '该单位已在本波阵亡');
+    }
+  } else {
+    const enemy = battle?.enemies.find((e) => e.id === railInspectorSel?.id);
+    if (enemy) {
+      set('[data-live-en-hp]', `${Math.ceil(enemy.hp)}/${Math.round(enemy.maxHp)}`);
+      set('[data-live-en-atk]', `${Math.round(enemy.atk)}`);
+      set('[data-live-en-shield]', `${Math.round(enemy.shield)}`);
+      set('[data-live-en-speed]', enemy.speed.toFixed(3));
+      set(
+        '[data-live-en-state]',
+        enemy.breached ? '⚠ 已突破防线 · 正在啃咬核心' : enemy.stealth ? '🌫 隐身中 · 需检索/雷达破隐' : '交战中 · 已被锁定',
+      );
+    } else {
+      set('[data-live-en-state]', '✅ 已击破 / 不在场');
+    }
+  }
 }
 
 // ── 书签：上方主场景 + 下方情报图鉴 ─────────────────────────
@@ -1195,7 +1636,6 @@ function buildTabs(): void {
       cls: 'tab-group bottom',
       defs: [
         { id: 'bounty', icon: 'star', label: '悬赏令' },
-        { id: 'report', icon: 'chart', label: '战报' },
         { id: 'stats', icon: 'codex', label: '图册' },
       ],
     },
@@ -1229,8 +1669,8 @@ function buildTabs(): void {
 }
 
 function setTab(next: SceneTab): void {
-  if (battle && next !== 'field' && next !== 'report') {
-    toast('战斗进行中，只能查看战场或战报', 'warn');
+  if (battle && next !== 'field') {
+    toast('战斗进行中：保持战场视角，可打开右上「📊 遥测」查看实时战报与检视舱', 'warn');
     return;
   }
   if ((machine.spinning || machine.nudgeBusy) && next !== tab) {
@@ -1240,18 +1680,21 @@ function setTab(next: SceneTab): void {
   const switching = next !== tab;
   tab = next;
   if (switching) closeWaveReport();
-  if (next !== 'field') cancelWiring();
+  if (next !== 'field') {
+    cancelWiring();
+    closeRail();
+  }
   for (const [id, btn] of tabButtons) {
     btn.classList.toggle('active', id === next);
     btn.setAttribute('aria-selected', id === next ? 'true' : 'false');
   }
   el.shopLayer.hidden = next !== 'shop';
   el.bountyLayer.hidden = next !== 'bounty';
-  el.reportLayer.hidden = next !== 'report';
+  el.reportLayer.hidden = true;
   el.statsLayer.hidden = next !== 'stats';
   el.statsLayer.classList.toggle('open', next === 'stats');
   el.waveProgress.hidden = next !== 'field';
-  el.liveToggle.hidden = next !== 'field' || !battle;
+  el.liveToggle.hidden = true;
   el.liveDps.hidden = next !== 'field' || !battle || !liveDpsOn;
   closeInspector();
   closePoolPanel();
@@ -1261,11 +1704,12 @@ function setTab(next: SceneTab): void {
     world.enterShop();
   }
   if (next === 'bounty') renderBountyLayer();
-  if (next === 'report') renderReportPage();
   if (next === 'stats') renderStats();
   if (!battle) sound.setScene(next === 'field' ? 'prep' : 'shop');
   renderWaveProgress(true);
   refreshTabs();
+  renderTelemetryButton(true);
+  renderStartButton(true);
 }
 
 // ── 战场推理运行模式（只影响战斗，不改采样概率） ────────────
@@ -1594,6 +2038,22 @@ function bindWorldEvents(): void {
       if (canRestartNow()) doRestartPrep();
       else if (run.phase !== 'prep') toast('战斗进行中无法回退，请等待本波结算', 'warn');
       return;
+    }
+    if (battle && tab === 'field') {
+      const ally = battleAllyAt(e.clientX, e.clientY);
+      if (ally) {
+        selectRailAlly(ally.id);
+        return;
+      }
+      const foe = world.pickEnemy(battle, e.clientX, e.clientY);
+      if (foe) {
+        selectRailEnemy(foe.id, {
+          name: foe.boss?.name ?? foe.mob.name,
+          sub: foe.boss?.epithet ?? mobFaction(foe.mob.behavior),
+          trait: foe.boss?.desc ?? foe.mob.trait ?? '',
+        });
+        return;
+      }
     }
     if (run.phase !== 'prep') return;
     const unit = world.pickUnit(run, e.clientX, e.clientY);
@@ -1952,10 +2412,8 @@ function hideTooltip(): void {
 }
 
 function lockUnitInspector(u: Unit): void {
-  inspectorLockedUid = u.uid;
-  const ally = battle?.allies.find((a) => a.unit?.uid === u.uid) ?? undefined;
-  const p = world.toScreenPosition(u.pos.x, u.pos.y);
-  showTooltip(unitTooltipHtml(u, ally), true, { left: p.x - 22, top: p.y - 78, right: p.x + 22, bottom: p.y });
+  el.tooltip.hidden = true;
+  selectRailAlly(u.uid);
 }
 
 function qualityChip(q: Quality): string {
@@ -2496,6 +2954,32 @@ function bindReportLayer(): void {
   });
 }
 
+function bindRailEvents(): void {
+  el.telemetryBtn.addEventListener('click', () => {
+    if (railTelemetryOpen) closeRailPane('telemetry');
+    else openRailTelemetry();
+  });
+  el.startWaveBtn.addEventListener('click', () => {
+    if (!started || battle || run.phase !== 'prep') return;
+    sound.click();
+    startBattle();
+  });
+  el.fieldRail.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const close = target.closest<HTMLElement>('[data-rail-close]');
+    if (close) {
+      closeRailPane(close.dataset.railClose === 'inspector' ? 'inspector' : 'telemetry');
+      return;
+    }
+    if (target.closest('[data-show-wave-report]')) showWaveReport();
+  });
+  window.addEventListener('resize', () => {
+    if (!started) return;
+    syncRailLayout();
+    renderStartButton(true);
+  });
+}
+
 function bindLiveToggle(): void {
   try {
     liveDpsOn = localStorage.getItem('subagent-os.liveDps') === '1';
@@ -2532,18 +3016,7 @@ function refreshTabs(): void {
       pulse.remove();
     }
   }
-  const reportBtn = tabButtons.get('report');
-  if (reportBtn) {
-    let live = reportBtn.querySelector('.tab-live');
-    if (battle && !live) {
-      live = document.createElement('i');
-      live.className = 'tab-live';
-      live.textContent = 'LIVE';
-      reportBtn.appendChild(live);
-    } else if (!battle && live) {
-      live.remove();
-    }
-  }
+
 }
 
 function refreshOverlayStates(): void {
@@ -2649,7 +3122,6 @@ function bindItemBar(): void {
 }
 
 // ── 采样机底托 / 战场底托 ───────────────────────────────────
-const STAGE_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
 function renderDocks(): void {
   if (!started) return;
@@ -2672,13 +3144,9 @@ function renderDocks(): void {
   for (let i = 0; i < 5; i++) {
     pips.push(`<i class="${run.tomeCharge > i ? (run.overdriveSpins > 0 ? 'od' : 'on') : ''}"></i>`);
   }
-  const stageIdx = Math.max(0, Math.min(STAGE_ROMAN.length - 1, run.stageIndex));
-  const pairIn = (run.stageSpins % 2) + 1;
-  const meter = ((pairIn - 1) / 2) * 100;
   el.tomeDock.innerHTML = `
-    <div class="tome-line">📖 命运秘典 <span class="tome-pips">${pips.join('')}</span><b>${Math.min(5, run.tomeCharge)}/5</b></div>
-    <div class="tome-line">阶段 ${STAGE_ROMAN[stageIdx]} · 抽次 ${pairIn}/2 · 单价 ${run.unitSpinCost()}</div>
-    <div class="spin-meter"><i style="--pct:${meter}%"></i></div>`;
+    <div class="tome-line"><span class="tome-pips">${pips.join('')}</span><b>${Math.min(5, run.tomeCharge)}/5</b></div>
+    <div class="tome-hint">${run.overdriveSpins > 0 ? `狂热未用 ×${run.overdriveSpins}` : '满 5 格触发 3 次免费狂热'}</div>`;
   el.pipeCount.textContent = `${run.pipes.length}/${run.maxPipes}`;
   el.pipeSlot.classList.toggle('pipe-on', pipeMode);
 }
@@ -3920,6 +4388,11 @@ function startBattle(): void {
   }
   battle = b;
   setTab('field');
+  railTelemetryBuiltFor = '';
+  if (railTelemetryOpen) {
+    buildRailTelemetry();
+    syncRailLayout();
+  }
   renderDocks();
   refreshTabs();
   refreshOverlayStates();
@@ -3990,7 +4463,14 @@ function finishBattle(won: boolean): void {
     fx.coinRain(r.left + r.width / 2, r.top + r.height * 0.45, 22);
     renderShop();
     renderStats();
-    showWaveReport();
+    fx.banner('WAVE CLEAR', '#149660', `+${finish.gold} Token · +${finish.gems} 晶石`, 2.2);
+    railTelemetryOpen = true;
+  }
+  railTelemetryBuiltFor = '';
+  if (railTelemetryOpen) {
+    buildRailTelemetry();
+    syncRailLayout();
+    syncRailTelemetry();
   }
   renderDocks();
   renderBountyLayer();

@@ -70,13 +70,45 @@
       <section id="game" hidden>
         <header id="topbar" role="banner"></header>
         <main id="layout">
-          <div id="machine-frame">
-            <canvas id="machine-canvas"></canvas>
+          <div id="machine-col">
+            <div id="machine-frame">
+              <canvas id="machine-canvas"></canvas>
+            </div>
+            <div id="wild-dock" class="dock-panel">
+              <div class="wd-frame">
+                <div class="wd-left">
+                  <div class="dock-title"><span>🃏 万能牌插槽 <b id="wild-count">0/3</b></span><em>装填后中心格必出百搭</em></div>
+                  <div id="wild-cards" aria-label="万能牌插槽"></div>
+                </div>
+                <div class="wd-right">
+                  <div class="dock-title"><span>📖 命运秘典</span><em>满 5 格触发 3 次免费狂热</em></div>
+                  <div id="tome-dock" aria-label="秘典充能与阶段抽次"></div>
+                </div>
+              </div>
+            </div>
           </div>
           <div id="stage-row">
             <div id="stage-frame">
               <canvas id="world-canvas"></canvas>
               <div id="wave-progress" hidden></div>
+              <button id="btn-telemetry" hidden title="打开/收起右侧边缘遥测舱">📊 遥测 ▾</button>
+              <button id="btn-start-wave" hidden title="拉闸开战（Enter）">⚡ 拉闸接单 · WAVE 1</button>
+              <div id="field-rail" hidden>
+                <section class="rail-pane" id="rail-telemetry" hidden>
+                  <header class="rail-head">
+                    <b id="rail-telemetry-title">📊 实时战报舱</b>
+                    <button class="rail-close" data-rail-close="telemetry" title="收起战报舱">✕</button>
+                  </header>
+                  <div class="rail-body" id="rail-telemetry-body"></div>
+                </section>
+                <section class="rail-pane" id="rail-inspector" hidden>
+                  <header class="rail-head">
+                    <b>🔍 单位检视舱</b>
+                    <button class="rail-close" data-rail-close="inspector" title="收起检视舱">✕</button>
+                  </header>
+                  <div class="rail-body" id="rail-inspector-body"></div>
+                </section>
+              </div>
               <div id="live-toggle" hidden>
                 <button id="btn-live-dps" title="在任务栏上方显示极简实时 DPS 胶囊条">📈 实时条</button>
               </div>
@@ -93,37 +125,23 @@
             </div>
             <nav id="tabs" aria-label="场景切换"></nav>
           </div>
-          <div id="wild-dock" class="dock-panel">
-            <div class="wd-frame">
-              <div class="wd-left">
-                <div class="dock-title"><span>🃏 万能牌卡匣 <b id="wild-count">0/3</b></span></div>
-                <div id="wild-cards" aria-label="万能牌卡匣"></div>
-              </div>
-              <div class="wd-divider"></div>
-              <div class="wd-right">
-                <div class="dock-title"><span>📖 秘典槽 &amp; 计费刻度</span></div>
-                <div id="tome-dock" aria-label="秘典充能与阶段抽次"></div>
-              </div>
-            </div>
-          </div>
           <div id="plugin-dock" class="dock-panel">
+            <button id="pipe-slot" class="pd-pipe" title="工作流管道：点击进入连线模式，或 Shift/右键拖拽单位连线">
+              <b>🔗 工作流管道</b>
+              <small id="pipe-count">0/2</small>
+              <em>点击或右键拖拽连线</em>
+              <span id="pipe-clear" title="清空所有管道">✕</span>
+            </button>
             <div class="pd-items">
               <div class="dock-title">
                 <span>已装插件 <b id="item-count">0/8</b></span>
-                <em>3级质变 · 同名叠加</em>
+                <em>同名叠加 · Lv.3 质变</em>
               </div>
-              <div id="item-bar" aria-label="已装插件托盘"></div>
+              <div id="item-bar" aria-label="已装插件芯片轨"></div>
             </div>
-            <div class="pd-tactics">
-              <button id="pipe-slot" class="pd-tac" title="工作流管道：点击进入连线模式，或 Shift/右键拖拽单位连线">
-                <b>🔗 工作流管道</b>
-                <small id="pipe-count">0/2</small>
-                <span id="pipe-clear" title="清空所有管道">✕</span>
-              </button>
-              <div id="recycle-slot" class="pd-tac recycle" title="把场上多余的低阶 Subagent 拖进来回收 Token">
-                <b>♻️ 算力回收槽</b>
-                <small>返还 50 / 120 / 260</small>
-              </div>
+            <div id="recycle-slot" class="pd-recycle" title="把场上多余的低阶 Subagent 拖进来回收 Token">
+              <b>♻️ 算力回收槽</b>
+              <small id="recycle-preview">★1:50 / ★2:120 / ★3:260</small>
             </div>
           </div>
         </main>
