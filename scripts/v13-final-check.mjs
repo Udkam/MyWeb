@@ -92,22 +92,25 @@ try {
 
     await page.evaluate(() => window.__v9.setTab('bounty'));
     await page.waitForTimeout(500);
-    const cards = await page.locator('.bounty-card').count();
-    assert(cards === 3, `3 bounty cards @${w}`);
-    const firstCard = await rect('.bounty-card');
+    const cards = await page.locator('.bb-paper').count();
+    assert(cards === 3, `3 bounty papers @${w}`);
+    const firstCard = await rect('.bb-paper');
     assert(firstCard && firstCard.x >= sf.x && firstCard.right <= sf.right, `bounty card inside stage @${w}`);
     await shot(`${w}-bounty`);
 
-    await page.evaluate(() => window.__v9.setTab('report'));
-    await page.waitForTimeout(400);
-    const rp = await rect('#report-layer');
-    assert(rp && rp.w <= sf.w + 2, `report layer fits @${w}`);
-    await shot(`${w}-report`);
+    await page.evaluate(() => window.__v9.setTab('field'));
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.__v9.toggleReport());
+    await page.waitForTimeout(350);
+    const rail = await rect('#field-rail');
+    assert(rail && rail.w <= 296 && rail.right <= sf.right + 1, `field rail fits @${w}`);
+    await shot(`${w}-rail`);
+    await page.evaluate(() => window.__v9.toggleReport());
 
     await page.evaluate(() => window.__v9.setTab('stats'));
     await page.waitForTimeout(400);
     const codexCards = await page.locator('.codex-card').count();
-    assert(codexCards >= 17, `codex has 17 unit cards @${w} (got ${codexCards})`);
+    assert(codexCards === 9, `codex fixed 3x3 has 9 cards @${w} (got ${codexCards})`);
     await shot(`${w}-codex`);
     await page.evaluate(() => window.__v9.setTab('field'));
   }

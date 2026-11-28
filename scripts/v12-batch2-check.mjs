@@ -57,12 +57,12 @@ try {
   await page.waitForTimeout(200);
 
   const s0 = await state();
-  assert(s0.gold === 300, `start 300 token, got ${s0.gold}`);
+  assert(s0.gold === 500, `start 500 token, got ${s0.gold}`);
   assert(s0.units.length === 0, `start empty roster, got ${s0.units.length}`);
   assert(s0.freeSpins === 0, 'start zero free spins');
   assert(s0.stageIndex === 0 && s0.stageSpins === 0, 'stage starts at 0/0');
   assert(s0.spinCost.free === false && s0.spinCost.cost === 150 && s0.spinCost.unitCost === 150, 'first spin costs 150');
-  await shot('01-start-300');
+  await shot('01-start-500');
 
   // 阶段价格阶梯 150/150/200/200，并在第二抽后满额保底至少 1 只
   await page.evaluate(() => window.__v9.spin());

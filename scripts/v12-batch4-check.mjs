@@ -130,7 +130,7 @@ try {
   await page.evaluate(() => window.__v9.restartPrep());
   await page.waitForTimeout(500);
   const r0 = await state();
-  assert(r0.gold === 300, `restart restores gold 300, got ${r0.gold}`);
+  assert(r0.gold === 500, `restart restores gold 500, got ${r0.gold}`);
   assert(r0.catQuestClaimed === false && r0.fishFed === 0, 'restart rolls back cat quest state');
   assert(r0.units.length === 0, 'restart restores empty roster');
   assert(r0.popLock === 0 && r0.tempLocked === false && r0.healNerf === false, 'restart clears bounty locks');

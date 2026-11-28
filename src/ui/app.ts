@@ -329,6 +329,11 @@ export function boot(): void {
             total: battle.total,
             elapsed: battle.elapsed,
             hp: battle.hp,
+            coreDamage: battle.coreDamage,
+            breachBites: battle.breachBites,
+            popupBites: battle.popupBites,
+            shieldsBroken: battle.shieldsBroken,
+            skillCasts: battle.skillCasts,
             paused: battle.spawnPausedT,
             rush: battle.rushT,
             rush429: battle.rush429Triggered,
@@ -413,6 +418,11 @@ export function boot(): void {
     },
     setHp: (v: number) => {
       if (battle) battle.hp = v;
+    },
+    weakenBattleAllies: (mult = 0.05) => {
+      if (!battle) return false;
+      for (const a of battle.allies) a.atk *= mult;
+      return true;
     },
     settleNow: () => {
       for (let i = 0; i < 80 && machine.spinning; i++) machine.update(80, run);
@@ -578,7 +588,11 @@ export function boot(): void {
       if (!a) return null;
       return world.toScreenPosition(a.x, a.y);
     },
-    pipeAdd: (fromUid: number, toUid: number) => run.addPipe(fromUid, toUid),
+    pipeAdd: (fromUid: number, toUid: number) => {
+      const res = run.addPipe(fromUid, toUid);
+      if (res.ok) renderDocks();
+      return res;
+    },
     pipeClear: () => {
       run.clearPipes();
       renderDocks();
