@@ -15,7 +15,7 @@ import { sound } from '../audio/sound';
 export type BattleStatus = 'fighting' | 'victory' | 'defeat';
 export type EnemyVariant = 'normal' | 'elite' | 'mutated';
 export type MutationId = 'twin' | 'hotfix' | 'mire' | 'audit' | 'billing';
-export type EventKind = 'mode' | 'mutation' | 'chip' | 'boss' | 'spotlight' | 'warn' | 'system';
+export type EventKind = 'mode' | 'mutation' | 'chip' | 'boss' | 'tactic' | 'warn' | 'system';
 
 export interface BattleEventLogEntry {
   time: number;
@@ -39,7 +39,7 @@ export const MUTATIONS: MutationDef[] = [
     name: '双线程紧急插单',
     scope: '持续 8 秒 · 出怪口突变',
     detail: '隧道门开启上下双并发通道，额外加塞 4 只高移速「60秒语音条」，期间出怪间隔缩短 35%。',
-    hint: '建议切 1.8 超频或聚光灯守门清场',
+    hint: '建议切 1.8 超频或布置守卫前排清场',
     color: '#E04832',
   },
   {
@@ -47,7 +47,7 @@ export const MUTATIONS: MutationDef[] = [
     name: '线上热修防弹壳',
     scope: '本波后续入场敌军',
     detail: '本波后续刷出的所有普通/精英阻塞体自带 30% 最大生命蓝白护盾。',
-    hint: '用鼠标聚光灯扫射可快速融化护盾（每秒瓦解 30%）',
+    hint: '检索位普攻或任意主动技能命中护盾可造成 250% 破盾伤害',
     color: '#2563EB',
   },
   {
@@ -62,8 +62,8 @@ export const MUTATIONS: MutationDef[] = [
     id: 'audit',
     name: '突发审查 · Claude 封号风控扫描',
     scope: '预警 2.5 秒后冻结 4.5 秒',
-    detail: '合规探针锁定当前累计伤害最高的 1 名友军；倒计时结束时未被聚光灯笼罩则触发 Account Banned 冻结 4.5 秒。',
-    hint: '立即移动聚光灯罩住主力可规避封号并反获攻速 +25%',
+    detail: '合规探针锁定当前累计伤害最高的 1 名友军；倒计时结束时若其不在守卫附近、未连管道且无住宅 IP 护身符，则冻结 3.5 秒。',
+    hint: '把主力放在守卫 0.18 半径内、接入工作流管道或装备纯净住宅 IP 护身符即可免封',
     color: '#E04832',
   },
   {
@@ -71,7 +71,7 @@ export const MUTATIONS: MutationDef[] = [
     name: '计费刺客 · Context 烧钱税',
     scope: '持续至刺客被击杀',
     detail: '立即刷出 2 只金色账单光环的精英「死锁齿轮」；存活期间 1.8 超频过热增速翻倍，每击杀 1 只当场爆出 +35 Token 补贴。',
-    hint: '聚光集火秒杀回收补贴',
+    hint: '用主动技能集火秒杀回收补贴',
     color: '#C87A0A',
   },
 ];
@@ -91,8 +91,11 @@ export interface BattleAlly {
   range: number;
   speed: number;
   interval: number;
-  skillMax: number;
-  skillTimer: number;
+  energy: number;
+  maxEnergy: number;
+  castT: number;
+  beacon: boolean;
+  beamCount: number;
   atkTimer: number;
   stunT: number;
   shield: number;
@@ -149,8 +152,13 @@ export interface BattleEnemy {
   phase: number;
   coreTimer: number;
   atCore: boolean;
+  breached: boolean;
+  engageT: number;
   beam: { targetId: number; t: number; dur: number; x: number; y: number } | null;
   vulnT: number;
+  commitT: number;
+  dustT: number;
+  scanT: number;
   shield: number;
   spawnT: number;
   billing?: boolean;
@@ -240,6 +248,8 @@ export interface BattleConfig {
   healNerf?: boolean;
   pressure?: boolean;
   bountyNote?: string;
+  /** 热修破盾攻坚：本波前 4 名入场敌军自带 35% 生命护盾。 */
+  breakerShields?: boolean;
 }
 
 let tempId = -1;
@@ -263,6 +273,9 @@ export class Battle {
   coreDamage = 0;
   unitDeaths = 0;
   shieldsBroken = 0;
+  skillCasts = 0;
+  breachBites = 0;
+  popupBites = 0;
   readonly initialUnits: number;
   kills = 0;
   status: BattleStatus = 'fighting';
@@ -278,8 +291,8 @@ export class Battle {
   spawnPausedT = 0;
   rushT = 0;
   coreFlashT = 0;
-  spotlight = { x: 0.5, y: 0.7, active: false };
-  secondSpot: { x: number; y: number; lineId: UnitLineId } | null = null;
+  private breakerShieldsLeft = 0;
+  private radarT = 0;
   readonly pipes: PipeLink[];
   readonly terminalUids: Set<number>;
   readonly pipeline: boolean;
@@ -338,6 +351,16 @@ export class Battle {
     for (const unit of cfg.units) {
       this.allies.push(this.spawnAlly(unit, allyCount));
     }
+    this.breakerShieldsLeft = cfg.breakerShields ? 4 : 0;
+    if (this.mods.tacticBeacon > 0 && this.allies.length > 0) {
+      const byAtk = [...this.allies].sort((x, y) => y.atk - x.atk)[0];
+      const byHp = [...this.allies].sort((x, y) => y.maxHp - x.maxHp).find((a) => a !== byAtk) ?? byAtk;
+      for (const beacon of new Set([byAtk, byHp])) {
+        beacon.beacon = true;
+        beacon.interval /= 1.25;
+        this.effect('ring', beacon.x, beacon.y, 0, 0.7, '#FBBF24');
+      }
+    }
     if (this.mods.vonNeumann > 0 && this.allies.length > 0) {
       this.spawnVonNeumannClone();
     }
@@ -377,7 +400,7 @@ export class Battle {
     if (this.boss) {
       const picks: MutationId[] = this.wave >= 10 ? ['audit', 'billing'] : ['mire', 'audit'];
       this.mutations = picks.map((id, i) => ({ id, at: i === 0 ? 6 : 15, warned: false, started: false }));
-    } else if (this.wave >= 2) {
+    } else if (this.wave >= 3) {
       this.mutations = [{ id: order[(this.wave - 2) % order.length], at: 6, warned: false, started: false }];
     }
   }
@@ -470,11 +493,6 @@ export class Battle {
       (hasMark('venom') ? 0.06 : 0) +
       (hasMark('prism') ? 0.1 : 0);
     const speedMul = 1 + this.mods.allySpeed + (hasMark('charge') ? 0.12 : 0);
-    const skillMax =
-      unit.skillCd *
-      (1 - clamp(this.mods.cdReduction, 0, 0.6)) *
-      (hasMark('focus') ? 0.85 : 1) *
-      (hasMark('meteor') ? 0.9 : 1);
     const heatSpeed = this.tempIndex === 2 ? HEAT_ATK_SPEED : 1;
     const calmSpeed = this.tempIndex === 0 ? CALM_ATK_SPEED_MULT : 1;
     const regen =
@@ -498,8 +516,11 @@ export class Battle {
       range: unit.range,
       speed: unit.speed * speedMul,
       interval: unit.interval / (hasMark('haste') ? 1.12 : 1) / (hasMark('drone') ? 1.08 : 1) / heatSpeed / calmSpeed,
-      skillMax,
-      skillTimer: unit.skillCd * (0.35 + this.rng() * 0.3),
+      energy: clamp(unit.startEnergy + this.mods.startEnergyBonus, 0, unit.maxEnergy),
+      maxEnergy: unit.maxEnergy,
+      castT: 0,
+      beacon: false,
+      beamCount: 0,
       atkTimer: this.rng() * 0.4,
       stunT: 0,
       shield: 0,
@@ -560,8 +581,13 @@ export class Battle {
       phase: 0,
       coreTimer: 0,
       atCore: false,
+      breached: false,
+      engageT: 0,
       beam: null,
       vulnT: 0,
+      commitT: 0,
+      dustT: 0,
+      scanT: 0,
       shield: 0,
       spawnT: 0,
     });
@@ -570,10 +596,6 @@ export class Battle {
     this.lastSpawnKind = 'boss';
     this.effect('spawn', 0.9, 0.55, 0.8, 0.18, '#B388FF');
     sound.play('bossWarning');
-  }
-
-  setSpotlight(x: number, y: number, active: boolean): void {
-    this.spotlight = { x, y, active };
   }
 
   setBattleTemp(index: 0 | 1 | 2): void {
@@ -585,23 +607,6 @@ export class Battle {
       index === 2 ? '🔥 切换至 1.8 超频' : index === 0 ? '🛡 切换至 0.1 严谨' : '▶ 切换至 0.7 标准',
       index === 2 ? '全队攻速与技伤 +35%（团队 DPS 跃升，注意过热）' : index === 0 ? '减伤 +15% / 每秒回复 0.5 / 攻速 -8%' : names[index],
     );
-  }
-
-  isLit(x: number, y: number, radius = 0.11): boolean {
-    if (!this.spotlight.active) return false;
-    return dist(x, y, this.spotlight.x, this.spotlight.y) < radius * (1 + this.mods.spotRadius);
-  }
-
-  private isLitAlly(a: BattleAlly): boolean {
-    if (this.isLit(a.x, a.y, 0.13)) return true;
-    if (this.secondSpot) {
-      return dist(a.x, a.y, this.secondSpot.x, this.secondSpot.y) < 0.11 * (1 + this.mods.spotRadius);
-    }
-    return false;
-  }
-
-  private spotEnemyVuln(e: BattleEnemy): number {
-    return this.isLit(e.x, e.y) ? 1.25 + this.mods.spotVuln : 1;
   }
 
   // ── 主循环 ──────────────────────────────────────────────────
@@ -622,7 +627,6 @@ export class Battle {
       this.spawnMob(next.mobId, next.variant ?? 'normal');
     }
     this.updateMutations(step);
-    if (this.mods.secondBeam > 0) this.updateSecondSpot();
     if (!this.rush429Triggered && this.total >= 8 && this.wave >= 2 && this.kills >= Math.ceil(this.total * 0.5)) {
       this.trigger429();
     }
@@ -642,17 +646,9 @@ export class Battle {
       return;
     }
     if (this.spawnQueue.length === 0 && this.enemies.length === 0) {
-      const alive = this.allies.some((a) => !a.temp);
-      this.status = this.kills >= this.total && alive ? 'victory' : 'defeat';
+      // 核心耐久才是防线：清场时只要核心 > 0 即守线成功，即便友军已全灭
+      this.status = this.kills >= this.total && this.hp > 0 ? 'victory' : 'defeat';
     }
-  }
-
-  private updateSecondSpot(): void {
-    let best: BattleAlly | null = null;
-    for (const a of this.allies) {
-      if (!a.temp && (!best || a.dealt > best.dealt)) best = a;
-    }
-    this.secondSpot = best ? { x: best.x, y: best.y, lineId: best.lineId } : null;
   }
 
   private updateMutations(dt: number): void {
@@ -683,13 +679,21 @@ export class Battle {
           a.resolved = true;
         } else if (a.t >= a.dur) {
           a.resolved = true;
-          if (this.isLitAlly(ally)) {
+          const guarded = this.allies.some(
+            (m) => m !== ally && m.hp > 0 && this.roleOf(m) === 'guard' && dist(m.x, m.y, ally.x, ally.y) <= 0.18,
+          );
+          const piped = this.pipes.some((p) => p.fromUid === ally.id || p.toUid === ally.id);
+          if (guarded || piped) {
             a.saved = true;
             ally.hasteT = 4;
             ally.hasteMul = 0.25;
             this.effect('shield', ally.x, ally.y, 0, 0.8, '#7EF0B0');
-            this.float(ally.x, ally.y - 0.09, '代理护盾伪装成功 · 攻速 +25%', '#149660', true);
-            this.logEvent('spotlight', `🛡 聚光灯护住【${UNIT_LINE_BY_ID[ally.lineId].name}】`, '成功规避 Claude 封号冻结，反获攻速 +25%（4s）');
+            this.float(ally.x, ally.y - 0.09, '代理掩护成功 · 攻速 +25%', '#149660', true);
+            this.logEvent(
+              'tactic',
+              `🛡 掩护【${UNIT_LINE_BY_ID[ally.lineId].name}】规避风控`,
+              guarded ? '守卫贴身掩护完成代理伪装，反获攻速 +25%（4s）' : '工作流管道掩护完成代理伪装，反获攻速 +25%（4s）',
+            );
           } else if (this.mods.auditShield > 0 && !this.auditShieldUsed) {
             this.auditShieldUsed = true;
             a.saved = true;
@@ -697,10 +701,10 @@ export class Battle {
             this.float(ally.x, ally.y - 0.09, '住宅 IP 护身符 · 免封', '#2563EB', true);
             this.logEvent('chip', '🧿 住宅 IP 护身符生效', '纯净住宅 IP 伪装代理，完全免疫本次风控封禁');
           } else {
-            ally.bannedT = 4.5;
+            ally.bannedT = 3.5;
             this.effect('stun', ally.x, ally.y, 0, 0.6, '#E04832');
-            this.float(ally.x, ally.y - 0.09, 'ACCOUNT BANNED · 冻结 4.5s', '#E04832', true);
-            this.logEvent('warn', `🔒【${UNIT_LINE_BY_ID[ally.lineId].name}】被风控封禁`, '未及时聚光灯保护 · 无法普攻与回能 4.5s');
+            this.float(ally.x, ally.y - 0.09, 'ACCOUNT BANNED · 冻结 3.5s', '#E04832', true);
+            this.logEvent('warn', `🔒【${UNIT_LINE_BY_ID[ally.lineId].name}】被风控封禁`, '孤立无掩护 · 无法普攻与回能 3.5s');
           }
         }
       } else if (a.t > a.dur + 2.5) {
@@ -764,7 +768,11 @@ export class Battle {
     const atkScale = 1 + (this.wave - 1) * 0.14;
     const elite = variant === 'elite';
     const hp = Math.round(mob.hp * hpScale * (elite ? 1.75 : 1));
-    const shield = this.hotfixActive ? Math.round(hp * 0.3) : 0;
+    let shield = this.hotfixActive ? Math.round(hp * 0.3) : 0;
+    if (this.breakerShieldsLeft > 0) {
+      this.breakerShieldsLeft -= 1;
+      shield = Math.max(shield, Math.round(hp * 0.35));
+    }
     this.enemies.push({
       id: this.nextEnemyId++,
       mobId,
@@ -778,7 +786,7 @@ export class Battle {
       y: opts.at ? opts.at.y : 0.48 + this.rng() * 0.4,
       hp,
       maxHp: hp,
-      atk: mob.atk * atkScale * (elite ? 1.3 : 1) * 0.55,
+      atk: mob.atk * atkScale * (elite ? 1.3 : 1) * 0.82,
       range: mob.range,
       speed: mob.speed * (opts.speedMul ?? 1),
       interval: mob.interval,
@@ -797,8 +805,13 @@ export class Battle {
       phase: mobId === 'oom' || mobId === 'notfound' || mobId === 'mergeconflict' ? 0 : this.rng() * Math.PI * 2,
       coreTimer: 0,
       atCore: false,
+      breached: false,
+      engageT: 0,
       beam: null,
       vulnT: 0,
+      commitT: 0,
+      dustT: 0,
+      scanT: 0,
       shield,
       spawnT: 0,
       billing: opts.billing,
@@ -810,11 +823,25 @@ export class Battle {
   }
 
   // ── 我方 ────────────────────────────────────────────────────
-  private nearestEnemy(x: number, y: number): BattleEnemy | null {
+  private nearestEnemy(
+    x: number,
+    y: number,
+    filter?: (e: BattleEnemy) => boolean,
+    preferThreats = false,
+  ): BattleEnemy | null {
+    const candidates = filter ? this.enemies.filter(filter) : this.enemies;
+    // 远程点杀优先级：突破防线/绕后飞向核心的工单先于正面洪流处理
+    const threats = preferThreats
+      ? candidates.filter((e) => e.breached || e.atCore || e.mobId === 'popup')
+      : [];
+    const pool = threats.length > 0 ? threats : candidates;
     let best: BattleEnemy | null = null;
     let bestD = Infinity;
-    for (const e of this.enemies) {
-      const d = dist(x, y, e.x, e.y);
+    const hasRealTwin = this.enemies.some((e) => e.fake && !e.fakeRevealed && this.enemies.some((o) => o.isBoss && !o.fake));
+    for (const e of pool) {
+      let d = dist(x, y, e.x, e.y);
+      // 需求分裂症：虚影未识破时自动优先索敌真身
+      if (hasRealTwin && e.fake) d += 1;
       if (d < bestD) {
         bestD = d;
         best = e;
@@ -867,11 +894,18 @@ export class Battle {
     if (!src) return;
     const dst = this.pipeDown(uid);
     if (!dst) return;
-    dst.skillTimer = Math.max(0, dst.skillTimer - 1.8);
+    this.gainEnergy(dst, 22);
     dst.shield = Math.max(dst.shield, dst.maxHp * 0.18);
     this.effect('shield', dst.x, dst.y, 0, 0.7, '#7DD3FC');
     this.effect('pipe', dst.x, dst.y, 0, 0.6, '#38BDF8');
-    this.float(dst.x, dst.y - 0.08, '异常拦截泵', '#38BDF8', false);
+    this.float(dst.x, dst.y - 0.08, '异常拦截泵 +22 能量', '#38BDF8', false);
+  }
+
+  /** 能量获取：受回能效率与缓存命中印记加成；施法锁定期不叠新能量。 */
+  private gainEnergy(a: BattleAlly, amount: number): void {
+    if (a.hp <= 0 || a.castT > 0) return;
+    const mul = 1 + this.mods.energyGainBonus + (a.marks.includes('focus') ? 0.18 : 0);
+    a.energy = Math.min(a.maxEnergy, a.energy + amount * mul);
   }
 
   /** 🔍 检索管道：暴击或释放技能时锁定目标，并唤醒下游执行位追加协同追击。 */
@@ -881,7 +915,7 @@ export class Battle {
     const dst = this.pipeDown(srcId);
     if (!dst || this.roleOf(dst) !== 'striker') return;
     target.vulnT = Math.max(target.vulnT, 3);
-    this.hitEnemy(target, dst.atk * 0.7, dst, 0, true, { ignoreArmor: true });
+    this.hitEnemy(target, dst.atk * 0.7, dst, true, { ignoreArmor: true });
     this.effect('beam', target.x, target.y, 0, 0.3, '#67E8F9');
     this.effect('pipe', target.x, target.y, 0, 0.4, '#38BDF8');
     this.float(target.x, target.y - 0.07, 'Context 精准制导', '#67E8F9', false);
@@ -895,7 +929,7 @@ export class Battle {
     if (!dst) return;
     for (const e of this.enemies) {
       if (dist(e.x, e.y, dst.x, dst.y) < 0.13) {
-        this.hitEnemy(e, src.atk * 0.8, dst, 0, true, { ignoreArmor: true });
+        this.hitEnemy(e, src.atk * 0.8, dst, true, { ignoreArmor: true });
       }
     }
     dst.shield = Math.max(dst.shield, dst.maxHp * 0.1);
@@ -1008,17 +1042,23 @@ export class Battle {
         }
       }
       if (a.stunT > 0) continue;
-      const lit = this.isLitAlly(a);
-      const target = this.nearestEnemy(a.x, a.y);
-      a.skillTimer -= dt * (1 + (lit ? 0.5 + this.mods.spotSkillHaste : 0));
-      if (a.skillTimer <= 0 && target) {
+      a.castT = Math.max(0, a.castT - dt);
+      const target = this.nearestEnemy(a.x, a.y, a.range <= 0.1 ? (e) => e.mobId !== 'popup' : undefined, a.range > 0.1);
+      if (a.castT <= 0 && a.energy >= a.maxEnergy - 0.001 && target) {
+        a.energy = 0;
+        a.castT = 0.35;
         this.castSkill(a);
-        a.skillTimer = a.skillMax;
       }
       const chill = a.chillT > 0 ? -0.25 : 0;
       const inMire = this.mireT > 0 && a.x >= 0.36 && a.x <= 0.62;
+      const backResonance = this.mods.frontRearResonance > 0 && a.x < 0.42 ? 0.22 : 0;
+      const jelly =
+        this.mods.jellyHaste > 0 &&
+        this.allies.some((o) => o !== a && o.hp > 0 && dist(o.x, o.y, a.x, a.y) < 0.14)
+          ? 0.12
+          : 0;
       const atkSpeedBoost =
-        (lit ? 0.5 + this.mods.spotAtk : 0) + (a.hasteT > 0 ? a.hasteMul : 0) + chill + (inMire ? -0.25 : 0);
+        (a.hasteT > 0 ? a.hasteMul : 0) + chill + (inMire ? -0.25 : 0) + backResonance + jelly;
       a.atkTimer -= dt * (1 + atkSpeedBoost);
       if (!target) continue;
       const corridor = this.spawnQueue.length > 0 && a.range <= 0.1 ? 0.76 : 0.95;
@@ -1037,7 +1077,7 @@ export class Battle {
         this.moveToward(a, targetX, target.y, dt);
       }
       if (d <= a.range * 1.05 && a.atkTimer <= 0) {
-        this.allyAttack(a, target, lit);
+        this.allyAttack(a, target);
         a.atkTimer = a.interval / (1 + atkSpeedBoost);
       }
     }
@@ -1056,7 +1096,7 @@ export class Battle {
     a.y = clamp(a.y + ((ty - a.y) / (d / 1.6)) * sp, 0.42, 0.92);
   }
 
-  private allyAttack(a: BattleAlly, target: BattleEnemy, lit: boolean): void {
+  private allyAttack(a: BattleAlly, target: BattleEnemy): void {
     const line = UNIT_LINE_BY_ID[a.lineId];
     let atk = a.atk;
     if (
@@ -1092,14 +1132,36 @@ export class Battle {
         pierce: a.lineId === 'regex' && a.unit?.branch === 'A',
       });
       this.effect('slash', a.x, a.y - 0.01, 0.18, 0.03, line.accent);
+      if (this.mods.multiBeam > 0 && a.range > 0.1) {
+        a.beamCount += 1;
+        if (a.beamCount % 4 === 0) {
+          this.projectiles.push({
+            id: this.nextProjectileId++,
+            x: a.x,
+            y: a.y - 0.02,
+            tx: target.x + 0.04,
+            ty: target.y + 0.04,
+            txId: target.id,
+            team: 'ally',
+            speed: 0.56,
+            dmg: atk * 0.55,
+            sourceId: a.id,
+            kind: 'bolt',
+            color: '#A78BFA',
+            t: 0,
+            pierce: false,
+          });
+          this.float(a.x, a.y - 0.08, '分光副弹', '#A78BFA', false);
+        }
+      }
     } else {
-      this.hitEnemy(target, atk, a, lit ? 1 : 0, false, { ignoreArmor: a.lineId === 'pnp' });
+      this.hitEnemy(target, atk, a, false, { ignoreArmor: a.lineId === 'pnp', energy: true });
       sound.hit();
       this.effect('slash', target.x, target.y, 0.16, 0.035, line.accent);
       if (a.marks.includes('cleave')) {
         for (const e of this.enemies) {
           if (e.id !== target.id && dist(e.x, e.y, target.x, target.y) < 0.06) {
-            this.hitEnemy(e, atk * 0.3, a, 0, true);
+            this.hitEnemy(e, atk * 0.3, a, false);
           }
         }
       }
@@ -1109,7 +1171,7 @@ export class Battle {
       if (a.atkCount % 4 === 0) {
         const nearby = this.enemies.filter((e) => e.id !== target.id && dist(a.x, a.y, e.x, e.y) < 0.3).slice(0, 2);
         for (const e of nearby) {
-          this.hitEnemy(e, atk * 0.6, a, 0, false, { ignoreArmor: true });
+          this.hitEnemy(e, atk * 0.6, a, false, { ignoreArmor: true });
           this.effect('slash', e.x, e.y, 0.1, 0.08, '#4ADE80');
         }
       }
@@ -1118,7 +1180,7 @@ export class Battle {
       this.nextSplash.delete(a.id);
       for (const e of this.enemies) {
         if (e.id !== target.id && dist(e.x, e.y, target.x, target.y) < 0.08) {
-          this.hitEnemy(e, a.atk * 0.4, a, 0, false, { ignoreArmor: true });
+          this.hitEnemy(e, a.atk * 0.4, a, false, { ignoreArmor: true });
         }
       }
       this.float(a.x, a.y - 0.07, '溅射收割', '#FBBF24', false);
@@ -1128,7 +1190,7 @@ export class Battle {
 
   private castSkill(a: BattleAlly): void {
     sound.skill();
-    const lit = this.isLitAlly(a);
+    this.skillCasts += 1;
     const target = this.densestCluster();
     this.effect('spawn', a.x, a.y, 0.5, 0.03, '#FFE08A');
     const branch = a.unit?.branch;
@@ -1143,12 +1205,12 @@ export class Battle {
           .sort((x, y) => dist(a.x, a.y, x.x, x.y) - dist(a.x, a.y, y.x, y.y))
           .slice(0, 5);
         for (const e of victims) {
-          this.hitEnemy(e, a.atk * 2.5, a, 0, true, { ignoreArmor: true });
+          this.hitEnemy(e, a.atk * 2.5, a, true, { ignoreArmor: true });
           this.effect('beam', e.x, e.y, 0, 0.4, '#67E8F9');
         }
         this.effect('rainbow', a.x, a.y, 0, 0.9, '#9333EA');
-        this.float(a.x, a.y - 0.09, '超限递归坍缩', '#0891B2', true);
-        for (const ally of this.allies) ally.skillTimer *= 0.8;
+        this.float(a.x, a.y - 0.09, '超限递归坍缩 · 全队 +20 能量', '#0891B2', true);
+        for (const ally of this.allies) this.gainEnergy(ally, 20);
         break;
       }
       case 'pnp': {
@@ -1179,7 +1241,7 @@ export class Battle {
         for (const e of this.enemies) {
           if (dist(a.x, a.y, e.x, e.y) < radius) {
             const before = e.hp;
-            this.hitEnemy(e, a.atk * 2.1, a, lit ? 1 : 0, true);
+            this.hitEnemy(e, a.atk * 2.1, a, true);
             dealt += Math.max(0, before - e.hp);
           }
         }
@@ -1250,7 +1312,7 @@ export class Battle {
             txId: -1,
             team: 'ally',
             speed: branch === 'A' ? 0.5 : 0.62,
-            dmg: a.atk * (branch === 'A' ? 3.2 : branch === 'B' ? 1.1 : 2.7),
+            dmg: a.atk * (branch === 'A' ? 3.2 : branch === 'B' ? 1.1 : 2.35),
             sourceId: a.id,
             kind: 'arrow',
             color: branch === 'A' ? '#0D9488' : '#8FD06A',
@@ -1285,8 +1347,8 @@ export class Battle {
           this.effect('meteor', mx, my, 0, 0.7, '#7C3AED');
         }
         if (branch === 'B') {
-          for (const ally of this.allies) ally.skillTimer = Math.max(0, ally.skillTimer - 1);
-          this.float(a.x, a.y - 0.07, '缓存圣歌 -1s', '#7C3AED', false);
+          for (const ally of this.allies) this.gainEnergy(ally, 18);
+          this.float(a.x, a.y - 0.07, '缓存圣歌 · 全队 +18 能量', '#7C3AED', false);
         }
         break;
       }
@@ -1307,7 +1369,7 @@ export class Battle {
           const chargeDmg = branch === 'A' ? a.atk * 3.5 : a.atk * 2.4;
           for (const e of this.enemies) {
             if (Math.abs(e.y - far.y) < 0.1) {
-              this.hitEnemy(e, chargeDmg, a, lit ? 1 : 0, true);
+              this.hitEnemy(e, chargeDmg, a, true);
               e.stunT = Math.max(e.stunT, 0.4);
             }
           }
@@ -1329,7 +1391,7 @@ export class Battle {
           this.effect('dash', a.x, a.y, 0, 0.3, '#66D6A8');
           a.x = clamp(victim.x + 0.035, 0.06, this.spawnQueue.length > 0 ? 0.76 : 0.94);
           a.y = victim.y;
-          this.hitEnemy(victim, a.atk * (branch === 'A' ? 4.5 : 3), a, lit ? 1 : 0, true);
+          this.hitEnemy(victim, a.atk * (branch === 'A' ? 4.5 : 2.45), a, true);
           this.effect('slash', victim.x, victim.y, 0.2, 0.1, '#66D6A8');
           if (branch === 'B') {
             this.zones.push({
@@ -1381,8 +1443,11 @@ export class Battle {
             range: 0.12,
             speed: a.speed,
             interval: 0.8,
-            skillMax: 99,
-            skillTimer: 99,
+            energy: 0,
+            maxEnergy: 999,
+            castT: 0,
+            beacon: false,
+            beamCount: 0,
             atkTimer: 0.2,
             stunT: 0,
             shield: 0,
@@ -1414,7 +1479,7 @@ export class Battle {
         const prey = [...this.enemies]
           .filter((e) => !e.isBoss)
           .sort((x, y) => dist(a.x, a.y, x.x, x.y) - dist(a.x, a.y, y.x, y.y))[0];
-        a.shield = Math.max(a.shield, a.maxHp * 0.22);
+        a.shield = Math.max(a.shield, a.maxHp * 0.18);
         this.effect('shield', a.x, a.y, 0, 0.8, '#60A5FA');
         sound.shieldUp();
         if (prey) {
@@ -1429,18 +1494,38 @@ export class Battle {
         break;
       }
       case 'git': {
-        const wounded = [...this.allies].sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
-        if (wounded) {
-          wounded.hp = Math.min(wounded.maxHp, wounded.hp + wounded.maxHp * 0.22);
-          if (branch === 'A') wounded.invulnT = Math.max(wounded.invulnT, 2);
-          this.effect('heal', wounded.x, wounded.y, 0, 0.7, '#FDE68A');
-          this.float(wounded.x, wounded.y - 0.08, 'git revert', '#F59E0B', true);
-          if (branch === 'B') for (const m of this.allies) m.skillTimer = Math.max(0, m.skillTimer - 1.2);
+        // git blame：锁定离核心最近的敌军，并向其周边同伙扩散追责标记
+        const sorted = [...this.enemies].sort((x, y) => x.x - y.x);
+        const anchor = sorted.find((e) => !e.fake) ?? sorted[0];
+        if (anchor) {
+          const limit = branch === 'A' ? 4 : 3;
+          const victims: BattleEnemy[] = [anchor];
+          for (const e of sorted) {
+            if (victims.length >= limit) break;
+            if (e === anchor || victims.includes(e)) continue;
+            if (dist(e.x, e.y, anchor.x, anchor.y) < 0.09) victims.push(e);
+          }
+          for (const e of victims) {
+            const pull = e.isBoss ? 0.0175 : 0.035;
+            e.x = clamp(e.x + pull, 0.02, 0.96);
+            this.hitEnemy(e, a.atk * 1.65, a, true);
+            e.commitT = Math.max(e.commitT, 3.5);
+            if (branch === 'A') e.slowT = Math.max(e.slowT, 3.5);
+            this.effect('ring', e.x, e.y, 0, 0.45, '#F59E0B');
+            this.float(e.x, e.y - 0.075, 'Commit 追责 +18%', '#F59E0B', false);
+          }
+          this.effect('beam', anchor.x, anchor.y, 0, 0.4, '#F59E0B');
+          this.float(a.x, a.y - 0.09, 'git blame 差异追责', '#B45309', true);
         }
-        for (const e of this.enemies) {
-          if (e.x < a.x) continue;
-          e.x = clamp(e.x + 0.07, 0.02, 0.96);
-          this.effect('ring', e.x, e.y, 0, 0.4, '#FDE68A');
+        if (branch === 'B') {
+          const mate = [...this.allies]
+            .filter((m) => m !== a && m.hp > 0)
+            .sort((x, y) => dist(x.x, x.y, a.x, a.y) - dist(y.x, y.y, a.x, a.y))[0];
+          if (mate) {
+            mate.shield = Math.max(mate.shield, a.atk * 1.8);
+            this.effect('shield', mate.x, mate.y, 0, 0.8, '#FCD34D');
+            this.float(mate.x, mate.y - 0.08, 'git stash 缓冲护盾', '#F59E0B', false);
+          }
         }
         break;
       }
@@ -1519,13 +1604,13 @@ export class Battle {
           a.x = clamp(prey.x + 0.035, 0.06, 0.94);
           a.y = prey.y;
           const before = prey.hp;
-          this.hitEnemy(prey, a.atk * (branch === 'A' ? 4.8 : 3.8), a, 0, true, { ignoreArmor: true });
+          this.hitEnemy(prey, a.atk * (branch === 'A' ? 4.8 : 3.8), a, true, { ignoreArmor: true });
           this.effect('slash', prey.x, prey.y, 0.24, 0.12, '#F43F5E');
           if (prey.hp <= 0) {
             this.tokenDrops += branch === 'A' ? 50 : 25;
             this.float(prey.x, prey.y - 0.08, `+${branch === 'A' ? 50 : 25} Token`, '#FFC94D', true);
           } else if (branch === 'B') {
-            a.skillTimer = Math.max(0, a.skillTimer - a.skillMax * 0.4);
+            a.energy = Math.min(a.maxEnergy, a.energy + a.maxEnergy * 0.4);
             prey.vulnT = 3;
             void before;
           }
@@ -1550,8 +1635,11 @@ export class Battle {
             range: best.range,
             speed: best.speed,
             interval: best.interval,
-            skillMax: 99,
-            skillTimer: 99,
+            energy: 0,
+            maxEnergy: 999,
+            castT: 0,
+            beacon: false,
+            beamCount: 0,
             atkTimer: 0.1,
             stunT: 0,
             shield: 0,
@@ -1609,6 +1697,27 @@ export class Battle {
 
   private updateEnemies(dt: number): void {
     const dead: BattleEnemy[] = [];
+    this.radarT += dt;
+    if (this.mods.radar > 0 && this.radarT >= 4) {
+      this.radarT = 0;
+      this.effect('ring', 0.5, 0.62, 0, 0.8, '#67E8F9');
+      this.logEvent('tactic', '📡 全域探照雷达扫描', '破除全场隐身与虚影 · 敌军减速 35% 且受伤害 +15%（2.5s）');
+      for (const e of this.enemies) {
+        e.scanT = Math.max(e.scanT, 2.5);
+        e.slowT = Math.max(e.slowT, 2.5);
+        if (e.mob.behavior === 'stealth') {
+          e.stealthOn = false;
+          e.stealthT = 2.8;
+        }
+        if (e.fake) e.fakeRevealed = true;
+      }
+    }
+    const blockCap = new Map<number, number>();
+    const blockUsed = new Map<number, number>();
+    for (const a of this.allies) {
+      blockCap.set(a.id, a.range > 0.1 ? 0 : this.roleOf(a) === 'guard' ? 3 : 2);
+    }
+    const reconSensors = this.allies.filter((a) => this.roleOf(a) === 'recon' && a.hp > 0);
     for (const e of this.enemies) {
       if (e.hp <= 0) {
         dead.push(e);
@@ -1618,19 +1727,12 @@ export class Battle {
       e.spawnT += dt;
       e.stunT = Math.max(0, e.stunT - dt);
       e.slowT = Math.max(0, e.slowT - dt);
-      if (e.shield > 0 && this.isLit(e.x, e.y)) {
-        e.shield = Math.max(0, e.shield - e.maxHp * 0.3 * dt);
-        if (e.shield <= 0) {
-          e.vulnT = Math.max(e.vulnT, 2.5);
-          this.effect('ring', e.x, e.y, 0, 0.5, '#67E8F9');
-          this.float(e.x, e.y - 0.07, '护盾瓦解 · 破绽 +25%', '#0891B2', false);
-          this.shieldsBroken += 1;
-          this.logEvent('spotlight', `🔦 聚光灯瓦解【${e.mob.name}】护盾`, '热修护盾被照射蒸发，触发 +25% 破绽易伤');
-        }
-      }
-      e.auraT = Math.max(0, e.auraT - dt);
       e.vulnT = Math.max(0, e.vulnT - dt);
-      if (this.mods.radar > 0 && this.isLit(e.x, e.y)) e.slowT = Math.max(e.slowT, 0.25);
+      e.commitT = Math.max(0, e.commitT - dt);
+      e.dustT = Math.max(0, e.dustT - dt);
+      e.scanT = Math.max(0, e.scanT - dt);
+      e.engageT = Math.max(0, e.engageT - dt);
+      e.auraT = Math.max(0, e.auraT - dt);
       if (e.mobId === 'oom' && e.phase < 3) {
         e.abilityTimer -= dt;
         if (e.abilityTimer <= 0) {
@@ -1643,49 +1745,78 @@ export class Battle {
         }
       }
       if (e.isBoss && e.boss) this.updateBoss(e, dt);
+      const nearRecon = reconSensors.some((a) => dist(a.x, a.y, e.x, e.y) < 0.38);
       if (e.mob.behavior === 'stealth') {
+        if (nearRecon && e.stealthOn) {
+          e.stealthOn = false;
+          e.stealthT = 2.8;
+          e.vulnT = Math.max(e.vulnT, 2.5);
+          this.effect('reveal', e.x, e.y, 0, 0.5, '#67E8F9');
+          this.float(e.x, e.y - 0.06, '检索感知 · 破隐易伤', '#67E8F9', false);
+        }
         e.stealthT -= dt;
         if (e.stealthT <= 0) {
           e.stealthOn = !e.stealthOn;
-          e.stealthT = e.stealthOn ? 1.6 : 2.6;
+          e.stealthT = e.stealthOn ? 1.4 : 2.8;
         }
-        e.stealth = e.stealthOn && !this.isLit(e.x, e.y) && this.mods.ghostReveal <= 0;
+        e.stealth = e.stealthOn && !nearRecon && this.mods.ghostReveal <= 0;
       }
       if (e.stunT > 0) continue;
-      const slowMul = e.slowT > 0 ? 0.5 : 1;
+      const slowMul = e.scanT > 0 ? 0.65 : e.slowT > 0 ? 0.5 : 1;
       const rushMul = this.rushT > 0 ? 1.4 : 1;
       const auraMul = e.auraT > 0 ? 1.25 : 1;
-      const target = this.nearestAlly(e.x, e.y);
-      if (!target) {
-        if (e.x <= 0.095) e.atCore = true;
-        if (!e.atCore) {
-          const bx = 0.05;
-          const by = 0.67;
-          const sp = e.speed * slowMul * auraMul * rushMul * dt * 1.5;
-          e.x = clamp(e.x + (bx - e.x) * sp * 2, 0.02, 0.95);
-          e.y = clamp(e.y + (by - e.y) * sp, 0.4, 0.92);
-          if (e.x <= 0.095) e.atCore = true;
+      // 绕后渗透：流氓弹窗飞蝠无视地面阻挡直扑核心，仅能被远程射程拦截
+      if (e.mobId === 'popup') {
+        if (e.x > 0.1) {
+          e.phase += dt * 5;
+          const sp = e.speed * slowMul * this.enemySpeedMul * dt * 1.4;
+          e.x = Math.max(0.04, e.x - sp);
+          e.y = clamp(e.y + (0.56 - e.y) * Math.min(1, sp * 1.6) + Math.sin(e.phase) * 0.002, 0.34, 0.9);
         } else {
-          e.coreTimer += dt;
-          if (e.coreTimer >= 1.1) {
-            e.coreTimer = 0;
-            const bite = e.isBoss ? 3 : 1;
-            if (this.mods.oracle > 0 && !this.oracleUsed && this.hp - bite <= 0) {
-              this.oracleUsed = true;
-              this.stunAllEnemies(2.5);
-              this.effect('rainbow', 0.07, 0.67, 0, 1.2, '#67E8F9');
-              this.float(0.12, 0.6, '停机神谕 · 核心免疫', '#0891B2', true);
-            } else {
-              this.hp -= bite;
-              this.coreDamage += bite;
-              this.dmgTaken += bite;
-              this.coreFlashT = 0.5;
-              this.effect('explosion', 0.055, 0.67, 0, 0.4, '#FF6B57');
-              sound.coreHit();
-              this.float(0.07, 0.6, e.isBoss ? '-3' : '-1', '#FF6B57', true);
-            }
+          const bite = e.variant === 'elite' ? 2 : 1;
+          this.popupBites += bite;
+          this.coreBite(bite, e.x, e.y);
+          this.effect('explosion', 0.06, 0.66, 0, 0.45, '#B388FF');
+          e.hp = 0;
+          this.killEnemy(e);
+        }
+        continue;
+      }
+      let target = this.nearestAlly(e.x, e.y);
+      if (!target) {
+        this.enemyMarchCore(e, dt, slowMul * auraMul * rushMul);
+        continue;
+      }
+      const meleeRush = e.range <= 0.1;
+      if (meleeRush && e.engageT > 0) {
+        // 被回防火力命中后被迫转身应战，暂停对核心的啃咬
+        e.breached = false;
+      } else if (meleeRush && !e.breached) {
+        // 近战工单优先冲向还有阻挡容量的前排，容量占满者才突破防线
+        let blocker: BattleAlly | null = null;
+        let bestD = Infinity;
+        for (const b of this.allies) {
+          if (b.hp <= 0 || b.range > 0.1) continue;
+          const cap = blockCap.get(b.id) ?? 0;
+          const used = blockUsed.get(b.id) ?? 0;
+          if (used >= cap) continue;
+          const bd = dist(e.x, e.y, b.x, b.y);
+          if (bd < bestD) {
+            bestD = bd;
+            blocker = b;
           }
         }
+        if (blocker) {
+          blockUsed.set(blocker.id, (blockUsed.get(blocker.id) ?? 0) + 1);
+          target = blocker;
+        } else {
+          e.breached = true;
+          this.float(e.x, e.y - 0.075, '突破防线!', '#E04832', false);
+          this.effect('ring', e.x, e.y, 0, 0.35, '#E04832');
+        }
+      }
+      if (e.breached && e.engageT <= 0) {
+        this.enemyMarchCore(e, dt, slowMul * auraMul * rushMul);
         continue;
       }
       const d = dist(e.x, e.y, target.x, target.y);
@@ -1756,6 +1887,40 @@ export class Battle {
     this.separateEnemies();
   }
 
+  /** 突破/无防守敌军：无视友军直扑 LOCALHOST CORE 并持续啃咬。 */
+  private enemyMarchCore(e: BattleEnemy, dt: number, mul: number): void {
+    if (!e.atCore) {
+      const sp = e.speed * mul * this.enemySpeedMul * dt * 2;
+      e.x = Math.max(0.05, e.x - sp);
+      e.y = clamp(e.y + (0.66 - e.y) * Math.min(1, sp * 2.6), 0.36, 0.92);
+      if (e.x <= 0.1) e.atCore = true;
+    } else {
+      e.coreTimer += dt;
+      if (e.coreTimer >= 1.1) {
+        e.coreTimer = 0;
+        this.breachBites += e.isBoss ? 3 : 1;
+        this.coreBite(e.isBoss ? 3 : 1, e.x, e.y);
+      }
+    }
+  }
+
+  private coreBite(bite: number, x: number, y: number): void {
+    if (this.mods.oracle > 0 && !this.oracleUsed && this.hp - bite <= 0) {
+      this.oracleUsed = true;
+      this.stunAllEnemies(2.5);
+      this.effect('rainbow', 0.07, 0.67, 0, 1.2, '#67E8F9');
+      this.float(0.12, 0.6, '停机神谕 · 核心免疫', '#0891B2', true);
+      return;
+    }
+    this.hp -= bite;
+    this.coreDamage += bite;
+    this.dmgTaken += bite;
+    this.coreFlashT = 0.5;
+    this.effect('explosion', x, y, 0, 0.4, '#FF6B57');
+    sound.coreHit();
+    this.float(x, y - 0.07, `-${bite}`, '#FF6B57', true);
+  }
+
   private moveEnemy(e: BattleEnemy, tx: number, ty: number, dt: number, mul: number): void {
     const d = dist(e.x, e.y, tx, ty);
     if (d < 0.001) return;
@@ -1802,7 +1967,8 @@ export class Battle {
       this.tokenDrops += 8;
       this.float(e.x, e.y - 0.06, '+8 Token', '#FFC94D', true);
     }
-    if (e.mob.behavior === 'melee' && e.mob.trait?.includes('分裂') && e.splitDone < 1) {
+    // 前期（1~3 波）工单尚未分裂，避免新阻挡溢流机制下早期瞬间超载
+    if (this.wave >= 4 && e.mob.behavior === 'melee' && e.mob.trait?.includes('分裂') && e.splitDone < 1) {
       e.splitDone += 1;
       for (let i = 0; i < 2; i++) {
         const mob = MOB_BY_ID.pie;
@@ -1839,8 +2005,13 @@ export class Battle {
           phase: 0,
           coreTimer: 0,
           atCore: false,
+          breached: false,
+          engageT: 0,
           beam: null,
           vulnT: 0,
+          commitT: 0,
+          dustT: 0,
+          scanT: 0,
           shield: 0,
           spawnT: 0,
         });
@@ -1924,8 +2095,13 @@ export class Battle {
             phase: 0,
             coreTimer: 0,
             atCore: false,
+            breached: false,
+            engageT: 0,
             beam: null,
             vulnT: 0,
+            commitT: 0,
+            dustT: 0,
+            scanT: 0,
             shield: 0,
             spawnT: 0,
           });
@@ -2000,7 +2176,9 @@ export class Battle {
         this.spawned += 1;
         this.effect('ring', e.x, e.y, 0, 0.6, '#B388FF');
       }
-      if (e.fake && this.isLit(e.x, e.y)) e.fakeRevealed = true;
+      if (e.fake && (this.mods.ghostReveal > 0 || e.maxHp - e.hp >= e.maxHp * 0.06)) {
+        e.fakeRevealed = true;
+      }
     } else if (boss.ability === 'inferno') {
       if (e.specialTimer <= 0) {
         e.specialTimer = 5.5;
@@ -2096,9 +2274,9 @@ export class Battle {
       }
       if (e.abilityTimer <= 0) {
         e.abilityTimer = 9;
-        for (const a of this.allies) a.skillTimer += 1.4;
+        for (const a of this.allies) a.energy = Math.max(0, a.energy - 20);
         this.effect('ring', e.x, e.y, 0, 1.1, '#E2E8F0');
-        this.float(0.5, 0.4, '反算力力场 · 冷却 +1.4s', '#E2E8F0', true);
+        this.float(0.5, 0.4, '反算力力场 · 全队能量 -20', '#E2E8F0', true);
       }
     }
   }
@@ -2122,12 +2300,12 @@ export class Battle {
     target: BattleEnemy,
     raw: number,
     source: BattleAlly,
-    _lit: number,
     skill: boolean,
-    opts: { ignoreArmor?: boolean; ranged?: boolean } = {},
+    opts: { ignoreArmor?: boolean; ranged?: boolean; energy?: boolean } = {},
   ): void {
     if (target.hp <= 0) return;
     let dmg = raw;
+    const role = this.roleOf(source);
     const critChance =
       this.mods.critChance +
       (source.marks.includes('crit') ? 0.15 : 0) +
@@ -2139,6 +2317,13 @@ export class Battle {
     if (skill && this.mods.skillCrit > 0 && this.rng() < this.mods.skillCrit) dmg *= 1.8;
     if (skill && this.terminalUids.has(source.id)) dmg *= 1.25;
     if (source.marks.includes('execute') && target.hp < target.maxHp * 0.35) dmg *= 1.25;
+    if (this.mods.frontRearResonance > 0 && source.x >= 0.42) dmg *= 1.22;
+    if (target.commitT > 0 && (role === 'recon' || role === 'striker')) dmg *= 1.18;
+    if (target.dustT > 0) dmg *= 1.12;
+    if (target.scanT > 0) dmg *= 1.15;
+    if (this.mods.ghostReveal > 0 && !target.isBoss && (target.mob.behavior === 'flyer' || target.range > 0.1)) {
+      dmg *= 1.18;
+    }
     if (target.isBoss && target.boss?.ability === 'hydra') {
       if (dmg > target.maxHp * 0.12) {
         target.stunT = Math.max(target.stunT, 2);
@@ -2151,34 +2336,85 @@ export class Battle {
     if (source.lineId === 'regex' && source.unit?.branch === 'B' && target.hp < target.maxHp * 0.35) {
       dmg *= 2;
     }
-    if (this.isLit(target.x, target.y)) dmg *= this.spotEnemyVuln(target);
-    if (target.slowT > 0 && this.mods.radar > 0) dmg *= 1.1;
     if (!opts.ignoreArmor) {
       if (target.mob.behavior === 'tank') dmg *= 0.75;
       if (target.mobId === 'legacy' && opts.ranged) dmg *= 0.55;
-      if (target.isBoss && target.boss?.id === 'legacywall' && source.x < target.x) dmg *= 0.5;
-      if (target.isBoss && target.boss?.ability === 'colossus') {
-        dmg *= 0.85;
-        if (this.isLit(target.x, target.y)) dmg *= 1.35;
+      if (target.isBoss && target.boss?.id === 'legacywall') {
+        // 祖传旧接口：仅正面减伤 40%，侧后方攻击或主动技能触发接口绕过 ×1.25
+        const flank = source.x >= target.x - 0.04;
+        if (skill || flank) dmg *= 1.25;
+        else dmg *= 0.6;
       }
+      if (target.isBoss && target.boss?.ability === 'colossus') dmg *= 0.9;
     }
     if (target.stealth) dmg *= 0.5;
     if (target.fakeRevealed) dmg *= 1.3;
     if (target.vulnT > 0) dmg *= 1.25;
+    let shieldBrokenNow = false;
     if (target.shield > 0) {
-      const absorbed = Math.min(target.shield, dmg);
+      let shieldMult = 1;
+      if (skill || role === 'recon') shieldMult *= 2.5;
+      if (this.mods.shieldBreak > 0) shieldMult *= 2.2;
+      const absorbed = Math.min(target.shield, dmg * shieldMult);
       target.shield -= absorbed;
-      dmg -= absorbed;
+      dmg = Math.max(0, dmg - absorbed / shieldMult);
+      if (target.shield <= 0) shieldBrokenNow = true;
     }
+    if (target.mobId === 'notfound' && role === 'recon' && target.stealth) {
+      target.stealth = false;
+      target.stealthOn = false;
+      target.stealthT = 2.8;
+      target.vulnT = Math.max(target.vulnT, 2.5);
+      this.effect('reveal', target.x, target.y, 0, 0.5, '#67E8F9');
+      this.float(target.x, target.y - 0.06, '检索命中 · 破隐', '#67E8F9', false);
+    }
+    if (target.fake && !target.fakeRevealed) {
+      const cumulative = target.maxHp - target.hp >= target.maxHp * 0.06;
+      if (role === 'recon' || this.mods.ghostReveal > 0 || cumulative) {
+        target.fakeRevealed = true;
+        this.effect('reveal', target.x, target.y, 0, 0.6, '#C58BFF');
+        this.float(target.x, target.y - 0.08, '假的!', '#C58BFF', true);
+      }
+    }
+    if (target.breached) target.engageT = Math.max(target.engageT, 2.5);
     target.hp -= dmg;
     target.flash = 0.12;
     source.dealt += dmg;
+    if (shieldBrokenNow) {
+      this.shieldsBroken += 1;
+      target.vulnT = Math.max(target.vulnT, 2.5);
+      this.effect('ring', target.x, target.y, 0, 0.5, '#67E8F9');
+      this.float(target.x, target.y - 0.07, '破盾 · 破绽 +25%', '#0891B2', false);
+      this.logEvent('tactic', `🛡 击破【${target.boss?.name ?? target.mob.name}】护盾`, '检索普攻/主动技能造成 250% 破盾伤害，触发 +25% 破绽易伤');
+      if (this.mods.shieldBreak > 0) {
+        this.effect('ring', target.x, target.y, 0, 0.6, '#C4B5FD');
+        this.float(target.x, target.y - 0.1, '棱镜破盾脉冲', '#A78BFA', false);
+        for (const e of this.enemies) {
+          if (e !== target && e.hp > 0 && dist(e.x, e.y, target.x, target.y) < 0.1) {
+            this.hitEnemy(e, source.atk * 0.8, source, true, { ignoreArmor: true });
+          }
+        }
+      }
+    }
+    if (opts.energy) {
+      const base = source.range <= 0.1 ? 14 : 12;
+      this.gainEnergy(source, base + (crit ? 4 : 0) + (source.beacon ? 3 : 0));
+    }
+    if (crit && target.commitT > 0 && source.lineId === 'git' && source.unit?.branch === 'A') {
+      this.effect('beam', target.x, target.y, 0, 0.3, '#F59E0B');
+      this.float(target.x, target.y - 0.09, 'bisect 电弧', '#F59E0B', false);
+      for (const e of this.enemies) {
+        if (e !== target && e.hp > 0 && dist(e.x, e.y, target.x, target.y) < 0.1) {
+          this.hitEnemy(e, source.atk * 0.9, source, true, { ignoreArmor: true });
+        }
+      }
+    }
     if (crit) this.reconStrike(source.id, target);
     if (target.hp <= 0) {
       source.kills += 1;
       this.strikerRelay(source.id);
       if (source.lineId === 'regex' && source.unit?.branch === 'B') {
-        source.skillTimer = Math.max(0, source.skillTimer * 0.5);
+        source.energy = Math.min(source.maxEnergy, source.energy + source.maxEnergy * 0.5);
       }
     }
     this.float(target.x, target.y - 0.04, `${Math.round(dmg)}`, crit ? '#D97706' : '#FFFFFF', crit);
@@ -2192,7 +2428,10 @@ export class Battle {
     }
     let dmg = raw;
     const calmGuard = this.tempIndex === 0 ? CALM_DMG_REDUCTION : 0;
-    dmg *= 1 - clamp(this.mods.dmgReduction + calmGuard + (target.marks.includes('block') ? 0.12 : 0), 0, 0.6);
+    const frontGuard = this.mods.frontRearResonance > 0 && target.x >= 0.42 ? 0.08 : 0;
+    dmg *= 1 - clamp(this.mods.dmgReduction + calmGuard + frontGuard + (target.marks.includes('block') ? 0.12 : 0), 0, 0.6);
+    const hitGain = Math.min(18, 6 + Math.round((raw / Math.max(1, target.maxHp)) * 45));
+    this.gainEnergy(target, hitGain);
     if (this.mods.oracle > 0 && !this.oracleUsed && target.hp - dmg <= 0) {
       this.oracleUsed = true;
       this.stunAllEnemies(2.5);
@@ -2276,14 +2515,15 @@ export class Battle {
             continue;
           }
           if (target && source) {
-            this.hitEnemy(target, p.dmg, source, 0, false, {
+            this.hitEnemy(target, p.dmg, source, false, {
               ignoreArmor: source.lineId === 'pnp',
               ranged: true,
+              energy: true,
             });
           } else if (p.pierce) {
             for (const e of this.enemies) {
               if (dist(e.x, e.y, tx, ty) < 0.08) {
-                this.hitEnemy(e, p.dmg, source ?? this.allies[0], 0, false, {
+                this.hitEnemy(e, p.dmg, source ?? this.allies[0], false, {
                   ignoreArmor: (source?.lineId ?? 'coder') === 'pnp',
                   ranged: true,
                 });
@@ -2297,8 +2537,8 @@ export class Battle {
             this.hitAlly(target, p.dmg);
             if (target.hp > 0 && shooter) {
               if (shooter.mobId === 'loop') {
-                target.skillTimer += 2;
-                this.float(target.x, target.y - 0.06, '死锁 +2s', '#E04832', false);
+                target.energy = Math.max(0, target.energy - 18);
+                this.float(target.x, target.y - 0.06, '死锁 · 能量 -18', '#E04832', false);
               }
               if (shooter.mobId === 'fakebie') {
                 target.chillT = Math.max(target.chillT, 3);

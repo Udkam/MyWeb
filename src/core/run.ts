@@ -89,18 +89,20 @@ export function emptyMods(): Modifiers {
     allAtk: 0,
     allyRegen: 0,
     mechaBonus: 0,
-    cdReduction: 0,
+    energyGainBonus: 0,
+    startEnergyBonus: 0,
     skillCrit: 0,
     lifesteal: 0,
     critChance: 0,
     critDmg: 0,
     skillDmg: 0,
     dmgReduction: 0,
-    secondBeam: 0,
-    spotAtk: 0,
-    spotRadius: 0,
-    spotSkillHaste: 0,
-    spotVuln: 0,
+    tacticBeacon: 0,
+    frontRearResonance: 0,
+    shieldBreak: 0,
+    jellyHaste: 0,
+    multiBeam: 0,
+    vulnDust: 0,
     radar: 0,
     ghostReveal: 0,
     waveGold: 0,
@@ -186,10 +188,10 @@ export const BOUNTIES: BountyDef[] = [
     reward: '+1 张 🃏 万能牌 · 下 3 次采样传说率 ↑5%',
   },
   {
-    id: 'spotlight',
-    name: '聚光灯破盾行动',
-    costDesc: '本波护盾只能靠聚光灯瓦解（热修盾）',
-    desc: '用聚光灯蒸发至少 1 层敌方护盾并获胜',
+    id: 'breaker',
+    name: '热修破盾攻坚',
+    costDesc: '本波前 4 名入场敌军自带 35% 生命护盾',
+    desc: '击破至少 3 层敌方护盾并获胜',
     reward: '+2 算力晶石 · +1 张 🃏 万能牌',
   },
   {
@@ -378,7 +380,7 @@ export class Run {
   readonly slot: SlotMachine;
 
   wave = 1;
-  gold = 300;
+  gold = 500;
   gems = 2;
   hp = 10;
   maxHp = 10;
@@ -908,7 +910,8 @@ export class Run {
       range: line.range,
       speed: line.speed,
       interval: line.interval,
-      skillCd: line.skillCd,
+      maxEnergy: line.maxEnergy,
+      startEnergy: line.startEnergy,
       marks: [],
       pos: { x: 0.7, y: 0.7 },
       damage: 0,
@@ -1464,6 +1467,7 @@ export class Run {
       healNerf: this.healNerf,
       pressure: this.activeBounty === 'elite',
       bountyNote: activeBountyDef?.name,
+      breakerShields: this.activeBounty === 'breaker',
     });
     return this.battle;
   }
@@ -1515,8 +1519,8 @@ export class Run {
       case 'wild2':
         done = this.pipes.length >= 2 && this.units.some((u) => this.pipeTerminal(u.uid));
         break;
-      case 'spotlight':
-        done = battle.shieldsBroken > 0;
+      case 'breaker':
+        done = battle.shieldsBroken >= 3;
         break;
       case 'bossrush':
         done = !!battle.boss && battle.elapsed <= 35;
@@ -1570,7 +1574,7 @@ export class Run {
         this.addWildCards(1);
         this.rateBuff = { spins: 3, legendary: 0.05 };
         break;
-      case 'spotlight':
+      case 'breaker':
         this.gems += 2;
         this.addWildCards(1);
         break;

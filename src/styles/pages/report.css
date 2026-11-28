@@ -147,7 +147,7 @@
 .rp-log-row.warn { border-left-color: var(--red); }
 .rp-log-row.mutation { border-left-color: var(--violet); }
 .rp-log-row.boss { border-left-color: var(--amber); }
-.rp-log-row.spotlight { border-left-color: var(--blue); }
+.rp-log-row.tactic { border-left-color: var(--blue); }
 .rp-log-time { font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink-3); white-space: nowrap; padding-top: 1px; }
 .rp-log-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .rp-log-body b { font-size: var(--fs-xs); }

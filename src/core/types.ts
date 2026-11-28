@@ -58,7 +58,7 @@ export type MarkId =
   | 'chain'
   | 'execute'
   | 'prism';
-export type ItemCat = 'luck' | 'devour' | 'army' | 'skill' | 'spot' | 'prism';
+export type ItemCat = 'luck' | 'devour' | 'army' | 'skill' | 'tactic' | 'prism';
 export type MobId =
   | 'voice'
   | 'pie'
@@ -103,7 +103,7 @@ export type BountyId =
   | 'noNudge'
   | 'flash'
   | 'wild2'
-  | 'spotlight'
+  | 'breaker'
   | 'bossrush';
 
 export interface UnitLineDef {
@@ -120,7 +120,10 @@ export interface UnitLineDef {
   range: number;
   speed: number;
   interval: number;
-  skillCd: number;
+  /** 满能量阈值（60~100），普攻与受击攒能，能量满自动施放主动技。 */
+  maxEnergy: number;
+  /** 开战初始能量（15~35）。 */
+  startEnergy: number;
   weight: number;
   mark: MarkId;
   accent: string;
@@ -159,18 +162,20 @@ export interface Modifiers {
   allAtk: number;
   allyRegen: number;
   mechaBonus: number;
-  cdReduction: number;
+  energyGainBonus: number;
+  startEnergyBonus: number;
   skillCrit: number;
   lifesteal: number;
   critChance: number;
   critDmg: number;
   skillDmg: number;
   dmgReduction: number;
-  secondBeam: number;
-  spotAtk: number;
-  spotRadius: number;
-  spotSkillHaste: number;
-  spotVuln: number;
+  tacticBeacon: number;
+  frontRearResonance: number;
+  shieldBreak: number;
+  jellyHaste: number;
+  multiBeam: number;
+  vulnDust: number;
   radar: number;
   ghostReveal: number;
   waveGold: number;
@@ -216,7 +221,8 @@ export interface Unit {
   range: number;
   speed: number;
   interval: number;
-  skillCd: number;
+  maxEnergy: number;
+  startEnergy: number;
   marks: MarkId[];
   pos: { x: number; y: number };
   damage: number;

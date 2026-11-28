@@ -556,7 +556,6 @@ export class WorldRenderer {
     if (battle) this.drawMireZone(battle, time, m);
     if (battle) this.drawPipeline(battle, time, m);
     this.drawPipeLinks(run, battle, time, m, pipeUi);
-    this.drawSpotlightIfAny(battle, time, m);
     if (drag && drag.mode === 'move') {
       const { px, py } = toScreen(m, drag.x, drag.y);
       ctx.save();
@@ -642,7 +641,7 @@ export class WorldRenderer {
         const h = a2.temp ? 5 : 7;
         const ratio = Math.max(0, a2.hp / a2.maxHp);
         const trail = this.trailFor(a2.id, ratio);
-        this.drawUnitBar(px - w / 2, py - size - 6, w, h, ratio, trail, Math.max(0, a2.shield / a2.maxHp), '#22C55E', 1 - Math.max(0, Math.min(1, a2.skillTimer / Math.max(0.01, a2.skillMax))));
+        this.drawUnitBar(px - w / 2, py - size - 6, w, h, ratio, trail, Math.max(0, a2.shield / a2.maxHp), '#22C55E', Math.max(0, Math.min(1, a2.energy / Math.max(1, a2.maxEnergy))));
       }
     }
     if (drag) {
@@ -1466,7 +1465,8 @@ export class WorldRenderer {
       range: a.range,
       speed: a.speed,
       interval: a.interval,
-      skillCd: 1,
+      maxEnergy: a.maxEnergy,
+      startEnergy: a.energy,
       marks: a.marks,
       pos: { x: a.x, y: a.y },
       damage: 0,
@@ -2046,7 +2046,7 @@ export class WorldRenderer {
     trail: number,
     shieldRatio: number,
     color: string,
-    skillRatio?: number,
+    energyRatio?: number,
   ): void {
     const ctx = this.ctx;
     ctx.save();
@@ -2066,14 +2066,25 @@ export class WorldRenderer {
       ctx.fillStyle = '#38BDF8';
       ctx.fillRect(Math.round(x), Math.round(y) + Math.round(h) - 1, Math.max(1, Math.round(w * Math.min(1, shieldRatio))), 1);
     }
-    if (skillRatio !== undefined) {
+    if (energyRatio !== undefined) {
       const sy = Math.round(y + h + 2);
+      const full = energyRatio >= 0.999;
+      const glowing = energyRatio >= 0.85;
       ctx.fillStyle = '#14121D';
-      ctx.fillRect(Math.round(x) - 2, sy - 1, Math.round(w) + 4, 4);
+      ctx.fillRect(Math.round(x) - 2, sy - 1, Math.round(w) + 4, 6);
       ctx.fillStyle = '#1E2430';
-      ctx.fillRect(Math.round(x), sy, Math.round(w), 2);
-      ctx.fillStyle = '#FBBF24';
-      ctx.fillRect(Math.round(x), sy, Math.max(0, Math.round(w * skillRatio)), 2);
+      ctx.fillRect(Math.round(x), sy, Math.round(w), 4);
+      ctx.fillStyle = full ? '#FFF3C4' : glowing ? '#FCD34D' : '#FBBF24';
+      ctx.fillRect(Math.round(x), sy, Math.max(0, Math.round(w * energyRatio)), 4);
+      if (glowing && !full) {
+        ctx.fillStyle = 'rgba(255,231,150,0.35)';
+        ctx.fillRect(Math.round(x), sy, Math.round(w), 1);
+      }
+      if (full) {
+        ctx.strokeStyle = '#FFF7D6';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.round(x) - 1.5, sy - 1.5, Math.round(w) + 3, 7);
+      }
     }
     ctx.restore();
   }
@@ -2332,50 +2343,6 @@ export class WorldRenderer {
     }
   }
 
-  private drawSpotlightIfAny(battle: Battle | null, time: number, m: FieldMetrics): void {
-    if (!battle) return;
-    const ctx = this.ctx;
-    const drawBeam = (sx: number, sy: number, color: string, strength: number) => {
-      const { px, py } = toScreen(m, sx, sy);
-      const radius = 120 * (1 + battle.mods.spotRadius);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const grad = ctx.createRadialGradient(px, py, 6, px, py, radius);
-      grad.addColorStop(0, hexToRgba(color, 0.2 * strength));
-      grad.addColorStop(0.6, hexToRgba(color, 0.07 * strength));
-      grad.addColorStop(1, hexToRgba(color, 0));
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.ellipse(px, py, radius, radius * 0.34, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const beam = ctx.createLinearGradient(px, 0, px, py);
-      beam.addColorStop(0, hexToRgba(color, 0));
-      beam.addColorStop(1, hexToRgba(color, 0.07 * strength));
-      ctx.fillStyle = beam;
-      ctx.beginPath();
-      ctx.moveTo(px - radius * 0.24, 0);
-      ctx.lineTo(px + radius * 0.24, 0);
-      ctx.lineTo(px + radius * 0.7, py);
-      ctx.lineTo(px - radius * 0.7, py);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-      for (let i = 0; i < 5; i++) {
-        const a = time * 0.8 + i * 1.7;
-        sparkle(ctx, px + Math.sin(a) * radius * 0.55, py - 6 + Math.cos(a * 1.3) * 12, 2, '#FFE9A8');
-      }
-      ctx.restore();
-    };
-    if (battle.spotlight.active) drawBeam(battle.spotlight.x, battle.spotlight.y, '#FFE08A', 1);
-    if (battle.secondSpot) drawBeam(battle.secondSpot.x, battle.secondSpot.y, '#B07CFF', 0.8);
-    for (const e of battle.enemies) {
-      if (battle.isLit(e.x, e.y)) {
-        const { px, py } = toScreen(m, e.x, e.y);
-        sparkle(ctx, px, py - 56, 2.6, '#FFE9A8');
-      }
-    }
-  }
-
   private drawBossBar(battle: Battle, time: number): void {
     const boss = battle.enemies.find((e) => e.isBoss);
     if (!boss) return;
@@ -2564,13 +2531,6 @@ export class WorldRenderer {
     for (let x = 0; x < WALL_W; x += 34) pFill(pix, x, WALL_H - 42, 1, 40, '#DAD6CB');
   }
 
-}
-
-function hexToRgba(hex: string, alpha: number): string {
-  const raw = hex.replace('#', '');
-  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
-  const num = parseInt(full, 16);
-  return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
 }
 
 function ctxSave(ctx: CanvasRenderingContext2D, fn: () => void): void {

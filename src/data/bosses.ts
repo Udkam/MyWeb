@@ -6,8 +6,8 @@ export const MOBS: MobDef[] = [
   {
     id: 'voice',
     name: '60秒语音条',
-    hp: 45,
-    atk: 4,
+    hp: 60,
+    atk: 5.2,
     speed: 0.055,
     range: 0.03,
     interval: 0.9,
@@ -18,8 +18,8 @@ export const MOBS: MobDef[] = [
   {
     id: 'pie',
     name: '需求膨胀大饼',
-    hp: 70,
-    atk: 3.8,
+    hp: 92,
+    atk: 5.0,
     speed: 0.032,
     range: 0.03,
     interval: 1.1,
@@ -30,8 +30,8 @@ export const MOBS: MobDef[] = [
   {
     id: 'null',
     name: '空指针幽灵',
-    hp: 52,
-    atk: 6.4,
+    hp: 68,
+    atk: 7.5,
     speed: 0.048,
     range: 0.18,
     interval: 1.6,
@@ -102,9 +102,9 @@ export const MOBS: MobDef[] = [
   {
     id: 'popup',
     name: '流氓弹窗飞蝠',
-    hp: 30,
+    hp: 42,
     atk: 3.3,
-    speed: 0.088,
+    speed: 0.072,
     range: 0.025,
     interval: 0.55,
     scale: 0.8,
@@ -121,7 +121,7 @@ export const MOBS: MobDef[] = [
     interval: 1.8,
     scale: 1.1,
     behavior: 'ranged',
-    trait: '中心 ∞ 双咬合尖刺齿轮，锁链弹使友军技能冷却 +2s',
+    trait: '中心 ∞ 双咬合尖刺齿轮，锁链弹削减目标 18 点能量',
   },
   {
     id: 'notfound',
@@ -133,7 +133,7 @@ export const MOBS: MobDef[] = [
     interval: 0.8,
     scale: 1.05,
     behavior: 'stealth',
-    trait: '闪避首次远程投射物 · 靠近时短暂隐去血条，被检索位或聚光灯照射立即显形易伤',
+    trait: '闪避首次远程投射物 · 1.4s 隐身 / 2.8s 显形循环，被检索位感知或红外夜视仪立即显形易伤',
   },
   {
     id: 'oom',
@@ -272,7 +272,7 @@ export const BOSSES: BossDef[] = [
     id: 'dualpms',
     name: '需求分裂症',
     epithet: '双子产品经理投影',
-    desc: '半血时分身为“要极简白”与“要炫彩黑”真假双身同时轰炸，聚光灯可识破虚影。',
+    desc: '半血时分身为“要极简白”与“要炫彩黑”真假双身同时轰炸，检索扫描或累计伤害可识破虚影。',
     hp: 4380,
     atk: 19,
     speed: 0.036,
@@ -331,17 +331,19 @@ export interface WaveGroup {
 
 const WAVE_TABLE: WaveGroup[][] = [
   [
-    { mob: 'voice', count: 6 },
+    { mob: 'voice', count: 5 },
     { mob: 'pie', count: 2 },
+    { mob: 'popup', count: 1 },
   ],
   [
     { mob: 'voice', count: 5 },
     { mob: 'pie', count: 2 },
     { mob: 'null', count: 2 },
+    { mob: 'popup', count: 2 },
   ],
   [
-    { mob: 'legacy', count: 1, elite: true },
-    { mob: 'voice', count: 5 },
+    { mob: 'legacy', count: 1 },
+    { mob: 'voice', count: 4 },
     { mob: 'pie', count: 2 },
     { mob: 'cors', count: 1 },
   ],

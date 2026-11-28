@@ -325,7 +325,6 @@ export function boot(): void {
             mireT: battle.mireT,
             twinT: battle.twinT,
             audit: battle.audit ? { ...battle.audit } : null,
-            spotlight: { ...battle.spotlight },
             billing: battle.billingHeat(),
             mutationWarn: battle.mutationWarn ? { ...battle.mutationWarn } : null,
             eventLog: battle.eventLog.map((e) => ({ ...e })),
@@ -359,7 +358,8 @@ export function boot(): void {
               kills: a.kills,
               shield: a.shield,
               bannedT: a.bannedT,
-              lit: battle ? battle.isLit(a.x, a.y) : false,
+              energy: a.energy,
+              maxEnergy: a.maxEnergy,
               temp: a.temp,
               iters: a.lineId === 'rsi' ? a.atk : 0,
             })),
@@ -388,7 +388,7 @@ export function boot(): void {
     },
     castSkills: () => {
       if (!battle) return;
-      for (const a of battle.allies) a.skillTimer = 0;
+      for (const a of battle.allies) a.energy = a.maxEnergy;
     },
     fastForward: (seconds: number) => {
       if (!battle) return;
@@ -1498,7 +1498,7 @@ function bestQualityOf(list: { quality: Quality }[]): Quality | null {
   return best;
 }
 
-// ── 拖拽 / 聚光灯 ────────────────────────────────────────────
+// ── 拖拽整备 / 管道连线 ──────────────────────────────────────
 function beginDrag(uid: number, e: PointerEvent): void {
   const u = run.units.find((x) => x.uid === uid);
   if (!u) return;
@@ -1627,7 +1627,6 @@ function bindWorldEvents(): void {
     const overCanvas = e.target === el.worldCanvas;
     pointerOnWorld = overCanvas;
     const f = overCanvas ? world.toField(e.clientX, e.clientY) : null;
-    if (battle && tab === 'field' && f) battle.setSpotlight(f.x, f.y, true);
     if (overCanvas && tab === 'field' && run.phase === 'prep' && !dragging) {
       const overPortal = world.portalHit(e.clientX, e.clientY);
       world.setPortalHover(overPortal);
@@ -1751,7 +1750,6 @@ function bindWorldEvents(): void {
     pointerOnWorld = false;
     hoverUnitUid = null;
     hoverPipe = -1;
-    if (battle) battle.setSpotlight(0, 0, false);
     if (!dragging) {
       hideTooltip();
       canvas.style.cursor = 'default';
@@ -1885,7 +1883,8 @@ function pseudoUnit(a: BattleAlly): Unit {
     range: a.range,
     speed: a.speed,
     interval: a.interval,
-    skillCd: a.skillMax,
+    maxEnergy: a.maxEnergy,
+    startEnergy: a.energy,
     marks: a.marks,
     pos: { x: a.x, y: a.y },
     damage: a.dealt,
@@ -1970,22 +1969,22 @@ function isApex(id: UnitLineId): boolean {
 }
 
 const UNIT_TACTICS: Record<UnitLineId, { synergy: string; counter: string }> = {
-  coder: { synergy: '搭配「暴击透镜 / 战争手套」走高攻速横扫，吞并 regex 继承穿透印记录入旋风。', counter: '身板中等，别单顶 Boss 重锤；用聚光灯罩住可抵消攻速短板。' },
-  firewall: { synergy: '「护盾芯片 + 急救插件箱」形成永动前排；吞并 rag 补技能冷却。', counter: '对正面减伤怪收益低，需后排 regex/rag 越过盾墙输出；B 分支可全队套盾。' },
+  coder: { synergy: '搭配「暴击透镜 / 战争手套」走高攻速横扫，吞并 regex 继承穿透印记录入旋风。', counter: '身板中等，别单顶 Boss 重锤；用守卫前排或回能插件补足循环。' },
+  firewall: { synergy: '「护盾芯片 + 急救插件箱」形成永动前排；吞并 rag 补技能回能。', counter: '对正面减伤怪收益低，需后排 regex/rag 越过盾墙输出；B 分支可全队套盾。' },
   crawler: { synergy: '「监工战旗 + 上阵工牌」人海冲锋；B 分支沿线友军攻速光环。', counter: '冲锋后会脱离阵型，注意别让它单独撞进 howler 加速敌群。' },
-  barista: { synergy: '「护盾芯片 + 双头聚焦镜」做成永动奶位；B 分支 6 秒咖啡因军令。', counter: '治疗对前排受 healNerf 的悬赏局打折，谨慎接「前后端解耦架构」。' },
-  regex: { synergy: '「冷却沙漏 + 雷电数据线」让贯穿激光高频覆盖整列，并触发检索→执行管道制导。', counter: '怕 popup 飞行绕后与 inject 眩晕；聚光灯照住可维持技能回能。' },
+  barista: { synergy: '「护盾芯片 + 双头负载均衡器」做成永动奶位；B 分支 6 秒咖啡因军令。', counter: '治疗对前排受 healNerf 的悬赏局打折，谨慎接「前后端解耦架构」。' },
+  regex: { synergy: '「超频充能沙漏 + 雷电数据线」让贯穿激光高频覆盖整列，并触发检索→执行管道制导。', counter: '怕 popup 飞行绕后与 inject 眩晕；用守卫贴身掩护维持输出环境。' },
   daemon: { synergy: '「强杀进程刀」堆暴击斩杀后排治疗；B 分支毒雾封锁补丁机。', counter: '优先切入 promiser / rainbow，避免正面硬碰 legacy 钢盾。' },
   docker: { synergy: '蓝鲸集装箱专治突进刺客与自爆怪；接在检索位下游可稳定触发 Context 制导。', counter: '禁锢对 Boss 无效，别拿它单顶终局大魔王，需后排补足输出。' },
-  git: { synergy: '回滚血线 + 击退，专门保住被集火的执行位；作为检索上游可精准制导。', counter: '缺爆发，遇到护盾热修需要 RAG/CUDA 补范围伤害。' },
-  rag: { synergy: '「星图日志残页 / 棱镜显卡透镜」叠高史诗率；在场持续压制过热幻觉。', counter: '被 stealth 与飞行怪贴脸时脆弱，靠 firewall 与聚光灯半径插件保护。' },
+  git: { synergy: 'git blame 把离核心最近的敌群回扯挂追责，专门为检索/执行友军叠加 18% 伤害；作为检索上游可精准制导。', counter: '缺爆发，遇到护盾热修需要 RAG/CUDA 补范围伤害；★2A 扩目标、★2B 给友军护盾。' },
+  rag: { synergy: '「星图日志残页 / 棱镜显卡透镜」叠高史诗率；在场持续压制过热幻觉。', counter: '被 stealth 与飞行怪贴脸时脆弱，靠 firewall 与「协同导热硅脂」阵型保护。' },
   sandbox: { synergy: '酸液池降伤 20% 是长线消耗核心，适合与守卫拦截泵组成防御流水线。', counter: '酸池需要时间铺场，Boss 爆发期要提前丢在必经走廊。' },
   balancer: { synergy: '均血 + 折射光环把单核优势摊给全队，是三级工作流的中枢运维。', counter: '没有直接爆发，别全押它一人，需搭配执行位收尾。' },
-  mcp: { synergy: '「备用电池 / 蜂巢核心」叠加浮游炮数量，B 分支全军 +15% 攻击。', counter: '浮游炮寿命有限，Boss 战需要技能冷却缩减维持循环。' },
+  mcp: { synergy: '「备用电池 / 蜂巢核心」叠加浮游炮数量，B 分支全军 +15% 攻击。', counter: '浮游炮寿命有限，Boss 战需要守卫泵能与回能插件维持循环。' },
   cuda: { synergy: '6 束 195% 齐射是清屏核心，放在守卫泵盾下游可吃满攻速与护盾增益。', counter: '身板偏脆，需 docker/firewall 顶住出怪走廊。' },
   zeroday: { synergy: '专杀高血 Boss 与回血补丁机；击杀掉 Token，滚雪球经济极强。', counter: '无护盾无位移，别单独放在最前排，等守卫铺好再切入。' },
-  pnp: { synergy: '普攻无视护甲 + 每 7.5 秒多项式坍缩，专治钢盾与高血量 Boss。', counter: '自身较脆，放在后排并用聚光灯持续破绽增伤。' },
-  rsi: { synergy: '九宫同源觉醒后每 3.5 秒 ×1.14 无上限递归，越拖越强；配「图灵停机神谕」保命。', counter: '成型前怕爆发秒杀，用 0.1 严谨或护盾聚光灯拖过前 10 秒。' },
+  pnp: { synergy: '普攻无视护甲 + 满能量多项式坍缩，专治钢盾与高血量 Boss。', counter: '自身较脆，放在后排并用守卫与战术流插件保命。' },
+  rsi: { synergy: '九宫同源觉醒后每 3.5 秒 ×1.14 无上限递归，越拖越强；配「图灵停机神谕」保命。', counter: '成型前怕爆发秒杀，用 0.1 严谨或护盾前排拖过前 10 秒。' },
   turing: { synergy: '黄金镜像复制最强友军，作为运维下游可让终端汇总吃到双倍收益。', counter: '大招依赖场上已有高攻友军，空场时收益骤降。' },
 };
 
@@ -1993,22 +1992,22 @@ const CAT_TACTICS: Record<ItemCat, string> = {
   luck: '适合作为抽卡经济核心：先叠爆率再拉杆，把阶段涨价摊薄到高价值三连上。',
   devour: '吞并流核心：把低星素材喂给主力，属性继承 + 印记卫星越多，单核越强。',
   army: '军团流：配人口/替补扩容与战旗，靠数量压制 429 并发洪流。',
-  skill: '技能流：冷却缩减与技伤叠到 60% 以上时，配合「技能→追踪导弹」芯片形成爆发链。',
-  spot: '聚光流：移动鼠标就是核心操作，破绽增伤 + 护盾瓦解 + 风控免封三线收益。',
+  skill: '技能流：回能效率与技伤叠加，让「普攻攒能 → 满格自动施法」的循环转起来。',
+  tactic: '战术流：完全自动触发——前后排谐振、周期雷达、破盾协同与夜视破隐，摆好阵型就能吃满收益。',
   prism: '棱彩至高算物：0.1% 上架率，拿到即改变本局规则，优先围绕它构筑。',
 };
 
 function mobTactics(behavior: string): string {
   switch (behavior) {
-    case 'melee': return '近战冲锋：用 firewall 顶住第一线，聚光灯罩住前锋可快速清场。';
-    case 'ranged': return '远程投掷：优先 regex/daemon 切入后排，聚光灯扫射可打断瞄准。';
-    case 'stealth': return '周期隐身：夜视仪/雷达插件或聚光灯照射可破隐，别让它绕过前排。';
+    case 'melee': return '近战冲锋：用 firewall/守卫顶住第一线，阻挡容量溢出时多余近战会直扑核心。';
+    case 'ranged': return '远程投掷：优先 regex/daemon 切入后排，守卫贴脸可限制其输出角度。';
+    case 'stealth': return '周期隐身：检索位 0.38 感知圈或「红外夜视仪」可破隐，别让它绕过前排。';
     case 'explode': return '定时自爆：贴近前排前集火击破，别让 TODO 炸弹在阵型中心读秒。';
     case 'aura': return '加速光环：先秒夺命扩音器，否则整波敌军移速暴涨。';
     case 'heal': return '治疗单位：热修打补丁机必须优先集火，否则前排伤害被持续抹平。';
     case 'tank': return '高减伤钢盾：远程伤害会被正面减免，让 daemon 从背后突刺或使用 P=NP。';
-    case 'flyer': return '飞行绕后：popup 会越过前排，留一名近战或聚光灯守后排。';
-    default: return '观察其行为标签，用聚光灯与阵型克制。';
+    case 'flyer': return '飞行绕后：popup 会越过前排直扑核心，仅能被射程覆盖它的远程单位击落。';
+    default: return '观察其行为标签，用阵型与职业克制。';
   }
 }
 
@@ -2064,7 +2063,9 @@ function unitTooltipHtml(u: Unit, ally?: BattleAlly): string {
   const hallu = u.hallucinated
     ? '<div class="ins-note warn">⚠️ 幻觉态：面板 ×1.8，幻觉过载时会走神放彩虹烟花；吞并可洗净副作用</div>'
     : '';
-  const skillCd = ally ? `剩余 ${Math.max(0, ally.skillTimer).toFixed(1)}s` : `${line.skillCd}s`;
+  const energyLabel = ally
+    ? `能量 ${Math.round(ally.energy)}/${ally.maxEnergy}`
+    : `满能量 ${line.maxEnergy}`;
   return `<div class="ins-head">
       <div class="ins-portrait" data-portrait="hero:${u.lineId}" data-quality="${u.quality}"></div>
       <div class="ins-title"><b class="ins-name">${line.name}</b>
@@ -2079,7 +2080,7 @@ function unitTooltipHtml(u: Unit, ally?: BattleAlly): string {
       <div class="ins-stat"><span>⚡ 攻速</span><b>${(1 / u.interval).toFixed(2)}/s</b></div>
       <div class="ins-stat"><span>🎯 射程</span><b>${u.range.toFixed(2)}</b></div>
     </div>
-    <div class="ins-sec"><b class="ins-sec-title">⚡ 主动技：${line.skillName}（CD ${skillCd}）</b><p>${line.skillDesc}</p></div>
+    <div class="ins-sec"><b class="ins-sec-title">⚡ 主动技：${line.skillName}（${energyLabel}）</b><p>${line.skillDesc}</p></div>
     <div class="ins-sec"><b class="ins-sec-title">🧬 自身印记 / 已继承 (${u.marks.length}/${cap})</b>
       <div class="ins-mark own"><b>【${ownMark.name}】</b><span>${ownMark.desc}（被吞并时献出）</span></div>
       ${markList}
@@ -2103,7 +2104,7 @@ function enemyTooltipHtml(e: BattleEnemy): string {
         <div class="ins-stat"><span>🎯 进度</span><b>${ratio}%</b></div>
       </div>
       <div class="ins-sec"><b class="ins-sec-title">💀 机制</b><p>${e.boss.desc}</p></div>
-      <div class="ins-note">🔦 用鼠标聚光灯照住 Boss 可触发破绽增伤；祖传旧接口请从右侧背刺打满伤害。</div>`;
+      <div class="ins-note">🛡 祖传旧接口：侧后方攻击或主动技能命中触发接口绕过 ×1.25；需求分裂症用检索扫描识破虚影。</div>`;
   }
   return `<div class="ins-head">
       <div class="ins-portrait enemy" data-portrait="enemy:${e.mobId}"></div>
@@ -2118,7 +2119,7 @@ function enemyTooltipHtml(e: BattleEnemy): string {
       <div class="ins-stat"><span>🏃 移速</span><b>${e.speed.toFixed(3)}</b></div>
     </div>
     <div class="ins-sec"><b class="ins-sec-title">👾 讨伐情报</b><p>${e.mob.trait ?? ''}</p></div>
-    <div class="ins-note">🔦 聚光灯照射可触发 25% 破绽增伤；隐身怪需雷达或灯光破隐。</div>`;
+    <div class="ins-note">🔍 检索位普攻或主动技能可 250% 破盾；隐身/虚影用检索感知、雷达或红外夜视仪识破。</div>`;
 }
 
 function mobFaction(behavior: string): string {
@@ -2245,7 +2246,7 @@ const BOUNTY_TIER: Record<BountyId, 'easy' | 'mid' | 'hard'> = {
   devour2: 'mid',
   flash: 'mid',
   wild2: 'mid',
-  spotlight: 'mid',
+  breaker: 'mid',
   pipeline: 'hard',
   overclock: 'hard',
   solo: 'hard',
@@ -2382,7 +2383,7 @@ function renderReportPage(): void {
     })
     .join('');
   const maxDealt = Math.max(1, ...data.allies.map((a) => a.dealt));
-  const liveAlly = new Map<number, { bannedT: number; lit: boolean; shield: number; hallu: boolean; temp: boolean; iters: number }>();
+  const liveAlly = new Map<number, { bannedT: number; energyRatio: number; shield: number; hallu: boolean; temp: boolean; iters: number }>();
   let shieldNow = 0;
   let hpNow = 0;
   if (battle) {
@@ -2391,7 +2392,7 @@ function renderReportPage(): void {
       hpNow += Math.max(0, a.hp);
       liveAlly.set(a.id, {
         bannedT: a.bannedT,
-        lit: battle.isLit(a.x, a.y),
+        energyRatio: a.energy / Math.max(1, a.maxEnergy),
         shield: a.shield,
         hallu: a.hallu,
         temp: a.temp,
@@ -2408,7 +2409,7 @@ function renderReportPage(): void {
       const tags: string[] = [];
       if (info) {
         if (info.bannedT > 0) tags.push('<span class="rp-tag hot">🔒 风控冻结</span>');
-        if (info.lit) tags.push('<span class="rp-tag good">🔦 聚光增幅</span>');
+        if (info.energyRatio >= 0.999) tags.push('<span class="rp-tag good">⚡ 满能待发</span>');
         if (battle?.tempIndex === 2) tags.push('<span class="rp-tag hot">🔥 1.8 超频</span>');
         if (info.hallu) tags.push('<span class="rp-tag">💫 幻觉走神</span>');
         if (info.shield > 0) tags.push('<span class="rp-tag">🛡 护盾</span>');
@@ -3479,7 +3480,7 @@ function renderStats(): void {
       { key: 'devour', label: '吞噬' },
       { key: 'army', label: '军团' },
       { key: 'skill', label: '技能' },
-      { key: 'spot', label: '聚光' },
+      { key: 'tactic', label: '战术' },
       { key: 'prism', label: '棱彩' },
     ];
     const bar = document.createElement('div');
@@ -3629,7 +3630,7 @@ function renderCodexUnitDetail(right: HTMLElement, lineId: UnitLineId): void {
     </div>
     <h4>五档品阶成长速查（白 / 蓝 / 紫 / 金 / 彩）</h4>
     ${qualityGrowthTable(lineId)}
-    <h4>主动技能 · ${line.skillName}（CD ${line.skillCd}s）</h4>
+    <h4>主动技能 · ${line.skillName}（满能量 ${line.maxEnergy} · 开局 ${line.startEnergy}）</h4>
     <p class="cd-desc">${line.skillDesc}</p>
     <h4>吞并时献出的被动印记 · ${mark.name}</h4>
     <p class="cd-desc">${mark.desc}</p>`,
@@ -3697,7 +3698,7 @@ function renderCodexMobDetail(right: HTMLElement, id: string): void {
       <div class="cd-locked-frame"><b>战术情报框架 · ${boss ? '死线故障源' : '线上阻塞体'}</b>
         <p>${boss ? '第 5 / 10 波随机登场的 Boss 级工单，机制与词缀组合会改变整波应对策略。' : mobTactics(mob!.behavior)}</p>
       </div>
-      <div class="cd-tactics"><b>实战克制建议</b><p>${boss ? '先观察 Boss 机制预警，再决定聚光灯分配与阵型；聚光灯照住 Boss 可触发 25% 破绽增伤。' : mobTactics(mob!.behavior)}</p></div>`,
+      <div class="cd-tactics"><b>实战克制建议</b><p>${boss ? '先观察 Boss 机制预警，再决定守卫站位与工作流分配。' : mobTactics(mob!.behavior)}</p></div>`,
     );
     return;
   }
@@ -3706,7 +3707,7 @@ function renderCodexMobDetail(right: HTMLElement, id: string): void {
       'beforeend',
       `<div class="cd-stats"><div><span>生命</span><b>${boss.hp}</b></div><div><span>攻击</span><b>${boss.atk}</b></div><div><span>移速</span><b>${boss.speed.toFixed(3)}</b></div><div><span>称号</span><b>${boss.epithet}</b></div></div>
       <h4>Boss 机制</h4><p class="cd-desc">${boss.desc}</p>
-      <h4>克制技巧</h4><p class="cd-desc">鼠标聚光灯照住 Boss 触发 25% 破绽增伤；祖传旧接口请从右侧背刺打满伤害。</p>
+      <h4>克制技巧</h4><p class="cd-desc">祖传旧接口从右侧背刺或主动技能命中触发 ×1.25 接口绕过；需求分裂症的虚影用检索扫描识破。</p>
       <div class="cd-tactics"><b>实战克制建议</b><p>第 5 波 Boss 基础生命 1850~2050（5 选 1），第 10 波终局 Boss 约 6800（5 选 1），局局不同。开场先攒好主动技与护盾，Boss 登场 0.8 秒内不要交空技能。</p></div>`,
     );
     return;
@@ -4102,18 +4103,24 @@ function openRules(): void {
       <button class="rm-close" data-rm-close="1" aria-label="关闭">✕</button>
     </div>
     <div class="rm-grid">
-      <div class="rm-card"><h4>① 阶段递增抽卡与并发倍率</h4>
-        <p>第 1 阶段付费采样单价 150、150、200、200、250、250（每满 2 次 +50）；过普通波不重置，击败 Boss 后阶段 +1、底价 +50 并重置抽数。<br/>
-        并发采样：结果×1/费用×1 · 结果×2/费用×3 · 结果×3/费用×6；只计 1 次阶段抽数与 1 层爆率 Buff。</p></div>
-      <div class="rm-card"><h4>② 升星、吞并与整备</h4>
-        <p>召唤直接落在草地上（最多可临时站 12 人）；开战前必须压回编制上限，超编单位脚下会亮橙色虚线环。<br/>
-        拖同名同品阶 → 升星（★2 触发 A/B 微调）；拖异种 → 吞并继承印记。拖入底栏「♻️ 算力回收槽」返还 50/120/260 Token。</p></div>
-      <div class="rm-card"><h4>③ 悬赏 / 万能牌 / RESTART</h4>
-        <p>右侧「📜 悬赏令」每波可揭 1 张，达标自动发奖，中高级悬赏产出 🃏 万能牌；装填后下一抽中心格必落 WILD。<br/>
-        左下角 ↺ RESTART 一键回到本波刚结算完的备战起点，绝不重复发奖。</p></div>
-      <div class="rm-card"><h4>④ 运行模式 / 聚光灯 / 战报</h4>
-        <p>0.1 严谨减伤回血；0.7 标准均衡；1.8 超频攻速技伤 +35% 但累积过热。<br/>
-        鼠标聚光灯：罩友军提攻速、罩敌军破绽增伤、瓦解护盾、规避风控。战报书签可看团队秒伤曲线与事件时间轴，战斗中央绝对无遮挡。</p></div>
+      <div class="rm-card"><h4>① 拉杆抽奖（开局 500 Token）</h4>
+        <p>开局拥有 <b>500 Token</b>：第 1 阶段前 3 抽单价 150 / 150 / 200，恰好覆盖首波阵容。每满 2 抽 +50，击败 Boss 后重置抽数、底价 +50。<br/>
+        拉下红球或按 Space，3×3 滚轮横/竖/斜三连即出货；差一格可点列底 ▼ 微调，右上可切并发采样倍率。</p></div>
+      <div class="rm-card"><h4>② 吞噬与升阶构筑</h4>
+        <p>召唤出的 Subagent 落在战场上。拖拽同名同品质合并升星（★2 触发 A/B 微调，解锁专属形态）；拖拽异种吞噬可吸收属性并继承其被动印记。<br/>
+        开战前上阵人数须 ≤ 编制上限，多余低阶单位拖入底栏「♻️ 算力回收槽」返还 50 / 120 / 260 Token。</p></div>
+      <div class="rm-card"><h4>③ 拉闸开战与能量大招</h4>
+        <p>点击战场右侧闸门上的「⚡ 拉闸接单」（或按 Enter）开启自动战斗。单位<b>普攻命中与受击时积攒能量</b>，头顶黄条充满后自动施放主动技能。<br/>
+        顶栏右侧可随时切换 0.1 严谨 / 0.7 标准 / 1.8 超频 调整全队攻防节奏。</p></div>
+      <div class="rm-card"><h4>④ 守护核心耐久</h4>
+        <p>左侧 LOCALHOST CORE 拥有 <b>10 点跨波次耐久</b>。用前排守卫阻挡冲锋工单，用远程及时点杀绕后的弹窗飞蝠；前排阻挡溢出时多余近战会直扑核心。<br/>
+        清完本波前只要核心耐久 &gt; 0 即获胜，归零则防线崩盘——漏怪会永久消耗整局容错！</p></div>
+    </div>
+    <div class="rm-advanced">
+      <b>进阶速览</b>
+      <span>📜 悬赏令：每波限接 1 张，赢取 🃏 万能牌装填中心格</span>
+      <span>🔗 工作流管道：串联两名友军触发泵能 / 制导 / 协同波</span>
+      <span>↺ RESTART：备战失误可一键回退至本波起点</span>
     </div>
     <div class="rm-actions">
       <button class="rm-replay" data-rm-replay="1">↺ 重新播放新手引导</button>
@@ -4153,7 +4160,7 @@ function onboardingSteps(): OnboardingStep[] {
   return [
     {
       title: '① 拉杆采样',
-      text: '开局拥有 300 Token（前两抽各 150），拉下红球或按空格召唤首批智能体。',
+      text: '开局拥有 500 Token（前 3 抽 150/150/200），拉下红球或按空格召唤首批智能体。',
       spot: () => {
         const p = (window as unknown as { __v9: { leverScreen: () => { x: number; y: number } } }).__v9.leverScreen();
         return { x: p.x - 95, y: p.y - 130, w: 190, h: 250 };
@@ -4169,7 +4176,7 @@ function onboardingSteps(): OnboardingStep[] {
     },
     {
       title: '③ 模式与书签',
-      text: '右上切换 0.1 / 0.7 / 1.8 战斗策略；右侧书签现在分两组：上方战场/插件铺，下方悬赏令/战报/图册，点击即切换整页。',
+      text: '右上切换 0.1 / 0.7 / 1.8 战斗节奏；右侧 4 枚书签：上方战场/插件铺，下方悬赏令/图册。战斗数据改由右上「📊 遥测」边缘停靠双舱承载。',
       spot: () => {
         const r = el.tabs.getBoundingClientRect();
         if (!r.width) return { x: window.innerWidth - 90, y: 70, w: 80, h: 320 };
@@ -4178,7 +4185,7 @@ function onboardingSteps(): OnboardingStep[] {
     },
     {
       title: '④ 拉闸接单',
-      text: '点击右侧一体式裂隙门上的「⚡ 拉闸接单」开战！交战中移动鼠标操控聚光灯，可照亮破绽、融化护盾并规避风控封号。',
+      text: '点击工单闸门上的「⚡ 拉闸接单」开战！单位普攻与受击攒满能量自动放大招；守住左侧核心 10 点耐久，清场即胜利。',
       spot: () => {
         const p = (window as unknown as { __v9: { portalScreen: () => { x: number; y: number } | null } }).__v9.portalScreen();
         if (!p) return { x: window.innerWidth / 2 - 150, y: window.innerHeight / 2 - 150, w: 300, h: 300 };
@@ -4358,7 +4365,7 @@ function bossIntelHtml(boss: BossDef): string {
     <div class="tt-line">生命 <b>${boss.hp}</b> · 攻击 <b>${boss.atk}</b> · 移速 <b>${boss.speed.toFixed(3)}</b></div>
     <div class="tt-line">${boss.desc}</div>
     <div class="tt-line gold">机制：${ability}</div>
-    <div class="tt-line good">克制：聚光灯照射可增伤破绽；祖传旧接口请从右侧背刺打满伤害。</div>`;
+    <div class="tt-line good">克制：祖传旧接口请从右侧背刺或主动技能触发接口绕过；分裂虚影用检索扫描识破。</div>`;
 }
 
 function closeWaveReport(): void {

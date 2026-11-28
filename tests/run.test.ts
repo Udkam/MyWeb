@@ -11,10 +11,10 @@ function roster(run: Run, line: 'coder' | 'regex' = 'coder') {
 }
 
 describe('run progression and economy', () => {
-  it('starts with 300 token, 0 units and 0 free spins', () => {
+  it('starts with 500 token, 0 units and 0 free spins', () => {
     const run = new Run(1);
     expect(run.wave).toBe(1);
-    expect(run.gold).toBe(300);
+    expect(run.gold).toBe(500);
     expect(run.gems).toBe(2);
     expect(run.freeSpins).toBe(0);
     expect(run.fieldCount()).toBe(0);
@@ -134,7 +134,7 @@ describe('run progression and economy', () => {
     for (let i = 0; i < 14; i++) run.placeSummon('coder', 'normal');
     expect(run.fieldCount()).toBe(12);
     expect(run.isOverCap()).toBe(true);
-    expect(run.gold).toBeGreaterThan(300);
+    expect(run.gold).toBeGreaterThan(500);
   });
 
   it('starts battle only with field units and tracks wave targets', () => {
