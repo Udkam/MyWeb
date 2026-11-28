@@ -905,7 +905,12 @@ export class Battle {
   private gainEnergy(a: BattleAlly, amount: number): void {
     if (a.hp <= 0 || a.castT > 0) return;
     const mul = 1 + this.mods.energyGainBonus + (a.marks.includes('focus') ? 0.18 : 0);
+    const before = a.energy;
     a.energy = Math.min(a.maxEnergy, a.energy + amount * mul);
+    if (before < a.maxEnergy - 0.001 && a.energy >= a.maxEnergy - 0.001) {
+      this.effect('ring', a.x, a.y, 0, 0.4, '#FCD34D');
+      sound.energyFull();
+    }
   }
 
   /** 🔍 检索管道：暴击或释放技能时锁定目标，并唤醒下游执行位追加协同追击。 */

@@ -44,8 +44,6 @@ import {
   QUALITY_META,
   QUALITIES,
   UNIT_LINES,
-  BASE_UNIT_LINES,
-  APEX_UNIT_LINES,
   UNIT_LINE_BY_ID,
   MARKS,
   FINE_TUNE,
@@ -168,10 +166,13 @@ let lastBattleData: BattleReportData | null = null;
 let onboardingStep = -1;
 let poolOpen = false;
 let currentMerge: MergePreview | null = null;
-type CodexCategory = 'units' | 'mobs' | 'items' | 'endings' | 'data';
+type CodexCategory = 'units' | 'mobs' | 'items' | 'marks' | 'records';
 let codexCategory: CodexCategory = 'units';
 let selectedCodexId = 'coder';
-let itemFilter: ItemCat | 'all' = 'all';
+let codexPage = 0;
+let codexFilter = 'all';
+let codexForm: 1 | 2 | 3 = 1;
+let codexBranch: 'A' | 'B' = 'A';
 let inspectorLockedUid: number | null = null;
 let inspectorAnchor: AnchorRect | null = null;
 let waveSig = '';
@@ -874,7 +875,10 @@ function resetRun(): void {
   el.fineTune.hidden = true;
   el.rulesModal.hidden = true;
   dismissOnboarding(false);
-  itemFilter = 'all';
+  codexFilter = 'all';
+  codexPage = 0;
+  codexForm = 1;
+  codexBranch = 'A';
   codexCategory = 'units';
   selectedCodexId = 'coder';
   renderBag();
@@ -2711,54 +2715,137 @@ const BOUNTY_TIER: Record<BountyId, 'easy' | 'mid' | 'hard'> = {
   bossrush: 'hard',
 };
 
+const BOUNTY_STAMP: Record<BountyId, string> = {
+  sla: '🛡',
+  elite: '💀',
+  multiclass: '👥',
+  overclock: '🌡',
+  pipeline: '🔗',
+  devour2: '🧬',
+  solo: '🕊',
+  noNudge: '🚫',
+  flash: '⚡',
+  wild2: '🃏',
+  breaker: '🛡',
+  bossrush: '☠',
+};
+
+const BOUNTY_TIER_LABEL: Record<'easy' | 'mid' | 'hard', string> = {
+  easy: '常规绿',
+  mid: '高压琥珀',
+  hard: '死线赤红',
+};
+
+function bountyHint(id: BountyId): string {
+  switch (id) {
+    case 'sla':
+      return `押金核对：${run.gold}/80 Token · 核心 ${run.hp}/${run.maxHp}`;
+    case 'devour2':
+      return `吞并核对：本波已吞并 ${run.devoursThisWave}/1 次`;
+    case 'noNudge':
+      return `微调核对：本波已用 ${run.nudgesUsedThisWave} 次`;
+    case 'wild2':
+      return `管道核对：已连 ${run.pipes.length}/2 条 · 终端 ${run.units.some((u) => run.pipeTerminal(u.uid)) ? '已接通' : '未接通'}`;
+    case 'multiclass':
+      return `编制核对：上阵 ${run.fieldCount()}/3 · 编制上限 ${run.popCap}`;
+    case 'flash':
+      return `节奏核对：目标 18 秒内清场 · 当前核心 ${run.hp}/${run.maxHp}`;
+    case 'overclock':
+      return `节奏核对：目标 22 秒内清场 · 超频锁定就绪`;
+    case 'bossrush':
+      return `Boss 核对：当前第 ${run.wave} 波${run.isBossWave() ? ' · 可接' : ' · 非 Boss 波'}`;
+    case 'breaker':
+      return `破盾核对：前 4 名敌军 35% 护盾 · 需击破 3 层`;
+    default:
+      return `阵容核对：${run.fieldCount()}/${run.popCap} 人 · 核心 ${run.hp}/${run.maxHp}`;
+  }
+}
+
+function bountyReady(id: BountyId): boolean {
+  if (run.phase !== 'prep' || run.activeBounty) return false;
+  switch (id) {
+    case 'sla':
+      return run.gold >= 80;
+    case 'devour2':
+      return run.devoursThisWave >= 1;
+    case 'noNudge':
+      return run.nudgesUsedThisWave === 0;
+    case 'wild2':
+      return run.pipes.length >= 2 && run.units.some((u) => run.pipeTerminal(u.uid));
+    case 'bossrush':
+      return run.isBossWave();
+    case 'multiclass':
+      return run.fieldCount() <= 3 || !run.isOverCap();
+    default:
+      return true;
+  }
+}
+
 function renderBountyLayer(): void {
   if (!started) return;
   const active = run.activeBounty ? run.bountyDef(run.activeBounty) : null;
+  const list: BountyId[] = active ? [active.id] : run.bountyChoices;
   const buff =
     run.rateBuff.spins > 0
       ? `<span class="meta-chip good">爆率倾斜 ×${run.rateBuff.spins}${run.rateBuff.minRare ? ' · 必出稀有+' : ''}</span>`
       : '';
-  let cards = '';
-  if (active) {
-    const ready =
-      active.id === 'pipeline' && run.pipelineFormationOk()
-        ? '<div class="bc-done">阵型就绪 ✓ 前后排蓝色数据流已连线</div>'
-        : '';
-    cards = `<div class="bounty-card active ${BOUNTY_TIER[active.id]}">
-      <div class="bc-title">${active.name}</div>
-      <div class="bc-limits"><span class="bc-tag">已揭榜 · 限本波</span></div>
-      <div class="bc-goal">🎯 ${active.desc}</div>
-      <div class="bc-reward">🎁 ${active.reward}</div>
-      ${ready}
-      <div class="bc-foot"><span class="bc-wild">⚠️ 约束：${active.costDesc}</span><span class="bc-done">待本波结算</span></div>
-    </div>`;
-  } else if (run.bountyChoices.length === 0) {
-    cards = '<div class="bb-empty">本次没有可接悬赏 · 打完本波会刷新新的工单</div>';
-  } else {
-    cards = run.bountyChoices
-      .map((id) => {
-        const b = run.bountyDef(id);
-        const canAccept = run.phase === 'prep';
-        return `<div class="bounty-card ${BOUNTY_TIER[id]}">
-          <div class="bc-title">${b.name}</div>
-          <div class="bc-limits"><span class="bc-tag">⚠️ ${b.costDesc}</span></div>
-          <div class="bc-goal">🎯 ${b.desc}</div>
-          <div class="bc-reward">🎁 ${b.reward}</div>
-          <div class="bc-foot">
-            <span class="bc-wild">${b.reward.includes('万能牌') ? '🃏 核心产出' : '每波限接 1 张'}</span>
-            <button class="bc-seal" data-bounty="${id}" ${canAccept ? '' : 'disabled'}>${canAccept ? '揭榜接单' : '战斗中'}</button>
-          </div>
-        </div>`;
-      })
-      .join('');
-  }
+  const cards = list
+    .map((id, i) => {
+      const b = run.bountyDef(id);
+      const tier = BOUNTY_TIER[id];
+      const tilt = ['-0.7deg', '0.4deg', '-0.5deg'][i % 3];
+      const isActive = active?.id === id;
+      const ready = isActive ? true : bountyReady(id);
+      const accept = run.phase === 'prep' && ready && !active;
+      return `<article class="bb-paper tier-${tier}${isActive ? ' active' : ''}" style="--tilt:${tilt}" data-stamp="${BOUNTY_STAMP[id]}">
+        <i class="bb-pin" aria-hidden="true"></i>
+        <header class="bb-paper-head">
+          <div class="bb-head-top"><span class="bb-id">#BOUNTY-0${i + 1}</span><span class="bb-tier-tag">${BOUNTY_TIER_LABEL[tier]}</span></div>
+          <h4>${b.name}</h4>
+          <span class="bb-target-stamp" title="目标剪影印章">${BOUNTY_STAMP[id]}</span>
+        </header>
+        <p class="bb-goal">🎯 ${b.desc}</p>
+        <p class="bb-cost">⚠️ 代价：${b.costDesc}</p>
+        <div class="bb-progress">${bountyHint(id)}</div>
+        <div class="bb-reward-band">🎁 ${b.reward}</div>
+        <footer class="bb-paper-foot">
+          <span class="bb-ready ${ready ? 'ok' : 'wait'}">${isActive ? '契约生效中' : ready ? '条件已满足' : '条件未满足'}</span>
+          ${
+            isActive
+              ? '<span class="bb-stamped">已揭榜 · 待结算</span>'
+              : `<button class="bb-seal" data-bounty="${id}" ${accept ? '' : 'disabled'}>${run.phase === 'prep' ? '【揭榜接单】' : '战斗中'}</button>`
+          }
+        </footer>
+      </article>`;
+    })
+    .join('');
+  const facts = [
+    `上阵 ${run.fieldCount()}/${run.popCap}`,
+    `本波已吞并 ${run.devoursThisWave} 次`,
+    `已连管道 ${run.pipes.length}/${run.maxPipes} 条`,
+    `可用押金 ${run.gold} Token`,
+    `本波微调剩余 ${run.nudgesLeft} 次`,
+    `核心耐久 ${run.hp}/${run.maxHp}`,
+  ]
+    .map((f) => `<span class="bb-fact">${f}</span>`)
+    .join('');
   el.bountyLayer.innerHTML = windowShell({
     icon: '📜',
-    title: '工作流悬赏布告栏',
+    title: 'SUBAGENT.OS · 街头悬赏布告栏',
     subtitle: 'WORKFLOW BOUNTY BOARD · 每波限揭 1 张 · 完成自动结算',
-    meta: `${buff}${chip('🃏 万能牌', { value: `${run.wildCards ?? 0}/3` })}${chip('🪙', { value: run.gold })}${chip('💎', { value: run.gems })}`,
-    bodyClass: 'os-window__body--scroll',
-    body: `<div class="bb-cards">${cards}</div>`,
+    meta: `${buff}${chip('🃏 万能牌', { value: `${run.wildCards}/3` })}${chip('🪙', { value: run.gold })}${chip('💎', { value: run.gems })}`,
+    bodyClass: 'os-window__body bb-window-body',
+    body: `<div class="bb-board">
+      <div class="bb-planks">${cards || '<div class="bb-empty">本次没有可接悬赏 · 打完本波会刷新新的工单</div>'}</div>
+      <div class="bb-contract">
+        <div class="bb-contract-head"><b>📋 本波契约就绪度监测</b><span>不用切回战场也能判断哪张单子能接</span></div>
+        <div class="bb-facts">${facts}</div>
+        <div class="bb-wild-note">
+          <b>🃏 万能牌便签</b>
+          <span>持有 ${run.wildCards}/3 张 · 悬赏令稳定产出；在采样机下舱装填后，下一抽中心格必落 WILD（覆盖 4 条连线）。</span>
+        </div>
+      </div>
+    </div>`,
   });
   el.bountyLayer.hidden = tab !== 'bounty';
 }
@@ -3165,6 +3252,7 @@ function bindDockEvents(): void {
     } else if (run.wildCards > 0) {
       run.setArmedWild(true);
       sound.click();
+      sound.cardArm();
       toast('🃏 已装填万能牌 · 下一抽中心格必定落入 WILD（覆盖 4 条连线）', 'good');
     }
     renderDocks();
@@ -3288,7 +3376,31 @@ function renderShop(): void {
   if (rerollCost === 0) rerollPrice.textContent = '免费';
   else rerollPrice.append(uiIconCanvas('gem', 16), document.createTextNode(`${rerollCost}`));
   tools.appendChild(makeTool('reroll', iconCanvas('dice', 30), '刷新货架', '重掷 3 件插件商品', rerollPrice, 'dice'));
+  const feedPrice = document.createElement('span');
+  feedPrice.className = 'price-row';
+  if (run.catQuestClaimed) feedPrice.textContent = '已达成';
+  else feedPrice.append(uiIconCanvas('gold', 16), document.createTextNode('40'));
+  tools.appendChild(
+    makeTool(
+      'feed',
+      '🍚',
+      '投喂店长白米饭',
+      run.catQuestClaimed ? '今日已吃饱打嗝' : `进度 ${run.fishFed}/2 · 喂满得 💎×2 + 🃏×1`,
+      feedPrice,
+      'feed',
+    ),
+  );
   right.appendChild(tools);
+
+  const ledger = document.createElement('div');
+  ledger.className = 'shop-ledger';
+  ledger.innerHTML = `<div class="sl-head"><b>📒 今日摸鱼账本</b><span>本波合约与服务记录</span></div>
+    <div class="sl-chips">
+      <span>🪙 ${run.gold} Token</span><span>💎 ${run.gems}</span><span>🃏 ${run.wildCards}/${run.wildCap}</span><span>🧩 ${run.bag.length}/${run.bagCap}</span><span>👥 ${run.fieldCount()}/${run.popCap}</span>
+    </div>
+    <p>同名插件自动叠加至 Lv.3 质变；刷新货架会重掷上排 3 件商品。背包满 8 件后多余插件将无法入库。</p>
+    <div class="sl-note">「rm -rf」是店长压箱底的禁断按钮，千万别连按两次。</div>`;
+  right.appendChild(ledger);
 
   layer.appendChild(right);
   layer.appendChild(buildWhaleBubble());
@@ -3320,25 +3432,18 @@ function buildWhaleBubble(): HTMLElement {
     : run.fishFed > 0
       ? '好吃！再来一碗就能凑整啦～'
       : WHALE_LINES[Math.floor(Math.random() * WHALE_LINES.length)];
-  const feed = document.createElement('button');
-  feed.className = 'wb-feed';
-  feed.dataset.feedRice = '1';
-  feed.disabled = run.catQuestClaimed || run.gold < 40;
-  feed.textContent = run.catQuestClaimed
-    ? '✓ 白米饭已吃饱'
-    : `🍚 投喂白米饭 · 40 Token（${run.fishFed}/2）`;
   const hint = document.createElement('small');
   hint.className = 'wb-hint';
   hint.textContent = run.catQuestClaimed
     ? '本局已领取：+2 晶石 · +1 万能牌'
-    : '连喂 2 碗 → +2 算力晶石 + 1 张 🃏 万能牌';
-  bubble.append(line, feed, hint);
+    : `投喂进度 ${run.fishFed}/2 · 请点下方「🍚 投喂白米饭」服务卡`;
+  bubble.append(line, hint);
   return bubble;
 }
 
 let shopInspectorEl: HTMLElement | null = null;
 
-function renderShopInspector(kind: 'default' | 'item' | 'remove' | 'reroll' | 'rmrf', index?: number): void {
+function renderShopInspector(kind: 'default' | 'item' | 'remove' | 'reroll' | 'rmrf' | 'feed', index?: number): void {
   if (!shopInspectorEl) return;
   if (kind === 'default') {
     const idx = run.shopItems.findIndex((x) => !x.sold);
@@ -3399,6 +3504,13 @@ function renderShopInspector(kind: 'default' | 'item' | 'remove' | 'reroll' | 'r
       tags: ['禁断按钮', '不要按'],
       desc: '大肥鱼店长说：这个按钮千万别按。连按两次会触发删库跑路结局，并解锁彩蛋图鉴。',
     },
+    feed: {
+      title: '投喂店长白米饭',
+      tags: ['常驻服务', '大肥鱼特供'],
+      desc: run.catQuestClaimed
+        ? '大肥鱼今天已经吃饱打嗝了。本局奖励已发放：<b>+2 晶石 · +1 张万能牌</b>。'
+        : `花 <b>40 Token</b> 端上一碗白米饭（当前 ${run.fishFed}/2）。喂满两碗，大肥鱼会回赠 <b>+2 算力晶石 + 1 张万能牌</b>。`,
+    },
   } as const;
   const info = fnMap[kind];
   shopInspectorEl.innerHTML = `<div class="si-kicker">MCP HARDWARE · 规格说明区</div>
@@ -3428,25 +3540,7 @@ function bindShopEvents(): void {
     if (fn) {
       if (fn.dataset.action === 'remove') openRemovePop();
       else if (fn.dataset.action === 'reroll') rerollShop();
-      return;
-    }
-    if (target.closest('[data-feed-rice]')) {
-      const res = run.feedFish();
-      toast(res.reward, res.ok ? 'good' : 'warn');
-      if (res.ok) {
-        sound.riceFeed();
-        world.showShopFace(res.done ? 'celebrate' : 'eat-rice', 1700);
-        if (res.done) {
-          sound.egg();
-          fx.banner('RICE OVERLOAD', '#2563EB', '大肥鱼吃饱啦 · +2 晶石 +1 张万能牌', 3);
-        }
-        renderShop();
-        renderDocks();
-        updateTopbar(true);
-      } else {
-        world.showShopFace('broke', 1600);
-        sound.error();
-      }
+      else if (fn.dataset.action === 'feed') feedFishAction();
       return;
     }
     const sym = target.closest<HTMLElement>('.sym-cell');
@@ -3468,13 +3562,16 @@ function bindShopEvents(): void {
     }
     const fn = target.closest<HTMLElement>('.fn-card');
     if (fn) {
-      renderShopInspector(fn.dataset.action === 'remove' ? 'remove' : 'reroll');
+      const action = fn.dataset.action;
+      renderShopInspector(action === 'remove' ? 'remove' : action === 'feed' ? 'feed' : 'reroll');
       world.setShopHoverTier(null);
+      if (action === 'feed') world.showShopFace('peek', 900);
       return;
     }
     if (target.closest('.rmrf-btn')) {
       renderShopInspector('rmrf');
       world.setShopHoverTier(null);
+      world.showShopFace('work-boss', 900);
     }
   });
   el.shopLayer.addEventListener('mouseleave', () => {
@@ -3506,6 +3603,25 @@ function buyShopItem(index: number): void {
   renderShop();
   renderBag();
   updateTopbar(true);
+}
+
+function feedFishAction(): void {
+  const res = run.feedFish();
+  toast(res.reward, res.ok ? 'good' : 'warn');
+  if (res.ok) {
+    sound.riceFeed();
+    world.showShopFace(res.done ? 'celebrate' : 'eat-rice', 1700);
+    if (res.done) {
+      sound.egg();
+      fx.banner('RICE OVERLOAD', '#2563EB', '大肥鱼吃饱啦 · +2 晶石 +1 张万能牌', 3);
+    }
+    renderShop();
+    renderDocks();
+    updateTopbar(true);
+  } else {
+    world.showShopFace('broke', 1600);
+    sound.error();
+  }
 }
 
 function rerollShop(): void {
@@ -3798,9 +3914,9 @@ function codexTabDefs(): { key: CodexCategory; label: string; value: number; tot
   return [
     { key: 'units', label: '智能体', value: codex.units.length, total: CODEX_TOTALS.units },
     { key: 'mobs', label: '异常工单', value: codex.mobs.length + codex.bosses.length, total: CODEX_TOTALS.mobsBosses },
-    { key: 'items', label: '插件图册', value: codex.items.length, total: CODEX_TOTALS.items },
-    { key: 'endings', label: '结局彩蛋', value: codex.endings.length + eggCount, total: CODEX_TOTALS.endingsEggs },
-    { key: 'data', label: '本局统计', value: run.wave, total: 10 },
+    { key: 'items', label: '插件硬件', value: codex.items.length, total: CODEX_TOTALS.items },
+    { key: 'marks', label: '吞并印记', value: Object.keys(MARKS).length, total: Object.keys(MARKS).length },
+    { key: 'records', label: '战绩彩蛋', value: codex.endings.length + eggCount, total: CODEX_TOTALS.endingsEggs },
   ];
 }
 
@@ -3827,6 +3943,8 @@ function makeCard(entry: CodexCardView, iconSize = 44): HTMLButtonElement {
   }
   card.addEventListener('click', () => {
     selectedCodexId = entry.id;
+    codexForm = 1;
+    codexBranch = 'A';
     sound.click();
     refreshCodexSelection();
   });
@@ -3834,17 +3952,162 @@ function makeCard(entry: CodexCardView, iconSize = 44): HTMLButtonElement {
   return card;
 }
 
-function codexGroup(title: string, count: number, extra = ''): HTMLElement {
-  const head = document.createElement('div');
-  head.className = 'codex-group-head';
-  head.innerHTML = `<b>${title}</b><span>${count}</span>${extra}`;
-  return head;
+
+
+
+
+function codexFilters(): { key: string; label: string }[] {
+  if (codexCategory === 'units') {
+    return [
+      { key: 'all', label: '全部' },
+      { key: 'guard', label: '🛡 守卫' },
+      { key: 'striker', label: '⚡ 执行' },
+      { key: 'recon', label: '🔍 检索' },
+      { key: 'support', label: '☕ 运维' },
+      { key: 'prismatic', label: '✦ 棱彩' },
+    ];
+  }
+  if (codexCategory === 'mobs') {
+    return [
+      { key: 'all', label: '全部' },
+      { key: 'melee', label: '近战' },
+      { key: 'ranged', label: '远程' },
+      { key: 'heavy', label: '重装' },
+      { key: 'special', label: '特种' },
+      { key: 'boss', label: '💀 Boss' },
+    ];
+  }
+  if (codexCategory === 'items') {
+    return [
+      { key: 'all', label: '全部' },
+      { key: 'luck', label: '欧皇' },
+      { key: 'devour', label: '吞噬' },
+      { key: 'army', label: '军团' },
+      { key: 'skill', label: '技能' },
+      { key: 'tactic', label: '战术' },
+      { key: 'prism', label: '棱彩' },
+    ];
+  }
+  if (codexCategory === 'marks') {
+    return [
+      { key: 'all', label: '全部' },
+      { key: 'attack', label: '进攻' },
+      { key: 'defense', label: '生存' },
+      { key: 'utility', label: '功能' },
+    ];
+  }
+  return [
+    { key: 'all', label: '全部' },
+    { key: 'ending', label: '结局' },
+    { key: 'egg', label: '彩蛋' },
+  ];
 }
 
-function codexGrid(cols: number): HTMLElement {
-  const grid = document.createElement('div');
-  grid.className = `codex-grid cols-${cols}`;
-  return grid;
+function mobGroup(behavior: string): string {
+  if (behavior === 'melee' || behavior === 'explode') return 'melee';
+  if (behavior === 'ranged') return 'ranged';
+  if (behavior === 'tank' || behavior === 'heal' || behavior === 'aura') return 'heavy';
+  return 'special';
+}
+
+const MARK_FILTER_GROUP: Record<string, string> = {
+  cleave: 'attack',
+  haste: 'attack',
+  crit: 'attack',
+  pierce: 'attack',
+  meteor: 'attack',
+  chain: 'attack',
+  execute: 'attack',
+  venom: 'attack',
+  block: 'defense',
+  regen: 'defense',
+  swarm: 'defense',
+  drone: 'defense',
+  frost: 'defense',
+  focus: 'utility',
+  charge: 'utility',
+  prism: 'utility',
+};
+
+function codexEntries(): CodexCardView[] {
+  const f = codexFilter;
+  if (codexCategory === 'units') {
+    return UNIT_LINES.filter((line) => {
+      if (f === 'all') return true;
+      if (f === 'prismatic') return line.tier === 'prismatic';
+      return line.roleTag === f;
+    }).map((line) => unitCardView(line.id, 56));
+  }
+  if (codexCategory === 'mobs') {
+    const list: CodexCardView[] = [];
+    if (f === 'all' || f !== 'boss') {
+      for (const mob of MOBS) {
+        if (f !== 'all' && mobGroup(mob.behavior) !== f) continue;
+        const locked = !run.codex.data.mobs.includes(mob.id);
+        list.push({
+          id: mob.id,
+          name: mob.name,
+          sub: behaviorLabel(mob.behavior),
+          locked,
+          color: '#E04832',
+          sprite: cardSprite('enemy', mob.id, 52, locked),
+        });
+      }
+    }
+    if (f === 'all' || f === 'boss') {
+      for (const boss of BOSSES) {
+        const locked = !run.codex.data.bosses.includes(boss.id);
+        list.push({
+          id: boss.id,
+          name: boss.name,
+          sub: boss.epithet,
+          locked,
+          color: boss.accent,
+          sprite: cardSprite('boss', boss.id, 52, locked),
+        });
+      }
+    }
+    return list;
+  }
+  if (codexCategory === 'items') {
+    return ITEMS.filter((item) => f === 'all' || item.cat === f).map((item) => itemCardView(item.id, 52));
+  }
+  if (codexCategory === 'marks') {
+    return (Object.keys(MARKS) as (keyof typeof MARKS)[])
+      .filter((id) => f === 'all' || MARK_FILTER_GROUP[id] === f)
+      .map((id) => markCardView(id));
+  }
+  const out: CodexCardView[] = [];
+  if (f === 'all' || f === 'ending') {
+    for (const ending of ALL_ENDINGS) {
+      const locked = !run.codex.data.endings.includes(ending.id);
+      out.push({
+        id: ending.id,
+        name: ending.name,
+        sub: '结局',
+        locked,
+        color: '#C87A0A',
+        sprite: cardSprite('item', endingIcon(ending.id), 48, locked),
+      });
+    }
+  }
+  if (f === 'all' || f === 'egg') {
+    for (const egg of ALL_EGGS) {
+      const locked = !run.codex.eggUnlocked(egg);
+      out.push({
+        id: egg.id,
+        name: egg.name,
+        sub: '彩蛋',
+        locked,
+        color: '#C026D3',
+        sprite:
+          egg.id === 'prompt_rainbow'
+            ? cardSprite('symbol', 'wild', 48, locked)
+            : cardSprite('item', eggIcon(egg.id), 48, locked),
+      });
+    }
+  }
+  return out;
 }
 
 function renderStats(): void {
@@ -3856,7 +4119,7 @@ function renderStats(): void {
   barWrap.innerHTML = windowBar({
     icon: '📚',
     title: 'SUBAGENT 技术档案手册',
-    subtitle: 'TECHNICAL CODEX · 双页精装 · 左页索引 / 右页规格书',
+    subtitle: 'TECHNICAL CODEX · 精装双页 · 左页 3×3 索引 / 右页规格书',
     meta: `${chip('Token', { value: run.gold })}${chip('晶石', { value: run.gems })}${chip('WAVE', { value: `${Math.min(10, run.wave)}/10` })}`,
   });
   const bar = barWrap.firstElementChild as HTMLElement;
@@ -3870,151 +4133,107 @@ function renderStats(): void {
   right.className = 'codex-page codex-page-right';
   const spine = document.createElement('div');
   spine.className = 'codex-spine';
+  const chapters = document.createElement('div');
+  chapters.className = 'codex-chapters';
 
-  const tabs = document.createElement('div');
-  tabs.className = 'codex-tabs';
-  for (const def of codexTabDefs()) {
+  const defs = codexTabDefs();
+  for (const def of defs) {
     const btn = document.createElement('button');
-    btn.className = `codex-tab${codexCategory === def.key ? ' active' : ''}`;
-    btn.dataset.cat = def.key;
-    btn.innerHTML = `${def.label} <b>${def.key === 'data' ? `${Math.min(10, run.wave)}/10` : `${def.value}/${def.total}`}</b>`;
+    btn.className = `codex-chapter${codexCategory === def.key ? ' active' : ''}`;
+    btn.innerHTML = `<span>${def.label}</span><b>${def.value}/${def.total}</b>`;
     btn.addEventListener('click', () => {
       if (codexCategory === def.key) return;
       codexCategory = def.key;
+      codexFilter = 'all';
+      codexPage = 0;
+      codexForm = 1;
       selectedCodexId = def.key === 'units' ? 'coder' : '';
+      sound.pageFlip();
+      renderStats();
+    });
+    chapters.appendChild(btn);
+  }
+
+  const entries = codexEntries();
+  const pages = Math.max(1, Math.ceil(entries.length / 9));
+  codexPage = Math.max(0, Math.min(pages - 1, codexPage));
+  if (!selectedCodexId && entries.length > 0) selectedCodexId = entries[0].id;
+  const chapterLabel = defs.find((d) => d.key === codexCategory)?.label ?? '技术档案';
+  const head = document.createElement('div');
+  head.className = 'cd-page-head';
+  head.innerHTML = `<b>${chapterLabel}</b><span>固定 3×3 · 第 ${codexPage + 1} / ${pages} 页 · 共 ${entries.length} 条</span>`;
+  left.appendChild(head);
+
+  const filters = document.createElement('div');
+  filters.className = 'codex-filters';
+  for (const f of codexFilters()) {
+    const btn = document.createElement('button');
+    btn.className = `codex-filter${codexFilter === f.key ? ' active' : ''}`;
+    btn.textContent = f.label;
+    btn.addEventListener('click', () => {
+      if (codexFilter === f.key) return;
+      codexFilter = f.key;
+      codexPage = 0;
+      selectedCodexId = '';
       sound.click();
       renderStats();
     });
-    tabs.appendChild(btn);
+    filters.appendChild(btn);
   }
-  left.appendChild(tabs);
+  left.appendChild(filters);
 
-  const scroll = document.createElement('div');
-  scroll.className = 'codex-left-scroll';
-  left.appendChild(scroll);
-
-  if (codexCategory === 'units') {
-    scroll.appendChild(codexGroup('主力 Subagent 序列', BASE_UNIT_LINES.length, '<em>★2 可模型微调转职</em>'));
-    const heroGrid = codexGrid(5);
-    for (const line of BASE_UNIT_LINES) heroGrid.appendChild(makeCard(unitCardView(line.id), 44));
-    scroll.appendChild(heroGrid);
-    scroll.appendChild(codexGroup('至高棱彩奇点', APEX_UNIT_LINES.length, '<em>0.1% · 规则级神明</em>'));
-    const apexGrid = codexGrid(2);
-    for (const line of APEX_UNIT_LINES) apexGrid.appendChild(makeCard(unitCardView(line.id, 52), 52));
-    scroll.appendChild(apexGrid);
-    scroll.appendChild(codexGroup('吞并印记图谱', Object.keys(MARKS).length, '<em>吞并异种时继承</em>'));
-    const markGrid = codexGrid(4);
-    for (const markId of Object.keys(MARKS) as (keyof typeof MARKS)[]) markGrid.appendChild(makeCard(markCardView(markId), 40));
-    scroll.appendChild(markGrid);
-    if (!selectedCodexId) selectedCodexId = BASE_UNIT_LINES[0].id;
-  } else if (codexCategory === 'mobs') {
-    scroll.appendChild(codexGroup('异常工单 · 线上阻塞体', MOBS.length, '<em>协同进攻潮 · 第 3 波起混编精英</em>'));
-    const mobGrid = codexGrid(5);
-    for (const mob of MOBS) {
-      const locked = !run.codex.data.mobs.includes(mob.id);
-      mobGrid.appendChild(
-        makeCard({
-          id: mob.id,
-          name: mob.name,
-          sub: behaviorLabel(mob.behavior),
-          locked,
-          color: '#E04832',
-          sprite: cardSprite('enemy', mob.id, 40, locked),
-        }),
-      );
+  const grid = document.createElement('div');
+  grid.className = 'codex-grid-fixed';
+  const pageEntries = entries.slice(codexPage * 9, codexPage * 9 + 9);
+  for (let i = 0; i < 9; i++) {
+    const entry = pageEntries[i];
+    if (entry) grid.appendChild(makeCard(entry, 56));
+    else {
+      const empty = document.createElement('div');
+      empty.className = 'codex-cell-empty';
+      empty.textContent = '·';
+      grid.appendChild(empty);
     }
-    scroll.appendChild(mobGrid);
-    scroll.appendChild(codexGroup('死线审判大魔王', BOSSES.length, '<em>第 5 / 10 波随机</em>'));
-    const bossGrid = codexGrid(3);
-    for (const boss of BOSSES) {
-      const locked = !run.codex.data.bosses.includes(boss.id);
-      bossGrid.appendChild(
-        makeCard({
-          id: boss.id,
-          name: boss.name,
-          sub: boss.epithet,
-          locked,
-          color: boss.accent,
-          sprite: cardSprite('boss', boss.id, 48, locked),
-        }),
-      );
-    }
-    scroll.appendChild(bossGrid);
-    if (!selectedCodexId) selectedCodexId = MOBS[0].id;
-  } else if (codexCategory === 'items') {
-    const filters: { key: ItemCat | 'all'; label: string }[] = [
-      { key: 'all', label: '全部' },
-      { key: 'luck', label: '欧皇' },
-      { key: 'devour', label: '吞噬' },
-      { key: 'army', label: '军团' },
-      { key: 'skill', label: '技能' },
-      { key: 'tactic', label: '战术' },
-      { key: 'prism', label: '棱彩' },
-    ];
-    const bar = document.createElement('div');
-    bar.className = 'codex-filters';
-    for (const f of filters) {
-      const btn = document.createElement('button');
-      btn.className = `codex-filter${itemFilter === f.key ? ' active' : ''}`;
-      btn.textContent = f.label;
-      btn.addEventListener('click', () => {
-        itemFilter = f.key;
-        selectedCodexId = '';
-        sound.click();
-        renderStats();
-      });
-      bar.appendChild(btn);
-    }
-    scroll.appendChild(bar);
-    const list = ITEMS.filter((item) => itemFilter === 'all' || item.cat === itemFilter);
-    scroll.appendChild(codexGroup('插件图册', list.length, '<em>同名叠加至 Lv.3 质变</em>'));
-    const grid = codexGrid(5);
-    for (const item of list) grid.appendChild(makeCard(itemCardView(item.id), 40));
-    scroll.appendChild(grid);
-    if (!selectedCodexId && list.length > 0) selectedCodexId = list[0].id;
-  } else if (codexCategory === 'endings') {
-    scroll.appendChild(codexGroup('结局档案', ALL_ENDINGS.length));
-    const grid1 = codexGrid(3);
-    for (const ending of ALL_ENDINGS) {
-      const locked = !run.codex.data.endings.includes(ending.id);
-      grid1.appendChild(
-        makeCard({
-          id: ending.id,
-          name: ending.name,
-          sub: '结局',
-          locked,
-          color: '#C87A0A',
-          sprite: cardSprite('item', endingIcon(ending.id), 44, locked),
-        }),
-      );
-    }
-    scroll.appendChild(grid1);
-    scroll.appendChild(codexGroup('隐藏彩蛋', ALL_EGGS.length));
-    const grid2 = codexGrid(3);
-    for (const egg of ALL_EGGS) {
-      const locked = !run.codex.eggUnlocked(egg);
-      grid2.appendChild(
-        makeCard({
-          id: egg.id,
-          name: egg.name,
-          sub: '彩蛋',
-          locked,
-          color: '#C026D3',
-          sprite:
-            egg.id === 'prompt_rainbow'
-              ? cardSprite('symbol', 'wild', 44, locked)
-              : cardSprite('item', eggIcon(egg.id), 44, locked),
-        }),
-      );
-    }
-    scroll.appendChild(grid2);
-    if (!selectedCodexId) selectedCodexId = ALL_ENDINGS[0].id;
-  } else {
-    renderCodexData(scroll);
-    selectedCodexId = 'data';
   }
+  left.appendChild(grid);
 
-  book.append(left, spine, right);
+  const pager = document.createElement('div');
+  pager.className = 'codex-pager';
+  const prev = document.createElement('button');
+  prev.textContent = '◀ 上一页';
+  prev.disabled = codexPage <= 0;
+  prev.addEventListener('click', () => {
+    if (codexPage <= 0) return;
+    codexPage -= 1;
+    sound.pageFlip();
+    renderStats();
+  });
+  const info = document.createElement('span');
+  info.textContent = `第 ${codexPage + 1} / ${pages} 页`;
+  const next = document.createElement('button');
+  next.textContent = '下一页 ▶';
+  next.disabled = codexPage >= pages - 1;
+  next.addEventListener('click', () => {
+    if (codexPage >= pages - 1) return;
+    codexPage += 1;
+    sound.pageFlip();
+    renderStats();
+  });
+  pager.append(prev, info, next);
+  left.appendChild(pager);
+  const note = document.createElement('div');
+  note.className = 'codex-page-note';
+  const notes: Record<CodexCategory, string> = {
+    units: '★1 基础轻装 · ★2 双肩甲与 A/B 专精分支 · ★3 金冠 + 流光披风 + 浮游武装。升阶后体态会放大 16% / 33%，剪影一眼可辨。',
+    mobs: '近战工单会冲击前排阻挡容量，溢出者直扑 LOCALHOST CORE；绕后的弹窗飞蝠只能被射程覆盖它的远程击落。',
+    items: '同名插件自动叠加至 Lv.3 质变；战术流全部自动触发——阵型、雷达、破盾协同与破隐夜视无需额外操作。',
+    marks: '吞并异种时献出印记；默认 3 槽，「哥德尔不完备楔子」可扩至 5 槽。重复印记只转移属性，不再占槽。',
+    records: '结局与隐藏彩蛋会在对应条件达成时自动点亮；每局 Boss 组合随机，图鉴可记录全部遭遇。',
+  };
+  note.textContent = notes[codexCategory];
+  left.appendChild(note);
+
+  book.append(left, spine, right, chapters);
   body.appendChild(book);
   win.append(bar, body);
   layer.appendChild(win);
@@ -4031,12 +4250,9 @@ function refreshCodexSelection(): void {
 
 function renderCodexDetail(right: HTMLElement): void {
   right.innerHTML = '';
-  if (codexCategory === 'data') {
-    renderCodexDataDetail(right);
-    return;
-  }
-  if (selectedCodexId.startsWith('mark:')) {
-    renderCodexMarkDetail(right, selectedCodexId.slice(5) as keyof typeof MARKS);
+  if (codexCategory === 'marks') {
+    const id = selectedCodexId.startsWith('mark:') ? selectedCodexId.slice(5) : selectedCodexId;
+    renderCodexMarkDetail(right, id as keyof typeof MARKS);
     return;
   }
   if (codexCategory === 'units') renderCodexUnitDetail(right, selectedCodexId as UnitLineId);
@@ -4063,8 +4279,25 @@ function renderCodexUnitDetail(right: HTMLElement, lineId: UnitLineId): void {
   if (!line) return;
   const apex = lineId === 'rsi' || lineId === 'pnp';
   const unlocked = apex ? run.apexAwakened.includes(lineId) || run.codex.data.units.includes(lineId) : run.codex.data.units.includes(lineId);
-  const sprite = cardSprite('hero', lineId, 72, !unlocked);
+  const form: 1 | 2 | 3 = apex ? 3 : codexForm;
+  const branch = form >= 2 && !apex ? codexBranch : undefined;
+  const sprite = unlocked
+    ? spriteCanvas(getHeroSprite(lineId, form, branch), 96)
+    : cardSprite('hero', lineId, 72, true);
   right.appendChild(detailHero(sprite, unlocked ? line.name : '？？？', [line.role, apex ? '棱彩至高' : '常规序列'], unlocked));
+  if (unlocked && !apex) {
+    const active = (f: 1 | 2 | 3, b: 'A' | 'B') => (form === f && (f === 1 || codexBranch === b) ? ' active' : '');
+    right.insertAdjacentHTML(
+      'beforeend',
+      `<div class="cd-form-switch">
+        <button data-codex-form="1" class="${active(1, 'A')}">★1 基础</button>
+        <button data-codex-form="2" data-codex-branch="A" class="${active(2, 'A')}">★2A 专精</button>
+        <button data-codex-form="2" data-codex-branch="B" class="${active(2, 'B')}">★2B 专精</button>
+        <button data-codex-form="3" class="${active(3, 'A')}">★3 完全体</button>
+      </div>
+      <p class="cd-form-note">点击即可实时预览升阶形态：★2 双肩甲与 A/B 分支部件，★3 金冠 + 流光披风 + 浮游武装。</p>`,
+    );
+  }
   const tactics = UNIT_TACTICS[lineId];
   if (!unlocked) {
     right.insertAdjacentHTML(
@@ -4251,63 +4484,22 @@ function renderCodexLoreDetail(right: HTMLElement, id: string): void {
   );
 }
 
-function renderCodexData(left: HTMLElement): void {
-  const totalKills = run.units.reduce((s, u) => s + u.kills, 0);
-  const totalDamage = run.units.reduce((s, u) => s + u.damage, 0);
-  const cells: [string, string][] = [
-    ['总击杀', `${totalKills}`],
-    ['通过波次', `${run.wavesCleared}/10`],
-    ['拉杆次数', `${run.spinCount}`],
-    ['累计输出', `${Math.round(totalDamage)}`],
-    ['最高品质', QUALITY_META[run.bestQuality].label],
-    ['已装插件', `${run.bag.length}/${run.bagCap}`],
-    ['觉醒奇点', `${run.apexAwakened.length}/2`],
-    ['悬赏达成', run.lastBountyResult ? run.lastBountyResult.name : '暂无'],
-  ];
-  left.appendChild(codexGroup('本局运行数据', run.wave, '<em>实时累计</em>'));
-  const grid = document.createElement('div');
-  grid.className = 'codex-sums';
-  grid.innerHTML = cells.map(([k, v]) => `<div class="summary-cell">${k}<b>${v}</b></div>`).join('');
-  left.appendChild(grid);
-  left.insertAdjacentHTML(
-    'beforeend',
-    `<div class="cd-foot tone-${run.tempIndex}">运行模式 <b>${run.temp.label} ${run.temp.name}</b> · 过热 <b>${Math.round(run.hallucination)}%</b> · Boss 池：${run.bossPair.mid.name} / ${run.bossPair.final.name}</div>`,
-  );
-}
 
-function renderCodexDataDetail(right: HTMLElement): void {
-  const maps = new Map<string, { lineId: UnitLineId; quality: Quality; star: number; damage: number; kills: number; count: number }>();
-  for (const u of run.units) {
-    const key = `${u.lineId}:${u.quality}:${u.star}`;
-    const agg = maps.get(key) ?? { lineId: u.lineId, quality: u.quality, star: u.star, damage: 0, kills: 0, count: 0 };
-    agg.damage += u.damage;
-    agg.kills += u.kills;
-    agg.count += 1;
-    maps.set(key, agg);
-  }
-  const rows = [...maps.values()].filter((r) => r.damage > 0).sort((a, b) => b.damage - a.damage).slice(0, 8);
-  const maxDmg = Math.max(1, ...rows.map((r) => r.damage));
-  const listHtml = rows.length
-    ? rows
-        .map((r) => {
-          const line = UNIT_LINE_BY_ID[r.lineId];
-          return `<div class="dmg-row q-${r.quality}"><span>${line.name} ${'★'.repeat(r.star)}${
-            r.count > 1 ? ` ×${r.count}` : ''
-          }</span><div class="dmg-bar"><i style="--pct:${Math.round(
-            (r.damage / maxDmg) * 100,
-          )}%"></i></div><b class="dmg-num">${r.damage}</b><small>击杀 ${r.kills}</small></div>`;
-        })
-        .join('')
-    : '<div class="empty-note">尚无战斗输出记录 · 拉杆召唤后开战吧</div>';
-  right.innerHTML = `<div class="cd-hero-info"><h3>本局累计输出排行</h3><div class="cd-tags"><span>每波战报独立记录 · 此处累计</span></div></div>
-    <div class="codex-dmg-list">${listHtml}</div>
-    <div class="cd-foot">拉杆 <b>${run.spinCount}</b> 次 · 并发倍率 <b>×${run.batch}</b> · 工作流悬赏 <b>${run.lastBountyResult?.name ?? '暂无'}</b></div>
-    <button class="pixel-btn-sm gold" data-export="1">导出 JSON 战报</button>`;
-}
+
+
 
 function bindStatsEvents(): void {
   el.statsLayer.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
+    const formBtn = target.closest<HTMLElement>('[data-codex-form]');
+    if (formBtn?.dataset.codexForm) {
+      codexForm = Number(formBtn.dataset.codexForm) as 1 | 2 | 3;
+      if (formBtn.dataset.codexBranch) codexBranch = formBtn.dataset.codexBranch as 'A' | 'B';
+      const right = el.statsLayer.querySelector<HTMLElement>('.codex-page-right');
+      if (right) renderCodexDetail(right);
+      sound.click();
+      return;
+    }
     if (!target.closest('[data-export]')) return;
     const report = {
       exportedAt: new Date().toISOString(),
@@ -4398,6 +4590,7 @@ function startBattle(): void {
   refreshOverlayStates();
   el.stageBadge.hidden = true;
   sound.battleStart();
+  sound.gateOpen();
   sound.setScene(b.boss ? 'boss' : run.wave <= 4 ? 'battle1' : 'battle2');
   if (b.boss) toast(`随机 Boss 登场：${b.boss.name} · ${b.boss.epithet}`, 'warn');
   toast(`WAVE ${run.wave} 开战 · 异常工单正在从故障隧道涌入`, '');
@@ -4568,8 +4761,13 @@ function bindKeyboard(): void {
     if (e.key === '1') setTab('field');
     if (e.key === '2') setTab('shop');
     if (e.key === '3') setTab('bounty');
-    if (e.key === '4') setTab('report');
+    if (e.key === '4') setTab('stats');
     if (e.key === '5') setTab('stats');
+    if (tab === 'stats' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      codexPage = Math.max(0, codexPage + (e.key === 'ArrowLeft' ? -1 : 1));
+      renderStats();
+    }
   });
 }
 

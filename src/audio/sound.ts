@@ -28,6 +28,10 @@ const SFX: Record<string, { file: string; vol: number; gap?: number }> = {
   tomeOverdrive: { file: 'tome-overdrive.wav', vol: 0.6 },
   star2: { file: 'star-up-2.wav', vol: 0.55 },
   star3: { file: 'star-up-3.wav', vol: 0.6 },
+  energyFull: { file: 'energy-full.wav', vol: 0.42, gap: 260 },
+  cardArm: { file: 'card-arm.wav', vol: 0.45, gap: 60 },
+  gateOpen: { file: 'gate-open.wav', vol: 0.58 },
+  pageFlip: { file: 'page-flip.wav', vol: 0.4, gap: 80 },
   devour: { file: 'devour-absorb.wav', vol: 0.55 },
   pipe: { file: 'pipe-connect.wav', vol: 0.5 },
   shopBuy: { file: 'shop-buy.wav', vol: 0.5 },
@@ -290,6 +294,22 @@ class SoundEngine {
 
   overdrive(): void {
     this.play('tomeOverdrive');
+  }
+
+  energyFull(): void {
+    this.play('energyFull');
+  }
+
+  cardArm(): void {
+    this.play('cardArm');
+  }
+
+  gateOpen(): void {
+    this.play('gateOpen');
+  }
+
+  pageFlip(): void {
+    this.play('pageFlip');
   }
 
   jackpot(): void {

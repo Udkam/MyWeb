@@ -46,6 +46,7 @@
 - **文件清单（位于 `audio/sfx/`）**：
   - **采样机（Slot）**：`lever-pull.wav`（拉杆机械咬合）、`reel-tick.wav`（滚轮高速转动刻度声）、`reel-stop.wav`（单列停稳落锁）、`nudge-step.wav`（微调步进）、`win-normal.wav` / `win-rare.wav` / `win-epic.wav` / `win-legendary.wav` / `win-prismatic.wav`（五阶三连专属音效）、`coin-triple.wav`（Token 三连爆币）、`gem-triple.wav`（晶石三连）、`tome-overdrive.wav`（秘典满充狂热）
   - **养成与编排**：`star-up-2.wav`（升 2 星进化）、`star-up-3.wav`（升 3 星觉醒号角）、`devour-absorb.wav`（吞并吸收印记）、`pipe-connect.wav`（工作流连线插拔）、`shop-buy.wav`（购买插件）、`rice-feed.wav`（投喂大肥鱼白米饭）
+  - **v15 重制与补齐（本项目原创程序化合成，CC0 1.0 等效放弃版权）**：`win-normal.wav`（轻快双音）、`win-rare.wav`（清脆三音）、`win-epic.wav`（华丽琶音）、`win-legendary.wav`（铜管式和弦）、`win-prismatic.wav`（全息高频泛音脉冲）、`star-up-2.wav`（清亮上行音）、`tome-overdrive.wav`（秘典满充蓄力爆发），以及新增 `energy-full.wav`（满能提示）、`card-arm.wav`（万能牌推入插槽）、`gate-open.wav`（拉闸接单机械合闸）、`page-flip.wav`（图册翻页纸张声）。上述 11 枚音效由 v15 迭代用 22050Hz PCM 合成脚本重新生成，已与旧素材哈希解耦，保证五阶三连与升星/秘典/插卡/拉闸/翻页一听即辨。
   - **战斗与反馈**：`hit-melee.wav`（近战劈砍）、`shoot-sniper.wav`（远程狙击/激光）、`shoot-orb.wav`（法球/投射物）、`skill-cast.wav`（主动大招释放）、`shield-up.wav`（护盾展开）、`explosion.wav`（陨石/范围爆炸）、`boss-warning.wav`（Boss 登场/需求变更警报）、`core-hit.wav`（核心受损警报）、`wave-victory.wav`（波次通关）、`wave-defeat.wav`（防线崩溃）
   - **UI 交互**：`ui-click_001.wav`、`ui-click_003.wav`、`ui-confirmation_001.wav`、`ui-confirmation_002.wav`、`ui-drop_002.wav`、`ui-error_004.wav`、`ui-bong_001.wav`
 

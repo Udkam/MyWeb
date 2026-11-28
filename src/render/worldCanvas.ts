@@ -162,11 +162,14 @@ export class WorldRenderer {
 
   private whaleState(now: number): string {
     if (this.shopFace && now < this.shopFaceUntil) return this.shopFace;
-    if (this.shopHoverTier === 'epic' || this.shopHoverTier === 'legendary' || this.shopHoverTier === 'prismatic') return 'wink';
-    const cycle = (now / 1000) % 52;
-    if (cycle > 47 && cycle < 50.2) return 'coffee';
-    if (cycle > 50.2) return 'peek';
-    if (cycle > 43.6 && cycle < 45.4) return 'eat-snack';
+    if (this.shopHoverTier === 'prismatic') return 'teasing';
+    if (this.shopHoverTier === 'epic' || this.shopHoverTier === 'legendary') return 'wink';
+    // 每 11 秒触发一次 2.4 秒闲置小动作：端咖啡 / 偷吃零食 / 灵光一现 / 探头偷瞄
+    const cycle = (now / 1000) % 11;
+    if (cycle > 8.4) {
+      const acts = ['coffee', 'eat-snack', 'work-idea', 'peek'];
+      return acts[Math.floor(now / 11000) % acts.length];
+    }
     return 'idle';
   }
 
@@ -2423,7 +2426,10 @@ export class WorldRenderer {
       ctx.restore();
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, Math.round(wx), Math.round(wy), Math.round(ww), Math.round(hh));
+      // 水平镜像：让大肥鱼面向右侧货架与商品区迎客
+      ctx.translate(Math.round(wx) + Math.round(ww), Math.round(wy));
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, 0, 0, Math.round(ww), Math.round(hh));
       ctx.restore();
       if (run.fishFed > 0 && !run.catQuestClaimed) {
         for (let i = 0; i < 3; i++) {
