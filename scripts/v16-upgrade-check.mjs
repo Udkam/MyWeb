@@ -306,6 +306,11 @@ try {
     let rightGeo = await codexRight();
     check(`${vp.name}: 图册左页 3×3 + 品质点/职业章`, rightGeo.cards === 9 && rightGeo.dots === 9, `${rightGeo.cards}/${rightGeo.dots}`);
     check(`${vp.name}: 图册右页零裁切（默认）`, rightGeo.sh <= rightGeo.ch + 2 && rightGeo.lastBottom <= rightGeo.pageBottom + 2, JSON.stringify(rightGeo));
+    await page.click('[data-codex-form="2"][data-codex-branch="A"]');
+    await page.waitForTimeout(350);
+    rightGeo = await codexRight();
+    check(`${vp.name}: 图册 ★2A 预览零裁切`, rightGeo.sh <= rightGeo.ch + 2, JSON.stringify(rightGeo));
+    await shot('09b-codex-star2');
     await page.click('[data-codex-form="3"]');
     await page.waitForTimeout(400);
     rightGeo = await codexRight();
