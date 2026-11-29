@@ -206,6 +206,16 @@ export class WorldRenderer {
   }
 
   getPortalGateScreen(): { x: number; y: number } {
+    return this.toScreenPosition(PORTAL_POS.x, PORTAL_POS.y - 0.02);
+  }
+
+  getPortalScreenAnchor(): { x: number; y: number } {
+    // 兼容旧验证脚本：裂隙门坡道下方的开战交互锚点
+    return this.toScreenPosition(PORTAL_POS.x, PORTAL_POS.y + 0.26);
+  }
+
+  /** 工业龙门顶冠上方净空锚点：开战横匾专用。 */
+  getPortalCrownScreen(): { x: number; y: number } {
     const m = this.metrics();
     const p = toScreen(m, PORTAL_POS.x, PORTAL_POS.y);
     const scale = Math.min(1.15, Math.max(0.9, m.w / 1180));
@@ -215,11 +225,6 @@ export class WorldRenderer {
       x: rect.left + (p.px / this.w) * rect.width,
       y: rect.top + (topLocal / this.h) * rect.height,
     };
-  }
-
-  getPortalScreenAnchor(): { x: number; y: number } {
-    // 开战横匾锚点：工业龙门顶冠上方净空，不再压住门头屏幕
-    return this.getPortalGateScreen();
   }
 
   portalHit(clientX: number, clientY: number): boolean {

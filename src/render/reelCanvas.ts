@@ -215,6 +215,18 @@ export class MachineRenderer {
     return this.toScreenPoint(SHAFT_X, this.shaftY - ROD_LEN * 0.5);
   }
 
+  /** 静止态红色球杆握把圆心（用于 [?] 防撞几何断言）。 */
+  leverBallScreen(): { x: number; y: number } {
+    return this.toScreenPoint(SHAFT_X, this.shaftY - ROD_LEN);
+  }
+
+  /** 当前动画帧的球杆握把圆心（含拉杆/回弹全过程）。 */
+  leverBallLive(): { x: number; y: number } {
+    const manual = this.leverDragging ? this.leverManual * 0.55 : 0;
+    const theta = Math.min(0.82 * Math.PI, this.leverAngle() + manual);
+    return this.toScreenPoint(SHAFT_X + Math.sin(theta) * 6, this.shaftY - ROD_LEN * Math.cos(theta));
+  }
+
   nudgeScreen(col: number): { x: number; y: number } {
     return this.toScreenPoint(REEL_X + col * (CELL_W + GAP) + CELL_W / 2, this.nudgeY + NUDGE_H / 2);
   }

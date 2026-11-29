@@ -631,9 +631,48 @@ export function boot(): void {
       return world.getPortalScreenAnchor();
     },
     portalGateScreen: () => (started ? world.getPortalGateScreen() : null),
+    portalCrownScreen: () => (started ? world.getPortalCrownScreen() : null),
     portalHitTest: (x: number, y: number) => world.portalHit(x, y),
     soundMode: () => sound.getMode(),
     heroSpriteSize: (id: UnitLineId, star = 1) => getHeroSprite(id, star).canvas.width,
+    leverBallScreen: () => (started ? machine.leverBallScreen() : null),
+    leverBallLive: () => (started ? machine.leverBallLive() : null),
+    enemySpriteSize: (id: MobId) => getEnemySprite(id).canvas.width,
+    bossSpriteSize: (id: BossId) => getBossSprite(id).canvas.width,
+    spriteStats: (kind: 'hero' | 'enemy' | 'boss', id: string) => {
+      const sprite =
+        kind === 'hero'
+          ? getHeroSprite(id as UnitLineId, 3)
+          : kind === 'enemy'
+            ? getEnemySprite(id as MobId)
+            : getBossSprite(id as BossId);
+      const { width, height } = sprite.canvas;
+      const data = sprite.canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
+      let on = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 20) on++;
+      return { w: width, h: height, coverage: on / (width * height) };
+    },
+    unlockCodexAll: () => {
+      for (const l of UNIT_LINES) run.codex.seeUnit(l.id);
+      for (const m of MOBS) run.codex.seeMob(m.id);
+      for (const b of BOSSES) run.codex.seeBoss(b.id);
+      for (const it of ITEMS) run.codex.seeItem(it.id);
+      renderStats();
+    },
+    spriteAudit: () => {
+      const stats = (sprite: { canvas: HTMLCanvasElement }) => {
+        const { width, height } = sprite.canvas;
+        const data = sprite.canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
+        let on = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 20) on++;
+        return { id: '', w: width, h: height, coverage: on / (width * height) };
+      };
+      return {
+        heroes: UNIT_LINES.map((l) => ({ ...stats(getHeroSprite(l.id, 3)), id: l.id })),
+        enemies: MOBS.map((m) => ({ ...stats(getEnemySprite(m.id)), id: m.id })),
+        bosses: BOSSES.map((b) => ({ ...stats(getBossSprite(b.id)), id: b.id })),
+      };
+    },
     contentCounts: () => ({ units: UNIT_LINES.length, mobs: MOBS.length, bosses: BOSSES.length, bounties: BOUNTIES.length }),
     forceBossPair: (mid: BossId, final: BossId) => {
       run.bossPair = { mid: BOSS_BY_ID[mid], final: BOSS_BY_ID[final] };
@@ -1676,7 +1715,7 @@ function renderStartButton(force = false): void {
     el.startWaveBtn.innerHTML = `${label}<small>${sub}</small>`;
     el.startWaveBtn.disabled = empty || over;
   }
-  const anchor = world.getPortalGateScreen();
+  const anchor = world.getPortalCrownScreen();
   const stageRect = el.stageFrame.getBoundingClientRect();
   let left = anchor.x - stageRect.left;
   if (railIsOpen()) {
@@ -1684,7 +1723,7 @@ function renderStartButton(force = false): void {
     left = Math.min(left, stageRect.width - railW - 120);
   }
   const btnH = el.startWaveBtn.offsetHeight || 52;
-  const top = Math.max(28, Math.round(anchor.y - stageRect.top - btnH / 2 - 20));
+  const top = Math.max(28, Math.round(anchor.y - stageRect.top - btnH / 2 - 22));
   el.startWaveBtn.style.left = `${Math.round(left)}px`;
   el.startWaveBtn.style.top = `${top}px`;
 }
