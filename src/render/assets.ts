@@ -659,657 +659,1193 @@ export const SYMBOL_DRAW: Record<SymbolId, ArtFn> = {
 // ════════════════════════════════════════════════════════════
 // 12 种异常工单 —— 32×32 原生像素网格 · 2 帧 · 四阶明暗
 // ════════════════════════════════════════════════════════════
+export function enemyCanvasSize(id: MobId): number {
+  return id === 'legacy' || id === 'howler' || id === 'oom' || id === 'cors' ? 48 : 44;
+}
+
+export function bossCanvasSize(id: BossId): number {
+  return id === 'legacywall' || id === 'dualpms' || id === 'threeam' || id === 'droptable' || id === 'paperclip'
+    ? 80
+    : 72;
+}
+
+function mobEye(p: Pix, x: number, y: number, color = '#14121D', open = true): void {
+  if (!open) {
+    fill(p, x - 1, y + 1, 4, 1, color);
+    return;
+  }
+  fill(p, x, y, 2, 3, color);
+  px(p, x, y, '#FFFFFF');
+}
+
+function hazardStrip(p: Pix, x: number, y: number, w: number, h: number): void {
+  for (let i = 0; i < w; i += 6) {
+    fill(p, x + i, y, 3, h, '#F2C94C');
+    fill(p, x + i + 3, y, 3, h, '#1B1F2A');
+  }
+}
+
+function poly(p: Pix, pts: [number, number][], color: string): void {
+  p.ctx.save();
+  p.ctx.fillStyle = color;
+  p.ctx.beginPath();
+  p.ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) p.ctx.lineTo(pts[i][0], pts[i][1]);
+  p.ctx.closePath();
+  p.ctx.fill();
+  p.ctx.restore();
+}
+
+function bolt(p: Pix, x0: number, y0: number, x1: number, y1: number, color: string, frame = 0): void {
+  const seg = 4;
+  const n = seg * 2;
+  let px0 = x0;
+  let py0 = y0;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    const nx = Math.round(x0 + (x1 - x0) * t + (i % 2 === 0 ? -2 : 2) * (i < n ? 1 : 0) + frame);
+    const ny = Math.round(y0 + (y1 - y0) * t);
+    line(p, px0, py0, nx, ny, color, 1);
+    px0 = nx;
+    py0 = ny;
+  }
+}
+
+function flameTuft(p: Pix, x: number, y: number, h: number, frame: number, hot = '#FFE9A8'): void {
+  const sway = frame === 1 ? 1 : 0;
+  fill(p, x, y - h, 3, h, '#FF6B57');
+  fill(p, x + 1, y - h + 1, 2, h - 2, '#FFC94D');
+  px(p, x + 1 + sway, y - h - 1, hot);
+  px(p, x + 2, y - h + 2, hot);
+}
+
+// ════════════════════════════════════════════════════════════
+// 十六种异常工单 —— 44×44 / 48×48 原生像素网格 · 2 帧
+// ════════════════════════════════════════════════════════════
 export const MOB_DRAW: Record<MobId, ArtFn> = {
   voice(p, f) {
-    // 60秒语音条：向前倾斜的绿色长条语音气泡 + 锯齿声波口 + 未读红点
     const bob = f === 1 ? 1 : 0;
-    feet(p, ramp('#1F8F55'), 26 + bob);
-    bevel(p, 3, 7 + bob, 26, 16, ramp('#2FD37E'), 1);
-    fill(p, 5, 9 + bob, 22, 2, '#8FF3C4');
-    fill(p, 5, 20 + bob, 20, 2, '#1F9E5E');
-    // 前端锯齿声波口（右侧，翻转后朝左冲锋）
-    fill(p, 26, 10 + bob, 3, 10, '#1B7A4B');
-    for (let i = 0; i < 4; i++) {
-      fill(p, 27, 10 + bob + i * 2, 3, 1, '#C7FFDF');
-      fill(p, 29, 11 + bob + i * 2, 2, 1, '#1B7A4B');
+    // 双短腿
+    fill(p, 13, 38, 5, 3, '#1B7A4B');
+    fill(p, 26, 38, 5, 3, '#1B7A4B');
+    fill(p, 11, 40, 8, 2, '#0F3D27');
+    fill(p, 25, 40, 8, 2, '#0F3D27');
+    // 亮绿长条语音气泡
+    bevel(p, 5, 8 + bob, 32, 27, ramp('#2FD37E', 0.35, -0.28, -0.5));
+    fill(p, 7, 10 + bob, 27, 3, '#8FF3C4');
+    fill(p, 7, 15 + bob, 3, 15, '#4AE39B');
+    fill(p, 7, 32 + bob, 27, 2, '#1F9E5E');
+    // 尾巴
+    fill(p, 6, 34 + bob, 6, 3, '#27B56B');
+    fill(p, 4, 36 + bob, 4, 2, '#1F9E5E');
+    // 波形音柱
+    const bars = [5, 10, 7, 13, 4];
+    for (let i = 0; i < bars.length; i++) {
+      const hh = bars[i] + (f === 1 ? (i % 2) : 0);
+      fill(p, 10 + i * 4, 22 + bob - Math.floor(hh / 2), 2, hh, '#C7FFDF');
     }
-    // 气泡尾巴
-    fill(p, 4, 22 + bob, 4, 2, '#27B56B');
-    fill(p, 3, 24 + bob, 2, 2, '#1F9E5E');
-    // 波形文字条
-    fill(p, 8, 12 + bob, 2, 5, '#C7FFDF');
-    fill(p, 11, 10 + bob, 2, 8, '#C7FFDF');
-    fill(p, 14, 13 + bob, 2, 3, '#C7FFDF');
-    eyeDot(p, 19, 12 + bob);
-    eyeDot(p, 23, 12 + bob);
-    fill(p, 20, 16 + bob, 3, 1, '#1B1926');
-    // 未读红点 ●
-    orb(p, 25, 6 + bob, 3.4, 3.4, RED, { dither: false });
-    fill(p, 24, 4 + bob, 2, 1, '#FFD3D8');
-    if (f === 1) px(p, 16, 18 + bob, '#C7FFDF');
+    // 眼睛与笑口
+    mobEye(p, 15, 15 + bob);
+    mobEye(p, 22, 15 + bob);
+    fill(p, 16, 19 + bob, 8, 2, '#0F3D27');
+    px(p, 18, 19 + bob, '#FFFFFF');
+    // 前端锯齿声波大口（朝右）
+    fill(p, 35, 12 + bob, 4, 18, '#1B7A4B');
+    for (let i = 0; i < 6; i++) {
+      fill(p, 36, 12 + bob + i * 3, 4, 2, i % 2 === 0 ? '#C7FFDF' : '#1B7A4B');
+    }
+    // 未读红球
+    orb(p, 33, 7 + bob, 4.4, 4.4, RED, { dither: false });
+    fill(p, 31, 4 + bob, 3, 2, '#FFD3D8');
+    px(p, 33, 5 + bob, '#FFFFFF');
   },
   pie(p, f) {
-    // 需求膨胀大饼：双层焦黄画饼怪，中间一道贯穿裂痕，边缘掉渣
     const wob = f === 1 ? 1 : 0;
-    ellipse(p, 16, 24, 12, 4, '#B06B1F');
-    ellipse(p, 16, 20, 12, 5, '#E8A93A');
-    ellipse(p, 16, 14 + wob, 11, 5, '#FFC94D');
-    ellipse(p, 16, 9 + wob, 9, 4, '#FFDB7A');
-    // 焦边
-    fill(p, 6, 18, 20, 1, '#C9761F');
-    fill(p, 7, 12 + wob, 18, 1, '#C9761F');
-    // 贯穿裂痕
-    fill(p, 15, 4 + wob, 2, 20, '#5E3A16');
-    px(p, 14, 8 + wob, '#8A4A16');
-    px(p, 17, 12 + wob, '#8A4A16');
-    px(p, 14, 17, '#8A4A16');
-    px(p, 17, 21, '#8A4A16');
-    // 糖霜裂纹高光
-    px(p, 14, 6 + wob, '#FFF3C4');
-    px(p, 18, 16, '#FFF3C4');
-    eyeDot(p, 11, 10 + wob);
-    eyeDot(p, 21, 10 + wob);
-    fill(p, 14, 14 + wob, 2, 1, '#8A4A16');
-    fill(p, 14, 15 + wob, 2, 1, '#8A4A16');
+    // 底层酥皮
+    ellipse(p, 22, 38, 18, 4, '#B06B1F');
+    ellipse(p, 22, 34, 17, 5, '#E8A93A');
+    // 上层鼓胀饼身
+    ellipse(p, 22, 26 + wob, 16, 8, '#FFC94D');
+    ellipse(p, 22, 20 + wob, 13, 7, '#FFDB7A');
+    fill(p, 7, 27 + wob, 30, 1, '#C9761F');
+    fill(p, 9, 20 + wob, 26, 1, '#E8A93A');
+    // 芝麻粒
+    const seeds: [number, number][] = [
+      [14, 18], [20, 16], [27, 19], [31, 24], [17, 23], [25, 25], [12, 27], [33, 21],
+    ];
+    for (const [sx, sy] of seeds) px(p, sx, sy + wob, '#FFF3C4');
+    // 贯穿焦裂谷
+    const crack = [23, 8, 21, 12, 24, 16, 22, 20, 25, 24, 23, 28, 26, 32];
+    for (let i = 0; i < crack.length; i += 2) {
+      fill(p, crack[i] + wob, crack[i + 1], 2, 4, '#5E3A16');
+      px(p, crack[i] + 1, crack[i + 1] + 1, '#8A4A16');
+    }
+    // 眉眼
+    mobEye(p, 15, 22 + wob);
+    mobEye(p, 27, 21 + wob);
+    fill(p, 14, 20 + wob, 5, 1, '#8A4A16');
+    fill(p, 25, 19 + wob, 5, 1, '#8A4A16');
+    fill(p, 18, 28 + wob, 8, 1, '#8A4A16');
+    // 面团短手
+    fill(p, 3, 28 + wob, 5, 7, '#FFDB7A');
+    fill(p, 36, 25 + wob, 5, 7, '#FFDB7A');
+    px(p, 4, 28 + wob, '#B06B1F');
+    px(p, 39, 25 + wob, '#B06B1F');
     // 掉渣
-    fill(p, 5, 25, 2, 2, '#FFDB7A');
-    fill(p, 25, 24, 2, 2, '#E8A93A');
-    if (f === 1) px(p, 8, 6, '#FFF3C4');
-  },
-  oom(p, f) {
-    // TODO 定时炸弹：捆着红白引线的黄色便利贴炸药包 + 倒计时屏幕
-    const blink = f === 1;
-    bevel(p, 6, 10, 18, 16, ramp('#F2CF4A'), 1);
-    fill(p, 8, 12, 14, 1, '#FFF3C4');
-    fill(p, 6, 22, 18, 2, '#B98C1F');
-    // 折角
-    fill(p, 22, 10, 3, 3, '#D9B02E');
-    px(p, 23, 11, '#FFF3C4');
-    // 黑色捆扎带
-    fill(p, 6, 17, 18, 2, '#2A2233');
-    fill(p, 12, 10, 2, 16, '#3A2F45');
-    // 倒计时屏幕
-    bevel(p, 9, 7, 12, 6, ramp('#1B2230'));
-    pixText(p, '00:01', 10, 8, blink ? '#FF5C6A' : '#FFC94D', 1);
-    // 红白引线（右侧，翻转后朝前）
-    line(p, 24, 13, 29, 9, '#FF5C6A', 1);
-    line(p, 24, 14, 30, 13, '#F4F6FA', 1);
-    spark(p, 30, 8, blink ? '#FFE9A8' : '#FF5C6A', 2);
-    if (blink) frameRect(p, 5, 9, 20, 18, 'rgba(255,92,106,0.9)');
-    // 眼睛贴在炸药包上
-    eyeDot(p, 12, 19);
-    eyeDot(p, 18, 19, f === 0);
-    fill(p, 14, 21, 3, 1, '#8A4A16');
-  },
-  notfound(p, f) {
-    // 404 幽灵句柄：破碎浏览器标题栏斗篷 + 半透明青白幽灵
-    const flick = f === 1 ? 1 : 0;
-    // 幽灵身体
-    fill(p, 8, 13, 16, 12, '#EAF6FF');
-    fill(p, 7, 16, 18, 8, '#D5ECFA');
-    fill(p, 9, 25, 3, 3, '#C6E4F6');
-    fill(p, 14, 26, 3, 2, '#EAF6FF');
-    fill(p, 20, 25, 3, 3, '#C6E4F6');
-    fill(p, 24, 26, 2, 2, '#D5ECFA');
-    dither(p, 8, 22, 16, 3, '#EAF6FF', '#BFE2F5');
-    // 破碎标题栏斗篷
-    fill(p, 6, 6, 20, 6, '#8FD9F5');
-    fill(p, 7, 7, 18, 4, '#62B7DC');
-    fill(p, 8, 8, 3, 1, '#EAF6FF');
-    fill(p, 12, 8, 8, 1, '#EAF6FF');
-    // 破碎缺口
-    fill(p, 17, 7, 2, 2, '#05070C');
-    fill(p, 22, 10, 3, 2, '#05070C');
-    // 虚线残影轮廓
-    for (let i = 0; i < 10; i += 2) px(p, 6 + i, 28, '#8FD9F5');
-    for (let i = 0; i < 8; i += 2) px(p, 26, 12 + i, '#8FD9F5');
-    // 空洞眼
-    fill(p, 11, 15, 3, 3, '#123047');
-    fill(p, 19, 15, 3, 3, '#123047');
-    px(p, 12, 16, '#8FD9F5');
-    px(p, 20, 16, '#8FD9F5');
-    fill(p, 15, 20, 3, 1, '#123047');
-    spark(p, 26, 20, flick ? '#FFFFFF' : '#8FD9F5', 2);
-  },
-  rainbow(p, f) {
-    // 五彩斑斓黑棱镜：悬浮旋转的暗黑三棱镜炮台
-    const float = f === 1 ? 1 : 0;
-    const colors = ['#FF5C7A', '#FFC94D', '#7ED957', '#38D6C4', '#5B8CFF', '#B07CFF'];
-    // 底座反重力环
-    ellipse(p, 16, 28, 8, 2, 'rgba(176,124,255,0.25)');
-    // 三棱镜主体
-    fill(p, 16, 6 + float, 2, 2, '#2A2233');
-    fill(p, 13, 9 + float, 8, 2, '#332A40');
-    fill(p, 11, 11 + float, 12, 4, '#2A2233');
-    fill(p, 9, 15 + float, 16, 5, '#241C2E');
-    fill(p, 7, 20 + float, 20, 4, '#1B1524');
-    // 棱镜彩虹色差边缘
-    for (let i = 0; i < 6; i++) {
-      fill(p, 8 + i * 2, 19 + float, 2, 1, colors[(i + f) % 6]);
-      if (i < 3) fill(p, 11 + i * 3, 10 + float + i, 1, 1, colors[(i + f + 2) % 6]);
-    }
-    fill(p, 8, 23 + float, 16, 1, '#0F0A16');
-    // 内核之眼
-    orb(p, 16, 16 + float, 4, 3.4, ramp('#3A2F45'), { dither: false });
-    eyeDot(p, 14, 16 + float);
-    eyeDot(p, 19, 16 + float);
-    // 前端色差光弹（右侧）
-    fill(p, 27, 14 + float, 2, 2, colors[f % 6]);
-    fill(p, 29, 13 + float, 1, 1, colors[(f + 3) % 6]);
-    spark(p, 5, 12 + float, colors[(f + 4) % 6], 2);
-  },
-  revision(p, f) {
-    // 回滚初版重锤：抡 V1 巨锤的前倾重装改稿怪
-    const bob = f === 1 ? 1 : 0;
-    feet(p, ramp('#5E1620'), 26 + bob);
-    // 拱起的暗红躯干
-    bevel(p, 7, 13 + bob, 15, 13, ramp('#B33644'), 1);
-    fill(p, 9, 15 + bob, 11, 2, '#FF8A8A');
-    fill(p, 9, 22 + bob, 11, 1, '#7A1620');
-    // 破旧护目头盔
-    orb(p, 13, 9 + bob, 5.4, 5, ramp('#6B4A52'));
-    fill(p, 8, 8 + bob, 11, 3, '#3A242C');
-    fill(p, 10, 9 + bob, 7, 2, '#FFC94D');
-    px(p, 11, 9 + bob, '#FFE9A8');
-    // 重锤（右侧大剪影）
-    line(p, 20, 20 + bob, 28, 8 + bob, '#8A6248', 2);
-    fill(p, 24, 4 + bob, 8, 7, '#7C8798');
-    fill(p, 25, 5 + bob, 6, 2, '#B9C4CE');
-    fill(p, 25, 9 + bob, 6, 1, '#3B465C');
-    fill(p, 25, 6 + bob, 6, 3, '#B33644');
-    pixText(p, 'V1', 26, 6 + bob, '#FFF3C4', 1);
-    // 冲击旧痕
-    line(p, 22, 3 + bob, 20, 1 + bob, '#FFC94D', 1);
-    spark(p, 21, 2 + bob, f === 1 ? '#FF8A4D' : '#FFE9A8', 2);
-    eyeDot(p, 12, 11 + bob);
-    fill(p, 10, 13 + bob, 3, 1, '#5E1620');
-  },
-  howler(p, f) {
-    // @全员 夺命扩音器：红黄高音喇叭 + 机械双腿 + 环形加速声波
-    // 机械腿
-    fill(p, 8, 24, 4, 4, '#3A2A36');
-    fill(p, 6, 27, 6, 2, '#241C2E');
-    fill(p, 14, 24, 4, 3, '#3A2A36');
-    fill(p, 13, 26, 5, 2, '#241C2E');
-    // 喇叭机身（右侧开口，翻转后朝左）
-    bevel(p, 5, 14, 12, 11, ramp('#E04832'), 1);
-    fill(p, 7, 16, 8, 2, '#FFB6A4');
-    fill(p, 7, 22, 8, 1, '#9E2518');
-    // 扩音喇叭口
-    fill(p, 16, 11, 4, 16, '#FFC94D');
-    fill(p, 20, 8, 7, 22, '#FFDB7A');
-    fill(p, 27, 9, 2, 20, '#C88A1F');
-    fill(p, 21, 11, 5, 2, '#FFF3C4');
-    // 喇叭内黑喉
-    fill(p, 20, 17, 4, 4, '#2A1E28');
-    // 眼睛与嘴
-    eyeDot(p, 9, 16, f === 0);
-    eyeDot(p, 14, 16, f === 0);
-    fill(p, 9, 20, 6, 2, '#5E1A20');
-    fill(p, 10, 20, 4, 1, '#FFB6A4');
-    // 环形声波
-    if (f === 1) {
-      line(p, 28, 5, 31, 2, '#FFE08A', 1);
-      line(p, 28, 31, 31, 33, '#FFE08A', 1);
-    }
-    spark(p, 29, 15, f === 1 ? '#FFF3C4' : '#FFDB7A', 2);
-  },
-  promiser(p, f) {
-    // 热修打补丁机：翠绿十字灯箱 + 输液软管 + 医疗工单机器人
-    const bob = f === 1 ? 1 : 0;
-    // 输液架（右侧）
-    fill(p, 27, 8 + bob, 2, 20, '#B9C4CE');
-    fill(p, 25, 7 + bob, 6, 2, '#8A94A8');
-    fill(p, 26, 10 + bob, 3, 4, '#7EF0B0');
-    fill(p, 27, 11 + bob, 1, 2, '#149660');
-    // 软管
-    line(p, 26, 14 + bob, 21, 18 + bob, '#149660', 1);
-    line(p, 21, 18 + bob, 21, 22 + bob, '#7EF0B0', 1);
-    // 机器人躯干
-    bevel(p, 7, 14 + bob, 14, 12, ramp('#DDE6F5'), 1);
-    fill(p, 9, 16 + bob, 10, 6, '#B9C4CE');
-    fill(p, 10, 17 + bob, 8, 4, '#F4F6FA');
-    // 翠绿十字
-    fill(p, 13, 17 + bob, 2, 4, '#149660');
-    fill(p, 12, 18 + bob, 4, 2, '#149660');
-    // 头部灯箱
-    bevel(p, 9, 6 + bob, 10, 7, ramp('#2C3340'), 1);
-    fill(p, 10, 7 + bob, 8, 5, '#F4F6FA');
-    fill(p, 13, 7 + bob, 2, 5, '#149660');
-    fill(p, 12, 9 + bob, 4, 2, '#149660');
-    px(p, 16, 8 + bob, '#7EF0B0');
-    // 机械腿
-    fill(p, 9, 25 + bob, 4, 3, '#8A94A8');
-    fill(p, 16, 25 + bob, 4, 3, '#8A94A8');
-    // 治疗火花
-    spark(p, 4, 12 + bob, '#7EF0B0', 2);
-    if (f === 1) spark(p, 22, 8, '#FFE9A8', 1);
-  },
-  legacy(p, f) {
-    // 祖传屎山机柜：正面铆钉防爆巨盾，背后露出脆弱排线
-    const bob = f === 1 ? 1 : 0;
-    // 背后排线（左侧，翻转后朝后）
-    line(p, 8, 18, 2, 22 + bob, '#7EF0B0', 1);
-    line(p, 8, 20, 3, 25 + bob, '#FFC94D', 1);
-    line(p, 8, 22, 4, 28 + bob, '#E04832', 1);
-    // 机柜主体
-    bevel(p, 7, 8 + bob, 15, 19, ramp('#7C8798'), 1);
-    fill(p, 9, 10 + bob, 11, 15, '#3B465C');
-    for (let r = 0; r < 3; r++) {
-      fill(p, 10, 12 + bob + r * 4, 9, 2, '#1B1926');
-      px(p, 11, 13 + bob + r * 4, (r + f) % 2 === 0 ? '#7EF0B0' : '#FFC94D');
-      px(p, 15, 13 + bob + r * 4, (r + f) % 2 === 0 ? '#FFC94D' : '#7EF0B0');
-    }
-    // 顶部散热风扇
-    fill(p, 10, 6 + bob, 9, 3, '#56606F');
-    px(p, 12, 7 + bob, f === 1 ? '#FF5C7A' : '#7EF0B0');
-    // 正面巨型防爆盾（右侧）
-    bevel(p, 17, 9 + bob, 11, 19, ramp('#9AA4B4'), 1);
-    fill(p, 19, 11 + bob, 7, 15, '#6B7789');
-    fill(p, 20, 12 + bob, 5, 13, '#B9C4CE');
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 2; c++) px(p, 20 + c * 4, 13 + bob + r * 5, '#56606F');
-    }
-    // 黄黑警示斜纹
-    for (let i = 0; i < 4; i++) fill(p, 18 + i * 2, 25 + bob, 2, 2, i % 2 ? '#FFC94D' : '#2A2233');
-    fill(p, 18, 27 + bob, 9, 2, '#56606F');
-    spark(p, 29, 6, '#8FD9F5', 2);
-  },
-  popup(p, f) {
-    // 流氓弹窗飞蝠：紫色锯齿蝠翼 + 悬浮广告窗口
-    const wing = f === 1 ? 2 : 0;
-    // 蝠翼
-    fill(p, 3, 9 - wing, 9, 4, '#8F5BE8');
-    fill(p, 1, 13 - wing, 7, 4, '#7A4BC9');
-    fill(p, 3, 17 - wing, 4, 3, '#5E38A0');
-    fill(p, 20, 9 - wing, 9, 4, '#8F5BE8');
-    fill(p, 24, 13 - wing, 7, 4, '#7A4BC9');
-    fill(p, 25, 17 - wing, 4, 3, '#5E38A0');
-    fill(p, 4, 10 - wing, 3, 1, '#C9A6FF');
-    fill(p, 25, 10 - wing, 3, 1, '#C9A6FF');
-    // 弹窗主体
-    bevel(p, 8, 7, 16, 15, ramp('#F2F7FF'), 1);
-    fill(p, 8, 7, 16, 4, '#FF5C7A');
-    fill(p, 10, 8, 2, 1, '#FFFFFF');
-    fill(p, 20, 8, 3, 1, '#FFD3D8');
-    // 关闭 X
-    line(p, 22, 8, 25, 11, '#FFFFFF', 1);
-    line(p, 25, 8, 22, 11, '#FFFFFF', 1);
-    // 眼与獠牙
-    eyeDot(p, 12, 15);
-    eyeDot(p, 19, 15);
-    fill(p, 13, 19, 2, 2, '#FFFFFF');
-    fill(p, 18, 19, 2, 2, '#FFFFFF');
-    fill(p, 14, 21, 5, 1, '#FF5C7A');
-    fill(p, 9, 23, 12, 1, '#B9C4CE');
-    spark(p, 27, 6, '#FF8AD8', 2);
-  },
-  cors(p, f) {
-    // Prompt 越狱尖刺：黑客终端黑匣 + 猩红尖括号电弧
-    const bob = f === 1 ? 1 : 0;
-    // 终端黑匣
-    bevel(p, 6, 8 + bob, 19, 17, ramp('#1B2230'), 1);
-    fill(p, 8, 10 + bob, 15, 12, '#0F172A');
-    // 猩红尖括号 < >
-    fill(p, 10, 12 + bob, 2, 1, '#E04832');
-    fill(p, 9, 13 + bob, 1, 2, '#E04832');
-    fill(p, 10, 15 + bob, 2, 1, '#E04832');
-    fill(p, 21, 12 + bob, 2, 1, '#E04832');
-    fill(p, 23, 13 + bob, 1, 2, '#E04832');
-    fill(p, 21, 15 + bob, 2, 1, '#E04832');
-    // script 代码线
-    fill(p, 13, 13 + bob, 6, 1, '#67E8F9');
-    fill(p, 13, 15 + bob, 4, 1, '#F0ABFC');
-    fill(p, 13, 17 + bob, 7, 1, '#FF8A8A');
-    // 黑色墨镜眼
-    fill(p, 10, 19 + bob, 5, 2, '#05070C');
-    fill(p, 17, 19 + bob, 5, 2, '#05070C');
-    px(p, 11, 19 + bob, '#67E8F9');
-    px(p, 18, 19 + bob, '#FF8A8A');
-    // 四周猩红尖刺
-    line(p, 25, 10 + bob, 29, 7 + bob, '#E04832', 1);
-    line(p, 25, 14 + bob, 30, 13 + bob, '#FF8A8A', 1);
-    line(p, 25, 18 + bob, 29, 21 + bob, '#E04832', 1);
-    line(p, 5, 12 + bob, 1, 10 + bob, '#E04832', 1);
-    spark(p, 29, 8 + bob, f === 1 ? '#FFFFFF' : '#E04832', 2);
-  },
-  loop(p, f) {
-    // while(true) 死锁齿轮：∞ 双咬合尖刺大齿轮 + 锁链
-    const spin = f === 1 ? 1 : 0;
-    // 外圈尖刺
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + spin * 0.3;
-      const gx = 15 + Math.round(Math.cos(a) * 11);
-      const gy = 15 + Math.round(Math.sin(a) * 11);
-      fill(p, gx - 1, gy - 2, 3, 4, '#8A1F2B');
-      fill(p, gx - 1, gy - 2, 3, 1, '#FF6B57');
-    }
-    // 齿轮盘
-    orb(p, 15, 15, 10, 10, ramp('#C2362A'), { dither: false });
-    orb(p, 15, 15, 7, 7, ramp('#7A1620'), { dither: false });
-    // ∞ 无限符号
-    fill(p, 11, 13, 3, 1, '#FFD3D8');
-    fill(p, 10, 14, 1, 2, '#FFD3D8');
-    fill(p, 11, 16, 3, 1, '#FFD3D8');
-    fill(p, 16, 13, 3, 1, '#FFD3D8');
-    fill(p, 19, 14, 1, 2, '#FFD3D8');
-    fill(p, 16, 16, 3, 1, '#FFD3D8');
-    fill(p, 14, 14, 1, 2, '#FFD3D8');
-    fill(p, 15, 13, 1, 1, '#FFD3D8');
-    fill(p, 15, 16, 1, 1, '#FFD3D8');
-    px(p, 15, 15, '#FFD3D8');
-    // 锁链（右侧）
-    fill(p, 26, 18, 3, 2, '#8A94A8');
-    fill(p, 29, 20, 2, 3, '#B9C4CE');
-    fill(p, 27, 23, 3, 2, '#8A94A8');
-    spark(p, 27, 4, f === 1 ? '#FFD166' : '#FF6B57', 2);
+    fill(p, 8, 41, 2, 2, '#FFDB7A');
+    fill(p, 34, 41, 2, 2, '#E8A93A');
   },
   null(p, f) {
     const bob = f === 1 ? 1 : 0;
-    fill(p, 9, 8 + bob, 14, 18, '#1E1B2E');
-    fill(p, 7, 14 + bob, 18, 10, '#312E4A');
-    fill(p, 11, 11 + bob, 10, 8, '#0B0A14');
-    fill(p, 12, 13 + bob, 3, 3, '#F87171');
-    fill(p, 18, 13 + bob, 3, 3, '#F87171');
-    fill(p, 14, 19 + bob, 6, 2, '#7C3AED');
-    fill(p, 5, 24 + bob, 4, 4, '#1E1B2E');
-    fill(p, 23, 24 + bob, 4, 4, '#1E1B2E');
-    px(p, 8, 22 + bob, '#8B5CF6');
-    px(p, 24, 10 + bob, '#8B5CF6');
-    if (f === 1) px(p, 16, 6 + bob, '#F87171');
-    spark(p, 26, 6, '#C4B5FD', 2);
+    // 破斗篷
+    fill(p, 10, 8 + bob, 24, 28, '#1E1B2E');
+    fill(p, 7, 18 + bob, 30, 14, '#312E4A');
+    fill(p, 12, 30 + bob, 20, 8, '#1E1B2E');
+    for (let i = 0; i < 4; i++) {
+      fill(p, 10 + i * 6, 36 + bob, 4, 3, i % 2 ? '#312E4A' : '#1E1B2E');
+      px(p, 11 + i * 6, 39 + bob, '#8B5CF6');
+    }
+    fill(p, 13, 10 + bob, 18, 2, '#4C3A7A');
+    // 苍白骷髅脸
+    ellipse(p, 22, 16 + bob, 10, 8, '#D9D6E6');
+    fill(p, 14, 14 + bob, 16, 4, '#EFEAF7');
+    fill(p, 16, 15 + bob, 4, 4, '#0B0A14');
+    fill(p, 24, 15 + bob, 4, 4, '#0B0A14');
+    px(p, 17, 16 + bob, '#F87171');
+    px(p, 25, 16 + bob, '#F87171');
+    fill(p, 19, 21 + bob, 7, 2, '#7C3AED');
+    for (let i = 0; i < 4; i++) px(p, 19 + i * 2, 23 + bob, '#D9D6E6');
+    // 胸口黑洞引力核
+    orb(p, 22, 30 + bob, 7, 7, ramp('#05040A', 0.1, -0.02, -0.05), { dither: false });
+    ellipse(p, 22, 30 + bob, 8.5, 8.5, 'rgba(139,92,246,0.0)');
+    for (let i = 0; i < 8; i++) {
+      const an = i * 0.8 + f * 0.4;
+      px(p, 22 + Math.round(Math.cos(an) * 8), 30 + bob + Math.round(Math.sin(an) * 8), i % 2 ? '#8B5CF6' : '#C4B5FD');
+    }
+    // 投掷黑洞法球
+    orb(p, 37, 26 + bob, 4, 4, ramp('#0B0A14', 0.05, 0, 0), { dither: false });
+    for (let i = 0; i < 6; i++) {
+      const an = i * 1.05 + f * 0.5;
+      px(p, 37 + Math.round(Math.cos(an) * 5), 26 + bob + Math.round(Math.sin(an) * 5), '#C4B5FD');
+    }
+    fill(p, 32, 28 + bob, 5, 3, '#312E4A');
+  },
+  rainbow(p, f) {
+    const float = f === 1 ? 2 : 0;
+    const colors = ['#FF5C7A', '#FFC94D', '#7ED957', '#38D6C4', '#5B8CFF', '#B07CFF'];
+    // 反重力底座
+    ellipse(p, 22, 41, 11, 2, 'rgba(176,124,255,0.3)');
+    // 曜石三棱镜（自下而上收窄）
+    fill(p, 8, 32 + float, 28, 5, '#1B1524');
+    fill(p, 11, 28 + float, 22, 5, '#241C2E');
+    fill(p, 14, 23 + float, 16, 6, '#2A2233');
+    fill(p, 17, 18 + float, 10, 6, '#332A40');
+    fill(p, 19, 14 + float, 6, 5, '#2A2233');
+    // 霓虹裂纹与色差
+    const cracks: [number, number, number][] = [
+      [12, 30, 0], [18, 26, 1], [26, 29, 2], [22, 21, 3], [30, 33, 4], [16, 34, 5],
+    ];
+    for (const [cx, cy, ci] of cracks) {
+      fill(p, cx, cy + float, 3, 1, colors[(ci + f) % 6]);
+      px(p, cx + 1, cy + 1 + float, colors[(ci + f + 2) % 6]);
+    }
+    fill(p, 9, 35 + float, 26, 1, '#0F0A16');
+    // 机械独眼
+    orb(p, 22, 25 + float, 5.5, 4.5, ramp('#3A2F45'), { dither: false });
+    fill(p, 20, 23 + float, 5, 3, '#0F0A16');
+    px(p, 23, 24 + float, '#F0ABFC');
+    px(p, 21, 24 + float, '#67E8F9');
+    // 前端色差光弹
+    orb(p, 38, 27 + float, 3.6, 3.6, ramp('#38D6C4'), { dither: false });
+    px(p, 37, 25 + float, colors[f % 6]);
+    px(p, 40, 28 + float, colors[(f + 3) % 6]);
+    spark(p, 6, 20 + float, colors[(f + 4) % 6], 2);
+  },
+  revision(p, f) {
+    const bob = f === 1 ? 1 : 0;
+    // 双腿
+    fill(p, 12, 37, 6, 5, '#5E1620');
+    fill(p, 10, 40, 9, 2, '#2A0A10');
+    fill(p, 23, 37, 6, 5, '#5E1620');
+    fill(p, 21, 40, 9, 2, '#2A0A10');
+    // 肌肉虬结躯干
+    bevel(p, 9, 18 + bob, 22, 19, ramp('#B33644', 0.3, -0.3, -0.5));
+    fill(p, 11, 20 + bob, 18, 3, '#FF8A8A');
+    fill(p, 11, 32 + bob, 18, 2, '#7A1620');
+    fill(p, 18, 23 + bob, 4, 9, '#5E1620');
+    // 黄色安全帽 + 恶鬼脸
+    ellipse(p, 19, 13 + bob, 9, 7, '#E8B33A');
+    fill(p, 10, 8 + bob, 19, 4, '#F2C94C');
+    fill(p, 12, 7 + bob, 15, 1, '#FFE9A8');
+    fill(p, 9, 11 + bob, 21, 2, '#C28A1A');
+    fill(p, 13, 14 + bob, 4, 3, '#FFE9A8');
+    fill(p, 22, 14 + bob, 4, 3, '#FFE9A8');
+    px(p, 14, 14 + bob, '#2A0A10');
+    px(p, 23, 14 + bob, '#2A0A10');
+    fill(p, 14, 19 + bob, 10, 2, '#7A1620');
+    for (let i = 0; i < 4; i++) px(p, 15 + i * 3, 19 + bob, '#FFFFFF');
+    // 双臂高举
+    fill(p, 6, 16 + bob, 4, 10, '#B33644');
+    fill(p, 30, 16 + bob, 4, 10, '#B33644');
+    // 巨型钢印锤
+    const hx = 24;
+    const hy = 2 + bob;
+    line(p, 12, 30 + bob, 31, 13 + bob, '#5E3A2A', 3);
+    bevel(p, hx, hy, 17, 13, ramp('#7C8798', 0.35, -0.3, -0.55));
+    fill(p, hx + 2, hy + 2, 13, 3, '#B9C4CE');
+    fill(p, hx + 2, hy + 8, 13, 1, '#3B465C');
+    fill(p, hx + 2, hy + 3, 13, 4, '#B33644');
+    pixText(p, 'V1', hx + 5, hy + 4, '#FFF3C4', 1);
+    for (let i = 0; i < 3; i++) px(p, hx + 4 + i * 5, hy + 11, '#1B1F2A');
+    // 火花
+    spark(p, 42, 4 + bob, f === 1 ? '#FF8A4D' : '#FFE9A8', 2);
+    px(p, 40, 8 + bob, '#FFC94D');
+  },
+  howler(p, f) {
+    const bob = f === 1 ? 1 : 0;
+    // 液压双足（48 画布）
+    fill(p, 12, 38, 7, 7, '#3A2A36');
+    fill(p, 9, 43, 12, 3, '#241C2E');
+    fill(p, 28, 38, 7, 7, '#3A2A36');
+    fill(p, 26, 43, 12, 3, '#241C2E');
+    fill(p, 13, 40, 2, 5, '#8A94A8');
+    fill(p, 29, 40, 2, 5, '#8A94A8');
+    // 红黄机身
+    bevel(p, 8, 18 + bob, 18, 20, ramp('#E04832', 0.3, -0.3, -0.5));
+    fill(p, 10, 20 + bob, 14, 4, '#FFB6A4');
+    fill(p, 10, 33 + bob, 14, 2, '#9E2518');
+    fill(p, 13, 24 + bob, 8, 7, '#7A1A10');
+    // 喇叭口（朝右）
+    fill(p, 25, 13 + bob, 6, 30, '#FFC94D');
+    fill(p, 31, 9 + bob, 10, 38, '#FFDB7A');
+    fill(p, 41, 12 + bob, 3, 32, '#C88A1F');
+    fill(p, 32, 13 + bob, 8, 4, '#FFF3C4');
+    fill(p, 32, 37 + bob, 8, 2, '#C88A1F');
+    // 黑喉 + 声带
+    fill(p, 31, 23 + bob, 7, 9, '#2A1E28');
+    fill(p, 33, 25 + bob, 4, 2, '#FF6B57');
+    fill(p, 33, 29 + bob, 4, 1, '#FF6B57');
+    // 眼与怒口
+    mobEye(p, 13, 24 + bob, '#FFF3C4', f === 0);
+    mobEye(p, 19, 24 + bob, '#FFF3C4', f === 0);
+    fill(p, 12, 29 + bob, 9, 2, '#5E1A20');
+    fill(p, 13, 29 + bob, 7, 1, '#FFB6A4');
+    // 三圈金橙声波
+    p.ctx.save();
+    for (let i = 0; i < 3; i++) {
+      p.ctx.globalAlpha = 0.55 - i * 0.13;
+      p.ctx.strokeStyle = '#FFDB7A';
+      p.ctx.lineWidth = 1.6;
+      p.ctx.beginPath();
+      p.ctx.arc(40, 24 + bob, 8 + i * 5 + (f === 1 ? 1 : 0), -0.6, 0.6);
+      p.ctx.stroke();
+      p.ctx.beginPath();
+      p.ctx.arc(40, 24 + bob, 8 + i * 5 + (f === 1 ? 1 : 0), Math.PI - 0.6, Math.PI + 0.6);
+      p.ctx.stroke();
+    }
+    p.ctx.restore();
+  },
+  promiser(p, f) {
+    const bob = f === 1 ? 1 : 0;
+    // 输液架 + 营养液罐
+    fill(p, 36, 10 + bob, 2, 28, '#B9C4CE');
+    fill(p, 33, 8 + bob, 8, 3, '#8A94A8');
+    fill(p, 34, 12 + bob, 5, 8, '#7EF0B0');
+    fill(p, 35, 13 + bob, 3, 5, '#149660');
+    line(p, 34, 19 + bob, 30, 24 + bob, '#149660', 1);
+    // 圆润躯体
+    bevel(p, 9, 20 + bob, 23, 17, ramp('#E9F2FA', 0.3, -0.25, -0.45));
+    fill(p, 11, 22 + bob, 19, 4, '#FFFFFF');
+    fill(p, 12, 28 + bob, 17, 6, '#B9C4CE');
+    fill(p, 19, 27 + bob, 3, 8, '#149660');
+    fill(p, 16, 29 + bob, 9, 3, '#149660');
+    // 机械臂 + 针管
+    fill(p, 6, 22 + bob, 4, 8, '#B9C4CE');
+    fill(p, 5, 29 + bob, 5, 3, '#8A94A8');
+    line(p, 34, 28 + bob, 41, 24 + bob, '#E2E8F0', 2);
+    fill(p, 39, 22 + bob, 4, 4, '#7EF0B0');
+    px(p, 42, 23 + bob, '#FFFFFF');
+    // 双腿
+    fill(p, 12, 37 + bob, 5, 4, '#8A94A8');
+    fill(p, 25, 37 + bob, 5, 4, '#8A94A8');
+    fill(p, 10, 40 + bob, 8, 2, '#3B465C');
+    fill(p, 24, 40 + bob, 8, 2, '#3B465C');
+    // 头部灯箱 + 旋转十字警灯
+    bevel(p, 12, 10 + bob, 16, 10, ramp('#2C3340'));
+    fill(p, 13, 11 + bob, 14, 7, '#F4F6FA');
+    fill(p, 19, 11 + bob, 3, 7, '#149660');
+    fill(p, 16, 13 + bob, 9, 3, '#149660');
+    px(p, 20, 12 + bob, '#7EF0B0');
+    fill(p, 17, 6 + bob, 7, 3, '#149660');
+    for (let i = 0; i < 4; i++) {
+      const an = i * 1.57 + f * 0.8;
+      px(p, 20 + Math.round(Math.cos(an) * 6), 7 + bob + Math.round(Math.sin(an) * 3), '#7EF0B0');
+    }
+    // 治疗火花
+    spark(p, 6, 14 + bob, '#7EF0B0', 2);
+    spark(p, 40, 34 + bob, f === 1 ? '#FFE9A8' : '#7EF0B0', 1);
+  },
+  legacy(p, f) {
+    const bob = f === 1 ? 1 : 0;
+    // 背后裸露排线（左侧，火花）
+    bolt(p, 10, 24 + bob, 2, 34 + bob, '#7EF0B0', f);
+    bolt(p, 10, 28 + bob, 3, 40 + bob, '#FFC94D', f);
+    bolt(p, 10, 32 + bob, 5, 43 + bob, '#E04832', f);
+    px(p, 3, 36 + bob, '#8FD9F5');
+    // 生锈机柜
+    bevel(p, 8, 10 + bob, 24, 32, ramp('#7C8798', 0.3, -0.3, -0.5));
+    fill(p, 10, 12 + bob, 20, 3, '#A9A396');
+    fill(p, 10, 16 + bob, 20, 19, '#3B465C');
+    for (let r = 0; r < 3; r++) {
+      fill(p, 12, 18 + bob + r * 5, 16, 3, '#1B1926');
+      px(p, 13, 19 + bob + r * 5, (r + f) % 2 === 0 ? '#7EF0B0' : '#FFC94D');
+      px(p, 25, 19 + bob + r * 5, (r + f) % 2 === 0 ? '#FFC94D' : '#7EF0B0');
+    }
+    // 锈斑
+    px(p, 11, 15 + bob, '#B45309');
+    px(p, 27, 30 + bob, '#B45309');
+    px(p, 14, 34 + bob, '#8A5307');
+    // 顶部散热风扇
+    fill(p, 14, 6 + bob, 12, 4, '#56606F');
+    fill(p, 17, 7 + bob, 6, 2, f === 1 ? '#FF5C7A' : '#7EF0B0');
+    // 正前方铆钉防爆钢盾
+    bevel(p, 30, 12 + bob, 16, 29, ramp('#9AA4B4', 0.3, -0.3, -0.5));
+    fill(p, 32, 15 + bob, 12, 22, '#6B7789');
+    fill(p, 33, 16 + bob, 10, 20, '#B9C4CE');
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 2; c++) px(p, 34 + c * 6, 18 + bob + r * 7, '#56606F');
+    }
+    hazardStrip(p, 32, 35 + bob, 12, 3);
+    for (const [rx, ry] of [
+      [32, 14],
+      [43, 14],
+      [32, 38],
+      [43, 38],
+    ] as const) {
+      px(p, rx, ry + bob, '#E2E8F0');
+    }
+    spark(p, 44, 8 + bob, '#8FD9F5', 2);
+    // 足
+    fill(p, 10, 42 + bob, 8, 2, '#1B1926');
+    fill(p, 30, 42 + bob, 8, 2, '#1B1926');
+  },
+  popup(p, f) {
+    const wing = f === 1 ? 3 : 0;
+    // 紫色恶魔锯齿蝠翼
+    fill(p, 2, 10 - wing, 13, 5, '#8F5BE8');
+    fill(p, 1, 15 - wing, 9, 6, '#7A4BC9');
+    fill(p, 4, 21 - wing, 5, 4, '#5E38A0');
+    px(p, 4, 10 - wing, '#C9A6FF');
+    fill(p, 30, 10 - wing, 13, 5, '#8F5BE8');
+    fill(p, 34, 15 - wing, 9, 6, '#7A4BC9');
+    fill(p, 36, 21 - wing, 5, 4, '#5E38A0');
+    px(p, 41, 10 - wing, '#C9A6FF');
+    // 悬浮广告弹窗
+    bevel(p, 10, 7, 25, 25, ramp('#F2F7FF', 0.3, -0.2, -0.4));
+    fill(p, 12, 9, 21, 5, '#FF5C7A');
+    fill(p, 13, 10, 3, 1, '#FFFFFF');
+    // 假关闭 X
+    line(p, 30, 10, 33, 13, '#FFFFFF', 1);
+    line(p, 33, 10, 30, 13, '#FFFFFF', 1);
+    // 坏笑獠牙脸
+    fill(p, 15, 17, 5, 4, '#0F172A');
+    fill(p, 26, 17, 5, 4, '#0F172A');
+    px(p, 17, 17, '#F0ABFC');
+    px(p, 28, 17, '#F0ABFC');
+    fill(p, 16, 23, 14, 3, '#7A1A3A');
+    for (let i = 0; i < 4; i++) {
+      fill(p, 17 + i * 3, 23, 2, 2, '#FFFFFF');
+      fill(p, 18 + i * 3, 25, 1, 1, '#FFFFFF');
+    }
+    fill(p, 12, 29, 21, 2, '#B9C4CE');
+    px(p, 15, 30, '#FF5C7A');
+    // 底部喷气
+    if (f === 1) {
+      px(p, 17, 34, '#C9A6FF');
+      px(p, 27, 34, '#C9A6FF');
+    }
+    spark(p, 38, 18, '#FF8AD8', 2);
+  },
+  loop(p, f) {
+    const spin = f === 1 ? 1 : 0;
+    // 大齿圈（下左）
+    for (let i = 0; i < 10; i++) {
+      const an = (i / 10) * Math.PI * 2 + spin * 0.2;
+      const gx = 17 + Math.round(Math.cos(an) * 13);
+      const gy = 29 + Math.round(Math.sin(an) * 13);
+      fill(p, gx - 2, gy - 2, 4, 4, '#8A1F2B');
+      fill(p, gx - 2, gy - 2, 4, 1, '#FF6B57');
+    }
+    orb(p, 17, 29, 13, 13, ramp('#C2362A', 0.3, -0.3, -0.5), { dither: false });
+    orb(p, 17, 29, 8, 8, ramp('#7A1620'), { dither: false });
+    // 小齿圈（上右）
+    for (let i = 0; i < 8; i++) {
+      const an = (i / 8) * Math.PI * 2 - spin * 0.3;
+      const gx = 32 + Math.round(Math.cos(an) * 9);
+      const gy = 16 + Math.round(Math.sin(an) * 9);
+      fill(p, gx - 2, gy - 2, 4, 4, '#8A1F2B');
+      fill(p, gx - 2, gy - 2, 4, 1, '#FF6B57');
+    }
+    orb(p, 32, 16, 9, 9, ramp('#A82A22', 0.3, -0.3, -0.5), { dither: false });
+    orb(p, 32, 16, 5, 5, ramp('#7A1620'), { dither: false });
+    // 紫色 ∞ 死循环核
+    orb(p, 23, 23, 7, 7, ramp('#4C1D95', 0.2, -0.2, -0.4), { dither: false });
+    p.ctx.save();
+    p.ctx.globalAlpha = 0.55;
+    fill(p, 16, 22, 14, 2, '#C084FC');
+    p.ctx.restore();
+    fill(p, 18, 21, 3, 1, '#F5D0FE');
+    fill(p, 19, 20, 1, 2, '#F5D0FE');
+    fill(p, 19, 23, 1, 2, '#F5D0FE');
+    fill(p, 20, 24, 3, 1, '#F5D0FE');
+    fill(p, 24, 21, 3, 1, '#F5D0FE');
+    fill(p, 26, 20, 1, 2, '#F5D0FE');
+    fill(p, 26, 23, 1, 2, '#F5D0FE');
+    fill(p, 24, 24, 3, 1, '#F5D0FE');
+    // 抽能锁链
+    for (let i = 0; i < 4; i++) {
+      fill(p, 38 + (i % 2), 26 + i * 3, i % 2 ? 3 : 2, 3, i % 2 ? '#B9C4CE' : '#8A94A8');
+    }
+    spark(p, 37, 8, f === 1 ? '#FFD166' : '#FF6B57', 2);
+  },
+  notfound(p, f) {
+    const flick = f === 1 ? 1 : 0;
+    // 像素消散下半身
+    fill(p, 10, 20, 24, 12, '#D5ECFA');
+    fill(p, 9, 23, 26, 6, '#EAF6FF');
+    dither(p, 10, 32, 24, 4, '#EAF6FF', '#BFE2F5');
+    for (let i = 0; i < 7; i++) {
+      px(p, 9 + i * 4, 38 + (i % 2) + flick, '#8FD9F5');
+      if (i % 2 === 0) px(p, 11 + i * 3, 41, '#BFE2F5');
+    }
+    // 破碎浏览器窗口面具
+    fill(p, 5, 5, 34, 15, '#8FD9F5');
+    fill(p, 7, 7, 30, 11, '#3A6E8C');
+    fill(p, 7, 7, 30, 3, '#62B7DC');
+    for (let i = 0; i < 4; i++) px(p, 9 + i * 5, 8, '#EAF6FF');
+    fill(p, 31, 8, 3, 2, '#EAF6FF');
+    // 破碎缺口
+    fill(p, 20, 10, 3, 3, '#05070C');
+    fill(p, 28, 14, 4, 2, '#05070C');
+    fill(p, 33, 6, 3, 3, '#05070C');
+    // 空洞眼 + 幽蓝点
+    fill(p, 12, 15, 5, 5, '#0B2436');
+    fill(p, 25, 15, 5, 5, '#0B2436');
+    px(p, 14, 16, '#8FD9F5');
+    px(p, 27, 16, '#8FD9F5');
+    fill(p, 19, 22, 4, 2, '#0B2436');
+    // 断裂锁链匕首
+    line(p, 34, 26, 41, 21, '#B9C4CE', 2);
+    fill(p, 38, 24, 4, 2, '#8A94A8');
+    line(p, 34, 28, 37, 32, '#6B7789', 1);
+    px(p, 33, 29, '#8FD9F5');
+    px(p, 37, 33, '#8FD9F5');
+    spark(p, 38, 12, flick ? '#FFFFFF' : '#8FD9F5', 2);
+  },
+  oom(p, f) {
+    const puff = f === 1 ? 1 : 0;
+    // 高压膨胀肉球（48 画布）
+    orb(p, 24, 27, 17 + puff, 16 + puff, ramp('#F26430', 0.3, -0.28, -0.5), { dither: true });
+    ellipse(p, 21, 22, 8, 6, '#FF9B6A');
+    // 黑铁拘束带
+    fill(p, 7, 22, 34, 4, '#2A2233');
+    fill(p, 7, 33, 34, 4, '#2A2233');
+    fill(p, 23, 12, 4, 32, '#3A2F45');
+    for (let i = 0; i < 4; i++) px(p, 9 + i * 8, 23, '#6B6275');
+    for (let i = 0; i < 4; i++) px(p, 9 + i * 8, 34, '#6B6275');
+    // 压力表盘
+    orb(p, 31, 28, 7, 7, ramp('#D9DEE8', 0.3, -0.2, -0.4), { dither: false });
+    for (let i = 0; i <= 6; i++) {
+      const an = Math.PI * 0.75 + (i / 6) * Math.PI * 1.5;
+      px(p, 31 + Math.round(Math.cos(an) * 5), 28 + Math.round(Math.sin(an) * 5), i >= 5 ? '#E04832' : '#3B465C');
+    }
+    line(p, 31, 28, 33, 25, '#E04832', 1);
+    px(p, 31, 28, '#1B1F2A');
+    fill(p, 36, 18, 2, 2, Math.floor(f) % 2 === 0 ? '#FF5C6A' : '#7A1620');
+    // 头顶过载内存条
+    bevel(p, 15, 4, 18, 7, ramp('#2E7D4F', 0.3, -0.3, -0.5));
+    for (let i = 0; i < 5; i++) fill(p, 16 + i * 3, 5, 2, 2, '#FFE08A');
+    for (let i = 0; i < 4; i++) fill(p, 16 + i * 4, 11, 2, 2, '#FFC94D');
+    spark(p, 34, 4, f === 1 ? '#FFE9A8' : '#FF8A4D', 2);
+    bolt(p, 33, 6, 38, 1, '#8FD9F5', f);
+    // 小短腿
+    fill(p, 15, 43, 6, 2, '#2A2233');
+    fill(p, 28, 43, 6, 2, '#2A2233');
+    // 眼睛
+    mobEye(p, 16, 17, '#1B1F2A');
+    mobEye(p, 27, 17, '#1B1F2A');
+  },
+  cors(p, f) {
+    const bob = f === 1 ? 1 : 0;
+    // 双足重装路障机兵
+    fill(p, 12, 36, 7, 8, '#3A424F');
+    fill(p, 9, 43, 12, 3, '#1B1F2A');
+    fill(p, 29, 36, 7, 8, '#3A424F');
+    fill(p, 27, 43, 12, 3, '#1B1F2A');
+    bevel(p, 10, 22 + bob, 26, 16, ramp('#4A5364', 0.3, -0.3, -0.5));
+    fill(p, 12, 24 + bob, 22, 3, '#8A94A8');
+    fill(p, 15, 28 + bob, 16, 7, '#2A2F38');
+    fill(p, 20, 30 + bob, 6, 3, '#E04832');
+    // 机械臂推护栏
+    fill(p, 34, 24 + bob, 8, 4, '#8A94A8');
+    fill(p, 39, 20 + bob, 4, 12, '#B9C4CE');
+    // 红白斜纹防撞护栏（大）
+    const bx = 28;
+    const by = 8 + bob;
+    bevel(p, bx, by, 17, 32, ramp('#E8E2D6', 0.3, -0.2, -0.4));
+    for (let i = 0; i < 6; i++) {
+      fill(p, bx + 1, by + 2 + i * 5, 15, 3, i % 2 === 0 ? '#E04832' : '#F4EEE2');
+    }
+    // 巨型鲜红 ✕ 浮雕
+    line(p, bx + 4, by + 10, bx + 13, by + 22, '#B91C1C', 3);
+    line(p, bx + 13, by + 10, bx + 4, by + 22, '#B91C1C', 3);
+    line(p, bx + 4, by + 9, bx + 13, by + 21, '#FF6B57', 1);
+    line(p, bx + 13, by + 9, bx + 4, by + 21, '#FF6B57', 1);
+    // 头盔与目镜
+    bevel(p, 13, 12 + bob, 16, 12, ramp('#3A424F'));
+    fill(p, 15, 15 + bob, 12, 4, '#67E8F9');
+    px(p, 17, 15 + bob, '#FFFFFF');
+    fill(p, 13, 10 + bob, 16, 2, '#8A94A8');
+    px(p, 20, 9 + bob, '#E04832');
+    // 警示灯
+    px(p, 30, 6 + bob, f === 1 ? '#FF5C6A' : '#7A1620');
+    spark(p, 8, 14 + bob, f === 1 ? '#FFE9A8' : '#E04832', 1);
   },
   mergeconflict(p, f) {
     const bob = f === 1 ? 1 : 0;
-    fill(p, 8, 14 + bob, 16, 12, '#1F2937');
-    fill(p, 10, 16 + bob, 12, 8, '#374151');
-    // 两个蛇首
-    line(p, 12, 16 + bob, 6, 6 + bob, '#10B981', 3);
-    line(p, 20, 16 + bob, 26, 6 + bob, '#F59E0B', 3);
-    fill(p, 4, 4 + bob, 7, 6, '#34D399');
-    fill(p, 24, 4 + bob, 7, 6, '#FBBF24');
-    px(p, 6, 6 + bob, '#052E16'); px(p, 28, 6 + bob, '#451A03');
-    fill(p, 12, 22 + bob, 3, 6, '#6B7280');
-    fill(p, 19, 22 + bob, 3, 6, '#6B7280');
-    fill(p, 7, 9 + bob, 6, 1, '#F87171');
-    fill(p, 22, 9 + bob, 6, 1, '#F87171');
-    if (f === 1) px(p, 16, 2, '#F87171');
-    spark(p, 16, 27, '#F87171', 2);
+    // 麻花状双螺旋躯干
+    for (let i = 0; i < 4; i++) {
+      ellipse(p, 22 - i, 34 - i * 4 + bob, 12 - i, 5, i % 2 ? '#10B981' : '#F59E0B');
+      px(p, 14 + i * 2, 35 - i * 4 + bob, '#0B3D2C');
+      px(p, 29 - i * 2, 35 - i * 4 + bob, '#5A3704');
+    }
+    // 分节机械颈
+    const neck = (pts: [number, number][], color: string) => {
+      for (const [nx, ny] of pts) {
+        fill(p, nx - 3, ny - 2 + bob, 7, 5, color);
+        fill(p, nx - 3, ny - 2 + bob, 7, 1, '#E2E8F0');
+        px(p, nx, ny + bob, '#1B1F2A');
+      }
+    };
+    neck([[14, 22], [12, 18], [11, 14], [10, 10]], '#0E9F6E');
+    neck([[30, 22], [32, 18], [33, 14], [34, 10]], '#D97706');
+    // 青蛇头（左）吐青电
+    fill(p, 5, 5 + bob, 12, 8, '#34D399');
+    fill(p, 7, 3 + bob, 8, 4, '#6EE7B7');
+    fill(p, 9, 6 + bob, 3, 3, '#052E16');
+    px(p, 9, 6 + bob, '#A7F3D0');
+    fill(p, 6, 10 + bob, 10, 2, '#0B3D2C');
+    bolt(p, 2, 8 + bob, 0, 2 + bob, '#67E8F9', f);
+    // 橙蛇头（右）喷橙火
+    fill(p, 28, 5 + bob, 12, 8, '#FBBF24');
+    fill(p, 30, 3 + bob, 8, 4, '#FDE68A');
+    fill(p, 34, 6 + bob, 3, 3, '#451A03');
+    px(p, 34, 6 + bob, '#FFE9A8');
+    fill(p, 29, 10 + bob, 10, 2, '#7A3D04');
+    flameTuft(p, 40, 9 + bob, 6, f, '#FFF3C4');
+    // 颈部红色冲突闪电
+    bolt(p, 19, 20 + bob, 26, 12 + bob, '#F87171', f);
+    px(p, 22, 16 + bob, '#FFFFFF');
+    // 眼镜蛇颈伞
+    fill(p, 8, 8 + bob, 2, 8, '#10B981');
+    fill(p, 34, 8 + bob, 2, 8, '#F59E0B');
+    spark(p, 20, 3 + bob, '#F87171', 2);
   },
   fakebie(p, f) {
     const bob = f === 1 ? 2 : 0;
-    fill(p, 11, 4 + bob, 10, 3, '#F9A8D4');
-    ellipse(p, 16, 14 + bob, 10, 9, '#F472B6');
-    ellipse(p, 16, 14 + bob, 7, 6, '#FBCFE8');
-    fill(p, 13, 13 + bob, 2, 2, '#831843');
-    fill(p, 18, 13 + bob, 2, 2, '#831843');
-    fill(p, 14, 17 + bob, 5, 1, '#831843');
-    line(p, 16, 23 + bob, 15, 28, '#9D174D', 1);
-    fill(p, 12, 28 + bob, 7, 3, '#F9A8D4');
-    if (f === 1) {
-      px(p, 5, 8 + bob, '#F0ABFC');
-      px(p, 26, 16 + bob, '#F0ABFC');
+    // 热气球式波点水母
+    fill(p, 22, 3 + bob, 2, 5, '#9D174D');
+    ellipse(p, 22, 18 + bob, 15, 12, '#F472B6');
+    ellipse(p, 22, 16 + bob, 12, 9, '#FBCFE8');
+    fill(p, 10, 14 + bob, 10, 4, '#F9A8D4');
+    // 波点
+    for (const [dx, dy] of [
+      [12, 12], [20, 9], [28, 13], [15, 20], [24, 19], [30, 21], [9, 19],
+    ] as const) {
+      px(p, dx, dy + bob, '#BE185D');
     }
-    spark(p, 25, 5, '#FBCFE8', 2);
+    // 催眠螺旋眼
+    for (const ex of [16, 27] as const) {
+      fill(p, ex - 2, 14 + bob, 5, 5, '#831843');
+      px(p, ex - 1, 15 + bob, '#F0ABFC');
+      px(p, ex + 1, 16 + bob, '#FBCFE8');
+      px(p, ex, 17 + bob, '#F0ABFC');
+    }
+    fill(p, 19, 22 + bob, 7, 1, '#831843');
+    fill(p, 21, 23 + bob, 3, 1, '#F9A8D4');
+    // 天线触须
+    for (const [tx, dir] of [
+      [14, -1], [22, 1], [30, -1],
+    ] as const) {
+      line(p, tx, 29 + bob, tx + dir * 3, 38 + bob, '#9D174D', 1);
+      px(p, tx + dir * 3, 39 + bob, f === 1 ? '#F0ABFC' : '#FBCFE8');
+    }
+    // 致幻电波
+    if (f === 1) {
+      px(p, 6, 22, '#F0ABFC');
+      px(p, 4, 26, '#F0ABFC');
+      px(p, 39, 20, '#F0ABFC');
+      px(p, 42, 24, '#F0ABFC');
+    }
+    spark(p, 36, 8 + bob, '#FBCFE8', 2);
   },
   tokenleech(p, f) {
-    const flap = f === 1 ? 1 : 0;
-    fill(p, 12, 12, 8, 6, '#B45309');
-    fill(p, 10, 13, 12, 4, '#D97706');
-    fill(p, 13, 9, 6, 4, '#F59E0B');
-    px(p, 14, 10, '#FFE08A');
-    px(p, 18, 14, '#7C2D12');
-    line(p, 8, 14 - flap, 2, 8 - flap, '#E2E8F0', 1);
-    line(p, 24, 14 - flap, 30, 8 - flap, '#E2E8F0', 1);
-    line(p, 10, 8, 14, 4, '#FBBF24', 1);
-    // 长喙与账单
-    fill(p, 22, 16, 7, 2, '#EF4444');
-    fill(p, 4, 22, 8, 5, '#FDE68A');
-    fill(p, 5, 23, 6, 1, '#B45309');
-    fill(p, 12, 24, 3, 6, '#1F2937');
-    if (f === 1) px(p, 29, 18, '#FFE08A');
-    spark(p, 26, 24, '#FBBF24', 2);
+    const flap = f === 1 ? 2 : 0;
+    // 高频双翅
+    p.ctx.save();
+    p.ctx.globalAlpha = 0.7;
+    fill(p, 8, 10 - flap, 12, 7, '#E2E8F0');
+    fill(p, 9, 11 - flap, 9, 4, '#94A3B8');
+    fill(p, 25, 10 - flap, 12, 7, '#E2E8F0');
+    fill(p, 26, 11 - flap, 9, 4, '#94A3B8');
+    p.ctx.restore();
+    // 暗金机械头胸
+    bevel(p, 16, 16, 14, 12, ramp('#B45309', 0.3, -0.3, -0.5));
+    fill(p, 18, 18, 10, 4, '#F59E0B');
+    fill(p, 20, 15, 6, 3, '#FBBF24');
+    px(p, 21, 15, '#FFE9A8');
+    // 复眼与长吸管刺针
+    fill(p, 26, 18, 4, 4, '#7C2D12');
+    px(p, 27, 18, '#FFE08A');
+    px(p, 29, 19, '#FFE08A');
+    fill(p, 30, 24, 8, 2, '#8A94A8');
+    fill(p, 37, 23, 5, 1, '#E2E8F0');
+    px(p, 42, 23, '#FFE08A');
+    // 透明鼓腹装满金币
+    p.ctx.save();
+    p.ctx.globalAlpha = 0.85;
+    orb(p, 18, 33, 10, 8, ramp('#FDE68A', 0.2, -0.1, -0.2), { dither: false });
+    p.ctx.restore();
+    for (let i = 0; i < 5; i++) {
+      const cx = 12 + (i % 3) * 5;
+      const cy = 30 + Math.floor(i / 3) * 4;
+      px(p, cx, cy, '#B45309');
+      fill(p, cx, cy + 1, 3, 2, '#FBBF24');
+      px(p, cx + 1, cy + 1, '#FFE9A8');
+    }
+    fill(p, 10, 38, 6, 2, '#8A94A8');
+    fill(p, 21, 39, 5, 2, '#8A94A8');
+    // 细腿
+    line(p, 14, 38, 11, 42, '#3B2A16', 1);
+    line(p, 22, 39, 25, 42, '#3B2A16', 1);
+    spark(p, 36, 10, f === 1 ? '#FFE9A8' : '#FBBF24', 1);
   },
-
 };
 
 // ════════════════════════════════════════════════════════════
-// 六大随机 Boss —— 48×48 原生像素网格 · 2 帧威压
+// 十大死线 Boss —— 72×72 / 80×80 原生像素网格 · 2 帧威压
 // ════════════════════════════════════════════════════════════
 export const BOSS_DRAW: Record<BossId, ArtFn> = {
   call(p, f) {
-    const jig = f === 1 ? 1 : 0;
-    // 音波
+    const jig = f === 1 ? 2 : 0;
+    // 双层青绿音波圈
+    p.ctx.save();
     for (let i = 0; i < 3; i++) {
-      const r = 22 + i * 4;
-      fill(p, 4 - jig, 20 - i, 2, 2, `rgba(123,240,176,${0.5 - i * 0.12})`);
-      fill(p, 42 + jig, 20 - i, 2, 2, `rgba(123,240,176,${0.5 - i * 0.12})`);
-      if (f === 1) px(p, 2, 30 + i * 6, '#7EF0B0');
-      void r;
+      p.ctx.globalAlpha = 0.5 - i * 0.13;
+      p.ctx.strokeStyle = i % 2 === 0 ? '#7EF0B0' : '#38D6C4';
+      p.ctx.lineWidth = 3;
+      p.ctx.beginPath();
+      p.ctx.arc(36, 38, 26 + i * 7 + (f === 1 ? 2 : 0), 0, Math.PI * 2);
+      p.ctx.stroke();
     }
-    bevel(p, 10, 4, 28, 40, ramp('#2A3A44'));
-    fill(p, 12, 6, 24, 2, '#465C68');
-    bevel(p, 13, 9 + jig, 22, 22, ramp('#7EF0B0'));
-    fill(p, 15, 11 + jig, 18, 18, '#174A36');
-    eyeDot(p, 20, 16 + jig, f === 0);
-    eyeDot(p, 28, 16 + jig, f === 0);
-    fill(p, 22, 22 + jig, 5, 2, '#7EF0B0');
-    // 键盘
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 3; c++) {
-        fill(p, 17 + c * 5, 33 + r * 3, 4, 2, r === 0 && c === 1 ? '#FFC94D' : '#8A94A8');
+    p.ctx.restore();
+    // 倾斜狂震的砖头大哥大
+    bevel(p, 16, 10 + jig, 42, 54, ramp('#2A3A44', 0.3, -0.3, -0.5));
+    fill(p, 20, 12 + jig, 34, 3, '#465C68');
+    fill(p, 20, 56 + jig, 34, 4, '#1C2A32');
+    // 绿色荧光屏 + 暴怒鬼脸
+    bevel(p, 20, 18 + jig, 34, 22, ramp('#174A36'));
+    fill(p, 22, 20 + jig, 30, 18, '#7EF0B0');
+    fill(p, 24, 22 + jig, 26, 2, '#B6FFD9');
+    fill(p, 26, 27 + jig, 6, 1, '#0B3D2C');
+    fill(p, 36, 27 + jig, 6, 1, '#0B3D2C');
+    fill(p, 24, 29 + jig, 3, 4, '#0B3D2C');
+    fill(p, 43, 29 + jig, 3, 4, '#0B3D2C');
+    fill(p, 28, 33 + jig, 4, 2, '#0B3D2C');
+    fill(p, 36, 33 + jig, 4, 2, '#0B3D2C');
+    fill(p, 31, 36 + jig, 8, 3, '#0B3D2C');
+    for (let i = 0; i < 5; i++) px(p, 27 + i * 4, 36 + jig, '#7EF0B0');
+    // 数字键盘
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 5; c++) {
+        fill(p, 22 + c * 6, 44 + jig + r * 6, 4, 4, r === 0 && c === 2 ? '#FFC94D' : '#8A94A8');
       }
     }
-    line(p, 34, 8, 38, 2, '#B9C4CE', 2);
-    spark(p, 39, 1, f === 1 ? '#B6FFD9' : '#7EF0B0', 2);
-    orb(p, 39, 10, 4, 4, RED, { dither: false });
-    fill(p, 38, 6, 2, 4, '#FFFFFF');
-    px(p, 38, 11, '#FFFFFF');
-    fill(p, 8, 40, 8, 3, '#1C2A32');
-    fill(p, 32, 40, 8, 3, '#1C2A32');
+    // 天线 + 红电
+    line(p, 52, 12 + jig, 58, 2 + jig, '#B9C4CE', 3);
+    orb(p, 58, 3 + jig, 4, 4, ramp('#FF5C6A'), { dither: false });
+    bolt(p, 60, 4, 66, 12, '#FF8A8A', f);
+    // 两侧抓地机械巨爪
+    fill(p, 8, 30 + jig, 7, 4, '#8A94A8');
+    fill(p, 6, 34 + jig, 9, 3, '#B9C4CE');
+    fill(p, 4, 38 + jig, 10, 2, '#8A94A8');
+    fill(p, 8, 26 + jig, 4, 10, '#56606F');
+    fill(p, 59, 30 + jig, 7, 4, '#8A94A8');
+    fill(p, 59, 34 + jig, 9, 3, '#B9C4CE');
+    fill(p, 60, 38 + jig, 10, 2, '#8A94A8');
+    fill(p, 62, 26 + jig, 4, 10, '#56606F');
+    spark(p, 8, 20, f === 1 ? '#B6FFD9' : '#7EF0B0', 2);
+    spark(p, 65, 22, '#7EF0B0', 2);
   },
   pieking(p, f) {
-    const wob = f === 1 ? 1 : 0;
-    orb(p, 24, 38, 20, 6, ramp('#E8A93A'));
-    orb(p, 24, 32 + wob, 18, 6, ramp('#F5B53F'));
-    orb(p, 24, 25 + wob, 15, 5, ramp('#FFDB7A'));
-    fill(p, 4, 38, 40, 1, '#B06B1F');
-    fill(p, 9, 30 + wob, 30, 1, '#C9761F');
-    fill(p, 12, 23 + wob, 24, 1, '#E8A93A');
-    // 糖浆
-    fill(p, 10, 20 + wob, 28, 3, '#C9761F');
-    fill(p, 12, 21 + wob, 6, 2, '#8A4A16');
-    fill(p, 30, 21 + wob, 5, 2, '#8A4A16');
-    eyeDot(p, 18, 22 + wob);
-    eyeDot(p, 30, 22 + wob);
-    fill(p, 21, 26 + wob, 6, 2, '#8A4A16');
-    // 皇冠
-    fill(p, 11, 10 + wob, 26, 7, '#FFC94D');
-    fill(p, 11, 10 + wob, 4, 3, '#FFE08A');
-    fill(p, 19, 6 + wob, 4, 11, '#FFC94D');
-    fill(p, 30, 6 + wob, 4, 11, '#FFC94D');
-    fill(p, 14, 12 + wob, 3, 3, '#FF5C7A');
-    fill(p, 23, 9 + wob, 2, 2, '#FFFFFF');
-    fill(p, 33, 12 + wob, 3, 3, '#FF5C7A');
-    line(p, 6, 31, 1, 23, '#F5B53F', 3);
-    line(p, 42, 31, 47, 23, '#F5B53F', 3);
-    spark(p, 42, 14, '#FFE9A8', 3);
-    spark(p, 7, 17, f === 1 ? '#FFD166' : '#FFF3C4', 2);
+    const wob = f === 1 ? 2 : 0;
+    // 三层黄金饼身
+    orb(p, 36, 62, 32, 8, ramp('#C9761F'));
+    orb(p, 36, 55 + wob, 30, 8, ramp('#E8A93A'));
+    orb(p, 36, 45 + wob, 27, 9, ramp('#F5B53F'));
+    orb(p, 36, 36 + wob, 23, 8, ramp('#FFC94D'));
+    orb(p, 36, 29 + wob, 18, 7, ramp('#FFDB7A'));
+    fill(p, 5, 58, 62, 2, '#B06B1F');
+    fill(p, 10, 49 + wob, 52, 2, '#C9761F');
+    fill(p, 15, 40 + wob, 42, 2, '#E8A93A');
+    // 焦糖熔岩滴落
+    fill(p, 14, 33 + wob, 44, 3, '#8A4A16');
+    for (let i = 0; i < 5; i++) {
+      fill(p, 18 + i * 9, 36 + wob, 3, 6 + (i % 3) * 3, '#C9761F');
+      px(p, 19 + i * 9, 42 + wob + (i % 3) * 3, '#FFDB7A');
+    }
+    // 眉眼与嘴
+    mobEye(p, 26, 32 + wob);
+    mobEye(p, 40, 31 + wob);
+    fill(p, 24, 30 + wob, 6, 2, '#8A4A16');
+    fill(p, 38, 29 + wob, 6, 2, '#8A4A16');
+    fill(p, 31, 38 + wob, 9, 2, '#8A4A16');
+    // 镶红宝石纯金皇冠
+    bevel(p, 20, 15 + wob, 32, 9, ramp('#F2B53A', 0.35, -0.3, -0.5));
+    for (let i = -2; i <= 2; i++) {
+      const hh = i === 0 ? 9 : Math.abs(i) === 1 ? 6 : 4;
+      fill(p, 36 + i * 6 - 2, 15 + wob - hh, 4, hh, '#FFC94D');
+      px(p, 36 + i * 6 - 1, 15 + wob - hh, '#FFF3C4');
+    }
+    fill(p, 33, 17 + wob, 6, 4, '#FF5C7A');
+    px(p, 35, 17 + wob, '#FFFFFF');
+    fill(p, 25, 18 + wob, 2, 2, '#67E8F9');
+    fill(p, 45, 18 + wob, 2, 2, '#67E8F9');
+    // 黄金面团巨拳
+    const punch = f === 1 ? 3 : 0;
+    orb(p, 8 - punch, 52 + wob, 8, 7, ramp('#F5B53F'), { dither: false });
+    orb(p, 64 + punch, 52 + wob, 8, 7, ramp('#F5B53F'), { dither: false });
+    fill(p, 3 - punch, 55 + wob, 4, 3, '#C9761F');
+    fill(p, 65 + punch, 55 + wob, 4, 3, '#C9761F');
+    // 碎饼卫星
+    for (let i = 0; i < 4; i++) {
+      const an = i * 1.57 + f * 0.3;
+      fill(p, 36 + Math.round(Math.cos(an) * 30), 34 + Math.round(Math.sin(an) * 22), 5, 4, i % 2 ? '#FFDB7A' : '#E8A93A');
+    }
+    spark(p, 60, 12, '#FFE9A8', 3);
   },
   nodemodules(p, f) {
-    // 漩涡
-    for (let i = 6; i >= 0; i--) {
-      const col = i % 2 === 0 ? '#6C3BC0' : '#B07CFF';
-      const off = (i + f) % 4;
-      fill(p, 4 + off, 12 + i * 2, 40 - off * 2, 1, col);
-      fill(p, 4 + off, 34 - i * 2, 40 - off * 2, 1, col);
+    // 深紫暗青螺旋坍缩涡流
+    for (let i = 14; i >= 0; i--) {
+      const col = i % 3 === 0 ? '#6C3BC0' : i % 3 === 1 ? '#B07CFF' : '#2E6B66';
+      const off = (i + f) % 5;
+      fill(p, 6 + off * 2, 36 - i * 2, 60 - off * 4, 2, col);
+      fill(p, 6 + off * 2, 36 + i * 2, 60 - off * 4, 2, i % 2 === 0 ? '#231436' : '#3A2E66');
     }
-    orb(p, 24, 24, 12, 12, ramp('#231436'), { dither: false });
-    ellipse(p, 24, 24, 8, 5, '#F4ECFF');
-    fill(p, 20, 23, 7, 2, '#8FF3FF');
-    fill(p, 23, 23, 2, 2, PIX_INK);
-    px(p, 23, 23, '#FFFFFF');
-    const cubes: [number, number, number, string][] = [
-      [5, 8, 4, '#B07CFF'],
-      [39, 6, 3, '#8F5BE8'],
-      [40, 36, 4, '#C9A6FF'],
-      [6, 38, 3, '#7A4BC9'],
-    ];
-    for (const [x, y, s, c] of cubes) {
-      bevel(p, x, y + (f === 1 ? 1 : 0), s, s, ramp(c));
+    // 深渊巨眼
+    orb(p, 36, 36, 20, 17, ramp('#1B1230', 0.2, -0.2, -0.4), { dither: false });
+    ellipse(p, 36, 36, 16, 12, '#D9CFF2');
+    fill(p, 22, 34, 28, 4, '#F4ECFF');
+    // 血丝
+    for (let i = 0; i < 6; i++) {
+      px(p, 24 + i * 4, 32 + (i % 2), '#B4548A');
+      px(p, 27 + i * 4, 41 - (i % 2), '#B4548A');
     }
-    spark(p, 38, 18, f === 1 ? '#DDB6FF' : '#8FF3FF', 2);
-  },
-  legacywall(p, f) {
-    const shake = f === 1 ? 1 : 0;
-    fill(p, 7, 4 + shake, 34, 40, '#7C8798');
-    fill(p, 9, 6 + shake, 30, 2, '#9AA4B4');
-    fill(p, 38, 8 + shake, 3, 34, '#56606F');
-    bevel(p, 12, 12 + shake, 24, 24, ramp('#2B3444'));
-    for (let r = 0; r < 3; r++) {
-      fill(p, 14, 14 + r * 6 + shake, 20, 4, '#1B1926');
-      fill(p, 15, 15 + r * 6 + shake, 2, 2, (r + f) % 2 ? '#7EF0B0' : '#FFC94D');
-      fill(p, 25, 15 + r * 6 + shake, 2, 2, (r + f) % 2 ? '#FFC94D' : '#7EF0B0');
+    orb(p, 36, 36, 8, 8, ramp('#67E8F9', 0.3, -0.3, -0.5), { dither: false });
+    fill(p, 33, 33, 6, 6, '#1B1230');
+    fill(p, 35, 34, 2, 4, '#F0ABFC');
+    px(p, 34, 34, '#FFFFFF');
+    // 引力环裹挟破碎立方包裹与枯骨
+    for (const [cx, cy, s, col] of [
+      [12, 14, 7, '#B07CFF'], [58, 12, 6, '#8F5BE8'], [62, 52, 7, '#C9A6FF'],
+      [10, 54, 6, '#7A4BC9'], [24, 8, 5, '#67E8F9'], [52, 60, 5, '#B07CFF'],
+    ] as const) {
+      bevel(p, cx, cy + (f === 1 ? 2 : 0), s, s, ramp(col));
+      fill(p, cx + 2, cy + 2 + (f === 1 ? 2 : 0), 2, 2, '#1B1230');
     }
-    eyeDot(p, 19, 19 + shake);
-    eyeDot(p, 29, 19 + shake);
-    fill(p, 12, 32 + shake, 24, 4, '#FFC94D');
-    fill(p, 14, 33 + shake, 4, 2, '#1B1926');
-    fill(p, 23, 33 + shake, 4, 2, '#1B1926');
-    fill(p, 32, 33 + shake, 2, 2, '#1B1926');
-    line(p, 7, 16, 1, 32, '#8A94A8', 4);
-    line(p, 41, 16, 47, 32, '#8A94A8', 4);
-    bevel(p, 0, 32, 7, 8, ramp('#56606F'));
-    bevel(p, 41, 32, 7, 8, ramp('#56606F'));
-    fill(p, 15, 0 + shake, 18, 4, '#9AA4B4');
-    spark(p, 24, 0, '#FFC94D', 2);
-  },
-  dualpms(p, f) {
-    // 左白右黑双子
-    const drawPm = (dx: number, suit: string, skin: string, flip: number, suitRamp: Ramp) => {
-      fill(p, dx + 2, 12, 15, 28, suit);
-      fill(p, dx + 4 * flip + (flip < 0 ? 8 : 4), 13, 3, 24, suitRamp.lo);
-      fill(p, dx + (flip > 0 ? 10 : 3), 30, 5, 5, suitRamp.hi);
-      orb(p, dx + 9, 9, 6, 6, ramp(skin));
-      if (flip > 0) {
-        fill(p, dx + 3, 5, 12, 4, suit);
-        fill(p, dx + 3, 5, 12, 1, suitRamp.hi);
-        eyeDot(p, dx + 12, 10, f === 0);
-      } else {
-        fill(p, dx + 3, 5, 12, 4, suit);
-        fill(p, dx + 3, 5, 12, 1, suitRamp.hi);
-        eyeDot(p, dx + 6, 10, f === 1);
-      }
-      fill(p, dx + 9, 17, 1, 4, flip > 0 ? '#8FD9F5' : '#B07CFF');
-    };
-    drawPm(4, '#F2F7FF', '#F6D9C2', 1, ramp('#C9D6E8'));
-    drawPm(25, '#2A2233', '#C9A6FF', -1, ramp('#4A3A5E'));
-    // 闪电分割
-    for (let i = 0; i < 8; i++) {
-      fill(p, 23 + (i % 2) - (f === 1 ? 1 : 0), 6 + i * 5, 2, 4, '#FFC94D');
-    }
-    fill(p, 2, 42, 44, 2, '#3B465C');
-    fill(p, 8, 44, 32, 2, '#232A3A');
-    spark(p, 3, 20, '#8FF3FF', 2);
-    spark(p, 44, 20, '#B07CFF', 2);
-  },
-  threeam(p, f) {
-    const flameShift = f === 1 ? 1 : 0;
-    // 火焰冠
-    const flames = ['#FF6B57', '#FFC94D', '#FF6B57', '#FFC94D', '#FF6B57'];
-    for (let i = 0; i < 5; i++) {
-      const x = 4 + i * 8;
-      fill(p, x, 3 + (i % 2) * 3 + flameShift, 5, 6 - (i % 2) * 2, flames[i]);
-      fill(p, x + 1, 1 + (i % 2) * 2 + flameShift, 3, 4, '#FFE9A8');
-    }
-    // CRT
-    bevel(p, 4, 12, 40, 28, ramp('#3A2A36'));
-    bevel(p, 7, 15, 34, 21, ramp('#1B1926'));
-    fill(p, 10, 20, 10, 3, '#FF5C7A');
-    fill(p, 28, 20, 10, 3, '#FF5C7A');
-    fill(p, 12, 20, 6, 2, '#1B1926');
-    fill(p, 30, 20, 6, 2, '#1B1926');
-    fill(p, 15, 28, 18, 2, '#FF5C7A');
-    fill(p, 18, 30, 3, 2, '#FF5C7A');
-    fill(p, 27, 30, 3, 2, '#FF5C7A');
-    // 裂纹
-    line(p, 10, 16, 13, 24, 'rgba(255,255,255,0.55)', 1);
-    fill(p, 16, 38, 16, 3, '#56606F');
-    line(p, 4, 20, 0, 30, '#F05A5E', 3);
-    line(p, 44, 20, 47, 30, '#F05A5E', 3);
-    fill(p, 0, 30, 3, 2, '#FF8A4D');
-    fill(p, 45, 30, 3, 2, '#FF8A4D');
-    spark(p, 2, 9, f === 1 ? '#FFC94D' : '#FF6B57', 3);
-    spark(p, 45, 7, '#FF6B57', 2);
+    // 枯骨残骸
+    fill(p, 6, 32, 3, 2, '#E8E2D6');
+    fill(p, 9, 33, 2, 1, '#E8E2D6');
+    fill(p, 62, 30, 3, 2, '#E8E2D6');
+    fill(p, 59, 31, 2, 1, '#E8E2D6');
+    spark(p, 46, 12, f === 1 ? '#DDB6FF' : '#8FF3FF', 3);
+    spark(p, 14, 46, '#8FF3FF', 2);
   },
   bsod(p, f) {
     const bob = f === 1 ? 1 : 0;
-    fill(p, 7, 7 + bob, 34, 34, '#0B1220');
-    fill(p, 9, 9 + bob, 30, 30, '#005AA8');
-    fill(p, 9, 9 + bob, 30, 3, '#3B82F6');
-    fill(p, 14, 16 + bob, 20, 2, '#BFDBFE');
-    fill(p, 14, 21 + bob, 14, 2, '#93C5FD');
-    fill(p, 14, 36 + bob, 20, 1, '#93C5FD');
-    fill(p, 18, 26 + bob, 3, 6, '#E0F2FE');
-    fill(p, 27, 26 + bob, 3, 6, '#E0F2FE');
-    fill(p, 18, 35 + bob, 12, 2, '#E0F2FE');
-    for (let i = 0; i < 4; i++) fill(p, 12 + i * 7, 12 + bob, 3, 2, '#60A5FA');
-    spark(p, 40, 6, '#67E8F9', 2);
-    if (f === 1) spark(p, 4, 30, '#FF6B57', 2);
+    // 破碎暗黑斗篷剪影
+    poly(p, [[12, 16], [60, 16], [69, 62], [3, 62]], '#0B1220');
+    poly(p, [[16, 20], [56, 20], [62, 58], [10, 58]], '#141C2E');
+    // 左右雷电骨爪
+    const claw = (x: number, dir: number) => {
+      line(p, x, 20, x + dir * 5, 32, '#E8E2D6', 3);
+      line(p, x + dir * 5, 32, x + dir * 9, 40, '#D9D6E6', 2);
+      for (let i = 0; i < 3; i++) {
+        line(p, x + dir * 5, 32, x + dir * (8 + i * 2), 26 + i * 5, '#E8E2D6', 2);
+        px(p, x + dir * (8 + i * 2), 26 + i * 5, '#FFFFFF');
+      }
+      bolt(p, x + dir * 2, 24, x + dir * 8, 14, '#BFDBFE', f);
+      bolt(p, x + dir * 4, 30, x + dir * 11, 36, '#93C5FD', f);
+    };
+    claw(9, 1);
+    claw(63, -1);
+    // 3/4 立体蓝屏死机魔方
+    const fx = 18;
+    const fy = 24 + bob;
+    poly(p, [[fx, fy], [fx + 12, fy - 12], [fx + 48, fy - 12], [fx + 36, fy]], '#3B82F6');
+    poly(p, [[fx, fy], [fx + 12, fy - 12], [fx + 30, fy - 12], [fx + 18, fy]], '#93C5FD');
+    poly(p, [[fx + 36, fy], [fx + 48, fy - 12], [fx + 48, fy + 30], [fx + 36, fy + 42]], '#0B3E7A');
+    for (let i = 0; i < 5; i++) fill(p, fx + 37, fy - 4 + i * 8, 9, 2, '#1E40AF');
+    // 正面深蓝屏幕
+    fill(p, fx, fy, 36, 42, '#06152B');
+    fill(p, fx + 2, fy + 2, 32, 38, '#005AA8');
+    fill(p, fx + 2, fy + 2, 32, 3, '#3B82F6');
+    // 裂纹闪电
+    bolt(p, fx + 8, fy + 4, fx + 22, fy + 18, '#E0F2FE', f);
+    bolt(p, fx + 22, fy + 18, fx + 14, fy + 34, '#BFDBFE', f);
+    bolt(p, fx + 28, fy + 6, fx + 24, fy + 20, '#E0F2FE', f);
+    // 巨大像素哭脸 :( 与乱码条
+    fill(p, fx + 10, fy + 11, 4, 9, '#E0F2FE');
+    fill(p, fx + 11, fy + 20, 2, 2, '#E0F2FE');
+    fill(p, fx + 24, fy + 11, 4, 9, '#E0F2FE');
+    fill(p, fx + 25, fy + 20, 2, 2, '#E0F2FE');
+    fill(p, fx + 15, fy + 27, 8, 2, '#E0F2FE');
+    fill(p, fx + 13, fy + 29, 3, 2, '#E0F2FE');
+    fill(p, fx + 22, fy + 29, 3, 2, '#E0F2FE');
+    for (let i = 0; i < 5; i++) fill(p, fx + 3 + i * 6, fy + 35, 5, 2, i % 2 ? '#93C5FD' : '#60A5FA');
+    // 缠绕锁链
+    for (let i = 0; i < 8; i++) {
+      fill(p, fx + 1 + i * 4, fy + 36 - Math.round(i * 2.6), 4, 3, i % 2 ? '#8A94A8' : '#3B465C');
+      px(p, fx + 2 + i * 4, fy + 36 - Math.round(i * 2.6), '#B9C4CE');
+    }
+    fill(p, fx - 3, fy + 20, 3, 24, '#8A94A8');
+    fill(p, fx + 36, fy + 20, 3, 24, '#56606F');
+    spark(p, 66, 8, '#67E8F9', 2);
+    if (f === 1) spark(p, 6, 50, '#FF6B57', 2);
   },
   regexhydra(p, f) {
     const bob = f === 1 ? 1 : 0;
-    fill(p, 12, 30 + bob, 24, 14, '#064E3B');
-    fill(p, 16, 33 + bob, 16, 8, '#065F46');
-    for (const [hx, hy] of [[10, 16], [24, 9], [36, 17]] as const) {
-      line(p, hx, 32 + bob, hx, hy + 8, hx === 24 ? '#F59E0B' : '#10B981', 3);
-      fill(p, hx - 5, hy + bob, 10, 9, hx === 24 ? '#FBBF24' : '#34D399');
-      fill(p, hx - 5, hy + bob, 10, 2, hx === 24 ? '#FDE68A' : '#A7F3D0');
-      fill(p, hx - 2, hy + 4 + bob, 2, 2, '#052E16');
-      fill(p, hx + 2, hy + 4 + bob, 2, 2, '#052E16');
-      fill(p, hx - 2, hy + 8 + bob, 4, 1, '#052E16');
+    // 暗绿电路底座
+    bevel(p, 8, 54, 56, 14, ramp('#064E3B', 0.25, -0.3, -0.5));
+    for (let i = 0; i < 7; i++) {
+      line(p, 12 + i * 7, 56, 12 + i * 7, 66, '#10B981', 1);
+      px(p, 12 + i * 7, 58 + (i % 3), '#A7F3D0');
     }
-    spark(p, 24, 3, '#FDE68A', 3);
-    if (f === 1) spark(p, 6, 8, '#34D399', 2);
+    fill(p, 10, 66, 52, 2, '#022C22');
+    // 三条分节装甲蛇颈（中央金首）
+    const neck = (x0: number, x1: number, y1: number, color: string, hi: string) => {
+      const steps = 6;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const nx = Math.round(x0 + (x1 - x0) * t);
+        const ny = Math.round(54 + (y1 - 54) * t);
+        fill(p, nx - 4, ny - 3, 9, 6, color);
+        fill(p, nx - 4, ny - 3, 9, 1, hi);
+        px(p, nx, ny + 1, '#022C22');
+        if (i % 2 === 0) px(p, nx + 3, ny - 2, '#FDE68A');
+      }
+      // 蛇首
+      fill(p, x1 - 6, y1 - 10, 15, 11, color);
+      fill(p, x1 - 6, y1 - 10, 15, 2, hi);
+      fill(p, x1 - 8, y1 - 7, 4, 6, color);
+      fill(p, x1 + 1, y1 - 7, 5, 3, '#022C22');
+      px(p, x1 + 2, y1 - 7, '#F87171');
+      fill(p, x1 - 4, y1 - 2, 12, 2, '#022C22');
+      for (let i = 0; i < 4; i++) px(p, x1 - 3 + i * 3, y1 - 2, '#FFFFFF');
+      // 背脊散热棘刺
+      for (let i = 0; i < 3; i++) px(p, x1 - 2 + i * 4, y1 - 12, '#FDE68A');
+    };
+    neck(20, 10, 22, '#10B981', '#6EE7B7');
+    neck(36, 36, 12, '#F59E0B', '#FDE68A');
+    neck(50, 62, 22, '#34D399', '#A7F3D0');
+    // 绿色正则激光电弧
+    bolt(p, 8, 20, 0, 8, '#A7F3D0', f);
+    bolt(p, 64, 20, 71, 10, '#6EE7B7', f);
+    bolt(p, 36, 10, 44, 2, '#FDE68A', f);
+    spark(p, 36, 6 + bob, f === 1 ? '#FDE68A' : '#A7F3D0', 3);
+  },
+  legacywall(p, f) {
+    const shake = f === 1 ? 1 : 0;
+    // 顶天立地远古机柜石魔
+    fill(p, 14, 6 + shake, 52, 68, '#7C8798');
+    fill(p, 16, 8 + shake, 48, 4, '#A9A396');
+    fill(p, 62, 12 + shake, 5, 58, '#56606F');
+    // 锈蚀面板与机柜阵列
+    bevel(p, 20, 16 + shake, 40, 44, ramp('#2B3444', 0.25, -0.3, -0.5));
+    for (let r = 0; r < 4; r++) {
+      fill(p, 23, 19 + r * 11 + shake, 34, 8, '#1B1926');
+      fill(p, 24, 21 + r * 11 + shake, 3, 4, (r + f) % 2 ? '#7EF0B0' : '#FFC94D');
+      fill(p, 55, 21 + r * 11 + shake, 2, 4, (r + f) % 2 ? '#FFC94D' : '#7EF0B0');
+      for (let c = 0; c < 3; c++) fill(p, 30 + c * 8, 22 + r * 11 + shake, 5, 2, '#33415C');
+    }
+    // 锈斑
+    for (const [rx, ry] of [[18, 30], [58, 44], [24, 58], [52, 20], [16, 62]] as const) {
+      px(p, rx, ry + shake, '#B45309');
+      px(p, rx + 1, ry + 1 + shake, '#8A5307');
+    }
+    // 胸口黄黑封条与警示锁链
+    hazardStrip(p, 18, 34 + shake, 44, 4);
+    for (let i = 0; i < 7; i++) {
+      fill(p, 16 + i * 7, 40 + shake, 5, 4, i % 2 ? '#8A94A8' : '#56606F');
+      fill(p, 17 + i * 7, 41 + shake, 3, 2, '#B9C4CE');
+    }
+    // 红眼
+    fill(p, 26, 25 + shake, 6, 4, '#FF5C6A');
+    fill(p, 52, 25 + shake, 6, 4, '#FF5C6A');
+    px(p, 27, 25 + shake, '#FFFFFF');
+    px(p, 53, 25 + shake, '#FFFFFF');
+    // 双肩冒烟散热烟囱
+    fill(p, 18, 2 + shake, 8, 12, '#56606F');
+    fill(p, 18, 2 + shake, 8, 2, '#8A94A8');
+    fill(p, 54, 2 + shake, 8, 12, '#56606F');
+    fill(p, 54, 2 + shake, 8, 2, '#8A94A8');
+    p.ctx.save();
+    p.ctx.globalAlpha = 0.4;
+    fill(p, 20, -2 + shake, 5, 4, '#9AA4B4');
+    fill(p, 57, -4 + shake, 5, 5, '#9AA4B4');
+    p.ctx.restore();
+    // 左臂重型城门巨盾
+    bevel(p, 0, 26 + shake, 16, 38, ramp('#8A94A8', 0.3, -0.3, -0.5));
+    fill(p, 2, 28 + shake, 12, 34, '#6B7789');
+    for (let r = 0; r < 3; r++) fill(p, 3, 32 + r * 10 + shake, 10, 2, '#3B465C');
+    for (const [rx, ry] of [[3, 30], [12, 30], [3, 58], [12, 58]] as const) px(p, rx, ry + shake, '#E2E8F0');
+    // 右臂服务器攻城重锤
+    line(p, 64, 30 + shake, 74, 14 + shake, '#8A94A8', 4);
+    bevel(p, 64, 6 + shake, 15, 12, ramp('#3B465C', 0.3, -0.3, -0.5));
+    fill(p, 66, 8 + shake, 11, 2, '#7EF0B0');
+    fill(p, 66, 11 + shake, 11, 2, '#FFC94D');
+    fill(p, 66, 14 + shake, 11, 2, '#FF5C6A');
+    // 铁链
+    for (let i = 0; i < 4; i++) {
+      px(p, 70, 20 + i * 4 + shake, '#B9C4CE');
+      px(p, 71, 22 + i * 4 + shake, '#8A94A8');
+    }
+    spark(p, 76, 4, '#FFC94D', 2);
+  },
+  dualpms(p, f) {
+    const flash = f === 1 ? 2 : 0;
+    // 地面基座
+    fill(p, 8, 72, 64, 6, '#3B465C');
+    fill(p, 14, 76, 52, 2, '#232A3A');
+    // 左：极简纯白天使西装 PM
+    fill(p, 12, 26, 24, 44, '#F4F7FC');
+    fill(p, 16, 28, 4, 40, '#C9D6E8');
+    fill(p, 12, 26, 24, 2, '#FFFFFF');
+    fill(p, 20, 30, 9, 3, '#E0E8F4');
+    fill(p, 23, 36, 2, 24, '#8FD9F5');
+    orb(p, 24, 20, 9, 9, ramp('#F6D9C2'), { dither: false });
+    fill(p, 15, 12, 18, 6, '#F4F7FC');
+    fill(p, 15, 12, 18, 1, '#FFFFFF');
+    mobEye(p, 20, 19);
+    mobEye(p, 28, 19);
+    fill(p, 22, 25, 5, 1, '#8A5C48');
+    // 极简几何光环
+    p.ctx.save();
+    p.ctx.strokeStyle = '#8FD9F5';
+    p.ctx.lineWidth = 2;
+    p.ctx.beginPath();
+    p.ctx.ellipse(23, 8 + flash, 12, 4, 0, 0, Math.PI * 2);
+    p.ctx.stroke();
+    p.ctx.restore();
+    px(p, 23, 3 + flash, '#FFFFFF');
+    // 右：炫彩暗黑霓虹恶魔 PM
+    fill(p, 44, 26, 24, 44, '#2A2233');
+    fill(p, 60, 28, 5, 40, '#4A3A5E');
+    fill(p, 48, 30, 9, 3, '#3A2F45');
+    fill(p, 49, 36, 2, 24, '#B07CFF');
+    orb(p, 56, 20, 9, 9, ramp('#C9A6FF'), { dither: false });
+    fill(p, 47, 12, 18, 6, '#3A2F45');
+    fill(p, 47, 12, 18, 1, '#5E38A0');
+    mobEye(p, 51, 19, '#0F0A16');
+    mobEye(p, 59, 19, '#0F0A16');
+    px(p, 51, 19, '#FF5C7A');
+    px(p, 59, 19, '#FF5C7A');
+    // 恶魔角
+    fill(p, 46, 6, 4, 8, '#8F5BE8');
+    fill(p, 62, 6, 4, 8, '#8F5BE8');
+    px(p, 47, 6, '#C9A6FF');
+    px(p, 63, 6, '#C9A6FF');
+    // 五彩斑斓黑魔焰
+    for (let i = 0; i < 5; i++) {
+      const cols = ['#FF5C7A', '#FFC94D', '#7ED957', '#38D6C4', '#B07CFF'];
+      flameTuft(p, 45 + i * 5, 72, 8 + (i % 2) * 3, f, cols[i]);
+    }
+    // 金色锯齿闪电劈开又缝合
+    bolt(p, 38, 6, 42, 76, '#FFC94D', f);
+    fill(p, 38, 38, 4, 3, '#FFF3C4');
+    fill(p, 38, 50, 4, 3, '#FFF3C4');
+    spark(p, 34, 10, '#8FD9F5', 2);
+    spark(p, 46, 14, '#B07CFF', 2);
+    spark(p, 40, 66, '#FF6B57', 2);
+  },
+  threeam(p, f) {
+    const flameShift = f === 1 ? 2 : 0;
+    // 熔岩恶魔双角
+    poly(p, [[14, 30], [10, 10], [20, 22]], '#7A1620');
+    poly(p, [[58, 30], [62, 10], [52, 22]], '#7A1620');
+    poly(p, [[15, 27], [12, 14], [19, 22]], '#B91C1C');
+    poly(p, [[57, 27], [60, 14], [53, 22]], '#B91C1C');
+    // 蝠翼（膜 + 骨刺）
+    poly(p, [[18, 34], [0, 28], [4, 42], [2, 50], [14, 46]], '#5E1620');
+    poly(p, [[18, 36], [4, 32], [8, 42], [14, 44]], '#7A1620');
+    poly(p, [[54, 34], [72, 28], [68, 42], [70, 50], [58, 46]], '#5E1620');
+    poly(p, [[54, 36], [68, 32], [64, 42], [58, 44]], '#7A1620');
+    line(p, 18, 34, 2, 28, '#B91C1C', 1);
+    line(p, 18, 35, 4, 44, '#B91C1C', 1);
+    line(p, 54, 34, 70, 28, '#B91C1C', 1);
+    line(p, 54, 35, 68, 44, '#B91C1C', 1);
+    // 三层赤金地狱火冠
+    for (let i = 0; i < 5; i++) {
+      flameTuft(p, 17 + i * 9, 26 + flameShift, 15 + (i % 2) * 6, f, '#FFF3C4');
+    }
+    for (let i = 0; i < 4; i++) {
+      flameTuft(p, 22 + i * 9, 17 + flameShift, 11, f, '#FFE9A8');
+    }
+    // 暴走 CRT 魔王机身
+    bevel(p, 13, 26, 46, 44, ramp('#3A2A36', 0.3, -0.3, -0.5));
+    fill(p, 15, 28, 42, 2, '#6B4A5A');
+    bevel(p, 17, 30, 38, 34, ramp('#1B1926', 0.2, -0.2, -0.4));
+    // 碎裂玻璃屏幕与滴血红眼
+    fill(p, 20, 36, 13, 7, '#FF5C7A');
+    fill(p, 43, 36, 13, 7, '#FF5C7A');
+    fill(p, 22, 38, 9, 4, '#3A0A10');
+    fill(p, 45, 38, 9, 4, '#3A0A10');
+    px(p, 24, 39, '#FFFFFF');
+    px(p, 47, 39, '#FFFFFF');
+    fill(p, 21, 45, 3, 4, '#B91C1C');
+    fill(p, 48, 47, 3, 4, '#B91C1C');
+    fill(p, 29, 51, 16, 4, '#FF5C7A');
+    for (let i = 0; i < 5; i++) px(p, 30 + i * 3, 53, '#3A0A10');
+    // 裂纹
+    bolt(p, 19, 32, 30, 45, 'rgba(255,255,255,0.6)', f);
+    bolt(p, 53, 30, 44, 47, 'rgba(255,255,255,0.45)', f);
+    // 底座的散热脚
+    fill(p, 20, 70, 32, 5, '#56606F');
+    fill(p, 16, 75, 40, 3, '#2A2233');
+    // 双手高举死线陨石火球
+    const orbY = 12 + flameShift;
+    orb(p, 10, orbY, 8, 8, ramp('#F26430', 0.3, -0.3, -0.5), { dither: false });
+    fill(p, 7, orbY - 2, 6, 2, '#FFE9A8');
+    orb(p, 66, orbY, 8, 8, ramp('#F26430', 0.3, -0.3, -0.5), { dither: false });
+    fill(p, 63, orbY - 2, 6, 2, '#FFE9A8');
+    line(p, 16, 32, 12, 20, '#7A1620', 4);
+    line(p, 60, 32, 64, 20, '#7A1620', 4);
+    spark(p, 8, 4, f === 1 ? '#FFC94D' : '#FF6B57', 3);
+    spark(p, 64, 2, '#FF6B57', 2);
   },
   droptable(p, f) {
-    const bob = f === 1 ? 1 : 0;
-    fill(p, 6, 24 + bob, 28, 14, '#7C2D12');
-    fill(p, 8, 26 + bob, 24, 9, '#B45309');
-    for (let i = 0; i < 4; i++) fill(p, 10 + i * 6, 34 + bob, 4, 3, '#1C1917');
-    fill(p, 34, 20 + bob, 12, 10, '#9A3412');
-    fill(p, 37, 22 + bob, 6, 3, '#FDBA74');
-    // 推铲
-    fill(p, 4, 18 + bob, 7, 12, '#0F172A');
-    fill(p, 5, 19 + bob, 5, 9, '#94A3B8');
-    // 数据库圆柱
-    ellipse(p, 22, 14 + bob, 10, 4, '#FDE68A');
-    fill(p, 12, 14 + bob, 20, 9, '#F59E0B');
-    ellipse(p, 22, 23 + bob, 10, 4, '#B45309');
-    fill(p, 14, 17 + bob, 16, 1, '#B45309');
-    fill(p, 14, 20 + bob, 16, 1, '#B45309');
-    spark(p, 40, 8, '#FF6B57', 3);
-    if (f === 1) spark(p, 8, 26, '#FBBF24', 2);
+    const bob = f === 1 ? 2 : 0;
+    // 履带底盘
+    bevel(p, 8, 58 + bob, 64, 16, ramp('#2A2233', 0.25, -0.3, -0.5));
+    for (let i = 0; i < 6; i++) {
+      fill(p, 12 + i * 9, 61 + bob, 6, 10, '#1B1926');
+      fill(p, 13 + i * 9, 62 + bob, 4, 3, (i + f) % 2 ? '#56606F' : '#3B465C');
+    }
+    fill(p, 10, 68 + bob, 60, 2, '#0F0A16');
+    // 重装甲车身
+    bevel(p, 16, 42 + bob, 52, 18, ramp('#7C2D12', 0.3, -0.3, -0.5));
+    fill(p, 18, 44 + bob, 48, 3, '#B45309');
+    fill(p, 18, 56 + bob, 48, 2, '#4C1D0A');
+    fill(p, 42, 46 + bob, 20, 10, '#9A3412');
+    fill(p, 46, 48 + bob, 12, 3, '#FDBA74');
+    for (let i = 0; i < 4; i++) px(p, 20 + i * 12, 52 + bob, '#F59E0B');
+    // 前部血红锯齿碎石铲刀
+    poly(p, [[2, 34 + bob], [20, 34 + bob], [20, 62 + bob], [2, 62 + bob]], '#334155');
+    for (let i = 0; i < 7; i++) {
+      const by = 35 + i * 4 + bob;
+      poly(p, [[1, by], [7, by + 1], [7, by + 4], [0, by + 3]], '#B91C1C');
+      px(p, 2, by + 1, '#F87171');
+      fill(p, 7, by + 1, 2, 2, '#7A1620');
+    }
+    fill(p, 8, 36 + bob, 11, 3, '#E04832');
+    fill(p, 8, 40 + bob, 3, 12, '#7A1620');
+    // 三座起火黄金数据库罐
+    for (let i = 0; i < 3; i++) {
+      const cx = 28 + i * 15;
+      const cy = 26 + bob;
+      ellipse(p, cx, cy, 8, 3, '#FFDB7A');
+      fill(p, cx - 8, cy, 16, 12, '#F59E0B');
+      ellipse(p, cx, cy + 12, 8, 3, '#B45309');
+      fill(p, cx - 7, cy + 4, 14, 1, '#B45309');
+      fill(p, cx - 7, cy + 8, 14, 1, '#B45309');
+      flameTuft(p, cx - 3, cy - 1, 7, f, '#FFF3C4');
+      if (i === 1) flameTuft(p, cx + 2, cy - 2, 9, f, '#FFFFFF');
+    }
+    // 排气管黑烟
+    fill(p, 62, 30 + bob, 6, 14, '#3B465C');
+    p.ctx.save();
+    p.ctx.globalAlpha = 0.45;
+    fill(p, 58, 22 + bob, 9, 7, '#56606F');
+    fill(p, 54, 14 + bob, 8, 6, '#6B7789');
+    p.ctx.restore();
+    spark(p, 60, 40 + bob, '#FF6B57', 2);
+    spark(p, 16, 30 + bob, f === 1 ? '#FBBF24' : '#FF6B57', 2);
   },
   paperclip(p, f) {
-    const rot = f === 1 ? 1 : 0;
-    line(p, 24, 4 + rot, 24, 30, '#E2E8F0', 4);
-    line(p, 18, 10 + rot, 30, 10 + rot, '#CBD5E1', 3);
-    line(p, 18, 10 + rot, 18, 24 + rot, '#F8FAFC', 2);
-    line(p, 30, 10 + rot, 30, 24 + rot, '#94A3B8', 2);
-    line(p, 18, 24 + rot, 24, 24 + rot, '#F8FAFC', 2);
-    line(p, 30, 24 + rot, 24, 24 + rot, '#CBD5E1', 2);
-    for (let i = 0; i < 5; i++) {
-      const ax = 8 + i * 7;
-      const ay = 34 + (i % 2) * 4 + rot;
-      line(p, ax, ay, ax + 3, ay - 6, '#CBD5E1', 1);
-      line(p, ax + 3, ay - 6, ax + 6, ay - 2, '#94A3B8', 1);
+    const rot = f === 1 ? 2 : 0;
+    // 六翼炽天使：厚实银白刀翼（三层 × 双侧）
+    for (const side of [-1, 1] as const) {
+      for (let w = 0; w < 3; w++) {
+        const rootX = 36 + side * (5 + w * 2);
+        const rootY = 46 - w * 5 + rot;
+        const tipX = 36 + side * (19 + w * 7);
+        const tipY = 13 - w * 8 + rot;
+        poly(p, [[rootX, rootY], [rootX + side * 5, rootY - 6], [tipX, tipY], [tipX - side * 4, tipY + 8]], '#94A3B8');
+        poly(p, [[rootX, rootY - 2], [rootX + side * 4, rootY - 5], [tipX - side * 1, tipY + 2], [tipX - side * 3, tipY + 6]], '#E2E8F0');
+        poly(p, [[rootX, rootY - 3], [rootX + side * 2, rootY - 4], [tipX - side * 2, tipY + 3], [tipX - side * 3, tipY + 4]], '#F8FAFC');
+        // 翼尖回形针扣环
+        fill(p, tipX - 3, tipY - 1, 6, 6, '#CBD5E1');
+        fill(p, tipX - 2, tipY, 4, 4, '#5B6472');
+        fill(p, tipX - 1, tipY + 1, 2, 2, '#0E1117');
+        // 翼根铆钉
+        fill(p, rootX - 2, rootY - 5, 4, 4, '#8A94A8');
+        px(p, rootX - 1, rootY - 4, '#FFFFFF');
+      }
     }
-    fill(p, 20, 32 + rot, 8, 3, '#F87171');
-    spark(p, 24, 2, '#F0ABFC', 3);
-    if (f === 1) spark(p, 8, 10, '#67E8F9', 2);
+    // 银白曲别针拧结胸甲
+    poly(p, [[36, 28], [50, 38], [36, 56], [22, 38]], '#94A3B8');
+    poly(p, [[36, 31], [47, 38], [36, 53], [25, 38]], '#CBD5E1');
+    for (let i = 0; i < 8; i++) {
+      const an = (i / 8) * Math.PI * 2 + rot * 0.1;
+      line(p, 36, 41, 36 + Math.round(Math.cos(an) * 13), 41 + Math.round(Math.sin(an) * 11), i % 2 ? '#B9C4CE' : '#F8FAFC', 2);
+    }
+    // 中央铬合金曲别针圣核
+    line(p, 36, 25, 36, 55, '#E2E8F0', 5);
+    line(p, 36, 25, 36, 55, '#F8FAFC', 2);
+    line(p, 28, 32, 44, 32, '#CBD5E1', 4);
+    line(p, 28, 33, 28, 48, '#F8FAFC', 4);
+    line(p, 44, 33, 44, 48, '#94A3B8', 4);
+    line(p, 28, 48, 36, 48, '#F8FAFC', 4);
+    line(p, 44, 48, 36, 48, '#CBD5E1', 4);
+    // 猩红独眼
+    orb(p, 36, 40, 7, 7, ramp('#B91C1C', 0.35, -0.3, -0.5), { dither: false });
+    fill(p, 33, 37, 7, 5, '#F87171');
+    px(p, 35, 38, '#FFFFFF');
+    px(p, 37, 39, '#FFD3D8');
+    fill(p, 32, 43, 9, 1, '#7A1620');
+    // 脚下微型自爆回形针虫群
+    for (let i = 0; i < 9; i++) {
+      const ax = 4 + i * 7;
+      const ay = 64 + (i % 3) * 4 + rot;
+      line(p, ax, ay, ax + 3, ay - 9, '#B9C4CE', 2);
+      line(p, ax + 3, ay - 9, ax + 7, ay - 3, '#E2E8F0', 2);
+      line(p, ax + 1, ay - 3, ax + 4, ay - 7, '#94A3B8', 2);
+      px(p, ax + 3, ay - 5, '#F87171');
+      px(p, ax + 5, ay - 4, '#FFE9A8');
+    }
+    // 金色圣环
+    p.ctx.save();
+    p.ctx.strokeStyle = '#FFC94D';
+    p.ctx.globalAlpha = 0.8;
+    p.ctx.lineWidth = 3;
+    p.ctx.beginPath();
+    p.ctx.ellipse(36, 11 + rot, 20, 5, 0, 0, Math.PI * 2);
+    p.ctx.stroke();
+    p.ctx.restore();
+    spark(p, 36, 3 + rot, '#F0ABFC', 3);
+    spark(p, 6, 18, '#67E8F9', 2);
+    spark(p, 66, 14, '#FFE9A8', 2);
   },
-
 };
 
 // ════════════════════════════════════════════════════════════

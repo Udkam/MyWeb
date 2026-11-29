@@ -5,6 +5,8 @@ import {
   MOB_DRAW,
   SYMBOL_DRAW,
   UI_ICON_DRAW,
+  bossCanvasSize,
+  enemyCanvasSize,
   type ArtFn,
 } from './assets';
 import { INK } from './ink';
@@ -51,12 +53,14 @@ export function getHeroSprite(id: UnitLineId, star = 1, branch?: 'A' | 'B', fram
 
 export function getEnemySprite(id: MobId, frame = 0): Sprite {
   const f = frame % 2;
-  return bake(`enemy:${id}:${f}`, 44, 44, MOB_DRAW[id], OUTLINE_ENEMY, f);
+  const size = enemyCanvasSize(id);
+  return bake(`enemy:${id}:${f}`, size, size, MOB_DRAW[id], OUTLINE_ENEMY, f);
 }
 
 export function getBossSprite(id: BossId, frame = 0): Sprite {
   const f = frame % 2;
-  return bake(`boss:${id}:${f}`, 72, 72, BOSS_DRAW[id], OUTLINE_BOSS, f);
+  const size = bossCanvasSize(id);
+  return bake(`boss:${id}:${f}`, size, size, BOSS_DRAW[id], OUTLINE_BOSS, f);
 }
 
 export function getItemSprite(icon: string): Sprite {
