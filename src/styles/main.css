@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════════════════
    SUBAGENT.OS v14 · 样式汇总入口
-   顺序：tokens → base → components → layout → pages
+   顺序：tokens → base → components → layout → pages → v15 → v16 页面补丁
    ════════════════════════════════════════════════════════════════ */
 @import './tokens.css';
 @import './base.css';
@@ -11,6 +11,8 @@
 @import './pages/bounty.css';
 @import './pages/report.css';
 @import './pages/codex.css';
-@import './pages/shop.css';
 @import './v15.css';
+@import './pages/shop.css';
+@import './pages/codex-v16.css';
+@import './pages/bounty-v16.css';
 @import './pages/chassis.css';

@@ -1,0 +1,249 @@
+/* ════════════════════════════════════════════════════════════════
+   Bounty v16 · 黄金比例海报 + 68×68 讨伐徽章 + 图标战利品栏
+   ════════════════════════════════════════════════════════════════ */
+
+/* 实木布告栏：黄铜包角 + 顶部金属铭牌 */
+.bb-planks {
+  align-items: center;
+  padding: 30px 22px 20px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 220, 160, 0.14), transparent 40%),
+    radial-gradient(circle at 78% 70%, rgba(0, 0, 0, 0.24), transparent 46%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.09) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 96px),
+    linear-gradient(160deg, #7a4c2b, #5b3520 60%, #4a2b18);
+}
+
+.bb-planks::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #d9b24a 0 16px, #8a6914 16px 20px, transparent 20px) top left / 52px 52px no-repeat,
+    linear-gradient(225deg, #d9b24a 0 16px, #8a6914 16px 20px, transparent 20px) top right / 52px 52px no-repeat,
+    linear-gradient(45deg, #d9b24a 0 16px, #8a6914 16px 20px, transparent 20px) bottom left / 52px 52px no-repeat,
+    linear-gradient(315deg, #d9b24a 0 16px, #8a6914 16px 20px, transparent 20px) bottom right / 52px 52px no-repeat;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 6px;
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.bb-plaque {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 3px 18px;
+  border-radius: 0 0 6px 6px;
+  border: 1.5px solid #8a6914;
+  border-top: none;
+  background: linear-gradient(180deg, #e2bd58, #b48a24);
+  color: #3a2a08;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+/* 黄金比例悬赏海报 */
+.bb-paper {
+  height: auto;
+  max-height: 400px;
+  min-height: 0;
+  padding: 12px 12px 10px;
+  gap: 6px;
+  align-self: center;
+}
+
+.bb-paper h4 {
+  font-size: 18px;
+  max-width: 78%;
+}
+
+.bb-goal {
+  font-size: 12.5px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bb-cost {
+  font-size: 10.5px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bb-progress {
+  font-size: 10.5px;
+}
+
+/* 68×68 讨伐徽章插画 · 蚀刻相框 */
+.bb-medal {
+  position: relative;
+  z-index: 1;
+  width: 74px;
+  height: 74px;
+  margin: 2px auto 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #9a6a3e;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 228, 160, 0.22), transparent 70%),
+    linear-gradient(180deg, #e6d6b4, #d3bd93);
+  box-shadow:
+    inset 0 2px 5px rgba(60, 40, 16, 0.25),
+    0 2px 0 rgba(90, 60, 30, 0.3),
+    0 0 0 1px rgba(255, 248, 230, 0.5);
+}
+.bb-medal::before,
+.bb-medal::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #7a4c2b;
+  pointer-events: none;
+}
+.bb-medal::before { top: 1px; left: 1px; border-right: none; border-bottom: none; }
+.bb-medal::after { bottom: 1px; right: 1px; border-left: none; border-top: none; }
+.bb-medal canvas {
+  width: 68px;
+  height: 68px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(40, 24, 8, 0.25));
+}
+
+/* 可视化大奖图标栏 */
+.bb-reward-band {
+  margin-top: auto;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bb-loot-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+}
+
+.bb-loot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #4a2f08;
+  line-height: 1;
+}
+.bb-loot i {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.bb-loot canvas {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 0 rgba(80, 50, 10, 0.35));
+}
+
+.bb-reward-text {
+  font-size: 10px;
+  line-height: 1.35;
+  color: #6b4a12;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bb-paper-foot {
+  margin-top: 2px;
+}
+
+.bb-seal {
+  font-size: 12px;
+  padding: 6px 14px;
+  letter-spacing: 0.6px;
+  transform: rotate(-1.5deg);
+  background: linear-gradient(180deg, #e04832, #b91c1c 70%, #9b1414);
+  border: 2px solid #7f1d1d;
+  border-radius: 4px;
+}
+.bb-seal:hover:not(:disabled) { transform: rotate(0deg) translateY(-1px); }
+
+.bb-stamped {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+/* 底部黄铜镶边深木铭牌 */
+.bb-contract {
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1.5px solid #b08a44;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 20px),
+    linear-gradient(180deg, #4a2f1c, #38220f);
+  box-shadow: 0 1px 0 rgba(255, 228, 180, 0.2) inset, 0 4px 12px rgba(20, 12, 4, 0.3);
+  gap: 6px;
+}
+.bb-contract-head b {
+  font-size: 12.5px;
+  color: #f7e7c8;
+  letter-spacing: 0.4px;
+}
+.bb-contract-head span {
+  font-size: 10.5px;
+  color: #cfb68f;
+}
+.bb-facts { gap: 6px; }
+.bb-fact {
+  font-size: 11px;
+  padding: 2px 9px;
+}
+.bb-wild-note {
+  padding: 5px 10px;
+}
+.bb-wild-note b { font-size: 10.5px; }
+.bb-wild-note span { font-size: 10px; line-height: 1.4; }
+
+@media (max-width: 1500px) {
+  .bb-planks { padding: 26px 14px 16px; gap: 12px; }
+  .bb-paper { max-height: 400px; padding: 10px 10px 8px; gap: 5px; }
+  .bb-paper h4 { font-size: 16px; }
+  .bb-goal { font-size: 11.5px; }
+  .bb-cost, .bb-progress { font-size: 10px; }
+  .bb-medal { width: 68px; height: 68px; }
+  .bb-medal canvas { width: 62px; height: 62px; }
+  .bb-loot { font-size: 14px; }
+  .bb-loot canvas { width: 24px; height: 24px; }
+  .bb-reward-text { font-size: 9.5px; }
+  .bb-seal { font-size: 11px; padding: 5px 10px; }
+}
+
+@media (max-width: 1280px) {
+  .bb-paper { max-height: 380px; }
+  .bb-goal { -webkit-line-clamp: 2; }
+  .bb-progress { display: none; }
+}
+
+@media (max-width: 860px) {
+  .bb-planks { grid-template-columns: 1fr; align-items: start; overflow-y: auto; }
+  .bb-paper { max-height: none; }
+}

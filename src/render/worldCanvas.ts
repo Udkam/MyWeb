@@ -17,7 +17,7 @@ import {
   getUiSprite,
   tintedSprite,
 } from './pixel';
-import { Pix, ellipse as pEllipse, fill as pFill, px as pDot, dither as pDither } from './pix';
+import { Pix, ellipse as pEllipse, fill as pFill, px as pDot } from './pix';
 import { celCircle, rrPath, sparkle } from './ink';
 import { mulberry32 } from '../core/rng';
 
@@ -2729,36 +2729,122 @@ export class WorldRenderer {
 
   private bakeShop(pix: Pix): void {
     const rnd = mulberry32(3117);
-    pFill(pix, 0, 0, WALL_W, WALL_H, '#EDEAE2');
-    pFill(pix, 0, 0, WALL_W, 3, '#E2DED5');
-    pDither(pix, 0, 3, WALL_W, 20, '#EDEAE2', '#EAE6DD');
-    for (const shelfY of [88, 118]) {
-      pFill(pix, 6, shelfY, 112, 3, '#C9C4B8');
-      pFill(pix, 6, shelfY, 112, 1, '#DAD6CB');
-      for (let i = 0; i < 5; i++) {
-        const bx = 10 + i * 21;
-        const bh = 10 + Math.floor(rnd() * 6);
-        const colors = ['#D9D3C4', '#B8C4CF', '#C6CFC0', '#D8C9B4'];
-        pFill(pix, bx, shelfY - bh, 15, bh, colors[i % colors.length]);
-        pFill(pix, bx, shelfY - bh, 15, 1, '#F4F2EC');
-        pFill(pix, bx + 2, shelfY - bh + 3, 11, 2, '#F4F2EC');
-        pDot(pix, bx + 4, shelfY - bh + 7, '#8A93A2');
+    // 暖米色墙纸 + 细腻竖向纹理
+    pFill(pix, 0, 0, WALL_W, WALL_H, '#F2E7D3');
+    for (let x = 0; x < WALL_W; x += 16) {
+      pFill(pix, x, 0, 1, WALL_H, '#EEE0C7');
+      pDot(pix, x + 8, 14, '#E7D6B8');
+      pDot(pix, x + 8, 52, '#E7D6B8');
+    }
+    pFill(pix, 0, 0, WALL_W, 4, '#DFCFB2');
+    pFill(pix, 0, 4, WALL_W, 1, '#C9B694');
+    // 胡桃木护墙板（下半墙）
+    pFill(pix, 0, 96, WALL_W, 64, '#7A4A2A');
+    pFill(pix, 0, 95, WALL_W, 2, '#9A6A3E');
+    pFill(pix, 0, 97, WALL_W, 1, '#5E361C');
+    for (let x = 0; x < WALL_W; x += 24) {
+      pFill(pix, x, 100, 1, 56, '#6B3F23');
+      pFill(pix, x + 1, 100, 1, 2, '#8A5A34');
+    }
+    pFill(pix, 0, 154, WALL_W, 3, '#4E2C16');
+    // 暖黄吊灯 + 柔光锥
+    pFill(pix, 104, 0, 2, 10, '#6B5B45');
+    pFill(pix, 94, 9, 22, 2, '#8A6914');
+    pFill(pix, 96, 11, 18, 4, '#C9A227');
+    pFill(pix, 99, 15, 12, 2, '#FFE9A8');
+    pix.ctx.save();
+    pix.ctx.globalAlpha = 0.16;
+    pix.ctx.fillStyle = '#FFE9B8';
+    pix.ctx.beginPath();
+    pix.ctx.moveTo(97, 17);
+    pix.ctx.lineTo(58, 108);
+    pix.ctx.lineTo(148, 108);
+    pix.ctx.lineTo(112, 17);
+    pix.ctx.closePath();
+    pix.ctx.fill();
+    pix.ctx.restore();
+    // 洞洞板工具墙（右上，露出在店长头顶上方）
+    pFill(pix, 112, 20, 62, 30, '#D9B98C');
+    pFill(pix, 112, 20, 62, 2, '#EACFA8');
+    pFill(pix, 112, 20, 2, 30, '#C29A6C');
+    pFill(pix, 172, 20, 2, 30, '#B08A5E');
+    for (let gy = 26; gy < 48; gy += 5) {
+      for (let gx = 117; gx < 170; gx += 5) pDot(pix, gx, gy, '#B08A5E');
+    }
+    // 挂着的显卡
+    pFill(pix, 117, 27, 22, 10, '#2E3A50');
+    pFill(pix, 119, 29, 18, 5, '#3E5070');
+    pFill(pix, 121, 30, 4, 3, '#8FF3FF');
+    pFill(pix, 128, 30, 4, 3, '#67E8F9');
+    pFill(pix, 135, 30, 2, 3, '#FBBF24');
+    for (let i = 0; i < 7; i++) pFill(pix, 118 + i * 3, 36, 2, 1, '#FBBF24');
+    // 内存条
+    pFill(pix, 144, 25, 6, 16, '#15803D');
+    pFill(pix, 145, 26, 4, 2, '#FDE68A');
+    pFill(pix, 145, 30, 4, 2, '#4ADE80');
+    for (let i = 0; i < 4; i++) pDot(pix, 145 + i, 39, '#FBBF24');
+    // 扳手
+    for (let i = 0; i < 5; i++) pFill(pix, 158 + i, 38 - i, 2, 2, '#C8CFD9');
+    pFill(pix, 163, 27, 4, 4, '#B9C4CE');
+    pFill(pix, 164, 28, 2, 2, '#5B6472');
+    // 招财猫挂画
+    pFill(pix, 117, 40, 13, 8, '#FBF3E2');
+    pFill(pix, 118, 41, 11, 6, '#FFF8EA');
+    pFill(pix, 120, 42, 7, 4, '#F4D9B0');
+    pDot(pix, 122, 43, '#7A4A2A');
+    pDot(pix, 125, 43, '#7A4A2A');
+    pFill(pix, 121, 46, 5, 1, '#E04832');
+    pDot(pix, 128, 41, '#FBBF24');
+    // 左侧木质置物架
+    for (const shelfY of [34, 58]) {
+      pFill(pix, 2, shelfY, 30, 3, '#8A5A34');
+      pFill(pix, 2, shelfY, 30, 1, '#B98A5E');
+      const goods = ['#3E5070', '#C87A0A', '#6B7789', '#B45309'];
+      for (let i = 0; i < 3; i++) {
+        const bw = 6 + Math.floor(rnd() * 4);
+        const bh = 7 + Math.floor(rnd() * 5);
+        const bx = 5 + i * 9;
+        pFill(pix, bx, shelfY - bh, bw, bh, goods[(i + (shelfY > 40 ? 2 : 0)) % 4]);
+        pFill(pix, bx, shelfY - bh, bw, 1, 'rgba(255,255,255,0.28)');
+        pFill(pix, bx + 1, shelfY - bh + 2, bw - 2, 2, 'rgba(255,255,255,0.12)');
       }
     }
-    pFill(pix, 150, 0, 1, 22, '#C9C4B8');
-    pEllipse(pix, 150, 28, 10, 4, '#F7E7C4');
-    pDot(pix, 150, 33, '#FFE9A8');
-    pFill(pix, 128, 104, 10, 35, '#C87A0A');
-    for (let i = 0; i < 8; i++) {
-      const lx = 126 + Math.floor(rnd() * 14);
-      const ly = 88 + Math.floor(rnd() * 18);
-      pFill(pix, lx, ly, 3, 5, i % 2 ? '#6FA35C' : '#82B86C');
-    }
-    pFill(pix, 0, WALL_H - 44, WALL_W, 44, '#E2DED5');
-    pFill(pix, 0, WALL_H - 44, WALL_W, 2, '#D2CEC2');
-    for (let x = 0; x < WALL_W; x += 34) pFill(pix, x, WALL_H - 42, 1, 40, '#DAD6CB');
+    // 多叶龟背竹盆栽（右侧）
+    pFill(pix, 132, 66, 12, 14, '#B45309');
+    pFill(pix, 133, 64, 10, 3, '#C87A0A');
+    pFill(pix, 134, 78, 8, 2, '#7A4A2A');
+    const leaf = (lx: number, ly: number, dir: number) => {
+      pEllipse(pix, lx, ly, 5, 4, '#3F7A2E');
+      pEllipse(pix, lx - 1, ly - 1, 3, 2, '#5FA840');
+      pFill(pix, lx + dir * 2, ly - 1, 3, 1, '#82C45C');
+      pDot(pix, lx + dir * 3, ly, '#2E5E22');
+    };
+    leaf(130, 52, -1);
+    leaf(138, 48, 1);
+    leaf(126, 60, -1);
+    leaf(142, 58, 1);
+    leaf(134, 44, 1);
+    pFill(pix, 134, 74, 1, 8, '#2E5E22');
+    // 收银台后方的木框画与价签
+    pFill(pix, 60, 22, 34, 3, '#5E3A20');
+    pFill(pix, 60, 22, 1, 30, '#5E3A20');
+    pFill(pix, 93, 22, 1, 30, '#5E3A20');
+    pFill(pix, 60, 49, 34, 3, '#5E3A20');
+    pFill(pix, 62, 25, 30, 22, '#EFE1C6');
+    drawRoundText(pix.ctx, 'MCP', 77, 36, 9, '#7A4A2A', 'center', false, false);
+    pFill(pix, 66, 41, 22, 1, '#C9A27A');
+    pFill(pix, 70, 44, 14, 1, '#C9A27A');
+    // 墙面价签小贴
+    pFill(pix, 10, 66, 16, 9, '#FFF3C4');
+    pFill(pix, 11, 67, 14, 7, '#FDE68A');
+    pFill(pix, 12, 68, 12, 1, '#8A5307');
+    pFill(pix, 12, 71, 8, 1, '#B45309');
+    pDot(pix, 24, 67, '#E04832');
+    // 地板阴影与收银台座（动态柜台会覆盖）
+    pFill(pix, 0, 160, WALL_W, 42, '#D8C7AA');
+    pFill(pix, 0, 160, WALL_W, 2, '#B99E77');
+    for (let x = 0; x < WALL_W; x += 28) pFill(pix, x, 162, 1, 40, '#C9B694');
   }
-
 }
 
 function ctxSave(ctx: CanvasRenderingContext2D, fn: () => void): void {

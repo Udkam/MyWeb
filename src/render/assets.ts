@@ -2218,6 +2218,29 @@ export const ITEM_ICON_DRAW: Record<string, ArtFn> = {
 // UI 图标 —— 24×24
 // ════════════════════════════════════════════════════════════
 export const UI_ICON_DRAW: Record<string, ArtFn> = {
+  scissors(p) {
+    line(p, 7, 5, 16, 17, '#C8CFD9', 2);
+    line(p, 17, 5, 8, 17, '#E2E8F0', 2);
+    orb(p, 6, 19, 3.4, 3.4, ramp('#E04832'), { dither: false });
+    orb(p, 18, 19, 3.4, 3.4, ramp('#E04832'), { dither: false });
+    fill(p, 9, 19, 2, 2, '#8A94A8');
+    fill(p, 14, 19, 2, 2, '#8A94A8');
+    px(p, 12, 8, '#FFFFFF');
+    spark(p, 19, 3, '#FFFFFF', 2);
+  },
+  rice(p) {
+    // 青花瓷大白碗 + 冒热气米饭
+    fill(p, 3, 13, 18, 3, '#2E5EAA');
+    fill(p, 4, 16, 16, 3, '#3B82F6');
+    fill(p, 6, 19, 12, 2, '#1E3A8A');
+    fill(p, 5, 11, 14, 2, '#F4F6FA');
+    fill(p, 7, 8, 10, 4, '#FFFBEB');
+    px(p, 9, 8, '#FFFFFF');
+    px(p, 14, 7, '#FFFFFF');
+    for (let i = 0; i < 3; i++) px(p, 8 + i * 4, 4 - (i % 2), '#E0F2FE');
+    px(p, 7, 13, '#8FD9F5');
+    px(p, 15, 13, '#8FD9F5');
+  },
   token(p) {
     ITEM_ICON_DRAW.coin(p, 0);
   },

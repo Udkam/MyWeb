@@ -24,6 +24,7 @@ import type {
 import { MachineRenderer, type AnchorRect, type MachineHover } from '../render/reelCanvas';
 import { WorldRenderer, type DragVisual } from '../render/worldCanvas';
 import { FxLayer } from '../render/fx';
+import { bountyBadgeCanvas } from '../render/badges';
 import {
   drawSprite,
   iconCanvas,
@@ -2798,24 +2799,6 @@ function lineRecord(lineId: UnitLineId): { summons: number; bestStar: number; da
   return run.lineStats[lineId] ?? { summons: 0, bestStar: 1, damage: 0 };
 }
 
-function qualityGrowthTable(lineId: UnitLineId): string {
-  const line = UNIT_LINE_BY_ID[lineId];
-  const meta = QUALITY_META[line.tier];
-  const rows: [string, number][] = [
-    ['★1', 1],
-    ['★2', 1.52],
-    ['★3', 2.31],
-  ];
-  return `<div class="cd-tier-table cols-3">${rows
-    .map(([label, mult]) => {
-      const hp = Math.round(line.hp * mult);
-      const atk = (line.atk * mult).toFixed(1);
-      return `<div class="cd-tier q-${line.tier}">${label}<b>${hp} HP</b><small>${atk} ATK</small></div>`;
-    })
-    .join('')}</div>
-    <p class="cd-desc cd-desc--tier q-${line.tier}">内禀品阶：<b>${meta.label}</b> · 三阶变形 ×1 → ×1.52 → ×2.31</p>`;
-}
-
 const ROLE_TAG_META: Record<'guard' | 'recon' | 'striker' | 'support', { label: string; color: string }> = {
   guard: { label: '🛡 守卫', color: '#1D4ED8' },
   recon: { label: '🔍 检索', color: '#0D9488' },
@@ -3118,6 +3101,14 @@ function renderBountyLayer(): void {
       const isActive = active?.id === id;
       const ready = isActive ? true : bountyReady(id);
       const accept = run.phase === 'prep' && ready && !active;
+      const tokenM = b.reward.match(/\+(\d+)\s*Token/);
+      const gemM = b.reward.match(/\+(\d+)\s*算力晶石/);
+      const wildM = b.reward.match(/\+(\d+)\s*张\s*🃏/);
+      const loot = [
+        tokenM ? `<span class="bb-loot"><i data-loot-icon="coin"></i><b>+${tokenM[1]}</b></span>` : '',
+        gemM ? `<span class="bb-loot"><i data-loot-icon="gem"></i><b>+${gemM[1]}</b></span>` : '',
+        wildM ? `<span class="bb-loot"><i data-loot-icon="wild"></i><b>×${wildM[1]}</b></span>` : '',
+      ].join('');
       return `<article class="bb-paper tier-${tier}${isActive ? ' active' : ''}" style="--tilt:${tilt}" data-stamp="${BOUNTY_STAMP[id]}">
         <i class="bb-pin" aria-hidden="true"></i>
         <header class="bb-paper-head">
@@ -3125,10 +3116,14 @@ function renderBountyLayer(): void {
           <h4>${b.name}</h4>
           <span class="bb-target-stamp" title="目标剪影印章">${BOUNTY_STAMP[id]}</span>
         </header>
+        <div class="bb-medal" data-medal="${id}" title="讨伐徽章插画"></div>
         <p class="bb-goal">🎯 ${b.desc}</p>
         <p class="bb-cost">⚠️ 代价：${b.costDesc}</p>
         <div class="bb-progress">${bountyHint(id)}</div>
-        <div class="bb-reward-band">🎁 ${b.reward}</div>
+        <div class="bb-reward-band">
+          <div class="bb-loot-row">${loot || '<span class="bb-loot"><b>🎁 增益</b></span>'}</div>
+          <p class="bb-reward-text">${b.reward}</p>
+        </div>
         <footer class="bb-paper-foot">
           <span class="bb-ready ${ready ? 'ok' : 'wait'}">${isActive ? '契约生效中' : ready ? '条件已满足' : '条件未满足'}</span>
           ${
@@ -3157,7 +3152,7 @@ function renderBountyLayer(): void {
     meta: `${buff}${chip('🃏 万能牌', { value: `${run.wildCards}/3` })}${chip('🪙', { value: run.gold })}${chip('💎', { value: run.gems })}`,
     bodyClass: 'os-window__body bb-window-body',
     body: `<div class="bb-board">
-      <div class="bb-planks">${cards || '<div class="bb-empty">本次没有可接悬赏 · 打完本波会刷新新的工单</div>'}</div>
+      <div class="bb-planks"><div class="bb-plaque">SUBAGENT.OS · 悬赏布告板 · WORKFLOW BOUNTY</div>${cards || '<div class="bb-empty">本次没有可接悬赏 · 打完本波会刷新新的工单</div>'}</div>
       <div class="bb-contract">
         <div class="bb-contract-head"><b>📋 本波契约就绪度监测</b><span>不用切回战场也能判断哪张单子能接</span></div>
         <div class="bb-facts">${facts}</div>
@@ -3167,6 +3162,16 @@ function renderBountyLayer(): void {
         </div>
       </div>
     </div>`,
+  });
+  el.bountyLayer.querySelectorAll<HTMLElement>('[data-medal]').forEach((node) => {
+    const id = node.dataset.medal as BountyId;
+    if (id) node.appendChild(bountyBadgeCanvas(id));
+  });
+  el.bountyLayer.querySelectorAll<HTMLElement>('[data-loot-icon]').forEach((node) => {
+    const kind = node.dataset.lootIcon;
+    const canvas =
+      kind === 'coin' ? uiIconCanvas('gold', 28) : kind === 'gem' ? uiIconCanvas('gem', 28) : spriteCanvas(getSymbolSprite('wild'), 28);
+    node.appendChild(canvas);
   });
   el.bountyLayer.hidden = tab !== 'bounty';
 }
@@ -3644,14 +3649,18 @@ function renderShop(): void {
     if (!def) return;
     const meta = QUALITY_META[def.quality];
     const card = document.createElement('button');
-    card.className = `shop-card${stock.sold ? ' sold' : ''}`;
+    card.className = `shop-card q-${def.quality}${stock.sold ? ' sold' : ''}`;
     card.dataset.index = String(index);
     card.style.color = meta.color;
     if (def.quality === 'prismatic') card.classList.add('prism');
-    const border = document.createElement('span');
-    border.className = 'q-border';
-    const icon = iconCanvas(def.icon, 50);
+    const band = document.createElement('span');
+    band.className = 'shop-band';
+    band.textContent = `${meta.label} · ${def.cat === 'prism' ? '至高算物' : CAT_META[def.cat].label}`;
+    const socket = document.createElement('span');
+    socket.className = 'shop-socket';
+    const icon = iconCanvas(def.icon, 64);
     icon.className = 'icon';
+    socket.appendChild(icon);
     const name = document.createElement('span');
     name.className = 'item-name-sm';
     name.textContent = def.name;
@@ -3661,11 +3670,34 @@ function renderShop(): void {
     const owned = run.bag.find((b) => b.itemId === def.id);
     const badge = document.createElement('span');
     badge.className = 'owned-badge';
-    badge.textContent = owned ? `已装 Lv.${owned.level}${owned.level >= 3 ? ' · 满级' : ''}` : '未装备';
-    const price = document.createElement('span');
-    price.className = 'price-row';
-    price.append(uiIconCanvas(stock.price.kind === 'gem' ? 'gem' : 'gold', 16), document.createTextNode(`${stock.price.amount}`));
-    card.append(border, icon, name, desc, badge, price);
+    badge.textContent = owned ? `已装 Lv.${owned.level}${owned.level >= 3 ? ' · 满级质变' : ' · 再购可强化'}` : '未装备 · 购入激活 Lv.1';
+    const level = document.createElement('span');
+    level.className = 'shop-level';
+    for (let n = 1; n <= 3; n++) {
+      if (n > 1) {
+        const arrow = document.createElement('em');
+        arrow.textContent = '›';
+        level.appendChild(arrow);
+      }
+      const node = document.createElement('i');
+      node.textContent = `Lv.${n}`;
+      if (owned && owned.level >= n) node.classList.add('on');
+      level.appendChild(node);
+    }
+    const buy = document.createElement('span');
+    buy.className = 'shop-buy';
+    if (stock.sold) {
+      buy.textContent = '已装入机箱';
+    } else {
+      buy.append(uiIconCanvas(stock.price.kind === 'gem' ? 'gem' : 'gold', 16), document.createTextNode(`${stock.price.amount} 购入`));
+    }
+    card.append(band, socket, name, desc, badge, level, buy);
+    if (stock.sold) {
+      const stamp = document.createElement('span');
+      stamp.className = 'sold-stamp';
+      stamp.textContent = '已装入机箱';
+      card.appendChild(stamp);
+    }
     plugins.appendChild(card);
   });
   right.appendChild(plugins);
@@ -3697,17 +3729,14 @@ function renderShop(): void {
   const removeCost = run.removeCost('coder');
   if (removeCost === 0) removePrice.textContent = '免费';
   else removePrice.append(uiIconCanvas('gem', 16), document.createTextNode(`${removeCost}`));
-  const removeIcon = document.createElement('span');
-  removeIcon.textContent = '✕';
-  removeIcon.style.color = '#e04832';
-  tools.appendChild(makeTool('remove', removeIcon, '格式化删符', '永久从采样池删 1 种符号', removePrice));
+  tools.appendChild(makeTool('remove', uiIconCanvas('scissors', 40), '格式化删符', '永久从采样池删 1 种符号', removePrice));
 
   const rerollPrice = document.createElement('span');
   rerollPrice.className = 'price-row';
   const rerollCost = run.rerollCost();
   if (rerollCost === 0) rerollPrice.textContent = '免费';
   else rerollPrice.append(uiIconCanvas('gem', 16), document.createTextNode(`${rerollCost}`));
-  tools.appendChild(makeTool('reroll', iconCanvas('dice', 30), '刷新货架', '重掷 3 件插件商品', rerollPrice, 'dice'));
+  tools.appendChild(makeTool('reroll', iconCanvas('dice', 40), '刷新货架', '重掷 3 件插件商品', rerollPrice, 'dice'));
   const feedPrice = document.createElement('span');
   feedPrice.className = 'price-row';
   if (run.catQuestClaimed) feedPrice.textContent = '已达成';
@@ -3715,7 +3744,7 @@ function renderShop(): void {
   tools.appendChild(
     makeTool(
       'feed',
-      '🍚',
+      uiIconCanvas('rice', 40),
       '投喂店长白米饭',
       run.catQuestClaimed ? '今日已吃饱打嗝' : `进度 ${run.fishFed}/2 · 喂满得 💎×2 + 🃏×1`,
       feedPrice,
@@ -3724,22 +3753,12 @@ function renderShop(): void {
   );
   right.appendChild(tools);
 
-  const ledger = document.createElement('div');
-  ledger.className = 'shop-ledger';
-  ledger.innerHTML = `<div class="sl-head"><b>📒 今日摸鱼账本</b><span>本波合约与服务记录</span></div>
-    <div class="sl-chips">
-      <span>🪙 ${run.gold} Token</span><span>💎 ${run.gems}</span><span>🃏 ${run.wildCards}/${run.wildCap}</span><span>🧩 ${run.bag.length}/${run.bagCap}</span><span>👥 ${run.fieldCount()}/${run.popCap}</span>
-    </div>
-    <p>同名插件自动叠加至 Lv.3 质变；刷新货架会重掷上排 3 件商品。背包满 8 件后多余插件将无法入库。</p>
-    <div class="sl-note">「rm -rf」是店长压箱底的禁断按钮，千万别连按两次。</div>`;
-  right.appendChild(ledger);
-
   layer.appendChild(right);
   layer.appendChild(buildWhaleBubble());
   const rm = document.createElement('button');
   rm.className = 'rmrf-btn';
   rm.dataset.action = 'rmrf';
-  rm.textContent = 'rm -rf';
+  rm.textContent = '⚠ rm -rf';
   layer.appendChild(rm);
   const first = run.shopItems.findIndex((x) => !x.sold);
   renderShopInspector(first >= 0 ? 'item' : 'default', first >= 0 ? first : undefined);
@@ -3801,23 +3820,28 @@ function renderShopInspector(kind: 'default' | 'item' | 'remove' | 'reroll' | 'r
         ? '已装 Lv.3（满级）· 无法继续叠加'
         : `已装 Lv.${owned.level} → 购入后升至 Lv.${after}（${after === 3 ? '质变满级' : '效果翻倍'}）`
       : '未装备 → 购入后激活 Lv.1';
-    shopInspectorEl.innerHTML = `<div class="si-kicker">MCP HARDWARE · 规格说明区</div>
+    const lvNodes = [1, 2, 3]
+      .map((n) => `<i class="${owned && owned.level >= n ? 'on' : ''}">Lv.${n}</i>`)
+      .join('<em>›</em>');
+    shopInspectorEl.innerHTML = `<div class="si-kicker">MCP HARDWARE · SPEC LCD</div>
       <div class="si-row">
-        <span class="si-ic" data-shop-icon="${def.icon}"></span>
+        <span class="si-ic q-${def.quality}" data-shop-icon="${def.icon}"></span>
         <div class="si-main">
           <div class="si-title">${def.name}</div>
           <div class="si-tags"><span class="si-tag q-${def.quality}">${meta.label}</span><span class="si-tag cat-${def.cat}">${def.cat === 'prism' ? '至高算物' : CAT_META[def.cat].label}</span></div>
           <p class="si-desc">${highlightNumbers(def.desc)}</p>
-          <p class="si-desc dim">${preview}</p>
+          <div class="si-level">${lvNodes}</div>
         </div>
         <div class="si-side">
           <span class="si-price">${stock.price.amount}<small>${stock.price.kind === 'gem' ? '晶石' : 'Token'}</small></span>
           <span class="si-owned">${owned ? `已装 Lv.${owned.level}` : '未装备'}</span>
-          <span class="si-state">${stock.sold ? '已售罄' : run.canAfford(stock.price) ? '可购买' : '货币不足'}</span>
+          <span class="si-state">${stock.sold ? '已装入机箱' : run.canAfford(stock.price) ? '● 可购买' : '货币不足'}</span>
         </div>
       </div>`;
     const iconWrap = shopInspectorEl.querySelector<HTMLElement>('[data-shop-icon]');
-    if (iconWrap) iconWrap.appendChild(iconCanvas(def.icon, 44));
+    if (iconWrap) iconWrap.appendChild(iconCanvas(def.icon, 56));
+    const previewNote = shopInspectorEl.querySelector<HTMLElement>('.si-level');
+    if (previewNote) previewNote.title = preview;
     return;
   }
   const fnMap = {
@@ -4166,6 +4190,8 @@ interface CodexCardView {
   color: string;
   sprite: HTMLCanvasElement;
   apex?: boolean;
+  tier?: Quality;
+  roleTag?: string;
 }
 
 function cardSprite(
@@ -4210,6 +4236,8 @@ function unitCardView(lineId: UnitLineId, size = 44): CodexCardView {
     color: line.accent,
     sprite: cardSprite('hero', lineId, size, locked),
     apex: lineId === 'rsi' || lineId === 'pnp',
+    tier: line.tier,
+    roleTag: line.roleTag,
   };
 }
 
@@ -4258,6 +4286,17 @@ function makeCard(entry: CodexCardView, iconSize = 44): HTMLButtonElement {
     entry.apex ? ' apex' : ''
   }`;
   card.dataset.id = entry.id;
+  const dot = document.createElement('span');
+  dot.className = 'codex-card-dot';
+  dot.style.background = entry.tier ? QUALITY_META[entry.tier].color : entry.color;
+  card.appendChild(dot);
+  const roleGlyph: Record<string, string> = { guard: '🛡', striker: '⚡', recon: '🔍', support: '☕' };
+  if (entry.roleTag && !entry.locked) {
+    const role = document.createElement('span');
+    role.className = 'codex-card-role';
+    role.textContent = roleGlyph[entry.roleTag] ?? '·';
+    card.appendChild(role);
+  }
   const icon = document.createElement('span');
   icon.className = 'codex-card-icon';
   icon.appendChild(entry.sprite);
@@ -4368,7 +4407,7 @@ function codexEntries(): CodexCardView[] {
       if (f === 'all') return true;
       if (f === 'prismatic') return line.tier === 'prismatic';
       return line.roleTag === f;
-    }).map((line) => unitCardView(line.id, 56));
+    }).map((line) => unitCardView(line.id, 72));
   }
   if (codexCategory === 'mobs') {
     const list: CodexCardView[] = [];
@@ -4382,7 +4421,7 @@ function codexEntries(): CodexCardView[] {
           sub: behaviorLabel(mob.behavior),
           locked,
           color: '#E04832',
-          sprite: cardSprite('enemy', mob.id, 52, locked),
+          sprite: cardSprite('enemy', mob.id, 64, locked),
         });
       }
     }
@@ -4395,14 +4434,14 @@ function codexEntries(): CodexCardView[] {
           sub: boss.epithet,
           locked,
           color: boss.accent,
-          sprite: cardSprite('boss', boss.id, 52, locked),
+          sprite: cardSprite('boss', boss.id, 72, locked),
         });
       }
     }
     return list;
   }
   if (codexCategory === 'items') {
-    return ITEMS.filter((item) => f === 'all' || item.cat === f).map((item) => itemCardView(item.id, 52));
+    return ITEMS.filter((item) => f === 'all' || item.cat === f).map((item) => itemCardView(item.id, 56));
   }
   if (codexCategory === 'marks') {
     return (Object.keys(MARKS) as (keyof typeof MARKS)[])
@@ -4610,94 +4649,112 @@ function renderCodexUnitDetail(right: HTMLElement, lineId: UnitLineId): void {
   const line = UNIT_LINE_BY_ID[lineId];
   if (!line) return;
   const apex = lineId === 'rsi' || lineId === 'pnp';
-  const unlocked = apex ? run.apexAwakened.includes(lineId) || run.codex.data.units.includes(lineId) : run.codex.data.units.includes(lineId);
+  const unlocked = apex
+    ? run.apexAwakened.includes(lineId) || run.codex.data.units.includes(lineId)
+    : run.codex.data.units.includes(lineId);
   const form: 1 | 2 | 3 = apex ? 3 : codexForm;
   const branch = form >= 2 && !apex ? codexBranch : undefined;
   const sprite = unlocked
     ? spriteCanvas(getHeroSprite(lineId, form, branch), 96)
-    : cardSprite('hero', lineId, 72, true);
-  right.appendChild(detailHero(sprite, unlocked ? line.name : '？？？', [line.role, apex ? '棱彩至高' : '常规序列'], unlocked));
+    : cardSprite('hero', lineId, 96, true);
+  const tactics = UNIT_TACTICS[lineId];
+  const mark = MARKS[line.mark];
+  const rec = lineRecord(lineId);
+  const mults = [1, 1.52, 2.31];
+  const tiers = mults
+    .map(
+      (m, i) =>
+        `<div class="cdv2-tier q-${line.tier}"><span>★${i + 1}</span><b>${Math.round(line.hp * m)}</b><small>${(line.atk * m).toFixed(1)}</small></div>`,
+    )
+    .join('');
+  let formsHtml = '';
   if (unlocked && !apex) {
     const active = (f: 1 | 2 | 3, b: 'A' | 'B') => (form === f && (f === 1 || codexBranch === b) ? ' active' : '');
-    right.insertAdjacentHTML(
-      'beforeend',
-      `<div class="cd-form-switch">
-        <button data-codex-form="1" class="${active(1, 'A')}">★1 基础</button>
-        <button data-codex-form="2" data-codex-branch="A" class="${active(2, 'A')}">★2A 专精</button>
-        <button data-codex-form="2" data-codex-branch="B" class="${active(2, 'B')}">★2B 专精</button>
-        <button data-codex-form="3" class="${active(3, 'A')}">★3 完全体</button>
-      </div>
-      <p class="cd-form-note">点击即可实时预览升阶形态：★2 双肩甲与 A/B 分支部件，★3 金冠 + 流光披风 + 浮游武装。</p>`,
-    );
+    formsHtml = `<div class="cdv2-forms">
+      <button data-codex-form="1" class="${active(1, 'A')}">★1</button>
+      <button data-codex-form="2" data-codex-branch="A" class="${active(2, 'A')}">★2A</button>
+      <button data-codex-form="2" data-codex-branch="B" class="${active(2, 'B')}">★2B</button>
+      <button data-codex-form="3" class="${active(3, 'A')}">★3</button>
+    </div>`;
+  } else {
+    formsHtml = `<div class="cdv2-forms static"><span>${apex ? '棱彩至高 · 自动满阶' : unlocked ? '单形态序列' : '未点亮 · 无形态预览'}</span></div>`;
   }
-  const tactics = UNIT_TACTICS[lineId];
+  right.insertAdjacentHTML(
+    'beforeend',
+    `<div class="cdv2-top">
+      <div class="cdv2-portrait">
+        <div class="cdv2-stage" data-codex-stage></div>
+        ${formsHtml}
+      </div>
+      <div class="cdv2-head">
+        <div class="cdv2-name">
+          <h3>${unlocked ? line.name : '？？？'}</h3>
+          <span class="cdv2-role">${ROLE_TAG_META[line.roleTag].label}</span>
+          <span class="cdv2-state ${unlocked ? 'ok' : 'lock'}">${unlocked ? '已点亮' : '未解锁'}</span>
+        </div>
+        <div class="cdv2-quick">
+          <div class="cdv2-stats">
+            <div><span>生命</span><b>${line.hp}</b></div>
+            <div><span>攻击</span><b>${line.atk}</b></div>
+            <div><span>攻速</span><b>${(1 / line.interval).toFixed(2)}/s</b></div>
+            <div><span>射程</span><b>${line.range < 0.1 ? '近战' : line.range.toFixed(2)}</b></div>
+          </div>
+          <div class="cdv2-growth">
+            <b>星级成长速查（★1 / ★2 / ★3 面板）</b>
+            <div class="cdv2-tiers">${tiers}</div>
+          </div>
+        </div>
+      </div>
+    </div>`,
+  );
+  right.querySelector('[data-codex-stage]')?.appendChild(sprite);
   if (!unlocked) {
     right.insertAdjacentHTML(
       'beforeend',
-      `<div class="cd-hint"><b>解锁线索</b><p>${
+      `<div class="cdv2-note"><b>解锁线索</b><span>${
         apex
           ? lineId === 'rsi'
             ? '九宫格 9 格转出同一种符号（WILD 可补位）触发九宫同源共振，RSI 直接降临。'
             : `凑成 3 枚【${line.name}】符号连线（WILD 万能牌可百搭）。`
           : `在采样机中凑齐三连【${SYMBOLS.find((s) => s.lineId === lineId)?.name ?? line.name}】符号。`
-      }</p></div>
-      <div class="cd-locked-frame"><b>战术情报框架 · ${apex ? '棱彩至高序列' : '常规主力序列'}</b>
-        <p>定位：${line.role} · 主动技【${line.skillName}】${line.skillDesc}</p>
-        <p>流派定位：${tactics.synergy}</p>
-      </div>
-      <h4>五档品阶成长速查（白 / 蓝 / 紫 / 金 / 彩）</h4>
-      ${qualityGrowthTable(lineId)}
-      <div class="cd-tactics"><b>协同流派与实战克制建议</b><p>${tactics.synergy}</p><p>${tactics.counter}</p></div>
-      <div class="cd-record"><div>本局已召唤<b>0</b></div><div>历史最高星级<b>★1</b></div><div>累计总伤害<b>0</b></div></div>`,
+      }</span></div>
+      <div class="cdv2-foot">
+        <div class="cdv2-tactics"><b>战术情报框架 · ${apex ? '棱彩至高序列' : '常规主力序列'}</b><span>${tactics.synergy}</span></div>
+        <div class="cdv2-record"><span>主动技 <b>${line.skillName}</b></span><span>本局召唤 <b>0</b></span></div>
+      </div>`,
     );
     return;
   }
-  const mark = MARKS[line.mark];
-  const hp = line.hp;
-  const atk = line.atk;
-  right.insertAdjacentHTML(
-    'beforeend',
-    `<div class="cd-stats">
-      <div><span>生命</span><b>${hp}</b></div><div><span>攻击</span><b>${atk}</b></div>
-      <div><span>攻速</span><b>${(1 / line.interval).toFixed(2)}/s</b></div><div><span>射程</span><b>${line.range < 0.1 ? '近战' : line.range.toFixed(2)}</b></div>
-    </div>
-    <h4>五档品阶成长速查（白 / 蓝 / 紫 / 金 / 彩）</h4>
-    ${qualityGrowthTable(lineId)}
-    <h4>主动技能 · ${line.skillName}（满能量 ${line.maxEnergy} · 开局 ${line.startEnergy}）</h4>
-    <p class="cd-desc">${line.skillDesc}</p>
-    <h4>吞并时献出的被动印记 · ${mark.name}</h4>
-    <p class="cd-desc">${mark.desc}</p>`,
-  );
   if (apex) {
     right.insertAdjacentHTML(
       'beforeend',
-      `<h4>棱彩至高规则</h4>
-      <p class="cd-desc">${
+      `<div class="cdv2-skill wide"><b>⚡ 棱彩至高规则 · ${line.skillName}</b><em>满能量 ${line.maxEnergy} · 初始 ${line.startEnergy}</em><p>${
         lineId === 'rsi'
           ? '战斗中每 3 秒自我代码重写迭代：攻击、攻速与护盾上限叠乘 ×1.18，无上限递归膨胀。'
           : '普攻无视护甲与减伤；每 4.5 秒 O(1) 坍缩抹除普通怪 40% 最大生命，Boss 8% 真实伤害并破甲。'
-      }</p>
-      <div class="cd-tactics"><b>协同流派与实战克制建议</b><p>${tactics.synergy}</p><p>${tactics.counter}</p></div>
-      <div class="cd-record"><div>本局已召唤<b>${lineRecord(lineId).summons}</b></div><div>历史最高星级<b>★${lineRecord(lineId).bestStar}</b></div><div>累计总伤害<b>${lineRecord(lineId).damage}</b></div></div>`,
+      }</p></div>
+      <div class="cdv2-foot">
+        <div class="cdv2-tactics"><b>协同流派与实战克制</b><span>${tactics.synergy}</span><span>${tactics.counter}</span></div>
+        <div class="cdv2-record"><span>本局召唤 <b>${rec.summons}</b></span><span>最高星级 <b>★${rec.bestStar}</b></span><span>总伤害 <b>${rec.damage}</b></span></div>
+      </div>`,
     );
     return;
   }
   const branches = FINE_TUNE[lineId as Exclude<UnitLineId, ApexLineId>];
-  if (branches) {
-    right.insertAdjacentHTML(
-      'beforeend',
-      `<h4>★2 模型微调转职预览（二选一）</h4>
-      <div class="cd-branches">
-        <div><b>A · ${branches.A.name}</b><p>${branches.A.desc}</p><em>${branches.A.skill}</em></div>
-        <div><b>B · ${branches.B.name}</b><p>${branches.B.desc}</p><em>${branches.B.skill}</em></div>
-      </div>`,
-    );
-  }
-  const rec = lineRecord(lineId);
   right.insertAdjacentHTML(
     'beforeend',
-    `<div class="cd-tactics"><b>协同流派与实战克制建议</b><p>${tactics.synergy}</p><p>${tactics.counter}</p></div>
-    <div class="cd-record"><div>本局已召唤<b>${rec.summons} 次</b></div><div>历史最高星级<b>★${rec.bestStar}</b></div><div>累计总伤害<b>${rec.damage}</b></div></div>`,
+    `<div class="cdv2-mid">
+      <div class="cdv2-skill"><b>⚡ 主动技能 · ${line.skillName}</b><em>满能量 ${line.maxEnergy} · 初始 ${line.startEnergy}</em><p>${line.skillDesc}</p></div>
+      <div class="cdv2-mark"><b>🧬 吞并献祭印记 · ${mark.name}</b><p>${mark.desc}</p></div>
+    </div>
+    <div class="cdv2-branches">
+      <div><b>A · ${branches?.A.name ?? '专精 A'}</b><p>${branches?.A.desc ?? ''}</p><em>${branches?.A.skill ?? ''}</em></div>
+      <div><b>B · ${branches?.B.name ?? '专精 B'}</b><p>${branches?.B.desc ?? ''}</p><em>${branches?.B.skill ?? ''}</em></div>
+    </div>
+    <div class="cdv2-foot">
+      <div class="cdv2-tactics"><b>协同流派与实战克制</b><span>${tactics.synergy}</span><span>${tactics.counter}</span></div>
+      <div class="cdv2-record"><span>本局召唤 <b>${rec.summons}</b></span><span>最高星级 <b>★${rec.bestStar}</b></span><span>总伤害 <b>${rec.damage}</b></span></div>
+    </div>`,
   );
 }
 
