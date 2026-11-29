@@ -25,9 +25,7 @@ import { MachineRenderer, type AnchorRect, type MachineHover } from '../render/r
 import { WorldRenderer, type DragVisual } from '../render/worldCanvas';
 import { FxLayer } from '../render/fx';
 import {
-  drawRoundText,
   drawSprite,
-  drawStarPixel,
   iconCanvas,
   spriteCanvas,
   uiIconCanvas,
@@ -131,6 +129,7 @@ const el = {
   railInspectorBody: $('#rail-inspector-body'),
   railTelemetryTitle: $('#rail-telemetry-title'),
   recyclePreview: $('#recycle-preview'),
+  pluginDock: $('#plugin-dock'),
 };
 
 let run!: Run;
@@ -728,101 +727,403 @@ export function boot(): void {
   (window as unknown as { __v9: typeof v9 }).__v9 = v9;
 }
 
+let bootRaf = 0;
+let bootCodexShown = false;
+
+function bootCodexProgress(): { seen: number; total: number } {
+  try {
+    const raw = localStorage.getItem('subagent-os.codex.v1');
+    if (!raw) return { seen: 0, total: CODEX_TOTALS.units };
+    const parsed = JSON.parse(raw) as { units?: string[] };
+    return { seen: Array.isArray(parsed.units) ? parsed.units.length : 0, total: CODEX_TOTALS.units };
+  } catch {
+    return { seen: 0, total: CODEX_TOTALS.units };
+  }
+}
+
+function updateBootCodex(): void {
+  if (bootCodexShown) return;
+  bootCodexShown = true;
+  const { seen, total } = bootCodexProgress();
+  const count = document.getElementById('boot-codex-count');
+  const fill = document.getElementById('boot-codex-fill');
+  if (count) count.textContent = `已点亮 ${seen} / ${total} 位 Subagent · 异种工单与 Boss 图鉴同步收录`;
+  if (fill) (fill as HTMLElement).style.width = `${Math.round((seen / Math.max(1, total)) * 100)}%`;
+}
+
+/** 520×320 动态像素微缩战场剧场：CRT 画框内两帧循环对峙场景。 */
 function drawBootArt(): void {
+  updateBootCodex();
   const canvas = el.bootCanvas;
+  const W = 520;
+  const H = 320;
   const dpr = 2;
-  canvas.width = 320 * dpr;
-  canvas.height = 180 * dpr;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, 320, 180);
-  // 暖色工位台面
-  const desk = ctx.createLinearGradient(0, 128, 0, 180);
-  desk.addColorStop(0, 'rgba(218,214,203,0.55)');
-  desk.addColorStop(1, 'rgba(229,226,218,0)');
-  ctx.fillStyle = desk;
-  ctx.fillRect(0, 128, 320, 52);
-  ctx.fillStyle = '#C9C4B8';
-  ctx.fillRect(14, 146, 292, 2);
-  // 柔和晨光
-  const glow = ctx.createRadialGradient(160, 66, 8, 160, 66, 120);
-  glow.addColorStop(0, 'rgba(255,248,230,0.65)');
-  glow.addColorStop(1, 'rgba(255,248,230,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 320, 180);
-  // 迷你 CRT 电子宠物
-  ctx.fillStyle = '#2C3340';
+  const t0 = performance.now();
+  const draw = (now: number): void => {
+    renderBootFrame(ctx, W, H, (now - t0) / 1000);
+    if (!el.boot.hidden) bootRaf = requestAnimationFrame(draw);
+  };
+  bootRaf = requestAnimationFrame(draw);
+}
+
+function renderBootFrame(ctx: CanvasRenderingContext2D, W: number, H: number, t: number): void {
+  const frame = Math.floor(t * 2) % 2;
+  ctx.clearRect(0, 0, W, H);
+  // ── 立体 CRT 画框 ──────────────────────────────────────────
+  const bez = ctx.createLinearGradient(0, 0, 0, H);
+  bez.addColorStop(0, '#343A46');
+  bez.addColorStop(1, '#1E222B');
+  ctx.fillStyle = bez;
   ctx.beginPath();
-  ctx.roundRect(112, 48, 96, 70, 12);
+  ctx.roundRect(0, 0, W, H, 14);
   ctx.fill();
-  ctx.fillStyle = '#F4F2EC';
-  ctx.beginPath();
-  ctx.roundRect(115, 51, 90, 64, 10);
-  ctx.fill();
-  ctx.fillStyle = '#1C212B';
-  ctx.beginPath();
-  ctx.roundRect(124, 58, 72, 46, 7);
-  ctx.fill();
-  drawRoundText(ctx, '( •̀ ω •́ )', 160, 81, 14, '#7DE3BC', 'center', false, false);
-  ctx.fillStyle = '#2C3340';
-  ctx.fillRect(130, 118, 14, 8);
-  ctx.fillRect(176, 118, 14, 8);
-  // 天线
-  ctx.strokeStyle = '#8A93A2';
+  ctx.strokeStyle = '#0F131B';
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(160, 48);
-  ctx.quadraticCurveTo(168, 34, 164, 26);
   ctx.stroke();
-  ctx.fillStyle = '#E04832';
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(18, 3, W - 36, 1);
+  // 底部铭牌与电源灯
+  ctx.fillStyle = '#8A93A2';
+  ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SUBAGENT.OS · LIVE MICRO THEATER', 22, H - 8);
+  ctx.fillStyle = Math.floor(t * 1.2) % 2 === 0 ? '#7DE3BC' : '#3FA97A';
   ctx.beginPath();
-  ctx.arc(164, 25, 3, 0, Math.PI * 2);
+  ctx.arc(W - 26, H - 8, 2.6, 0, Math.PI * 2);
   ctx.fill();
-  // 键盘
-  ctx.fillStyle = '#2C3340';
+  ctx.fillStyle = '#0B0F16';
+  ctx.fillRect(W - 74, H - 11, 22, 2);
+  ctx.fillRect(W - 74, H - 7, 22, 2);
+  // ── 屏幕 ──────────────────────────────────────────────────
+  const SX = 14;
+  const SY = 12;
+  const SW = W - 28;
+  const SH = H - 32;
+  ctx.save();
   ctx.beginPath();
-  ctx.roundRect(104, 134, 112, 12, 3);
+  ctx.roundRect(SX, SY, SW, SH, 9);
+  ctx.clip();
+  const groundY = SY + Math.max(200, SH - 60);
+  // 天空像素色带
+  const sky = [
+    ['#4E7FB5', 0, 60],
+    ['#6797C6', 60, 62],
+    ['#8AB5D8', 122, 44],
+    ['#B4D2E6', 166, 34],
+  ] as const;
+  for (const [color, off, hh] of sky) {
+    ctx.fillStyle = color;
+    ctx.fillRect(SX, SY + (off / 244) * SH * 0.82, SW, Math.ceil((hh / 244) * SH * 0.82) + 1);
+  }
+  // 云朵（像素块）
+  const clouds = [
+    [68, 54, 1.0],
+    [210, 40, 0.7],
+    [352, 68, 0.9],
+  ] as const;
+  ctx.fillStyle = 'rgba(250,252,255,0.85)';
+  for (const [cx, cy, s] of clouds) {
+    const drift = ((t * 7 * s) % 60) - 30;
+    ctx.fillRect(cx + drift, cy, 46 * s, 7 * s);
+    ctx.fillRect(cx + 10 + drift, cy - 7 * s, 26 * s, 7 * s);
+    ctx.fillRect(cx + 18 + drift, cy + 7 * s, 34 * s, 5 * s);
+  }
+  // 二进制星屑
+  ctx.font = '700 7px "Cascadia Mono", Consolas, monospace';
+  for (let i = 0; i < 12; i++) {
+    const bx = SX + 20 + ((i * 97 + Math.sin(t * 0.6 + i) * 12) % (SW - 40));
+    const by = SY + 16 + ((i * 41 + t * (14 + (i % 3) * 6)) % 140);
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(180,220,255,0.55)' : 'rgba(255,255,255,0.3)';
+    ctx.fillText(i % 2 === 0 ? '1' : '0', bx, by);
+    ctx.fillText(i % 2 === 0 ? '0' : '1', bx + 4, by + 8);
+  }
+  // 草坡双色地平线
+  const grassTop = groundY - 26;
+  ctx.fillStyle = '#5B9E3E';
+  ctx.fillRect(SX, grassTop, SW, SH - (grassTop - SY));
+  ctx.fillStyle = '#6FB449';
+  ctx.beginPath();
+  ctx.moveTo(SX, grassTop + 8);
+  for (let x = 0; x <= SW; x += 16) {
+    ctx.lineTo(SX + x, grassTop + 2 + Math.round(Math.sin(x * 0.12) * 3) + (x % 32 === 0 ? -2 : 0));
+  }
+  ctx.lineTo(SX + SW, SY + SH);
+  ctx.lineTo(SX, SY + SH);
+  ctx.closePath();
   ctx.fill();
-  const keys = ['#E04832', '#C87A0A', '#149660', '#2563EB', '#9333EA'];
+  ctx.fillStyle = '#4C8C34';
+  for (let i = 0; i < 46; i++) {
+    const gx = SX + ((i * 53) % SW);
+    const gy = grassTop + 10 + ((i * 29) % (SH - (grassTop - SY) - 14));
+    ctx.fillRect(gx, gy, 2, 1);
+  }
+  // ── 左侧 LOCALHOST CORE ──────────────────────────────────
+  const coreX = SX + 54;
+  const coreBase = groundY - 4;
+  ctx.fillStyle = 'rgba(20,26,20,0.22)';
+  ctx.fillRect(coreX - 34, coreBase + 2, 68, 5);
+  ctx.fillStyle = '#2B313C';
+  ctx.beginPath();
+  ctx.roundRect(coreX - 30, coreBase - 58, 60, 58, 3);
+  ctx.fill();
+  ctx.strokeStyle = '#0F131B';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#3A424F';
+  for (let i = 0; i < 3; i++) ctx.fillRect(coreX - 24, coreBase - 50 + i * 14, 20, 9);
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = i === 0 ? '#7DE3BC' : i === 1 ? '#FBBF24' : '#67E8F9';
+    const blink = Math.floor(t * 3 + i) % 2 === 0;
+    if (blink) ctx.fillRect(coreX - 20, coreBase - 47 + i * 14, 2, 2);
+    ctx.fillRect(coreX - 15, coreBase - 47 + i * 14, 2, 2);
+  }
+  ctx.fillStyle = '#1B202A';
+  ctx.fillRect(coreX - 26, coreBase - 44, 10, 40);
+  // 顶部算力水晶
+  const coreGlow = 0.55 + Math.sin(t * 3) * 0.25;
+  ctx.fillStyle = `rgba(103,232,249,${coreGlow * 0.4})`;
+  ctx.beginPath();
+  ctx.arc(coreX, coreBase - 72, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#67E8F9';
+  ctx.beginPath();
+  ctx.moveTo(coreX, coreBase - 86);
+  ctx.lineTo(coreX + 7, coreBase - 72);
+  ctx.lineTo(coreX, coreBase - 58);
+  ctx.lineTo(coreX - 7, coreBase - 72);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#E0F9FF';
+  ctx.fillRect(coreX - 2, coreBase - 80, 3, 12);
+  // 装甲血条
+  ctx.fillStyle = 'rgba(12,16,22,0.78)';
+  ctx.beginPath();
+  ctx.roundRect(coreX - 40, coreBase - 108, 80, 15, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#F2D28A';
+  ctx.lineWidth = 1;
+  ctx.stroke();
   for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 5 === 0 ? keys[i % 5] : '#FAF8F3';
-    ctx.fillRect(108 + i * 10, 136, 8, 3);
-    ctx.fillStyle = '#3B465C';
-    ctx.fillRect(108 + i * 10, 141, 8, 3);
+    ctx.fillStyle = i < 8 ? '#7DE3BC' : i < 9 ? '#FBBF24' : '#E04832';
+    ctx.fillRect(coreX - 36 + i * 7.2, coreBase - 104, 5.4, 7);
   }
-  // 三名代表性像素 Subagent
-  const agents: { line: UnitLineId; x: number; y: number; s: number }[] = [
-    { line: 'coder', x: 56, y: 132, s: 48 },
-    { line: 'regex', x: 244, y: 132, s: 46 },
-    { line: 'rag', x: 284, y: 138, s: 38 },
+  ctx.fillStyle = '#FBF6E8';
+  ctx.font = '700 6px "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('LOCALHOST CORE 8/10', coreX, coreBase - 113);
+  // ── 我方 4 名主力 ────────────────────────────────────────
+  const allies: { line: UnitLineId; x: number; size: number; star: 1 | 2 | 3; float?: number }[] = [
+    { line: 'firewall', x: SX + 132, size: 54, star: 2 },
+    { line: 'regex', x: SX + 186, size: 50, star: 2 },
+    { line: 'coder', x: SX + 240, size: 50, star: 2 },
+    { line: 'rag', x: SX + 292, size: 46, star: 2, float: 4 },
   ];
-  for (const a of agents) {
-    ctx.fillStyle = 'rgba(28,33,43,0.16)';
+  for (const a of allies) {
+    const bob = frame === 1 ? 1 : 0;
+    const fy = a.float ? Math.round(Math.sin(t * 2.4) * 2) : 0;
+    const bottom = groundY + 6 - (a.float ?? 0) + bob + fy;
+    ctx.fillStyle = 'rgba(20,26,20,0.22)';
     ctx.beginPath();
-    ctx.ellipse(a.x, a.y + 2, a.s * 0.34, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(a.x, groundY + 9, a.size * 0.3, 3.4, 0, 0, Math.PI * 2);
     ctx.fill();
-    drawSprite(ctx, getHeroSprite(a.line), a.x - a.s / 2, a.y - a.s, a.s, a.s);
+    drawSprite(ctx, getHeroSprite(a.line, a.star), a.x - a.size / 2, bottom - a.size, a.size, a.size);
   }
-  // 桌面小盆栽
-  ctx.fillStyle = '#C87A0A';
-  ctx.fillRect(14, 132, 14, 12);
+  // 码农全息键盘盾墙
+  ctx.fillStyle = 'rgba(103,232,249,0.28)';
+  ctx.fillRect(SX + 210, groundY - 20, 62, 18);
+  ctx.strokeStyle = 'rgba(103,232,249,0.55)';
+  ctx.strokeRect(SX + 210.5, groundY - 19.5, 61, 17);
   for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = i % 2 ? '#6FA35C' : '#82B86C';
-    ctx.fillRect(12 + i * 3, 120 + (i % 3) * 4, 4, 10);
+    ctx.fillStyle = i % 2 === 0 ? '#67E8F9' : '#A78BFA';
+    ctx.fillRect(SX + 214 + i * 11, groundY - 16, 7, 3);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillRect(SX + 214 + i * 11, groundY - 16, 7, 1);
   }
-  // 棱彩奇点光点
+  // ── 大肥鱼挥手彩蛋（左下角） ─────────────────────────────
+  const fishX = SX + 16;
+  const fishY = groundY + 14;
+  const wave = Math.sin(t * 5) * 2;
+  ctx.fillStyle = 'rgba(20,30,40,0.2)';
+  ctx.beginPath();
+  ctx.ellipse(fishX + 16, fishY + 3, 18, 3.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2E6F94';
+  ctx.beginPath();
+  ctx.ellipse(fishX + 15, fishY - 9, 17, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3E8CB5';
+  ctx.beginPath();
+  ctx.ellipse(fishX + 14, fishY - 12, 13, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#8FD3E8';
+  ctx.beginPath();
+  ctx.ellipse(fishX + 10, fishY - 15, 7, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1C4A63';
+  ctx.beginPath();
+  ctx.moveTo(fishX - 2, fishY - 10);
+  ctx.lineTo(fishX - 10, fishY - 18);
+  ctx.lineTo(fishX - 11, fishY - 6);
+  ctx.closePath();
+  ctx.fill();
+  // 眼睛与嘴
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(fishX + 22, fishY - 13, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#10202C';
+  ctx.beginPath();
+  ctx.arc(fishX + 23, fishY - 13, 1.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#163A4E';
+  ctx.fillRect(fishX + 24, fishY - 6, 4, 2);
+  // 挥手鱼鳍
+  ctx.strokeStyle = '#3E8CB5';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(fishX + 24, fishY - 6);
+  ctx.lineTo(fishX + 32, fishY - 14 + wave);
+  ctx.stroke();
+  ctx.fillStyle = '#8FD3E8';
+  ctx.beginPath();
+  ctx.arc(fishX + 33, fishY - 15 + wave, 3, 0, Math.PI * 2);
+  ctx.fill();
+  // ── 右侧 INGRESS GATE ────────────────────────────────────
+  const gateX = SX + SW - 96;
+  const gateBase = groundY + 6;
+  // 传送漩涡
+  const swirl = ctx.createRadialGradient(gateX + 36, gateBase - 48, 4, gateX + 36, gateBase - 48, 40);
+  swirl.addColorStop(0, '#D8B4FE');
+  swirl.addColorStop(0.4, '#7C3AED');
+  swirl.addColorStop(0.75, '#3B1D6E');
+  swirl.addColorStop(1, '#141020');
+  ctx.fillStyle = swirl;
+  ctx.fillRect(gateX + 4, gateBase - 88, 64, 88);
+  for (let i = 0; i < 18; i++) {
+    const an = i * 0.52 + t * (1.2 + (i % 3) * 0.4);
+    const rad = 6 + ((i * 7 + t * 22) % 30);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(216,180,254,0.8)' : 'rgba(124,58,237,0.7)';
+    ctx.fillRect(gateX + 36 + Math.cos(an) * rad - 1, gateBase - 48 + Math.sin(an) * rad - 1, 2, 2);
+  }
+  // 门框
+  ctx.fillStyle = '#3A424F';
+  ctx.fillRect(gateX, gateBase - 96, 8, 96);
+  ctx.fillRect(gateX + 64, gateBase - 96, 8, 96);
+  ctx.fillStyle = '#565F70';
+  ctx.fillRect(gateX - 6, gateBase - 102, 84, 8);
+  ctx.fillStyle = '#1E242E';
+  ctx.fillRect(gateX + 8, gateBase - 94, 56, 90);
+  ctx.fillStyle = '#FBBF24';
+  ctx.beginPath();
+  ctx.arc(gateX + 4, gateBase - 100, 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(gateX + 68, gateBase - 100, 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  // 斜纹坡道
   for (let i = 0; i < 6; i++) {
-    const x = 30 + ((Math.sin(i * 2.3) + 1) / 2) * 260;
-    const y = 20 + ((Math.cos(i * 1.7) + 1) / 2) * 86;
-    drawStarPixel(ctx, x, y, 2 + (i % 2), i % 3 === 0 ? '#C026D3' : i % 3 === 1 ? '#67E8F9' : '#C87A0A');
+    ctx.fillStyle = i % 2 === 0 ? '#C9A227' : '#232830';
+    ctx.beginPath();
+    ctx.moveTo(gateX + 4 + i * 10, gateBase - 10);
+    ctx.lineTo(gateX + 10 + i * 10, gateBase - 10);
+    ctx.lineTo(gateX + 2 + i * 10, gateBase + 6);
+    ctx.lineTo(gateX - 4 + i * 10, gateBase + 6);
+    ctx.closePath();
+    ctx.fill();
   }
+  ctx.fillStyle = '#141923';
+  ctx.fillRect(gateX - 2, gateBase - 13, 78, 4);
+  ctx.fillStyle = '#FBF6E8';
+  ctx.font = '700 6px "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('INGRESS GATE', gateX + 38, gateBase + 16);
+  // ── 敌方：语音条 / 大饼 / 蓝屏死神投影 ──────────────────
+  const enemies: { id: MobId; x: number; size: number }[] = [
+    { id: 'voice', x: gateX - 40, size: 34 },
+    { id: 'pie', x: gateX - 76, size: 32 },
+  ];
+  for (const e of enemies) {
+    const bob = frame === 1 ? 1 : 0;
+    const jitter = Math.round(Math.sin(t * 6 + e.x) * 1.2);
+    ctx.fillStyle = 'rgba(20,26,20,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(e.x, groundY + 9, e.size * 0.3, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawSprite(ctx, getEnemySprite(e.id, frame), e.x - e.size / 2, groundY + 6 - e.size + bob + jitter, e.size, e.size, true);
+  }
+  // 蓝屏死神投影
+  const bsodY = SY + 108 + Math.round(Math.sin(t * 1.6) * 3);
+  ctx.fillStyle = 'rgba(60,80,160,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(gateX - 6, bsodY + 46, 26, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  drawSprite(ctx, getBossSprite('bsod', frame), gateX - 34, bsodY, 58, 58, true, 0.92);
+  ctx.fillStyle = 'rgba(118,150,255,0.16)';
+  ctx.fillRect(gateX - 38, bsodY - 4, 66, 66);
+  // 弹幕：狙击激光 & 敌方能量弹
+  const boltY = groundY - 24;
+  ctx.save();
+  ctx.globalAlpha = 0.8;
+  const boltX = SX + 60 + ((t * 190) % 260);
+  ctx.fillStyle = '#67E8F9';
+  ctx.fillRect(boltX, boltY - 8, 26, 2);
+  ctx.fillStyle = '#E0F9FF';
+  ctx.fillRect(boltX + 18, boltY - 8.5, 8, 1);
+  ctx.restore();
+  for (let i = 0; i < 3; i++) {
+    const p = (t * 0.6 + i / 3) % 1;
+    const ex = gateX - 20 - p * 150;
+    const ey = groundY - 30 - Math.sin(p * Math.PI) * 26;
+    ctx.fillStyle = i % 2 === 0 ? '#F87171' : '#C084FC';
+    ctx.beginPath();
+    ctx.arc(ex, ey, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 伤害跳字
+  for (let i = 0; i < 3; i++) {
+    const p = (t * 0.9 + i * 0.37) % 1;
+    const alpha = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
+    const dx = gateX - 42 + i * 14;
+    const dy = groundY - 44 - p * 30;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '800 11px "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = 'rgba(20,16,24,0.9)';
+    ctx.lineWidth = 3;
+    ctx.strokeText(i === 1 ? 'CRIT -248' : '-96', dx, dy);
+    ctx.fillStyle = i === 1 ? '#FFD166' : '#FFFFFF';
+    ctx.fillText(i === 1 ? 'CRIT -248' : '-96', dx, dy);
+    ctx.restore();
+  }
+  // 星屑粒子
+  for (let i = 0; i < 7; i++) {
+    const px = SX + 40 + ((i * 83 + Math.sin(t * 1.3 + i * 1.7) * 20 + 260) % (SW - 60));
+    const py = SY + 30 + ((i * 47 + Math.cos(t * 0.9 + i) * 14 + 160) % 150);
+    const size = i % 3 === 0 ? 2 : 1;
+    ctx.fillStyle = i % 3 === 0 ? '#FCD34D' : i % 3 === 1 ? '#67E8F9' : '#F0ABFC';
+    ctx.fillRect(px, py, size + 1, size + 1);
+  }
+  // CRT 扫描线
+  ctx.fillStyle = 'rgba(8,12,20,0.06)';
+  for (let y = SY; y < SY + SH; y += 3) ctx.fillRect(SX, y, SW, 1);
+  ctx.restore();
 }
 
 function startGame(): void {
   sound.init();
   sound.setScene('prep');
+  if (bootRaf) {
+    cancelAnimationFrame(bootRaf);
+    bootRaf = 0;
+  }
   el.boot.hidden = true;
   el.game.hidden = false;
   started = true;
@@ -1716,6 +2017,7 @@ function setTab(next: SceneTab): void {
   el.reportLayer.hidden = true;
   el.statsLayer.hidden = next !== 'stats';
   el.statsLayer.classList.toggle('open', next === 'stats');
+  el.pluginDock.classList.toggle('standby-ops', next !== 'field');
   el.waveProgress.hidden = next !== 'field';
   el.liveToggle.hidden = true;
   el.liveDps.hidden = next !== 'field' || !battle || !liveDpsOn;
@@ -3187,6 +3489,10 @@ function renderBag(): void {
     const entry = run.bag[i];
     const slot = document.createElement('div');
     slot.className = 'tray-item';
+    const num = document.createElement('span');
+    num.className = 'slot-no';
+    num.textContent = String(i + 1).padStart(2, '0');
+    slot.appendChild(num);
     if (!entry) {
       slot.classList.add('empty');
       el.itemBar.appendChild(slot);
@@ -3240,8 +3546,12 @@ function renderDocks(): void {
     const filled = i < run.wildCards;
     const armed = filled && i === 0 && run.armedWild;
     slots.push(
-      `<button class="wild-slot${filled ? ' filled' : ''}${armed ? ' armed' : ''}" data-wild-slot="${i}" ${filled ? '' : 'disabled'}>
-        ${filled ? `<b>🃏 WILD</b><small>${armed ? '已装填 ×1' : '点击装填'}</small>` : '<span>空卡槽</span>'}
+      `<button class="wild-slot${filled ? ' filled' : ''}${armed ? ' armed' : ''}" data-wild-slot="${i}" ${filled ? '' : 'disabled'} title="${filled ? '点击装填 / 收回万能牌' : '通过悬赏令赢取万能牌'}">
+        <span class="wild-card" aria-hidden="true"><em>WILD</em><i>🃏</i></span>
+        <span class="wild-info">
+          <b>${filled ? '万能牌 ×1' : '空卡槽'}</b>
+          <small>${filled ? (armed ? '已装填 · 中心格锁定' : '点击装填 · 中心格必出') : '悬赏令赢取后点亮'}</small>
+        </span>
       </button>`,
     );
   }
@@ -3250,9 +3560,12 @@ function renderDocks(): void {
   for (let i = 0; i < 5; i++) {
     pips.push(`<i class="${run.tomeCharge > i ? (run.overdriveSpins > 0 ? 'od' : 'on') : ''}"></i>`);
   }
+  const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'][Math.min(5, run.stageIndex)] ?? 'I';
+  const preview = run.spinCostPreview();
   el.tomeDock.innerHTML = `
-    <div class="tome-line"><span class="tome-pips">${pips.join('')}</span><b>${Math.min(5, run.tomeCharge)}/5</b></div>
-    <div class="tome-hint">${run.overdriveSpins > 0 ? `狂热未用 ×${run.overdriveSpins}` : '满 5 格触发 3 次免费狂热'}</div>`;
+    <div class="tome-line"><span class="tome-icon">📖</span><span class="tome-pips">${pips.join('')}</span><b>${Math.min(5, run.tomeCharge)}/5</b></div>
+    <div class="tome-hint">${run.overdriveSpins > 0 ? `狂热未用 ×${run.overdriveSpins} · 免费采样` : '命运秘典 · 满 5 格触发 3 次免费狂热'}</div>
+    <div class="tome-stage">阶段 ${roman} 抽价刻度 · 本抽 <b>${preview.free ? 'FREE' : preview.cost}</b> Token</div>`;
   el.pipeCount.textContent = `${run.pipes.length}/${run.maxPipes}`;
   el.pipeSlot.classList.toggle('pipe-on', pipeMode);
 }

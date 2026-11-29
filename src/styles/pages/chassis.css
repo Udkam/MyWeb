@@ -1,0 +1,545 @@
+/* ════════════════════════════════════════════════════════════════
+   v16 Chassis · 左机下舱扩容 / 8 槽硬件背板 / 底栏待命态
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── 左下装填舱：与上舱统一机壳，扩容至 164~184px ─────────── */
+#machine-col {
+  gap: 10px;
+}
+
+#wild-dock {
+  flex: 0 0 184px;
+  padding: 8px 12px 9px;
+  border: 1.5px solid var(--line-ink);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 26%),
+    linear-gradient(180deg, #f3efe7 0%, #e6e0d4 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 4px 12px rgba(30, 26, 18, 0.1);
+  overflow: hidden;
+}
+
+#wild-dock .wd-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  height: 100%;
+}
+
+#wild-dock .wd-left,
+#wild-dock .wd-right {
+  width: 100%;
+  height: auto;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+#wild-dock .wd-right {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(44, 51, 64, 0.18);
+}
+
+#wild-dock .dock-title {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+#wild-dock .dock-title em {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+#wild-cards {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+#wild-dock .wild-slot {
+  height: 62px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 7px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 8px;
+  background: rgba(252, 251, 248, 0.55);
+  box-shadow: inset 0 1px 3px rgba(40, 34, 20, 0.06);
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease, transform var(--t-fast) var(--ease-out);
+}
+
+#wild-dock .wild-slot.filled {
+  border-style: solid;
+  border-color: #7c4dcc;
+  background: linear-gradient(150deg, #f6eeff, #ece2fd);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 0 rgba(91, 33, 182, 0.12);
+}
+
+#wild-dock .wild-slot.filled.armed {
+  border-color: var(--blue-deep);
+  background: linear-gradient(150deg, #e8efff, #efe5ff);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+#wild-dock .wild-slot:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.wild-card {
+  position: relative;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 46px;
+  border-radius: 4px;
+  border: 1.5px solid #2a1750;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0 4px, transparent 4px 8px),
+    linear-gradient(160deg, #6d28d9, #3b2170);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 rgba(42, 23, 80, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  transform: rotate(-2deg);
+  overflow: hidden;
+}
+
+.wild-card::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(253, 230, 138, 0.65);
+  border-radius: 2px;
+}
+
+.wild-card em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.6px;
+  font-weight: 800;
+  color: #fde68a;
+  text-shadow: 0 1px 0 rgba(20, 10, 40, 0.8);
+}
+
+.wild-card i {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1;
+}
+
+#wild-dock .wild-slot:disabled .wild-card {
+  border-color: var(--line-strong);
+  background: linear-gradient(160deg, #e7e2d7, #d8d2c5);
+  box-shadow: none;
+  opacity: 0.7;
+}
+
+#wild-dock .wild-slot:disabled .wild-card em {
+  color: #a7aebb;
+  text-shadow: none;
+}
+
+#wild-dock .wild-slot:disabled .wild-card i {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.wild-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: left;
+}
+
+#wild-dock .wild-info b {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#wild-dock .wild-info small {
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#wild-dock .wild-slot.filled .wild-info small {
+  color: #5b21b6;
+}
+
+/* 秘典：大号发光菱形晶格 */
+#wild-dock .tome-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+}
+
+.tome-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+#wild-dock .tome-pips {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 1px 4px;
+}
+
+#wild-dock .tome-pips i {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: rgba(29, 34, 44, 0.14);
+  box-shadow: inset 0 1px 2px rgba(40, 34, 20, 0.2);
+}
+
+#wild-dock .tome-pips i.on {
+  background: linear-gradient(135deg, #fbbf24, #c87a0a);
+  box-shadow: 0 0 0 1.5px rgba(200, 122, 10, 0.3), 0 0 8px rgba(251, 191, 36, 0.55);
+}
+
+#wild-dock .tome-pips i.od {
+  background: linear-gradient(135deg, #c084fc, #7c3aed);
+  box-shadow: 0 0 0 1.5px rgba(124, 58, 237, 0.3), 0 0 9px rgba(192, 132, 252, 0.6);
+}
+
+#wild-dock .tome-line b {
+  font-size: 12.5px;
+}
+
+#wild-dock .tome-hint {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tome-stage {
+  font-size: 10.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tome-stage b {
+  color: var(--amber-deep);
+  font-size: 11.5px;
+}
+
+/* ── 右下战术底栏：8-Slot Hardware Rack ───────────────────── */
+#plugin-dock {
+  grid-template-columns: 206px minmax(0, 1fr) 216px;
+  gap: 9px;
+  padding: 7px 9px;
+}
+
+.pd-rack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 9px 5px;
+  border-radius: 9px;
+  border: 1px solid #221d17;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #4a443b 0%, #38332c 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.pd-rack::before,
+.pd-rack::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #6b6255;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.pd-rack::before { top: 4px; left: 4px; }
+.pd-rack::after { bottom: 4px; right: 4px; }
+
+.pd-rack-head span {
+  color: #eadfc9;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.pd-rack-head span b {
+  color: #fbbf24;
+}
+
+.pd-rack-head em {
+  color: #b3a894;
+  font-size: 10px;
+}
+
+.pd-rack-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rack-side {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 8px;
+  line-height: 1.55;
+  letter-spacing: 1.1px;
+  color: rgba(240, 228, 205, 0.34);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.rack-side-r {
+  color: rgba(125, 227, 188, 0.4);
+}
+
+#item-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 0;
+}
+
+#plugin-dock .tray-item {
+  width: 48px;
+  height: 48px;
+  border-radius: 5px;
+  border: 1px solid #0e1117;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 255, 255, 0.08), transparent 62%),
+    linear-gradient(180deg, #262b34, #191d25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+#plugin-dock .tray-item canvas {
+  width: 34px;
+  height: 34px;
+}
+
+#plugin-dock .tray-item.empty {
+  border: 1px solid #201c17;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 3px, transparent 3px 6px),
+    #2c2822;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  opacity: 1;
+}
+
+#plugin-dock .tray-item.empty::after {
+  content: '';
+  display: none;
+}
+
+.slot-no {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  z-index: 2;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.32);
+  pointer-events: none;
+}
+
+#plugin-dock .tray-dot {
+  top: 4px;
+  right: 4px;
+}
+
+#plugin-dock .tray-lv {
+  color: #f8f4ea;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* 底栏在非战场页：仅左右战场专属操作槽柔和待命 */
+#plugin-dock.standby-ops .pd-pipe,
+#plugin-dock.standby-ops .pd-recycle {
+  opacity: 0.46;
+  filter: saturate(0.5);
+}
+
+#plugin-dock.standby-ops .pd-pipe::after,
+#plugin-dock.standby-ops .pd-recycle::after {
+  content: '待命 · 仅战场可用';
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 8px;
+  letter-spacing: 0.4px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1500px) {
+  #wild-dock {
+    flex-basis: 178px;
+    padding: 7px 10px;
+  }
+  #wild-dock .wild-slot {
+    height: 56px;
+  }
+  #wild-dock .wild-card {
+    flex-basis: 30px;
+    width: 30px;
+    height: 42px;
+  }
+  #wild-dock .wild-info b {
+    font-size: 11.5px;
+  }
+  #wild-dock .wild-info small {
+    font-size: 9.5px;
+  }
+  #wild-dock .tome-hint {
+    font-size: 10px;
+  }
+  .tome-stage {
+    font-size: 10px;
+  }
+  #plugin-dock {
+    grid-template-columns: 184px minmax(0, 1fr) 190px;
+    gap: 7px;
+  }
+  #item-bar {
+    gap: 4px;
+  }
+  #plugin-dock .tray-item {
+    width: 44px;
+    height: 44px;
+  }
+  #plugin-dock .tray-item canvas {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 1280px) {
+  #wild-dock {
+    flex-basis: 162px;
+  }
+  #wild-dock .wild-slot {
+    height: 54px;
+    gap: 5px;
+    padding: 3px 5px;
+  }
+  #wild-dock .dock-title em {
+    display: none;
+  }
+  #plugin-dock {
+    grid-template-columns: 168px minmax(0, 1fr) 176px;
+  }
+  #plugin-dock .tray-item {
+    width: 42px;
+    height: 42px;
+  }
+  #plugin-dock .tray-item canvas {
+    width: 28px;
+    height: 28px;
+  }
+  #plugin-dock .slot-no {
+    font-size: 7px;
+  }
+}
+
+@media (max-width: 860px) {
+  #wild-dock {
+    flex: 0 0 124px;
+    height: 124px;
+    padding: 6px 8px;
+  }
+  #wild-dock .wd-frame {
+    gap: 4px;
+  }
+  #wild-dock .wild-slot {
+    height: 44px;
+  }
+  .wild-card {
+    display: none;
+  }
+  #wild-dock .wild-info b {
+    font-size: 10.5px;
+  }
+  #wild-dock .wild-info small {
+    font-size: 9px;
+  }
+  #plugin-dock {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  #item-bar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  #plugin-dock .tray-item {
+    width: 38px;
+    height: 38px;
+  }
+  #plugin-dock .tray-item canvas {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 1080px) {
+  #plugin-dock {
+    grid-template-columns: 152px minmax(0, 1fr) 162px;
+  }
+  #plugin-dock .tray-item {
+    width: 38px;
+    height: 38px;
+  }
+  #plugin-dock .tray-item canvas {
+    width: 26px;
+    height: 26px;
+  }
+  #wild-dock .wild-slot {
+    height: 50px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .rack-side {
+    display: none;
+  }
+}

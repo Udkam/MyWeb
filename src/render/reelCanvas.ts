@@ -69,7 +69,8 @@ const BALL_R = 17;
 const SHAFT_X = 332;
 const LEVER_ZONE_X0 = 296;
 const LEVER_ZONE_X1 = 362;
-const POOL_BTN = { x: 324, y: 76, w: 22, h: 22 };
+// [?] 概率池圆钮内收至爆率条右端安全区：与红色球杆握把（SHAFT_X = 332）保持 ≥ 20px 视觉净空
+const POOL_BTN = { x: 272, y: 80, w: 22, h: 22 };
 const BATCH_BTN = { x: 240, y: 30, w: 92, h: 34 };
 const BILLING = { x: 78, y: 26, w: 154, h: 44 };
 const PET_AREA = { x: 18, y: 24, w: 46, h: 46 };
@@ -531,7 +532,6 @@ export class MachineRenderer {
     this.drawReels(ctx);
     if (run.armedWild && run.wildCards > 0) this.drawWildReticle(ctx);
     this.drawNudges(ctx, run);
-    this.drawLowerManual(ctx);
     this.drawLever(ctx, run);
     if (overdrive) this.drawOverdriveGlow(ctx);
     ctx.restore();
@@ -562,39 +562,33 @@ export class MachineRenderer {
     // 底部机座暗边
     ctx.fillStyle = BASE_DARK;
     ctx.fillRect(CASE_MARGIN + 12, CASE_MARGIN + caseH - 12, W - CASE_MARGIN * 2 - 42, 4);
-    // 下部机舱：散热格栅 + 宽口金属出奖槽（不再让 TOKEN OUT 压边框）
+    // 下部机舱：列底微调键正下方即为宽口金属出奖槽，不再用灰色说明贴纸填充高度
     const chuteW = 236;
     const chuteX = (W - 18 - chuteW) / 2;
-    const chuteY = this.H - 66;
-    const bottomTop = this.nudgeY + NUDGE_H + 22;
-    if (chuteY - 10 > bottomTop) {
-      const innerW = W - CASE_MARGIN * 2 - 44;
+    const chuteY = Math.min(this.H - 64, this.nudgeY + NUDGE_H + 20);
+    const bayTop = chuteY + 42;
+    const bayBottom = this.H - CASE_MARGIN - 16;
+    if (bayBottom - bayTop > 26) {
+      this.drawBaseBay(ctx, bayTop, bayBottom);
+    }
+    // 两侧黄黑警示斜纹托架
+    for (const side of [-1, 1] as const) {
+      const bx = side < 0 ? chuteX - 18 : chuteX + chuteW + 4;
       ctx.save();
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = '#A9A396';
-      for (let y = bottomTop; y < chuteY - 16; y += 6) {
-        ctx.fillRect(CASE_MARGIN + 24, y, innerW - 34, 1);
+      ctx.beginPath();
+      ctx.rect(bx, chuteY + 2, 14, 28);
+      ctx.clip();
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#C99A2E' : '#1E242E';
+        ctx.beginPath();
+        ctx.moveTo(bx - 8 + i * 8, chuteY + 2);
+        ctx.lineTo(bx - 3 + i * 8, chuteY + 2);
+        ctx.lineTo(bx - 9 + i * 8, chuteY + 30);
+        ctx.lineTo(bx - 14 + i * 8, chuteY + 30);
+        ctx.closePath();
+        ctx.fill();
       }
       ctx.restore();
-      // 两侧黄黑警示斜纹托架
-      for (const side of [-1, 1] as const) {
-        const bx = side < 0 ? chuteX - 18 : chuteX + chuteW + 4;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(bx, chuteY + 2, 14, 28);
-        ctx.clip();
-        for (let i = 0; i < 5; i++) {
-          ctx.fillStyle = i % 2 === 0 ? '#C99A2E' : '#1E242E';
-          ctx.beginPath();
-          ctx.moveTo(bx - 8 + i * 8, chuteY + 2);
-          ctx.lineTo(bx - 3 + i * 8, chuteY + 2);
-          ctx.lineTo(bx - 9 + i * 8, chuteY + 30);
-          ctx.lineTo(bx - 14 + i * 8, chuteY + 30);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-      }
     }
     ctx.fillStyle = '#20262F';
     ctx.beginPath();
@@ -780,7 +774,7 @@ export class MachineRenderer {
     const rates = run.rates();
     const buffed = run.rateBuff.spins > 0;
     QUALITIES.forEach((q, i) => {
-      const gx = 22 + i * 56;
+      const gx = 20 + i * 52;
       if (q === 'prismatic') {
         ctx.fillStyle = '#9333EA';
         drawStarPixel(ctx, gx, 88, 4.6, '#9333EA');
@@ -797,9 +791,9 @@ export class MachineRenderer {
       const text = highlighted ? `▲${base}` : base;
       drawRoundText(ctx, text, gx + 8, 88, 13, highlighted ? GREEN : INK, 'left', false, false);
     });
-    // 分段爆率条：宽度按真实概率分配
+    // 分段爆率条：宽度按真实概率分配（右端为 [?] 防撞钮预留净空）
     let barX = 22;
-    const barW = 280;
+    const barW = 246;
     for (const q of QUALITIES) {
       const w = Math.max(2.5, rates[q] * barW);
       ctx.fillStyle = QUALITY_DOT[q];
@@ -1210,57 +1204,188 @@ export class MachineRenderer {
     );
   }
 
-  /** 下舱值班速查铭牌：用操作说明填满机身高柜的留白。 */
-  private drawLowerManual(ctx: CanvasRenderingContext2D): void {
-    const top = this.nudgeY + NUDGE_H + 24;
-    const bottom = this.H - 92;
+  /** 出奖槽下方的机械底舱：压力表、散热百叶、筹码传送窗与黄铜铭牌。 */
+  private drawBaseBay(ctx: CanvasRenderingContext2D, top: number, bottom: number): void {
+    const x = 22;
+    const w = W - 18 - 44;
     const h = bottom - top;
-    if (h < 64) return;
-    const x = 24;
-    const w = 270;
-    ctx.fillStyle = '#E9E4D8';
+    const midX = x + w / 2;
+    ctx.save();
+    ctx.fillStyle = '#DAD5C9';
     ctx.beginPath();
-    ctx.roundRect(x, top, w, h, 8);
+    ctx.roundRect(x, top, w, h, 7);
     ctx.fill();
-    ctx.strokeStyle = '#C9C4B8';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#BDB7A9';
+    ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.fillRect(x + 6, top + 4, w - 12, 1);
-    for (const [sx, sy] of [
-      [x + 7, top + 7],
-      [x + w - 7, top + 7],
-      [x + 7, top + h - 7],
-      [x + w - 7, top + h - 7],
+    ctx.fillRect(x + 6, top + 3, w - 12, 1);
+    // 顶排：左右压力表 + 中央散热百叶
+    const gaugeR = h > 180 ? 15 : 11;
+    const gaugeY = top + gaugeR + (h > 180 ? 12 : 8);
+    for (const side of [-1, 1] as const) {
+      const gx = side < 0 ? x + 30 + (gaugeR - 11) : x + w - 30 - (gaugeR - 11);
+      ctx.fillStyle = '#2A2F38';
+      ctx.beginPath();
+      ctx.arc(gx, gaugeY, gaugeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F4EEDF';
+      ctx.beginPath();
+      ctx.arc(gx, gaugeY, gaugeR - 3, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i <= 6; i++) {
+        const an = Math.PI * 0.76 + (i / 6) * Math.PI * 1.48;
+        ctx.fillStyle = i >= 5 ? ORANGE : '#6B6559';
+        ctx.fillRect(gx + Math.cos(an) * (gaugeR - 5) - 0.5, gaugeY + Math.sin(an) * (gaugeR - 5) - 0.5, 1.4, 1.4);
+      }
+      const swing = Math.sin(this.time * 0.002 + (side < 0 ? 0 : 1.4)) * 0.35;
+      const needle = Math.PI * 0.76 + Math.PI * 0.74 * (0.62 + swing * 0.2);
+      ctx.strokeStyle = ORANGE;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(gx, gaugeY);
+      ctx.lineTo(gx + Math.cos(needle) * (gaugeR - 5), gaugeY + Math.sin(needle) * (gaugeR - 5));
+      ctx.stroke();
+      ctx.fillStyle = '#2A2F38';
+      ctx.beginPath();
+      ctx.arc(gx, gaugeY, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const ventW = Math.min(140, w - 130);
+    const ventH = Math.max(12, gaugeR * 1.1);
+    const ventX = midX - ventW / 2;
+    const ventY = gaugeY - ventH / 2;
+    ctx.fillStyle = '#B9B3A5';
+    ctx.beginPath();
+    ctx.roundRect(ventX, ventY, ventW, ventH, 3);
+    ctx.fill();
+    ctx.fillStyle = '#8F897C';
+    ctx.beginPath();
+    ctx.roundRect(ventX + 2, ventY + 2, ventW - 4, ventH - 4, 2);
+    ctx.fill();
+    for (let i = 1; i < 4; i++) {
+      ctx.fillStyle = '#6B6559';
+      ctx.fillRect(ventX + 6, ventY + (ventH / 4) * i, ventW - 12, 1);
+    }
+    // 中央玻璃筹码传送窗：滚动皮带 + 移动金币
+    const glassX = x + 14;
+    const glassW = w - 28;
+    const glassTop = gaugeY + gaugeR + 9;
+    const glassH = Math.max(18, Math.min(h * 0.55, bottom - glassTop - 46));
+    if (bottom - glassTop > glassH + 28) {
+      ctx.fillStyle = '#8F897C';
+      ctx.beginPath();
+      ctx.roundRect(glassX, glassTop, glassW, glassH, 4);
+      ctx.fill();
+      ctx.fillStyle = '#10151D';
+      ctx.beginPath();
+      ctx.roundRect(glassX + 2, glassTop + 2, glassW - 4, glassH - 4, 3);
+      ctx.fill();
+      const beltY = glassTop + glassH - 9;
+      ctx.fillStyle = '#232A35';
+      ctx.fillRect(glassX + 4, beltY, glassW - 8, 5);
+      for (let rx = glassX + 12; rx < glassX + glassW - 8; rx += 16) {
+        ctx.fillStyle = Math.floor(this.time * 0.01 + rx) % 2 === 0 ? '#39424F' : '#2C3440';
+        ctx.beginPath();
+        ctx.arc(rx, beltY + 2.5, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 金币储币柱：像冷却塔里堆叠的奖池筹码
+      const stackKinds = [4, 2, 5, 3, 5, 2, 4];
+      for (let s = 0; s < stackKinds.length; s++) {
+        const sx = glassX + 14 + s * ((glassW - 34) / (stackKinds.length - 1));
+        for (let c = 0; c < stackKinds[s]; c++) {
+          const cy = beltY - 3 - c * 3;
+          ctx.fillStyle = '#6B4405';
+          ctx.beginPath();
+          ctx.ellipse(sx, cy + 1, 4.2, 2.1, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = c === stackKinds[s] - 1 ? '#FDE68A' : '#FBBF24';
+          ctx.beginPath();
+          ctx.ellipse(sx, cy, 4, 1.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      const travel = glassW - 36;
+      for (let i = 0; i < 6; i++) {
+        const cxp = glassX + 14 + ((this.time * 0.028 + i * (travel / 6)) % travel);
+        const cyp = beltY - 8 - (i % 2) * 4;
+        ctx.fillStyle = '#8A5307';
+        ctx.beginPath();
+        ctx.ellipse(cxp, cyp + 1.4, 4.6, 3.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath();
+        ctx.ellipse(cxp, cyp, 4.2, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FDE68A';
+        ctx.fillRect(cxp - 1, cyp - 1, 2, 1);
+      }
+      ctx.fillStyle = 'rgba(251,191,36,0.5)';
+      ctx.font = '700 5.4px "Cascadia Mono", Consolas, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('TOKEN RESERVE · 8-LINE', glassX + 7, glassTop + 9);
+      ctx.fillStyle = 'rgba(255,255,255,0.09)';
+      ctx.beginPath();
+      ctx.moveTo(glassX + 4, glassTop + 2);
+      ctx.lineTo(glassX + glassW - 30, glassTop + 2);
+      ctx.lineTo(glassX + glassW - 60, glassTop + glassH - 3);
+      ctx.lineTo(glassX + 4, glassTop + glassH - 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(103,232,249,0.25)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(glassX + 2.5, glassTop + 2.5, glassW - 5, glassH - 5);
+    }
+    // 黄铜制造商铭牌 + 序列号
+    const plateW = Math.min(170, w - 80);
+    const plateY = Math.min(bottom - 26, glassTop + glassH + 10);
+    if (bottom - plateY > 12) {
+      ctx.fillStyle = '#C9A227';
+      ctx.beginPath();
+      ctx.roundRect(midX - plateW / 2, plateY, plateW, 13, 3);
+      ctx.fill();
+      ctx.fillStyle = '#8A6914';
+      ctx.beginPath();
+      ctx.roundRect(midX - plateW / 2 + 1, plateY + 1, plateW - 2, 11, 2);
+      ctx.fill();
+      drawRoundText(ctx, 'PNEUMATIC REEL ASSEMBLY · MK.V', midX, plateY + 6.5, 6.2, '#FBE9A8', 'center', false, false);
+      drawRoundText(
+        ctx,
+        `SERIAL 0x${(0x16a0 + (this.petClicks % 999)).toString(16).toUpperCase()} · 8-LINE PAYOUT BUS`,
+        midX,
+        plateY + 20,
+        5.8,
+        '#8F897C',
+        'center',
+        false,
+        false,
+      );
+    }
+    // 四角铆钉 + 角落警示贴
+    for (const [bx, by] of [
+      [x + 6, top + 6],
+      [x + w - 6, top + 6],
+      [x + 6, bottom - 6],
+      [x + w - 6, bottom - 6],
     ] as const) {
-      ctx.fillStyle = '#B7B1A3';
+      ctx.fillStyle = '#A9A396';
       ctx.beginPath();
-      ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+      ctx.arc(bx, by, 1.6, 0, Math.PI * 2);
       ctx.fill();
     }
-    drawRoundText(ctx, 'OPERATOR MANUAL · 值班速查', x + w / 2, top + 15, 9, '#4B5464', 'center', false, false);
-    const lines = [
-      ['1', '拉杆 3×3 · 横/竖/斜三连出货'],
-      ['2', '同名拖拽升星 · 异种吞噬继承印记'],
-      ['3', '普攻/受击攒能量 · 满格自动施放'],
-      ['4', '守卫阻挡前排 · 远程点杀绕后飞蝠'],
-      ['5', '守护左侧核心 · 耐久跨波次保留'],
-    ];
-    const rowH = 21;
-    const maxRows = Math.max(1, Math.min(lines.length, Math.floor((h - 46) / rowH)));
-    for (let i = 0; i < maxRows; i++) {
-      const ly = top + 34 + i * rowH;
-      ctx.fillStyle = '#1D222C';
-      ctx.beginPath();
-      ctx.roundRect(x + 12, ly - 7, 12, 12, 3);
-      ctx.fill();
-      drawRoundText(ctx, lines[i][0], x + 18, ly, 7.5, '#FAF8F3', 'center', false, false);
-      drawRoundText(ctx, lines[i][1], x + 30, ly, 8.6, '#5A6272', 'left', false, false);
-    }
-    if (h > 200) {
-      const oy = top + 42 + maxRows * rowH;
-      drawRoundText(ctx, 'ODDS · 70.9 / 21 / 7.0 / 1.0 / 0.1', x + w / 2, oy, 8, '#8A93A2', 'center', false, false);
-    }
+    ctx.fillStyle = '#E8C74A';
+    ctx.beginPath();
+    ctx.moveTo(x + w - 24, bottom - 16);
+    ctx.lineTo(x + w - 14, bottom - 16);
+    ctx.lineTo(x + w - 19, bottom - 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#3A2F0E';
+    ctx.font = '800 5px "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('!', x + w - 19, bottom - 11);
+    ctx.restore();
   }
 
   // ── 外挂式 L 型金属拉杆 ─────────────────────────────────────
