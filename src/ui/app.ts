@@ -24,9 +24,10 @@ import type {
 import { MachineRenderer, type AnchorRect, type MachineHover } from '../render/reelCanvas';
 import { WorldRenderer, type DragVisual } from '../render/worldCanvas';
 import { FxLayer } from '../render/fx';
-import { bountyBadgeCanvas } from '../render/badges';
 import {
+  drawRoundText,
   drawSprite,
+  drawStarPixel,
   iconCanvas,
   spriteCanvas,
   uiIconCanvas,
@@ -130,7 +131,6 @@ const el = {
   railInspectorBody: $('#rail-inspector-body'),
   railTelemetryTitle: $('#rail-telemetry-title'),
   recyclePreview: $('#recycle-preview'),
-  pluginDock: $('#plugin-dock'),
 };
 
 let run!: Run;
@@ -631,48 +631,9 @@ export function boot(): void {
       return world.getPortalScreenAnchor();
     },
     portalGateScreen: () => (started ? world.getPortalGateScreen() : null),
-    portalCrownScreen: () => (started ? world.getPortalCrownScreen() : null),
     portalHitTest: (x: number, y: number) => world.portalHit(x, y),
     soundMode: () => sound.getMode(),
     heroSpriteSize: (id: UnitLineId, star = 1) => getHeroSprite(id, star).canvas.width,
-    leverBallScreen: () => (started ? machine.leverBallScreen() : null),
-    leverBallLive: () => (started ? machine.leverBallLive() : null),
-    enemySpriteSize: (id: MobId) => getEnemySprite(id).canvas.width,
-    bossSpriteSize: (id: BossId) => getBossSprite(id).canvas.width,
-    spriteStats: (kind: 'hero' | 'enemy' | 'boss', id: string) => {
-      const sprite =
-        kind === 'hero'
-          ? getHeroSprite(id as UnitLineId, 3)
-          : kind === 'enemy'
-            ? getEnemySprite(id as MobId)
-            : getBossSprite(id as BossId);
-      const { width, height } = sprite.canvas;
-      const data = sprite.canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
-      let on = 0;
-      for (let i = 3; i < data.length; i += 4) if (data[i] > 20) on++;
-      return { w: width, h: height, coverage: on / (width * height) };
-    },
-    unlockCodexAll: () => {
-      for (const l of UNIT_LINES) run.codex.seeUnit(l.id);
-      for (const m of MOBS) run.codex.seeMob(m.id);
-      for (const b of BOSSES) run.codex.seeBoss(b.id);
-      for (const it of ITEMS) run.codex.seeItem(it.id);
-      renderStats();
-    },
-    spriteAudit: () => {
-      const stats = (sprite: { canvas: HTMLCanvasElement }) => {
-        const { width, height } = sprite.canvas;
-        const data = sprite.canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
-        let on = 0;
-        for (let i = 3; i < data.length; i += 4) if (data[i] > 20) on++;
-        return { id: '', w: width, h: height, coverage: on / (width * height) };
-      };
-      return {
-        heroes: UNIT_LINES.map((l) => ({ ...stats(getHeroSprite(l.id, 3)), id: l.id })),
-        enemies: MOBS.map((m) => ({ ...stats(getEnemySprite(m.id)), id: m.id })),
-        bosses: BOSSES.map((b) => ({ ...stats(getBossSprite(b.id)), id: b.id })),
-      };
-    },
     contentCounts: () => ({ units: UNIT_LINES.length, mobs: MOBS.length, bosses: BOSSES.length, bounties: BOUNTIES.length }),
     forceBossPair: (mid: BossId, final: BossId) => {
       run.bossPair = { mid: BOSS_BY_ID[mid], final: BOSS_BY_ID[final] };
@@ -767,403 +728,101 @@ export function boot(): void {
   (window as unknown as { __v9: typeof v9 }).__v9 = v9;
 }
 
-let bootRaf = 0;
-let bootCodexShown = false;
-
-function bootCodexProgress(): { seen: number; total: number } {
-  try {
-    const raw = localStorage.getItem('subagent-os.codex.v1');
-    if (!raw) return { seen: 0, total: CODEX_TOTALS.units };
-    const parsed = JSON.parse(raw) as { units?: string[] };
-    return { seen: Array.isArray(parsed.units) ? parsed.units.length : 0, total: CODEX_TOTALS.units };
-  } catch {
-    return { seen: 0, total: CODEX_TOTALS.units };
-  }
-}
-
-function updateBootCodex(): void {
-  if (bootCodexShown) return;
-  bootCodexShown = true;
-  const { seen, total } = bootCodexProgress();
-  const count = document.getElementById('boot-codex-count');
-  const fill = document.getElementById('boot-codex-fill');
-  if (count) count.textContent = `已点亮 ${seen} / ${total} 位 Subagent · 异种工单与 Boss 图鉴同步收录`;
-  if (fill) (fill as HTMLElement).style.width = `${Math.round((seen / Math.max(1, total)) * 100)}%`;
-}
-
-/** 520×320 动态像素微缩战场剧场：CRT 画框内两帧循环对峙场景。 */
 function drawBootArt(): void {
-  updateBootCodex();
   const canvas = el.bootCanvas;
-  const W = 520;
-  const H = 320;
   const dpr = 2;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
+  canvas.width = 320 * dpr;
+  canvas.height = 180 * dpr;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.scale(dpr, dpr);
   ctx.imageSmoothingEnabled = false;
-  const t0 = performance.now();
-  const draw = (now: number): void => {
-    renderBootFrame(ctx, W, H, (now - t0) / 1000);
-    if (!el.boot.hidden) bootRaf = requestAnimationFrame(draw);
-  };
-  bootRaf = requestAnimationFrame(draw);
-}
-
-function renderBootFrame(ctx: CanvasRenderingContext2D, W: number, H: number, t: number): void {
-  const frame = Math.floor(t * 2) % 2;
-  ctx.clearRect(0, 0, W, H);
-  // ── 立体 CRT 画框 ──────────────────────────────────────────
-  const bez = ctx.createLinearGradient(0, 0, 0, H);
-  bez.addColorStop(0, '#343A46');
-  bez.addColorStop(1, '#1E222B');
-  ctx.fillStyle = bez;
+  ctx.clearRect(0, 0, 320, 180);
+  // 暖色工位台面
+  const desk = ctx.createLinearGradient(0, 128, 0, 180);
+  desk.addColorStop(0, 'rgba(218,214,203,0.55)');
+  desk.addColorStop(1, 'rgba(229,226,218,0)');
+  ctx.fillStyle = desk;
+  ctx.fillRect(0, 128, 320, 52);
+  ctx.fillStyle = '#C9C4B8';
+  ctx.fillRect(14, 146, 292, 2);
+  // 柔和晨光
+  const glow = ctx.createRadialGradient(160, 66, 8, 160, 66, 120);
+  glow.addColorStop(0, 'rgba(255,248,230,0.65)');
+  glow.addColorStop(1, 'rgba(255,248,230,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 320, 180);
+  // 迷你 CRT 电子宠物
+  ctx.fillStyle = '#2C3340';
   ctx.beginPath();
-  ctx.roundRect(0, 0, W, H, 14);
+  ctx.roundRect(112, 48, 96, 70, 12);
   ctx.fill();
-  ctx.strokeStyle = '#0F131B';
+  ctx.fillStyle = '#F4F2EC';
+  ctx.beginPath();
+  ctx.roundRect(115, 51, 90, 64, 10);
+  ctx.fill();
+  ctx.fillStyle = '#1C212B';
+  ctx.beginPath();
+  ctx.roundRect(124, 58, 72, 46, 7);
+  ctx.fill();
+  drawRoundText(ctx, '( •̀ ω •́ )', 160, 81, 14, '#7DE3BC', 'center', false, false);
+  ctx.fillStyle = '#2C3340';
+  ctx.fillRect(130, 118, 14, 8);
+  ctx.fillRect(176, 118, 14, 8);
+  // 天线
+  ctx.strokeStyle = '#8A93A2';
   ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(160, 48);
+  ctx.quadraticCurveTo(168, 34, 164, 26);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(18, 3, W - 36, 1);
-  // 底部铭牌与电源灯
-  ctx.fillStyle = '#8A93A2';
-  ctx.font = '700 8px "Cascadia Mono", Consolas, monospace';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('SUBAGENT.OS · LIVE MICRO THEATER', 22, H - 8);
-  ctx.fillStyle = Math.floor(t * 1.2) % 2 === 0 ? '#7DE3BC' : '#3FA97A';
+  ctx.fillStyle = '#E04832';
   ctx.beginPath();
-  ctx.arc(W - 26, H - 8, 2.6, 0, Math.PI * 2);
+  ctx.arc(164, 25, 3, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#0B0F16';
-  ctx.fillRect(W - 74, H - 11, 22, 2);
-  ctx.fillRect(W - 74, H - 7, 22, 2);
-  // ── 屏幕 ──────────────────────────────────────────────────
-  const SX = 14;
-  const SY = 12;
-  const SW = W - 28;
-  const SH = H - 32;
-  ctx.save();
+  // 键盘
+  ctx.fillStyle = '#2C3340';
   ctx.beginPath();
-  ctx.roundRect(SX, SY, SW, SH, 9);
-  ctx.clip();
-  const groundY = SY + Math.max(200, SH - 60);
-  // 天空像素色带
-  const sky = [
-    ['#4E7FB5', 0, 60],
-    ['#6797C6', 60, 62],
-    ['#8AB5D8', 122, 44],
-    ['#B4D2E6', 166, 34],
-  ] as const;
-  for (const [color, off, hh] of sky) {
-    ctx.fillStyle = color;
-    ctx.fillRect(SX, SY + (off / 244) * SH * 0.82, SW, Math.ceil((hh / 244) * SH * 0.82) + 1);
-  }
-  // 云朵（像素块）
-  const clouds = [
-    [68, 54, 1.0],
-    [210, 40, 0.7],
-    [352, 68, 0.9],
-  ] as const;
-  ctx.fillStyle = 'rgba(250,252,255,0.85)';
-  for (const [cx, cy, s] of clouds) {
-    const drift = ((t * 7 * s) % 60) - 30;
-    ctx.fillRect(cx + drift, cy, 46 * s, 7 * s);
-    ctx.fillRect(cx + 10 + drift, cy - 7 * s, 26 * s, 7 * s);
-    ctx.fillRect(cx + 18 + drift, cy + 7 * s, 34 * s, 5 * s);
-  }
-  // 二进制星屑
-  ctx.font = '700 7px "Cascadia Mono", Consolas, monospace';
-  for (let i = 0; i < 12; i++) {
-    const bx = SX + 20 + ((i * 97 + Math.sin(t * 0.6 + i) * 12) % (SW - 40));
-    const by = SY + 16 + ((i * 41 + t * (14 + (i % 3) * 6)) % 140);
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(180,220,255,0.55)' : 'rgba(255,255,255,0.3)';
-    ctx.fillText(i % 2 === 0 ? '1' : '0', bx, by);
-    ctx.fillText(i % 2 === 0 ? '0' : '1', bx + 4, by + 8);
-  }
-  // 草坡双色地平线
-  const grassTop = groundY - 26;
-  ctx.fillStyle = '#5B9E3E';
-  ctx.fillRect(SX, grassTop, SW, SH - (grassTop - SY));
-  ctx.fillStyle = '#6FB449';
-  ctx.beginPath();
-  ctx.moveTo(SX, grassTop + 8);
-  for (let x = 0; x <= SW; x += 16) {
-    ctx.lineTo(SX + x, grassTop + 2 + Math.round(Math.sin(x * 0.12) * 3) + (x % 32 === 0 ? -2 : 0));
-  }
-  ctx.lineTo(SX + SW, SY + SH);
-  ctx.lineTo(SX, SY + SH);
-  ctx.closePath();
+  ctx.roundRect(104, 134, 112, 12, 3);
   ctx.fill();
-  ctx.fillStyle = '#4C8C34';
-  for (let i = 0; i < 46; i++) {
-    const gx = SX + ((i * 53) % SW);
-    const gy = grassTop + 10 + ((i * 29) % (SH - (grassTop - SY) - 14));
-    ctx.fillRect(gx, gy, 2, 1);
-  }
-  // ── 左侧 LOCALHOST CORE ──────────────────────────────────
-  const coreX = SX + 54;
-  const coreBase = groundY - 4;
-  ctx.fillStyle = 'rgba(20,26,20,0.22)';
-  ctx.fillRect(coreX - 34, coreBase + 2, 68, 5);
-  ctx.fillStyle = '#2B313C';
-  ctx.beginPath();
-  ctx.roundRect(coreX - 30, coreBase - 58, 60, 58, 3);
-  ctx.fill();
-  ctx.strokeStyle = '#0F131B';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#3A424F';
-  for (let i = 0; i < 3; i++) ctx.fillRect(coreX - 24, coreBase - 50 + i * 14, 20, 9);
-  for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = i === 0 ? '#7DE3BC' : i === 1 ? '#FBBF24' : '#67E8F9';
-    const blink = Math.floor(t * 3 + i) % 2 === 0;
-    if (blink) ctx.fillRect(coreX - 20, coreBase - 47 + i * 14, 2, 2);
-    ctx.fillRect(coreX - 15, coreBase - 47 + i * 14, 2, 2);
-  }
-  ctx.fillStyle = '#1B202A';
-  ctx.fillRect(coreX - 26, coreBase - 44, 10, 40);
-  // 顶部算力水晶
-  const coreGlow = 0.55 + Math.sin(t * 3) * 0.25;
-  ctx.fillStyle = `rgba(103,232,249,${coreGlow * 0.4})`;
-  ctx.beginPath();
-  ctx.arc(coreX, coreBase - 72, 16, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#67E8F9';
-  ctx.beginPath();
-  ctx.moveTo(coreX, coreBase - 86);
-  ctx.lineTo(coreX + 7, coreBase - 72);
-  ctx.lineTo(coreX, coreBase - 58);
-  ctx.lineTo(coreX - 7, coreBase - 72);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#E0F9FF';
-  ctx.fillRect(coreX - 2, coreBase - 80, 3, 12);
-  // 装甲血条
-  ctx.fillStyle = 'rgba(12,16,22,0.78)';
-  ctx.beginPath();
-  ctx.roundRect(coreX - 40, coreBase - 108, 80, 15, 4);
-  ctx.fill();
-  ctx.strokeStyle = '#F2D28A';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  const keys = ['#E04832', '#C87A0A', '#149660', '#2563EB', '#9333EA'];
   for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i < 8 ? '#7DE3BC' : i < 9 ? '#FBBF24' : '#E04832';
-    ctx.fillRect(coreX - 36 + i * 7.2, coreBase - 104, 5.4, 7);
+    ctx.fillStyle = i % 5 === 0 ? keys[i % 5] : '#FAF8F3';
+    ctx.fillRect(108 + i * 10, 136, 8, 3);
+    ctx.fillStyle = '#3B465C';
+    ctx.fillRect(108 + i * 10, 141, 8, 3);
   }
-  ctx.fillStyle = '#FBF6E8';
-  ctx.font = '700 6px "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('LOCALHOST CORE 8/10', coreX, coreBase - 113);
-  // ── 我方 4 名主力 ────────────────────────────────────────
-  const allies: { line: UnitLineId; x: number; size: number; star: 1 | 2 | 3; float?: number }[] = [
-    { line: 'firewall', x: SX + 132, size: 54, star: 2 },
-    { line: 'regex', x: SX + 186, size: 50, star: 2 },
-    { line: 'coder', x: SX + 240, size: 50, star: 2 },
-    { line: 'rag', x: SX + 292, size: 46, star: 2, float: 4 },
+  // 三名代表性像素 Subagent
+  const agents: { line: UnitLineId; x: number; y: number; s: number }[] = [
+    { line: 'coder', x: 56, y: 132, s: 48 },
+    { line: 'regex', x: 244, y: 132, s: 46 },
+    { line: 'rag', x: 284, y: 138, s: 38 },
   ];
-  for (const a of allies) {
-    const bob = frame === 1 ? 1 : 0;
-    const fy = a.float ? Math.round(Math.sin(t * 2.4) * 2) : 0;
-    const bottom = groundY + 6 - (a.float ?? 0) + bob + fy;
-    ctx.fillStyle = 'rgba(20,26,20,0.22)';
+  for (const a of agents) {
+    ctx.fillStyle = 'rgba(28,33,43,0.16)';
     ctx.beginPath();
-    ctx.ellipse(a.x, groundY + 9, a.size * 0.3, 3.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(a.x, a.y + 2, a.s * 0.34, 4, 0, 0, Math.PI * 2);
     ctx.fill();
-    drawSprite(ctx, getHeroSprite(a.line, a.star), a.x - a.size / 2, bottom - a.size, a.size, a.size);
+    drawSprite(ctx, getHeroSprite(a.line), a.x - a.s / 2, a.y - a.s, a.s, a.s);
   }
-  // 码农全息键盘盾墙
-  ctx.fillStyle = 'rgba(103,232,249,0.28)';
-  ctx.fillRect(SX + 210, groundY - 20, 62, 18);
-  ctx.strokeStyle = 'rgba(103,232,249,0.55)';
-  ctx.strokeRect(SX + 210.5, groundY - 19.5, 61, 17);
+  // 桌面小盆栽
+  ctx.fillStyle = '#C87A0A';
+  ctx.fillRect(14, 132, 14, 12);
   for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#67E8F9' : '#A78BFA';
-    ctx.fillRect(SX + 214 + i * 11, groundY - 16, 7, 3);
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.fillRect(SX + 214 + i * 11, groundY - 16, 7, 1);
+    ctx.fillStyle = i % 2 ? '#6FA35C' : '#82B86C';
+    ctx.fillRect(12 + i * 3, 120 + (i % 3) * 4, 4, 10);
   }
-  // ── 大肥鱼挥手彩蛋（左下角） ─────────────────────────────
-  const fishX = SX + 16;
-  const fishY = groundY + 14;
-  const wave = Math.sin(t * 5) * 2;
-  ctx.fillStyle = 'rgba(20,30,40,0.2)';
-  ctx.beginPath();
-  ctx.ellipse(fishX + 16, fishY + 3, 18, 3.4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2E6F94';
-  ctx.beginPath();
-  ctx.ellipse(fishX + 15, fishY - 9, 17, 12, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#3E8CB5';
-  ctx.beginPath();
-  ctx.ellipse(fishX + 14, fishY - 12, 13, 8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#8FD3E8';
-  ctx.beginPath();
-  ctx.ellipse(fishX + 10, fishY - 15, 7, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1C4A63';
-  ctx.beginPath();
-  ctx.moveTo(fishX - 2, fishY - 10);
-  ctx.lineTo(fishX - 10, fishY - 18);
-  ctx.lineTo(fishX - 11, fishY - 6);
-  ctx.closePath();
-  ctx.fill();
-  // 眼睛与嘴
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(fishX + 22, fishY - 13, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#10202C';
-  ctx.beginPath();
-  ctx.arc(fishX + 23, fishY - 13, 1.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#163A4E';
-  ctx.fillRect(fishX + 24, fishY - 6, 4, 2);
-  // 挥手鱼鳍
-  ctx.strokeStyle = '#3E8CB5';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(fishX + 24, fishY - 6);
-  ctx.lineTo(fishX + 32, fishY - 14 + wave);
-  ctx.stroke();
-  ctx.fillStyle = '#8FD3E8';
-  ctx.beginPath();
-  ctx.arc(fishX + 33, fishY - 15 + wave, 3, 0, Math.PI * 2);
-  ctx.fill();
-  // ── 右侧 INGRESS GATE ────────────────────────────────────
-  const gateX = SX + SW - 96;
-  const gateBase = groundY + 6;
-  // 传送漩涡
-  const swirl = ctx.createRadialGradient(gateX + 36, gateBase - 48, 4, gateX + 36, gateBase - 48, 40);
-  swirl.addColorStop(0, '#D8B4FE');
-  swirl.addColorStop(0.4, '#7C3AED');
-  swirl.addColorStop(0.75, '#3B1D6E');
-  swirl.addColorStop(1, '#141020');
-  ctx.fillStyle = swirl;
-  ctx.fillRect(gateX + 4, gateBase - 88, 64, 88);
-  for (let i = 0; i < 18; i++) {
-    const an = i * 0.52 + t * (1.2 + (i % 3) * 0.4);
-    const rad = 6 + ((i * 7 + t * 22) % 30);
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(216,180,254,0.8)' : 'rgba(124,58,237,0.7)';
-    ctx.fillRect(gateX + 36 + Math.cos(an) * rad - 1, gateBase - 48 + Math.sin(an) * rad - 1, 2, 2);
-  }
-  // 门框
-  ctx.fillStyle = '#3A424F';
-  ctx.fillRect(gateX, gateBase - 96, 8, 96);
-  ctx.fillRect(gateX + 64, gateBase - 96, 8, 96);
-  ctx.fillStyle = '#565F70';
-  ctx.fillRect(gateX - 6, gateBase - 102, 84, 8);
-  ctx.fillStyle = '#1E242E';
-  ctx.fillRect(gateX + 8, gateBase - 94, 56, 90);
-  ctx.fillStyle = '#FBBF24';
-  ctx.beginPath();
-  ctx.arc(gateX + 4, gateBase - 100, 2.6, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(gateX + 68, gateBase - 100, 2.6, 0, Math.PI * 2);
-  ctx.fill();
-  // 斜纹坡道
+  // 棱彩奇点光点
   for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#C9A227' : '#232830';
-    ctx.beginPath();
-    ctx.moveTo(gateX + 4 + i * 10, gateBase - 10);
-    ctx.lineTo(gateX + 10 + i * 10, gateBase - 10);
-    ctx.lineTo(gateX + 2 + i * 10, gateBase + 6);
-    ctx.lineTo(gateX - 4 + i * 10, gateBase + 6);
-    ctx.closePath();
-    ctx.fill();
+    const x = 30 + ((Math.sin(i * 2.3) + 1) / 2) * 260;
+    const y = 20 + ((Math.cos(i * 1.7) + 1) / 2) * 86;
+    drawStarPixel(ctx, x, y, 2 + (i % 2), i % 3 === 0 ? '#C026D3' : i % 3 === 1 ? '#67E8F9' : '#C87A0A');
   }
-  ctx.fillStyle = '#141923';
-  ctx.fillRect(gateX - 2, gateBase - 13, 78, 4);
-  ctx.fillStyle = '#FBF6E8';
-  ctx.font = '700 6px "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('INGRESS GATE', gateX + 38, gateBase + 16);
-  // ── 敌方：语音条 / 大饼 / 蓝屏死神投影 ──────────────────
-  const enemies: { id: MobId; x: number; size: number }[] = [
-    { id: 'voice', x: gateX - 40, size: 34 },
-    { id: 'pie', x: gateX - 76, size: 32 },
-  ];
-  for (const e of enemies) {
-    const bob = frame === 1 ? 1 : 0;
-    const jitter = Math.round(Math.sin(t * 6 + e.x) * 1.2);
-    ctx.fillStyle = 'rgba(20,26,20,0.2)';
-    ctx.beginPath();
-    ctx.ellipse(e.x, groundY + 9, e.size * 0.3, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    drawSprite(ctx, getEnemySprite(e.id, frame), e.x - e.size / 2, groundY + 6 - e.size + bob + jitter, e.size, e.size, true);
-  }
-  // 蓝屏死神投影
-  const bsodY = SY + 108 + Math.round(Math.sin(t * 1.6) * 3);
-  ctx.fillStyle = 'rgba(60,80,160,0.18)';
-  ctx.beginPath();
-  ctx.ellipse(gateX - 6, bsodY + 46, 26, 8, 0, 0, Math.PI * 2);
-  ctx.fill();
-  drawSprite(ctx, getBossSprite('bsod', frame), gateX - 34, bsodY, 58, 58, true, 0.92);
-  ctx.fillStyle = 'rgba(118,150,255,0.16)';
-  ctx.fillRect(gateX - 38, bsodY - 4, 66, 66);
-  // 弹幕：狙击激光 & 敌方能量弹
-  const boltY = groundY - 24;
-  ctx.save();
-  ctx.globalAlpha = 0.8;
-  const boltX = SX + 60 + ((t * 190) % 260);
-  ctx.fillStyle = '#67E8F9';
-  ctx.fillRect(boltX, boltY - 8, 26, 2);
-  ctx.fillStyle = '#E0F9FF';
-  ctx.fillRect(boltX + 18, boltY - 8.5, 8, 1);
-  ctx.restore();
-  for (let i = 0; i < 3; i++) {
-    const p = (t * 0.6 + i / 3) % 1;
-    const ex = gateX - 20 - p * 150;
-    const ey = groundY - 30 - Math.sin(p * Math.PI) * 26;
-    ctx.fillStyle = i % 2 === 0 ? '#F87171' : '#C084FC';
-    ctx.beginPath();
-    ctx.arc(ex, ey, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // 伤害跳字
-  for (let i = 0; i < 3; i++) {
-    const p = (t * 0.9 + i * 0.37) % 1;
-    const alpha = p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3;
-    const dx = gateX - 42 + i * 14;
-    const dy = groundY - 44 - p * 30;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.font = '800 11px "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeStyle = 'rgba(20,16,24,0.9)';
-    ctx.lineWidth = 3;
-    ctx.strokeText(i === 1 ? 'CRIT -248' : '-96', dx, dy);
-    ctx.fillStyle = i === 1 ? '#FFD166' : '#FFFFFF';
-    ctx.fillText(i === 1 ? 'CRIT -248' : '-96', dx, dy);
-    ctx.restore();
-  }
-  // 星屑粒子
-  for (let i = 0; i < 7; i++) {
-    const px = SX + 40 + ((i * 83 + Math.sin(t * 1.3 + i * 1.7) * 20 + 260) % (SW - 60));
-    const py = SY + 30 + ((i * 47 + Math.cos(t * 0.9 + i) * 14 + 160) % 150);
-    const size = i % 3 === 0 ? 2 : 1;
-    ctx.fillStyle = i % 3 === 0 ? '#FCD34D' : i % 3 === 1 ? '#67E8F9' : '#F0ABFC';
-    ctx.fillRect(px, py, size + 1, size + 1);
-  }
-  // CRT 扫描线
-  ctx.fillStyle = 'rgba(8,12,20,0.06)';
-  for (let y = SY; y < SY + SH; y += 3) ctx.fillRect(SX, y, SW, 1);
-  ctx.restore();
 }
 
 function startGame(): void {
   sound.init();
   sound.setScene('prep');
-  if (bootRaf) {
-    cancelAnimationFrame(bootRaf);
-    bootRaf = 0;
-  }
   el.boot.hidden = true;
   el.game.hidden = false;
   started = true;
@@ -1715,17 +1374,17 @@ function renderStartButton(force = false): void {
     el.startWaveBtn.innerHTML = `${label}<small>${sub}</small>`;
     el.startWaveBtn.disabled = empty || over;
   }
-  const anchor = world.getPortalCrownScreen();
+  const anchor = world.getPortalGateScreen();
   const stageRect = el.stageFrame.getBoundingClientRect();
+  const canvasRect = el.worldCanvas.getBoundingClientRect();
   let left = anchor.x - stageRect.left;
   if (railIsOpen()) {
     const railW = el.fieldRail.getBoundingClientRect().width || 292;
     left = Math.min(left, stageRect.width - railW - 120);
   }
-  const btnH = el.startWaveBtn.offsetHeight || 52;
-  const top = Math.max(28, Math.round(anchor.y - stageRect.top - btnH / 2 - 22));
+  const offset = Math.round(Math.max(86, Math.min(124, canvasRect.height * 0.16)));
   el.startWaveBtn.style.left = `${Math.round(left)}px`;
-  el.startWaveBtn.style.top = `${top}px`;
+  el.startWaveBtn.style.top = `${Math.round(anchor.y - stageRect.top - offset)}px`;
 }
 
 function telemetryMode(): 'live' | 'recap' | 'preview' {
@@ -2057,7 +1716,6 @@ function setTab(next: SceneTab): void {
   el.reportLayer.hidden = true;
   el.statsLayer.hidden = next !== 'stats';
   el.statsLayer.classList.toggle('open', next === 'stats');
-  el.pluginDock.classList.toggle('standby-ops', next !== 'field');
   el.waveProgress.hidden = next !== 'field';
   el.liveToggle.hidden = true;
   el.liveDps.hidden = next !== 'field' || !battle || !liveDpsOn;
@@ -2838,6 +2496,24 @@ function lineRecord(lineId: UnitLineId): { summons: number; bestStar: number; da
   return run.lineStats[lineId] ?? { summons: 0, bestStar: 1, damage: 0 };
 }
 
+function qualityGrowthTable(lineId: UnitLineId): string {
+  const line = UNIT_LINE_BY_ID[lineId];
+  const meta = QUALITY_META[line.tier];
+  const rows: [string, number][] = [
+    ['★1', 1],
+    ['★2', 1.52],
+    ['★3', 2.31],
+  ];
+  return `<div class="cd-tier-table cols-3">${rows
+    .map(([label, mult]) => {
+      const hp = Math.round(line.hp * mult);
+      const atk = (line.atk * mult).toFixed(1);
+      return `<div class="cd-tier q-${line.tier}">${label}<b>${hp} HP</b><small>${atk} ATK</small></div>`;
+    })
+    .join('')}</div>
+    <p class="cd-desc cd-desc--tier q-${line.tier}">内禀品阶：<b>${meta.label}</b> · 三阶变形 ×1 → ×1.52 → ×2.31</p>`;
+}
+
 const ROLE_TAG_META: Record<'guard' | 'recon' | 'striker' | 'support', { label: string; color: string }> = {
   guard: { label: '🛡 守卫', color: '#1D4ED8' },
   recon: { label: '🔍 检索', color: '#0D9488' },
@@ -3140,14 +2816,6 @@ function renderBountyLayer(): void {
       const isActive = active?.id === id;
       const ready = isActive ? true : bountyReady(id);
       const accept = run.phase === 'prep' && ready && !active;
-      const tokenM = b.reward.match(/\+(\d+)\s*Token/);
-      const gemM = b.reward.match(/\+(\d+)\s*算力晶石/);
-      const wildM = b.reward.match(/\+(\d+)\s*张\s*🃏/);
-      const loot = [
-        tokenM ? `<span class="bb-loot"><i data-loot-icon="coin"></i><b>+${tokenM[1]}</b></span>` : '',
-        gemM ? `<span class="bb-loot"><i data-loot-icon="gem"></i><b>+${gemM[1]}</b></span>` : '',
-        wildM ? `<span class="bb-loot"><i data-loot-icon="wild"></i><b>×${wildM[1]}</b></span>` : '',
-      ].join('');
       return `<article class="bb-paper tier-${tier}${isActive ? ' active' : ''}" style="--tilt:${tilt}" data-stamp="${BOUNTY_STAMP[id]}">
         <i class="bb-pin" aria-hidden="true"></i>
         <header class="bb-paper-head">
@@ -3155,14 +2823,10 @@ function renderBountyLayer(): void {
           <h4>${b.name}</h4>
           <span class="bb-target-stamp" title="目标剪影印章">${BOUNTY_STAMP[id]}</span>
         </header>
-        <div class="bb-medal" data-medal="${id}" title="讨伐徽章插画"></div>
         <p class="bb-goal">🎯 ${b.desc}</p>
         <p class="bb-cost">⚠️ 代价：${b.costDesc}</p>
         <div class="bb-progress">${bountyHint(id)}</div>
-        <div class="bb-reward-band">
-          <div class="bb-loot-row">${loot || '<span class="bb-loot"><b>🎁 增益</b></span>'}</div>
-          <p class="bb-reward-text">${b.reward}</p>
-        </div>
+        <div class="bb-reward-band">🎁 ${b.reward}</div>
         <footer class="bb-paper-foot">
           <span class="bb-ready ${ready ? 'ok' : 'wait'}">${isActive ? '契约生效中' : ready ? '条件已满足' : '条件未满足'}</span>
           ${
@@ -3191,7 +2855,7 @@ function renderBountyLayer(): void {
     meta: `${buff}${chip('🃏 万能牌', { value: `${run.wildCards}/3` })}${chip('🪙', { value: run.gold })}${chip('💎', { value: run.gems })}`,
     bodyClass: 'os-window__body bb-window-body',
     body: `<div class="bb-board">
-      <div class="bb-planks"><div class="bb-plaque">SUBAGENT.OS · 悬赏布告板 · WORKFLOW BOUNTY</div>${cards || '<div class="bb-empty">本次没有可接悬赏 · 打完本波会刷新新的工单</div>'}</div>
+      <div class="bb-planks">${cards || '<div class="bb-empty">本次没有可接悬赏 · 打完本波会刷新新的工单</div>'}</div>
       <div class="bb-contract">
         <div class="bb-contract-head"><b>📋 本波契约就绪度监测</b><span>不用切回战场也能判断哪张单子能接</span></div>
         <div class="bb-facts">${facts}</div>
@@ -3201,16 +2865,6 @@ function renderBountyLayer(): void {
         </div>
       </div>
     </div>`,
-  });
-  el.bountyLayer.querySelectorAll<HTMLElement>('[data-medal]').forEach((node) => {
-    const id = node.dataset.medal as BountyId;
-    if (id) node.appendChild(bountyBadgeCanvas(id));
-  });
-  el.bountyLayer.querySelectorAll<HTMLElement>('[data-loot-icon]').forEach((node) => {
-    const kind = node.dataset.lootIcon;
-    const canvas =
-      kind === 'coin' ? uiIconCanvas('gold', 28) : kind === 'gem' ? uiIconCanvas('gem', 28) : spriteCanvas(getSymbolSprite('wild'), 28);
-    node.appendChild(canvas);
   });
   el.bountyLayer.hidden = tab !== 'bounty';
 }
@@ -3533,10 +3187,6 @@ function renderBag(): void {
     const entry = run.bag[i];
     const slot = document.createElement('div');
     slot.className = 'tray-item';
-    const num = document.createElement('span');
-    num.className = 'slot-no';
-    num.textContent = String(i + 1).padStart(2, '0');
-    slot.appendChild(num);
     if (!entry) {
       slot.classList.add('empty');
       el.itemBar.appendChild(slot);
@@ -3590,12 +3240,8 @@ function renderDocks(): void {
     const filled = i < run.wildCards;
     const armed = filled && i === 0 && run.armedWild;
     slots.push(
-      `<button class="wild-slot${filled ? ' filled' : ''}${armed ? ' armed' : ''}" data-wild-slot="${i}" ${filled ? '' : 'disabled'} title="${filled ? '点击装填 / 收回万能牌' : '通过悬赏令赢取万能牌'}">
-        <span class="wild-card" aria-hidden="true"><em>WILD</em><i>🃏</i></span>
-        <span class="wild-info">
-          <b>${filled ? '万能牌 ×1' : '空卡槽'}</b>
-          <small>${filled ? (armed ? '已装填 · 中心格锁定' : '点击装填 · 中心格必出') : '悬赏令赢取后点亮'}</small>
-        </span>
+      `<button class="wild-slot${filled ? ' filled' : ''}${armed ? ' armed' : ''}" data-wild-slot="${i}" ${filled ? '' : 'disabled'}>
+        ${filled ? `<b>🃏 WILD</b><small>${armed ? '已装填 ×1' : '点击装填'}</small>` : '<span>空卡槽</span>'}
       </button>`,
     );
   }
@@ -3604,12 +3250,9 @@ function renderDocks(): void {
   for (let i = 0; i < 5; i++) {
     pips.push(`<i class="${run.tomeCharge > i ? (run.overdriveSpins > 0 ? 'od' : 'on') : ''}"></i>`);
   }
-  const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'][Math.min(5, run.stageIndex)] ?? 'I';
-  const preview = run.spinCostPreview();
   el.tomeDock.innerHTML = `
-    <div class="tome-line"><span class="tome-icon">📖</span><span class="tome-pips">${pips.join('')}</span><b>${Math.min(5, run.tomeCharge)}/5</b></div>
-    <div class="tome-hint">${run.overdriveSpins > 0 ? `狂热未用 ×${run.overdriveSpins} · 免费采样` : '命运秘典 · 满 5 格触发 3 次免费狂热'}</div>
-    <div class="tome-stage">阶段 ${roman} 抽价刻度 · 本抽 <b>${preview.free ? 'FREE' : preview.cost}</b> Token</div>`;
+    <div class="tome-line"><span class="tome-pips">${pips.join('')}</span><b>${Math.min(5, run.tomeCharge)}/5</b></div>
+    <div class="tome-hint">${run.overdriveSpins > 0 ? `狂热未用 ×${run.overdriveSpins}` : '满 5 格触发 3 次免费狂热'}</div>`;
   el.pipeCount.textContent = `${run.pipes.length}/${run.maxPipes}`;
   el.pipeSlot.classList.toggle('pipe-on', pipeMode);
 }
@@ -3688,18 +3331,14 @@ function renderShop(): void {
     if (!def) return;
     const meta = QUALITY_META[def.quality];
     const card = document.createElement('button');
-    card.className = `shop-card q-${def.quality}${stock.sold ? ' sold' : ''}`;
+    card.className = `shop-card${stock.sold ? ' sold' : ''}`;
     card.dataset.index = String(index);
     card.style.color = meta.color;
     if (def.quality === 'prismatic') card.classList.add('prism');
-    const band = document.createElement('span');
-    band.className = 'shop-band';
-    band.textContent = `${meta.label} · ${def.cat === 'prism' ? '至高算物' : CAT_META[def.cat].label}`;
-    const socket = document.createElement('span');
-    socket.className = 'shop-socket';
-    const icon = iconCanvas(def.icon, 64);
+    const border = document.createElement('span');
+    border.className = 'q-border';
+    const icon = iconCanvas(def.icon, 50);
     icon.className = 'icon';
-    socket.appendChild(icon);
     const name = document.createElement('span');
     name.className = 'item-name-sm';
     name.textContent = def.name;
@@ -3709,34 +3348,11 @@ function renderShop(): void {
     const owned = run.bag.find((b) => b.itemId === def.id);
     const badge = document.createElement('span');
     badge.className = 'owned-badge';
-    badge.textContent = owned ? `已装 Lv.${owned.level}${owned.level >= 3 ? ' · 满级质变' : ' · 再购可强化'}` : '未装备 · 购入激活 Lv.1';
-    const level = document.createElement('span');
-    level.className = 'shop-level';
-    for (let n = 1; n <= 3; n++) {
-      if (n > 1) {
-        const arrow = document.createElement('em');
-        arrow.textContent = '›';
-        level.appendChild(arrow);
-      }
-      const node = document.createElement('i');
-      node.textContent = `Lv.${n}`;
-      if (owned && owned.level >= n) node.classList.add('on');
-      level.appendChild(node);
-    }
-    const buy = document.createElement('span');
-    buy.className = 'shop-buy';
-    if (stock.sold) {
-      buy.textContent = '已装入机箱';
-    } else {
-      buy.append(uiIconCanvas(stock.price.kind === 'gem' ? 'gem' : 'gold', 16), document.createTextNode(`${stock.price.amount} 购入`));
-    }
-    card.append(band, socket, name, desc, badge, level, buy);
-    if (stock.sold) {
-      const stamp = document.createElement('span');
-      stamp.className = 'sold-stamp';
-      stamp.textContent = '已装入机箱';
-      card.appendChild(stamp);
-    }
+    badge.textContent = owned ? `已装 Lv.${owned.level}${owned.level >= 3 ? ' · 满级' : ''}` : '未装备';
+    const price = document.createElement('span');
+    price.className = 'price-row';
+    price.append(uiIconCanvas(stock.price.kind === 'gem' ? 'gem' : 'gold', 16), document.createTextNode(`${stock.price.amount}`));
+    card.append(border, icon, name, desc, badge, price);
     plugins.appendChild(card);
   });
   right.appendChild(plugins);
@@ -3768,14 +3384,17 @@ function renderShop(): void {
   const removeCost = run.removeCost('coder');
   if (removeCost === 0) removePrice.textContent = '免费';
   else removePrice.append(uiIconCanvas('gem', 16), document.createTextNode(`${removeCost}`));
-  tools.appendChild(makeTool('remove', uiIconCanvas('scissors', 40), '格式化删符', '永久从采样池删 1 种符号', removePrice));
+  const removeIcon = document.createElement('span');
+  removeIcon.textContent = '✕';
+  removeIcon.style.color = '#e04832';
+  tools.appendChild(makeTool('remove', removeIcon, '格式化删符', '永久从采样池删 1 种符号', removePrice));
 
   const rerollPrice = document.createElement('span');
   rerollPrice.className = 'price-row';
   const rerollCost = run.rerollCost();
   if (rerollCost === 0) rerollPrice.textContent = '免费';
   else rerollPrice.append(uiIconCanvas('gem', 16), document.createTextNode(`${rerollCost}`));
-  tools.appendChild(makeTool('reroll', iconCanvas('dice', 40), '刷新货架', '重掷 3 件插件商品', rerollPrice, 'dice'));
+  tools.appendChild(makeTool('reroll', iconCanvas('dice', 30), '刷新货架', '重掷 3 件插件商品', rerollPrice, 'dice'));
   const feedPrice = document.createElement('span');
   feedPrice.className = 'price-row';
   if (run.catQuestClaimed) feedPrice.textContent = '已达成';
@@ -3783,7 +3402,7 @@ function renderShop(): void {
   tools.appendChild(
     makeTool(
       'feed',
-      uiIconCanvas('rice', 40),
+      '🍚',
       '投喂店长白米饭',
       run.catQuestClaimed ? '今日已吃饱打嗝' : `进度 ${run.fishFed}/2 · 喂满得 💎×2 + 🃏×1`,
       feedPrice,
@@ -3792,12 +3411,22 @@ function renderShop(): void {
   );
   right.appendChild(tools);
 
+  const ledger = document.createElement('div');
+  ledger.className = 'shop-ledger';
+  ledger.innerHTML = `<div class="sl-head"><b>📒 今日摸鱼账本</b><span>本波合约与服务记录</span></div>
+    <div class="sl-chips">
+      <span>🪙 ${run.gold} Token</span><span>💎 ${run.gems}</span><span>🃏 ${run.wildCards}/${run.wildCap}</span><span>🧩 ${run.bag.length}/${run.bagCap}</span><span>👥 ${run.fieldCount()}/${run.popCap}</span>
+    </div>
+    <p>同名插件自动叠加至 Lv.3 质变；刷新货架会重掷上排 3 件商品。背包满 8 件后多余插件将无法入库。</p>
+    <div class="sl-note">「rm -rf」是店长压箱底的禁断按钮，千万别连按两次。</div>`;
+  right.appendChild(ledger);
+
   layer.appendChild(right);
   layer.appendChild(buildWhaleBubble());
   const rm = document.createElement('button');
   rm.className = 'rmrf-btn';
   rm.dataset.action = 'rmrf';
-  rm.textContent = '⚠ rm -rf';
+  rm.textContent = 'rm -rf';
   layer.appendChild(rm);
   const first = run.shopItems.findIndex((x) => !x.sold);
   renderShopInspector(first >= 0 ? 'item' : 'default', first >= 0 ? first : undefined);
@@ -3859,28 +3488,23 @@ function renderShopInspector(kind: 'default' | 'item' | 'remove' | 'reroll' | 'r
         ? '已装 Lv.3（满级）· 无法继续叠加'
         : `已装 Lv.${owned.level} → 购入后升至 Lv.${after}（${after === 3 ? '质变满级' : '效果翻倍'}）`
       : '未装备 → 购入后激活 Lv.1';
-    const lvNodes = [1, 2, 3]
-      .map((n) => `<i class="${owned && owned.level >= n ? 'on' : ''}">Lv.${n}</i>`)
-      .join('<em>›</em>');
-    shopInspectorEl.innerHTML = `<div class="si-kicker">MCP HARDWARE · SPEC LCD</div>
+    shopInspectorEl.innerHTML = `<div class="si-kicker">MCP HARDWARE · 规格说明区</div>
       <div class="si-row">
-        <span class="si-ic q-${def.quality}" data-shop-icon="${def.icon}"></span>
+        <span class="si-ic" data-shop-icon="${def.icon}"></span>
         <div class="si-main">
           <div class="si-title">${def.name}</div>
           <div class="si-tags"><span class="si-tag q-${def.quality}">${meta.label}</span><span class="si-tag cat-${def.cat}">${def.cat === 'prism' ? '至高算物' : CAT_META[def.cat].label}</span></div>
           <p class="si-desc">${highlightNumbers(def.desc)}</p>
-          <div class="si-level">${lvNodes}</div>
+          <p class="si-desc dim">${preview}</p>
         </div>
         <div class="si-side">
           <span class="si-price">${stock.price.amount}<small>${stock.price.kind === 'gem' ? '晶石' : 'Token'}</small></span>
           <span class="si-owned">${owned ? `已装 Lv.${owned.level}` : '未装备'}</span>
-          <span class="si-state">${stock.sold ? '已装入机箱' : run.canAfford(stock.price) ? '● 可购买' : '货币不足'}</span>
+          <span class="si-state">${stock.sold ? '已售罄' : run.canAfford(stock.price) ? '可购买' : '货币不足'}</span>
         </div>
       </div>`;
     const iconWrap = shopInspectorEl.querySelector<HTMLElement>('[data-shop-icon]');
-    if (iconWrap) iconWrap.appendChild(iconCanvas(def.icon, 56));
-    const previewNote = shopInspectorEl.querySelector<HTMLElement>('.si-level');
-    if (previewNote) previewNote.title = preview;
+    if (iconWrap) iconWrap.appendChild(iconCanvas(def.icon, 44));
     return;
   }
   const fnMap = {
@@ -4229,8 +3853,6 @@ interface CodexCardView {
   color: string;
   sprite: HTMLCanvasElement;
   apex?: boolean;
-  tier?: Quality;
-  roleTag?: string;
 }
 
 function cardSprite(
@@ -4275,8 +3897,6 @@ function unitCardView(lineId: UnitLineId, size = 44): CodexCardView {
     color: line.accent,
     sprite: cardSprite('hero', lineId, size, locked),
     apex: lineId === 'rsi' || lineId === 'pnp',
-    tier: line.tier,
-    roleTag: line.roleTag,
   };
 }
 
@@ -4325,17 +3945,6 @@ function makeCard(entry: CodexCardView, iconSize = 44): HTMLButtonElement {
     entry.apex ? ' apex' : ''
   }`;
   card.dataset.id = entry.id;
-  const dot = document.createElement('span');
-  dot.className = 'codex-card-dot';
-  dot.style.background = entry.tier ? QUALITY_META[entry.tier].color : entry.color;
-  card.appendChild(dot);
-  const roleGlyph: Record<string, string> = { guard: '🛡', striker: '⚡', recon: '🔍', support: '☕' };
-  if (entry.roleTag && !entry.locked) {
-    const role = document.createElement('span');
-    role.className = 'codex-card-role';
-    role.textContent = roleGlyph[entry.roleTag] ?? '·';
-    card.appendChild(role);
-  }
   const icon = document.createElement('span');
   icon.className = 'codex-card-icon';
   icon.appendChild(entry.sprite);
@@ -4446,7 +4055,7 @@ function codexEntries(): CodexCardView[] {
       if (f === 'all') return true;
       if (f === 'prismatic') return line.tier === 'prismatic';
       return line.roleTag === f;
-    }).map((line) => unitCardView(line.id, 72));
+    }).map((line) => unitCardView(line.id, 56));
   }
   if (codexCategory === 'mobs') {
     const list: CodexCardView[] = [];
@@ -4460,7 +4069,7 @@ function codexEntries(): CodexCardView[] {
           sub: behaviorLabel(mob.behavior),
           locked,
           color: '#E04832',
-          sprite: cardSprite('enemy', mob.id, 64, locked),
+          sprite: cardSprite('enemy', mob.id, 52, locked),
         });
       }
     }
@@ -4473,14 +4082,14 @@ function codexEntries(): CodexCardView[] {
           sub: boss.epithet,
           locked,
           color: boss.accent,
-          sprite: cardSprite('boss', boss.id, 72, locked),
+          sprite: cardSprite('boss', boss.id, 52, locked),
         });
       }
     }
     return list;
   }
   if (codexCategory === 'items') {
-    return ITEMS.filter((item) => f === 'all' || item.cat === f).map((item) => itemCardView(item.id, 56));
+    return ITEMS.filter((item) => f === 'all' || item.cat === f).map((item) => itemCardView(item.id, 52));
   }
   if (codexCategory === 'marks') {
     return (Object.keys(MARKS) as (keyof typeof MARKS)[])
@@ -4688,112 +4297,94 @@ function renderCodexUnitDetail(right: HTMLElement, lineId: UnitLineId): void {
   const line = UNIT_LINE_BY_ID[lineId];
   if (!line) return;
   const apex = lineId === 'rsi' || lineId === 'pnp';
-  const unlocked = apex
-    ? run.apexAwakened.includes(lineId) || run.codex.data.units.includes(lineId)
-    : run.codex.data.units.includes(lineId);
+  const unlocked = apex ? run.apexAwakened.includes(lineId) || run.codex.data.units.includes(lineId) : run.codex.data.units.includes(lineId);
   const form: 1 | 2 | 3 = apex ? 3 : codexForm;
   const branch = form >= 2 && !apex ? codexBranch : undefined;
   const sprite = unlocked
     ? spriteCanvas(getHeroSprite(lineId, form, branch), 96)
-    : cardSprite('hero', lineId, 96, true);
-  const tactics = UNIT_TACTICS[lineId];
-  const mark = MARKS[line.mark];
-  const rec = lineRecord(lineId);
-  const mults = [1, 1.52, 2.31];
-  const tiers = mults
-    .map(
-      (m, i) =>
-        `<div class="cdv2-tier q-${line.tier}"><span>★${i + 1}</span><b>${Math.round(line.hp * m)}</b><small>${(line.atk * m).toFixed(1)}</small></div>`,
-    )
-    .join('');
-  let formsHtml = '';
+    : cardSprite('hero', lineId, 72, true);
+  right.appendChild(detailHero(sprite, unlocked ? line.name : '？？？', [line.role, apex ? '棱彩至高' : '常规序列'], unlocked));
   if (unlocked && !apex) {
     const active = (f: 1 | 2 | 3, b: 'A' | 'B') => (form === f && (f === 1 || codexBranch === b) ? ' active' : '');
-    formsHtml = `<div class="cdv2-forms">
-      <button data-codex-form="1" class="${active(1, 'A')}">★1</button>
-      <button data-codex-form="2" data-codex-branch="A" class="${active(2, 'A')}">★2A</button>
-      <button data-codex-form="2" data-codex-branch="B" class="${active(2, 'B')}">★2B</button>
-      <button data-codex-form="3" class="${active(3, 'A')}">★3</button>
-    </div>`;
-  } else {
-    formsHtml = `<div class="cdv2-forms static"><span>${apex ? '棱彩至高 · 自动满阶' : unlocked ? '单形态序列' : '未点亮 · 无形态预览'}</span></div>`;
+    right.insertAdjacentHTML(
+      'beforeend',
+      `<div class="cd-form-switch">
+        <button data-codex-form="1" class="${active(1, 'A')}">★1 基础</button>
+        <button data-codex-form="2" data-codex-branch="A" class="${active(2, 'A')}">★2A 专精</button>
+        <button data-codex-form="2" data-codex-branch="B" class="${active(2, 'B')}">★2B 专精</button>
+        <button data-codex-form="3" class="${active(3, 'A')}">★3 完全体</button>
+      </div>
+      <p class="cd-form-note">点击即可实时预览升阶形态：★2 双肩甲与 A/B 分支部件，★3 金冠 + 流光披风 + 浮游武装。</p>`,
+    );
   }
-  right.insertAdjacentHTML(
-    'beforeend',
-    `<div class="cdv2-top">
-      <div class="cdv2-portrait">
-        <div class="cdv2-stage" data-codex-stage></div>
-        ${formsHtml}
-      </div>
-      <div class="cdv2-head">
-        <div class="cdv2-name">
-          <h3>${unlocked ? line.name : '？？？'}</h3>
-          <span class="cdv2-role">${ROLE_TAG_META[line.roleTag].label}</span>
-          <span class="cdv2-state ${unlocked ? 'ok' : 'lock'}">${unlocked ? '已点亮' : '未解锁'}</span>
-        </div>
-        <div class="cdv2-quick">
-          <div class="cdv2-stats">
-            <div><span>生命</span><b>${line.hp}</b></div>
-            <div><span>攻击</span><b>${line.atk}</b></div>
-            <div><span>攻速</span><b>${(1 / line.interval).toFixed(2)}/s</b></div>
-            <div><span>射程</span><b>${line.range < 0.1 ? '近战' : line.range.toFixed(2)}</b></div>
-          </div>
-          <div class="cdv2-growth">
-            <b>星级成长速查（★1 / ★2 / ★3 面板）</b>
-            <div class="cdv2-tiers">${tiers}</div>
-          </div>
-        </div>
-      </div>
-    </div>`,
-  );
-  right.querySelector('[data-codex-stage]')?.appendChild(sprite);
+  const tactics = UNIT_TACTICS[lineId];
   if (!unlocked) {
     right.insertAdjacentHTML(
       'beforeend',
-      `<div class="cdv2-note"><b>解锁线索</b><span>${
+      `<div class="cd-hint"><b>解锁线索</b><p>${
         apex
           ? lineId === 'rsi'
             ? '九宫格 9 格转出同一种符号（WILD 可补位）触发九宫同源共振，RSI 直接降临。'
             : `凑成 3 枚【${line.name}】符号连线（WILD 万能牌可百搭）。`
           : `在采样机中凑齐三连【${SYMBOLS.find((s) => s.lineId === lineId)?.name ?? line.name}】符号。`
-      }</span></div>
-      <div class="cdv2-foot">
-        <div class="cdv2-tactics"><b>战术情报框架 · ${apex ? '棱彩至高序列' : '常规主力序列'}</b><span>${tactics.synergy}</span></div>
-        <div class="cdv2-record"><span>主动技 <b>${line.skillName}</b></span><span>本局召唤 <b>0</b></span></div>
-      </div>`,
+      }</p></div>
+      <div class="cd-locked-frame"><b>战术情报框架 · ${apex ? '棱彩至高序列' : '常规主力序列'}</b>
+        <p>定位：${line.role} · 主动技【${line.skillName}】${line.skillDesc}</p>
+        <p>流派定位：${tactics.synergy}</p>
+      </div>
+      <h4>五档品阶成长速查（白 / 蓝 / 紫 / 金 / 彩）</h4>
+      ${qualityGrowthTable(lineId)}
+      <div class="cd-tactics"><b>协同流派与实战克制建议</b><p>${tactics.synergy}</p><p>${tactics.counter}</p></div>
+      <div class="cd-record"><div>本局已召唤<b>0</b></div><div>历史最高星级<b>★1</b></div><div>累计总伤害<b>0</b></div></div>`,
     );
     return;
   }
+  const mark = MARKS[line.mark];
+  const hp = line.hp;
+  const atk = line.atk;
+  right.insertAdjacentHTML(
+    'beforeend',
+    `<div class="cd-stats">
+      <div><span>生命</span><b>${hp}</b></div><div><span>攻击</span><b>${atk}</b></div>
+      <div><span>攻速</span><b>${(1 / line.interval).toFixed(2)}/s</b></div><div><span>射程</span><b>${line.range < 0.1 ? '近战' : line.range.toFixed(2)}</b></div>
+    </div>
+    <h4>五档品阶成长速查（白 / 蓝 / 紫 / 金 / 彩）</h4>
+    ${qualityGrowthTable(lineId)}
+    <h4>主动技能 · ${line.skillName}（满能量 ${line.maxEnergy} · 开局 ${line.startEnergy}）</h4>
+    <p class="cd-desc">${line.skillDesc}</p>
+    <h4>吞并时献出的被动印记 · ${mark.name}</h4>
+    <p class="cd-desc">${mark.desc}</p>`,
+  );
   if (apex) {
     right.insertAdjacentHTML(
       'beforeend',
-      `<div class="cdv2-skill wide"><b>⚡ 棱彩至高规则 · ${line.skillName}</b><em>满能量 ${line.maxEnergy} · 初始 ${line.startEnergy}</em><p>${
+      `<h4>棱彩至高规则</h4>
+      <p class="cd-desc">${
         lineId === 'rsi'
           ? '战斗中每 3 秒自我代码重写迭代：攻击、攻速与护盾上限叠乘 ×1.18，无上限递归膨胀。'
           : '普攻无视护甲与减伤；每 4.5 秒 O(1) 坍缩抹除普通怪 40% 最大生命，Boss 8% 真实伤害并破甲。'
-      }</p></div>
-      <div class="cdv2-foot">
-        <div class="cdv2-tactics"><b>协同流派与实战克制</b><span>${tactics.synergy}</span><span>${tactics.counter}</span></div>
-        <div class="cdv2-record"><span>本局召唤 <b>${rec.summons}</b></span><span>最高星级 <b>★${rec.bestStar}</b></span><span>总伤害 <b>${rec.damage}</b></span></div>
-      </div>`,
+      }</p>
+      <div class="cd-tactics"><b>协同流派与实战克制建议</b><p>${tactics.synergy}</p><p>${tactics.counter}</p></div>
+      <div class="cd-record"><div>本局已召唤<b>${lineRecord(lineId).summons}</b></div><div>历史最高星级<b>★${lineRecord(lineId).bestStar}</b></div><div>累计总伤害<b>${lineRecord(lineId).damage}</b></div></div>`,
     );
     return;
   }
   const branches = FINE_TUNE[lineId as Exclude<UnitLineId, ApexLineId>];
+  if (branches) {
+    right.insertAdjacentHTML(
+      'beforeend',
+      `<h4>★2 模型微调转职预览（二选一）</h4>
+      <div class="cd-branches">
+        <div><b>A · ${branches.A.name}</b><p>${branches.A.desc}</p><em>${branches.A.skill}</em></div>
+        <div><b>B · ${branches.B.name}</b><p>${branches.B.desc}</p><em>${branches.B.skill}</em></div>
+      </div>`,
+    );
+  }
+  const rec = lineRecord(lineId);
   right.insertAdjacentHTML(
     'beforeend',
-    `<div class="cdv2-mid">
-      <div class="cdv2-skill"><b>⚡ 主动技能 · ${line.skillName}</b><em>满能量 ${line.maxEnergy} · 初始 ${line.startEnergy}</em><p>${line.skillDesc}</p></div>
-      <div class="cdv2-mark"><b>🧬 吞并献祭印记 · ${mark.name}</b><p>${mark.desc}</p></div>
-    </div>
-    <div class="cdv2-branches">
-      <div><b>A · ${branches?.A.name ?? '专精 A'}</b><p>${branches?.A.desc ?? ''}</p><em>${branches?.A.skill ?? ''}</em></div>
-      <div><b>B · ${branches?.B.name ?? '专精 B'}</b><p>${branches?.B.desc ?? ''}</p><em>${branches?.B.skill ?? ''}</em></div>
-    </div>
-    <div class="cdv2-foot">
-      <div class="cdv2-tactics"><b>协同流派与实战克制</b><span>${tactics.synergy}</span><span>${tactics.counter}</span></div>
-      <div class="cdv2-record"><span>本局召唤 <b>${rec.summons}</b></span><span>最高星级 <b>★${rec.bestStar}</b></span><span>总伤害 <b>${rec.damage}</b></span></div>
-    </div>`,
+    `<div class="cd-tactics"><b>协同流派与实战克制建议</b><p>${tactics.synergy}</p><p>${tactics.counter}</p></div>
+    <div class="cd-record"><div>本局已召唤<b>${rec.summons} 次</b></div><div>历史最高星级<b>★${rec.bestStar}</b></div><div>累计总伤害<b>${rec.damage}</b></div></div>`,
   );
 }
 

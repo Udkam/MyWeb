@@ -17,7 +17,7 @@ import {
   getUiSprite,
   tintedSprite,
 } from './pixel';
-import { Pix, ellipse as pEllipse, fill as pFill, px as pDot } from './pix';
+import { Pix, ellipse as pEllipse, fill as pFill, pixText, px as pDot, dither as pDither } from './pix';
 import { celCircle, rrPath, sparkle } from './ink';
 import { mulberry32 } from '../core/rng';
 
@@ -210,21 +210,8 @@ export class WorldRenderer {
   }
 
   getPortalScreenAnchor(): { x: number; y: number } {
-    // 兼容旧验证脚本：裂隙门坡道下方的开战交互锚点
+    // 隧道坡道正下方留出约 14px 净空，开战按钮绝不压住黄黑门槛
     return this.toScreenPosition(PORTAL_POS.x, PORTAL_POS.y + 0.26);
-  }
-
-  /** 工业龙门顶冠上方净空锚点：开战横匾专用。 */
-  getPortalCrownScreen(): { x: number; y: number } {
-    const m = this.metrics();
-    const p = toScreen(m, PORTAL_POS.x, PORTAL_POS.y);
-    const scale = Math.min(1.15, Math.max(0.9, m.w / 1180));
-    const topLocal = p.py + 40 - 146 * scale - 16;
-    const rect = this.canvas.getBoundingClientRect();
-    return {
-      x: rect.left + (p.px / this.w) * rect.width,
-      y: rect.top + (topLocal / this.h) * rect.height,
-    };
   }
 
   portalHit(clientX: number, clientY: number): boolean {
@@ -234,20 +221,16 @@ export class WorldRenderer {
     return dx < 72 && dy > -92 && dy < 54;
   }
 
-  private barH(): number {
-    return Math.round(Math.max(34, Math.min(38, this.h * 0.042)));
-  }
-
   private getRestartLocalRect(): { x: number; y: number; w: number; h: number } {
-    const bh = this.barH();
-    return { x: 12, y: this.h - bh + 5, w: 152, h: bh - 10 };
+    // 原位热区：紧贴左下角 x:0..52，覆盖整条任务栏高度
+    return { x: 0, y: WALL_H - 14, w: 52, h: 14 };
   }
 
   restartHit(clientX: number, clientY: number): boolean {
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
-    const lx = clientX - rect.left;
-    const ly = clientY - rect.top;
+    const lx = ((clientX - rect.left) / rect.width) * WALL_W;
+    const ly = ((clientY - rect.top) / rect.height) * WALL_H;
     const r = this.getRestartLocalRect();
     return lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h;
   }
@@ -256,8 +239,8 @@ export class WorldRenderer {
     const rect = this.canvas.getBoundingClientRect();
     const r = this.getRestartLocalRect();
     return {
-      x: rect.left + r.x + r.w / 2,
-      y: rect.top + r.y + r.h / 2,
+      x: rect.left + ((r.x + r.w * 0.5) / WALL_W) * rect.width,
+      y: rect.top + ((r.y + r.h * 0.5) / WALL_H) * rect.height,
     };
   }
 
@@ -265,10 +248,10 @@ export class WorldRenderer {
     const rect = this.canvas.getBoundingClientRect();
     const r = this.getRestartLocalRect();
     return {
-      left: rect.left + r.x,
-      top: rect.top + r.y,
-      right: rect.left + r.x + r.w,
-      bottom: rect.top + r.y + r.h,
+      left: rect.left + (r.x / WALL_W) * rect.width,
+      top: rect.top + (r.y / WALL_H) * rect.height,
+      right: rect.left + ((r.x + r.w) / WALL_W) * rect.width,
+      bottom: rect.top + ((r.y + r.h) / WALL_H) * rect.height,
     };
   }
 
@@ -355,7 +338,7 @@ export class WorldRenderer {
     const key = `${act}:${timeStr}:${restartState}:${this.blissImg ? 'bliss' : 'fallback'}`;
     if (this.sceneCache && this.sceneKey === key) return this.sceneCache;
     const pix = new Pix(WALL_W, WALL_H);
-    this.bakeXpDesktop(pix, act);
+    this.bakeXpDesktop(pix, timeStr, restartState, act);
     this.sceneCache = pix.canvas;
     this.sceneKey = key;
     return pix.canvas;
@@ -390,7 +373,7 @@ export class WorldRenderer {
     }
   }
 
-  private bakeXpDesktop(pix: Pix, act: number): void {
+  private bakeXpDesktop(pix: Pix, timeStr: string, restartState: number, act: number): void {
     const taskY = WALL_H - 14;
     if (this.blissImg) {
       pix.ctx.save();
@@ -425,6 +408,127 @@ export class WorldRenderer {
       pix.ctx.fillRect(0, 0, WALL_W, taskY);
       pix.ctx.restore();
     }
+    this.bakeTaskbar(pix, 1, timeStr, restartState);
+  }
+
+  // ── 360×202 原生像素底栏：两端 RESTART + 北京时间 ──────────
+  private bakeTaskbar(pix: Pix, act: number, timeStr: string, restartState: number): void {
+    const taskY = WALL_H - 14;
+    const enabled = restartState > 0;
+    const hovered = restartState === 2;
+    pFill(pix, 0, taskY - 1, WALL_W, 1, act === 1 ? 'rgba(14,34,18,0.24)' : 'rgba(6,10,16,0.4)');
+    if (act === 1) {
+      // 左侧按钮底层（顶部两行与底部两行保持任务栏材质）
+      pFill(pix, 0, taskY, 52, 1, '#4685EC');
+      pFill(pix, 0, taskY + 1, 52, 1, '#3373E2');
+      pFill(pix, 0, taskY + 2, 52, 10, '#245EDC');
+      pFill(pix, 0, taskY + 12, 52, 2, '#1945AD');
+      // 主任务栏 x=52..WALL_W-40
+      const mainW = WALL_W - 40 - 52;
+      pFill(pix, 52, taskY, mainW, 1, '#4685EC');
+      pFill(pix, 52, taskY + 1, mainW, 1, '#3373E2');
+      pFill(pix, 52, taskY + 2, mainW, 4, '#245EDC');
+      pFill(pix, 52, taskY + 6, mainW, 3, '#2158D4');
+      pFill(pix, 52, taskY + 9, mainW, 3, '#2054CC');
+      pFill(pix, 52, taskY + 12, mainW, 2, '#1945AD');
+      // 右侧系统托盘贯通至最右边缘
+      pFill(pix, WALL_W - 40, taskY, 40, 1, '#4DA2F2');
+      pFill(pix, WALL_W - 40, taskY + 1, 40, 1, '#2A87E4');
+      pFill(pix, WALL_W - 40, taskY + 2, 40, 4, '#1675D4');
+      pFill(pix, WALL_W - 40, taskY + 6, 40, 3, '#1570CE');
+      pFill(pix, WALL_W - 40, taskY + 9, 40, 3, '#136AC4');
+      pFill(pix, WALL_W - 40, taskY + 12, 40, 2, '#0F519A');
+      // 过渡槽线 + 棋盘抖动
+      pFill(pix, WALL_W - 41, taskY, 1, 14, '#1A4BB0');
+      pFill(pix, WALL_W - 40, taskY, 1, 14, '#3B91EC');
+      pDither(pix, WALL_W - 39, taskY, 2, 14, '#1A4BB0', '#1675D4');
+      // 像素时钟底影 + 时间
+      pDot(pix, WALL_W - 27, taskY + 6, '#0E4E96');
+      pixText(pix, timeStr, WALL_W - 28, taskY + 5, '#E8F3FF', 1);
+    } else if (act === 2) {
+      pFill(pix, 0, taskY, WALL_W, WALL_H - taskY, 'rgba(20,24,38,0.72)');
+      pFill(pix, 0, taskY, WALL_W, 1, 'rgba(185,178,208,0.22)');
+      pFill(pix, 0, taskY + 13, WALL_W, 1, 'rgba(0,0,0,0.35)');
+      pDot(pix, WALL_W - 27, taskY + 6, 'rgba(0,0,0,0.45)');
+      pixText(pix, timeStr, WALL_W - 28, taskY + 5, '#E9E5F2', 1);
+    } else {
+      pFill(pix, 0, taskY, WALL_W, WALL_H - taskY, '#0B132B');
+      pFill(pix, 0, taskY, WALL_W, 1, '#1C3B78');
+      pFill(pix, 0, taskY + 13, WALL_W, 1, '#050A18');
+      pDot(pix, WALL_W - 27, taskY + 6, '#05122A');
+      pixText(pix, timeStr, WALL_W - 28, taskY + 5, '#CFE6FF', 1);
+    }
+    this.bakeRestartButton(pix, act, restartState, taskY, enabled, hovered);
+  }
+
+  private bakeRestartButton(
+    pix: Pix,
+    act: number,
+    _state: number,
+    taskY: number,
+    enabled: boolean,
+    hovered: boolean,
+  ): void {
+    const y = taskY + 2;
+    let base: string;
+    let top: string;
+    let bottom: string;
+    let text: string;
+    if (act === 1) {
+      if (!enabled) {
+        base = '#337D37';
+        top = '#4E9B52';
+        bottom = '#225825';
+        text = '#AFCBB0';
+      } else if (hovered) {
+        base = '#4AC04E';
+        top = '#78DD7B';
+        bottom = '#2F8A34';
+        text = '#F4F6FA';
+      } else {
+        base = '#3FAA43';
+        top = '#6FD672';
+        bottom = '#2A7A2E';
+        text = '#F4F6FA';
+      }
+    } else if (act === 2) {
+      base = !enabled ? '#353B50' : hovered ? '#4A5470' : '#3E4660';
+      top = !enabled ? '#5A6178' : hovered ? '#A6B3CE' : '#8E9BB8';
+      bottom = !enabled ? '#1A2030' : hovered ? '#252C40' : '#1C2233';
+      text = !enabled ? '#8A91A6' : '#F4F6FA';
+    } else {
+      base = !enabled ? '#18294A' : hovered ? '#264B7F' : '#1D3A66';
+      top = !enabled ? '#35547C' : hovered ? '#4C84BF' : '#3E6FA8';
+      bottom = !enabled ? '#0A1324' : hovered ? '#12294A' : '#0E1F3A';
+      text = !enabled ? '#849CC2' : '#E6F0FF';
+    }
+    // 原版三阶圆弧收边：平直段 0..49，右侧圆弧收至 52
+    for (let row = 0; row < 11; row++) {
+      const dy = row - 5;
+      const cap = Math.round(Math.sqrt(Math.max(0, 1 - (dy / 5.2) ** 2)) * 3);
+      const right = 49 + cap;
+      let color = base;
+      if (row === 0) color = top;
+      else if (row === 10) color = bottom;
+      pFill(pix, 0, y + row, right + 1, 1, color);
+    }
+    // 左缘受光
+    pFill(pix, 0, y + 1, 1, 9, top);
+    if (act === 1) {
+      const flag = enabled
+        ? ['#E04832', '#7ED957', '#5B8CFF', '#FFD166']
+        : ['#8F4B44', '#5E7E4E', '#46607F', '#A8934B'];
+      pFill(pix, 4, y + 2, 1, 6, '#1B1926');
+      pFill(pix, 5, y + 2, 3, 3, flag[0]);
+      pFill(pix, 8, y + 2, 4, 3, flag[1]);
+      pFill(pix, 5, y + 5, 3, 2, flag[2]);
+      pFill(pix, 8, y + 5, 4, 2, flag[3]);
+    } else if (act === 2) {
+      pFill(pix, 5, y + 3, 3, 5, enabled ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.1)');
+    } else {
+      pFill(pix, 5, y + 3, 3, 5, enabled ? '#2D5D96' : '#22314A');
+    }
+    pixText(pix, 'RESTART', 16, y + 3, text, 1);
   }
 
   // ── 战场 ────────────────────────────────────────────────────
@@ -450,7 +554,6 @@ export class WorldRenderer {
     ctx.restore();
     this.drawAmbient(act, time, run);
     const m = this.metrics();
-    this.drawPrepZones(run, battle, time, m, drag);
     this.drawCore(run, battle, time, m);
     this.drawPortal(run, battle, time, m);
     if (battle) this.drawMireZone(battle, time, m);
@@ -589,183 +692,6 @@ export class WorldRenderer {
       this.drawMutationBanner(battle);
       if (battle.elapsed < 2.8) this.drawWaveBanner(battle, time, run);
     }
-    this.drawTacticalBar(run, battle, time, restartUi);
-  }
-
-  /** 备战期草坡战术分区：后排远程安全区 / 前排阻挡交火线。 */
-  private drawPrepZones(
-    run: Run,
-    battle: Battle | null,
-    time: number,
-    m: FieldMetrics,
-    drag: DragVisual | null,
-  ): void {
-    if (battle || run.phase !== 'prep') return;
-    const ctx = this.ctx;
-    const emphasis = drag && drag.mode === 'move' ? 0.44 : 0.28;
-    const top = m.y0 + m.h * 0.03;
-    const bot = m.y1 + 10;
-    const backX = toScreen(m, 0.28, 0).px;
-    const frontX = toScreen(m, 0.42, 0).px;
-    ctx.save();
-    // 柔和草色分区带
-    ctx.globalAlpha = emphasis * 0.32;
-    ctx.fillStyle = '#BCE8A0';
-    ctx.fillRect(m.x0, top, backX - m.x0, bot - top);
-    ctx.globalAlpha = emphasis * 0.26;
-    ctx.fillStyle = '#F5C96A';
-    ctx.fillRect(frontX, top, m.x1 - frontX, bot - top);
-    // 像素虚线
-    const dashLine = (x: number, color: string) => {
-      for (let y = top; y < bot; y += 11) {
-        ctx.globalAlpha = emphasis;
-        ctx.fillStyle = color;
-        ctx.fillRect(Math.round(x), Math.round(y + Math.sin(time * 1.4 + y * 0.05) * 1.2), 2, 5);
-      }
-    };
-    dashLine(backX, '#EAF7E2');
-    dashLine(frontX, '#FFE9C4');
-    // 两端小箭头
-    ctx.globalAlpha = emphasis + 0.18;
-    ctx.fillStyle = '#EAF7E2';
-    ctx.beginPath();
-    ctx.moveTo(backX - 4, top + 3);
-    ctx.lineTo(backX + 6, top + 8);
-    ctx.lineTo(backX - 4, top + 13);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#FFE9C4';
-    ctx.beginPath();
-    ctx.moveTo(frontX + 6, top + 3);
-    ctx.lineTo(frontX - 4, top + 8);
-    ctx.lineTo(frontX + 6, top + 13);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-    // 顶部战术标签胶囊
-    const tag = (label: string, cx: number, tone: string) => {
-      const tw = measureRoundText(ctx, label, 11.5) + 20;
-      ctx.save();
-      ctx.fillStyle = 'rgba(18,26,20,0.55)';
-      ctx.beginPath();
-      ctx.roundRect(cx - tw / 2, top + 3, tw, 19, 9);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      drawRoundText(ctx, label, cx, top + 12.5, 11.5, tone, 'center', false, false);
-      ctx.restore();
-    };
-    tag('⛺ 后排区 · 远程安全', (m.x0 + backX) / 2, '#DFF5D8');
-    tag('⚔ 前排交火线', frontX + 68, '#FFE9C4');
-  }
-
-  /** 工作站深石板战术底条：重置按钮 / 实时播报槽 / 战术计时。 */
-  private drawTacticalBar(
-    run: Run,
-    battle: Battle | null,
-    time: number,
-    restartUi?: { can: boolean; hover: boolean },
-  ): void {
-    const ctx = this.ctx;
-    const bh = this.barH();
-    const y = this.h - bh;
-    ctx.save();
-    const grad = ctx.createLinearGradient(0, y, 0, this.h);
-    grad.addColorStop(0, '#2B3444');
-    grad.addColorStop(0.35, '#232B39');
-    grad.addColorStop(1, '#161C26');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, y, this.w, bh);
-    ctx.fillStyle = '#55647C';
-    ctx.fillRect(0, y, this.w, 1);
-    ctx.fillStyle = '#0A0E15';
-    ctx.fillRect(0, y + 1, this.w, 1);
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    ctx.fillRect(0, this.h - 1, this.w, 1);
-    for (const sx of [6, this.w - 6]) {
-      ctx.fillStyle = '#56606F';
-      ctx.beginPath();
-      ctx.arc(sx, y + bh / 2, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // 左端立体重置按钮
-    const r = this.getRestartLocalRect();
-    const can = !!restartUi?.can;
-    const hover = !!restartUi?.hover;
-    ctx.fillStyle = '#0B0F15';
-    ctx.beginPath();
-    ctx.roundRect(r.x, r.y + 2, r.w, r.h, 6);
-    ctx.fill();
-    const base = can ? (hover ? '#2FB463' : '#1E8A4C') : '#2A303C';
-    const base2 = can ? (hover ? '#39C873' : '#27A45B') : '#343B48';
-    const bgrad = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
-    bgrad.addColorStop(0, base2);
-    bgrad.addColorStop(1, base);
-    ctx.fillStyle = bgrad;
-    ctx.beginPath();
-    ctx.roundRect(r.x, r.y, r.w, r.h, 6);
-    ctx.fill();
-    ctx.strokeStyle = can ? '#0C4F2C' : '#1A1F28';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = can ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.12)';
-    ctx.fillRect(r.x + 3, r.y + 2, r.w - 6, 1);
-    drawRoundText(ctx, '↺', r.x + 17, r.y + r.h / 2, 15, can ? '#EAFBF4' : '#6B7484', 'center', false, false);
-    drawRoundText(ctx, '重置备战 · RESTART', r.x + 30, r.y + r.h / 2, 12.5, can ? '#F4FFFA' : '#7C8595', 'left', false, false);
-    // 中段实时播报槽
-    const slotX = r.x + r.w + 12;
-    const timerW = 126;
-    const slotW = this.w - timerW - 24 - slotX;
-    if (slotW > 140) {
-      ctx.fillStyle = '#10151E';
-      ctx.beginPath();
-      ctx.roundRect(slotX, r.y, slotW, r.h, 5);
-      ctx.fill();
-      ctx.strokeStyle = '#0A0E15';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(103,232,249,0.10)';
-      ctx.fillRect(slotX + 2, r.y + 2, slotW - 4, 1);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(slotX + 4, r.y, slotW - 8, r.h);
-      ctx.clip();
-      let status: string;
-      let tone = '#BFE8D8';
-      if (battle) {
-        const warn = battle.mutationWarn;
-        const def = warn ? MUTATIONS.find((x) => x.id === warn.id) : null;
-        if (def) {
-          status = `⚠ 需求变更【${def.name}】· ${battle.enemies.length} 份工单在途`;
-          tone = '#FFC9A3';
-        } else {
-          status = `● 交战中 · WAVE ${battle.wave} · 场上工单剩余 ${battle.enemies.length}`;
-          tone = '#FFB4B4';
-        }
-      } else if (run.phase === 'prep') {
-        status = `● 备战中：拉杆召唤或拖拽合成 · 编队 ${run.fieldCount()}/${run.popCap} · 核心耐久 ${Math.max(0, run.hp)}/${run.maxHp}`;
-      } else {
-        status = '战报整理中 · 可打开右上遥测复盘本波';
-      }
-      drawRoundText(ctx, status, slotX + 10, r.y + r.h / 2, 12, tone, 'left', false, false);
-      ctx.restore();
-    }
-    // 右端战术计时
-    let timer: string;
-    let timerTone = '#9FB4D8';
-    if (battle) {
-      const total = Math.max(0, Math.floor(battle.elapsed));
-      timer = `⏱ ${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-      timerTone = battle.boss ? '#FFB4B4' : '#FFD166';
-    } else if (run.phase === 'prep') {
-      timer = '⏱ STANDBY';
-    } else {
-      timer = '⏱ READY';
-    }
-    drawRoundText(ctx, timer, this.w - 14, r.y + r.h / 2, 13, timerTone, 'right', true, false);
-    ctx.restore();
-    void time;
   }
 
   // ── 需求变更可视化 ──────────────────────────────────────────
@@ -942,57 +868,10 @@ export class WorldRenderer {
     const maxHp = run.maxHp;
     const ratio = Math.max(0, hp / maxHp);
     const s = Math.min(1.35, Math.max(0.85, m.w / 1160));
-    const towerW = Math.round(112 * s);
-    const towerH = Math.round(120 * s);
+    const towerW = Math.round(96 * s);
+    const towerH = Math.round(112 * s);
     // 草丛中的投影
-    drawPixelEllipse(ctx, px, py + 5, towerW * 0.72, 12, 'rgba(14,18,28,0.42)');
-    // 深灰混凝土六角地基垫
-    ctx.save();
-    ctx.translate(px, py + 5);
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const an = Math.PI / 6 + (i / 6) * Math.PI * 2;
-      const hx = Math.cos(an) * towerW * 0.66;
-      const hy = Math.sin(an) * 13;
-      if (i === 0) ctx.moveTo(hx, hy);
-      else ctx.lineTo(hx, hy);
-    }
-    ctx.closePath();
-    ctx.fillStyle = '#3A3F48';
-    ctx.fill();
-    ctx.strokeStyle = '#141820';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = '#4A505B';
-    ctx.beginPath();
-    ctx.moveTo(-towerW * 0.5, -2);
-    ctx.lineTo(towerW * 0.5, -2);
-    ctx.lineTo(towerW * 0.44, 2);
-    ctx.lineTo(-towerW * 0.44, 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-    // 黄黑防撞边条
-    for (const side of [-1, 1] as const) {
-      const bx = px + side * towerW * 0.55;
-      for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#C99A2E' : '#1E242E';
-        ctx.fillRect(Math.round(bx - 7 + (side < 0 ? i * 3 : -i * 3)), py + 2 + i, 7, 3);
-      }
-    }
-    // 接地电缆管：从机柜右侧垂到草坡
-    ctx.strokeStyle = '#1B2029';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(px + towerW * 0.5, py - 2);
-    ctx.quadraticCurveTo(px + towerW * 0.78, py + 6, px + towerW * 0.9, py + 16);
-    ctx.stroke();
-    ctx.strokeStyle = '#37404F';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    const pulse = 0.5 + Math.sin(time * 3) * 0.35;
-    ctx.fillStyle = `rgba(74,222,128,${pulse})`;
-    ctx.fillRect(px + towerW * 0.88, py + 13, 3, 3);
+    drawPixelEllipse(ctx, px, py + 4, towerW * 0.66, 11, 'rgba(14,18,28,0.4)');
     // 双联机柜底座
     ctx.fillStyle = '#1B2334';
     ctx.fillRect(px - towerW / 2, py - towerH * 0.42, towerW, towerH * 0.46);
@@ -1068,56 +947,19 @@ export class WorldRenderer {
       ctx.fillStyle = i % 3 === 0 ? '#2A5A12' : i % 3 === 1 ? '#438B1D' : '#5FA827';
       ctx.fillRect(Math.round(gx), Math.round(gy), 2, rnd() > 0.6 ? 3 : 2);
     }
-    // 10 格独立分段式装甲血条
-    const barW = Math.round(104 * s);
-    const barH = Math.round(11 * s);
-    const barY = py - towerH * 1.2;
-    drawRoundText(ctx, 'LOCALHOST CORE', px, barY - 13, 9.5, '#DFFDFF', 'center', true, false);
-    ctx.fillStyle = '#0B0F16';
-    ctx.fillRect(px - barW / 2 - 3, barY - 3, barW + 6, barH + 6);
-    ctx.fillStyle = '#242C3A';
-    ctx.fillRect(px - barW / 2, barY, barW, barH);
-    const segGap = Math.max(1, Math.round(1.5 * s));
-    const segW = (barW - segGap * 9) / 10;
-    const filled = Math.round(ratio * 10);
-    for (let i = 0; i < 10; i++) {
-      const sx = px - barW / 2 + i * (segW + segGap);
-      ctx.fillStyle = i < filled ? (ratio > 0.6 ? '#2FBF71' : ratio > 0.3 ? '#F2B53A' : '#E04832') : '#161C26';
-      ctx.fillRect(Math.round(sx), barY + 2, Math.ceil(segW), barH - 4);
-      if (i < filled) {
-        ctx.fillStyle = 'rgba(255,255,255,0.34)';
-        ctx.fillRect(Math.round(sx), barY + 2, Math.ceil(segW), 1);
-      }
-    }
-    ctx.strokeStyle = ratio > 0.3 ? '#5B6472' : '#7A1620';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(px - barW / 2 - 1, barY - 1, barW + 2, barH + 2);
-    drawRoundText(ctx, `${Math.max(0, hp)}/${maxHp}`, px + barW / 2 + 12, barY + barH / 2, 9.5, '#E6F0FF', 'left', true, false);
-    // 健康三段反馈：低血量裂缝火花 / 危急黑烟红警
-    if (ratio <= 0.6) {
-      ctx.save();
-      ctx.globalAlpha = 0.55 + Math.sin(time * 8) * 0.3;
-      ctx.fillStyle = '#FFD166';
-      ctx.fillRect(px - towerW * 0.18, py - towerH * 0.46, 2, towerH * 0.28);
-      ctx.fillRect(px - towerW * 0.12, py - towerH * 0.3, 2, 5);
-      ctx.restore();
-    }
-    if (ratio <= 0.3) {
-      ctx.save();
-      ctx.globalAlpha = 0.5 + Math.sin(time * 4) * 0.2;
-      ctx.strokeStyle = '#FF5C6A';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(px, py - towerH * 0.35, towerW * 0.62, towerH * 0.5, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = '#2A2E36';
-      ctx.beginPath();
-      ctx.ellipse(px - towerW * 0.2, py - towerH * 1.12 - (time * 12 % 20), 7, 5, 0, 0, Math.PI * 2);
-      ctx.ellipse(px - towerW * 0.05, py - towerH * 1.22 - (time * 9 % 24), 5, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+    // 装甲耐久条
+    const barW = Math.round(84 * s);
+    const barY = py - towerH * 1.18;
+    drawRoundText(ctx, 'LOCALHOST CORE', px, barY - 12, 9, '#DFFDFF', 'center', true, false);
+    ctx.fillStyle = '#14121D';
+    ctx.fillRect(px - barW / 2 - 2, barY - 2, barW + 4, 10);
+    ctx.fillStyle = '#1E2430';
+    ctx.fillRect(px - barW / 2, barY, barW, 6);
+    ctx.fillStyle = ratio > 0.4 ? '#22C55E' : '#EF4444';
+    ctx.fillRect(px - barW / 2, barY, Math.max(2, barW * ratio), 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(px - barW / 2, barY, Math.max(2, barW * ratio), 2);
+    drawRoundText(ctx, `${Math.max(0, hp)}/${maxHp}`, px + barW / 2 + 14, barY + 3, 9, '#E6F0FF', 'left', true, false);
     // 被咬火花
     if (battle && battle.coreFlashT > 0) {
       ctx.save();
@@ -1309,54 +1151,6 @@ export class WorldRenderer {
       ctx.stroke();
     }
     ctx.restore();
-    // 顶部工业龙门横梁 + 双旋转警示灯（开战横匾锚定其上）
-    const crownY = top - 18;
-    ctx.fillStyle = '#2A3342';
-    ctx.fillRect(left - 16, crownY, gw + 32, 15);
-    ctx.strokeStyle = '#0B1220';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(left - 16, crownY, gw + 32, 15);
-    ctx.fillStyle = '#3E4A5E';
-    ctx.fillRect(left - 13, crownY + 2, gw + 26, 2);
-    for (let i = 0; i < 9; i++) {
-      ctx.fillStyle = i % 2 === 0 ? '#C99A2E' : '#1E242E';
-      ctx.fillRect(left - 12 + i * ((gw + 24) / 9), crownY + 12, (gw + 24) / 18, 3);
-    }
-    drawRoundText(ctx, 'INGRESS · 工业龙门', cx, crownY + 7, 8, '#C9D6E8', 'center', false, false);
-    for (const side of [-1, 1] as const) {
-      const lx = side < 0 ? left - 11 : left + gw + 11;
-      const ly = crownY + 6;
-      ctx.fillStyle = '#141820';
-      ctx.beginPath();
-      ctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      const on = Math.sin(time * 5 + side * 1.4) > 0;
-      ctx.fillStyle = on ? (side < 0 ? '#FBBF24' : '#F87171') : '#4B5464';
-      ctx.beginPath();
-      ctx.arc(lx, ly, 3.4, 0, Math.PI * 2);
-      ctx.fill();
-      if (on) {
-        ctx.save();
-        ctx.globalAlpha = 0.25;
-        ctx.fillStyle = side < 0 ? '#FDE68A' : '#FCA5A5';
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(lx + side * 16, ly - 8);
-        ctx.lineTo(lx + side * 16, ly + 8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-    // 液压立柱连接冠梁
-    ctx.strokeStyle = '#3E4A5E';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(left - 2, crownY + 14);
-    ctx.lineTo(left - 2, top + 30);
-    ctx.moveTo(left + gw + 2, crownY + 14);
-    ctx.lineTo(left + gw + 2, top + 30);
-    ctx.stroke();
     // 底部像素机械铭牌：开战交互
     const plaqueW = Math.min(gw + 26, 150);
     const plaqueY = bottom - 25;
@@ -2596,33 +2390,12 @@ export class WorldRenderer {
     const act = run.act();
     const label = battle.boss ? `WAVE ${battle.wave} · BOSS 登场` : `WAVE ${battle.wave} · ${ACT_NAMES[act - 1]}`;
     const y = this.h * 0.18;
-    const ctx = this.ctx;
+    this.ctx.save();
+    this.ctx.globalAlpha = alpha;
     const availW = Math.max(320, this.w - this.rightInset);
-    const textW = measureRoundText(ctx, label, 20);
-    const w = Math.min(availW - 40, textW + 74);
-    const h = 46;
-    const x = (availW - w) / 2;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = 'rgba(14,18,28,0.72)';
-    rrPath(ctx, x, y - h / 2, w, h, 23);
-    ctx.fill();
-    ctx.strokeStyle = battle.boss ? '#E04832' : '#C9A227';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 1;
-    rrPath(ctx, x + 3, y - h / 2 + 3, w - 6, h - 6, 20);
-    ctx.stroke();
-    // 两端铆钉灯
-    for (const sx of [x + 16, x + w - 16]) {
-      ctx.fillStyle = Math.sin(time * 6 + sx) > 0 ? '#FFD166' : '#8A5307';
-      ctx.beginPath();
-      ctx.arc(sx, y, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawRoundText(ctx, label, availW / 2, y, 20, battle.boss ? '#FFD7A8' : '#FFF3C4', 'center', true, false);
-    ctx.restore();
+    drawRoundText(this.ctx, label, availW / 2, y, 20, battle.boss ? '#9E2518' : '#1C212B', 'center', false);
+    void time;
+    this.ctx.restore();
   }
 
   // ── MCP 插件铺：左侧叙事舞台 + 右侧纯墙陈列区 ─────────────
@@ -2734,122 +2507,36 @@ export class WorldRenderer {
 
   private bakeShop(pix: Pix): void {
     const rnd = mulberry32(3117);
-    // 暖米色墙纸 + 细腻竖向纹理
-    pFill(pix, 0, 0, WALL_W, WALL_H, '#F2E7D3');
-    for (let x = 0; x < WALL_W; x += 16) {
-      pFill(pix, x, 0, 1, WALL_H, '#EEE0C7');
-      pDot(pix, x + 8, 14, '#E7D6B8');
-      pDot(pix, x + 8, 52, '#E7D6B8');
-    }
-    pFill(pix, 0, 0, WALL_W, 4, '#DFCFB2');
-    pFill(pix, 0, 4, WALL_W, 1, '#C9B694');
-    // 胡桃木护墙板（下半墙）
-    pFill(pix, 0, 96, WALL_W, 64, '#7A4A2A');
-    pFill(pix, 0, 95, WALL_W, 2, '#9A6A3E');
-    pFill(pix, 0, 97, WALL_W, 1, '#5E361C');
-    for (let x = 0; x < WALL_W; x += 24) {
-      pFill(pix, x, 100, 1, 56, '#6B3F23');
-      pFill(pix, x + 1, 100, 1, 2, '#8A5A34');
-    }
-    pFill(pix, 0, 154, WALL_W, 3, '#4E2C16');
-    // 暖黄吊灯 + 柔光锥
-    pFill(pix, 104, 0, 2, 10, '#6B5B45');
-    pFill(pix, 94, 9, 22, 2, '#8A6914');
-    pFill(pix, 96, 11, 18, 4, '#C9A227');
-    pFill(pix, 99, 15, 12, 2, '#FFE9A8');
-    pix.ctx.save();
-    pix.ctx.globalAlpha = 0.16;
-    pix.ctx.fillStyle = '#FFE9B8';
-    pix.ctx.beginPath();
-    pix.ctx.moveTo(97, 17);
-    pix.ctx.lineTo(58, 108);
-    pix.ctx.lineTo(148, 108);
-    pix.ctx.lineTo(112, 17);
-    pix.ctx.closePath();
-    pix.ctx.fill();
-    pix.ctx.restore();
-    // 洞洞板工具墙（右上，露出在店长头顶上方）
-    pFill(pix, 112, 20, 62, 30, '#D9B98C');
-    pFill(pix, 112, 20, 62, 2, '#EACFA8');
-    pFill(pix, 112, 20, 2, 30, '#C29A6C');
-    pFill(pix, 172, 20, 2, 30, '#B08A5E');
-    for (let gy = 26; gy < 48; gy += 5) {
-      for (let gx = 117; gx < 170; gx += 5) pDot(pix, gx, gy, '#B08A5E');
-    }
-    // 挂着的显卡
-    pFill(pix, 117, 27, 22, 10, '#2E3A50');
-    pFill(pix, 119, 29, 18, 5, '#3E5070');
-    pFill(pix, 121, 30, 4, 3, '#8FF3FF');
-    pFill(pix, 128, 30, 4, 3, '#67E8F9');
-    pFill(pix, 135, 30, 2, 3, '#FBBF24');
-    for (let i = 0; i < 7; i++) pFill(pix, 118 + i * 3, 36, 2, 1, '#FBBF24');
-    // 内存条
-    pFill(pix, 144, 25, 6, 16, '#15803D');
-    pFill(pix, 145, 26, 4, 2, '#FDE68A');
-    pFill(pix, 145, 30, 4, 2, '#4ADE80');
-    for (let i = 0; i < 4; i++) pDot(pix, 145 + i, 39, '#FBBF24');
-    // 扳手
-    for (let i = 0; i < 5; i++) pFill(pix, 158 + i, 38 - i, 2, 2, '#C8CFD9');
-    pFill(pix, 163, 27, 4, 4, '#B9C4CE');
-    pFill(pix, 164, 28, 2, 2, '#5B6472');
-    // 招财猫挂画
-    pFill(pix, 117, 40, 13, 8, '#FBF3E2');
-    pFill(pix, 118, 41, 11, 6, '#FFF8EA');
-    pFill(pix, 120, 42, 7, 4, '#F4D9B0');
-    pDot(pix, 122, 43, '#7A4A2A');
-    pDot(pix, 125, 43, '#7A4A2A');
-    pFill(pix, 121, 46, 5, 1, '#E04832');
-    pDot(pix, 128, 41, '#FBBF24');
-    // 左侧木质置物架
-    for (const shelfY of [34, 58]) {
-      pFill(pix, 2, shelfY, 30, 3, '#8A5A34');
-      pFill(pix, 2, shelfY, 30, 1, '#B98A5E');
-      const goods = ['#3E5070', '#C87A0A', '#6B7789', '#B45309'];
-      for (let i = 0; i < 3; i++) {
-        const bw = 6 + Math.floor(rnd() * 4);
-        const bh = 7 + Math.floor(rnd() * 5);
-        const bx = 5 + i * 9;
-        pFill(pix, bx, shelfY - bh, bw, bh, goods[(i + (shelfY > 40 ? 2 : 0)) % 4]);
-        pFill(pix, bx, shelfY - bh, bw, 1, 'rgba(255,255,255,0.28)');
-        pFill(pix, bx + 1, shelfY - bh + 2, bw - 2, 2, 'rgba(255,255,255,0.12)');
+    pFill(pix, 0, 0, WALL_W, WALL_H, '#EDEAE2');
+    pFill(pix, 0, 0, WALL_W, 3, '#E2DED5');
+    pDither(pix, 0, 3, WALL_W, 20, '#EDEAE2', '#EAE6DD');
+    for (const shelfY of [88, 118]) {
+      pFill(pix, 6, shelfY, 112, 3, '#C9C4B8');
+      pFill(pix, 6, shelfY, 112, 1, '#DAD6CB');
+      for (let i = 0; i < 5; i++) {
+        const bx = 10 + i * 21;
+        const bh = 10 + Math.floor(rnd() * 6);
+        const colors = ['#D9D3C4', '#B8C4CF', '#C6CFC0', '#D8C9B4'];
+        pFill(pix, bx, shelfY - bh, 15, bh, colors[i % colors.length]);
+        pFill(pix, bx, shelfY - bh, 15, 1, '#F4F2EC');
+        pFill(pix, bx + 2, shelfY - bh + 3, 11, 2, '#F4F2EC');
+        pDot(pix, bx + 4, shelfY - bh + 7, '#8A93A2');
       }
     }
-    // 多叶龟背竹盆栽（右侧）
-    pFill(pix, 132, 66, 12, 14, '#B45309');
-    pFill(pix, 133, 64, 10, 3, '#C87A0A');
-    pFill(pix, 134, 78, 8, 2, '#7A4A2A');
-    const leaf = (lx: number, ly: number, dir: number) => {
-      pEllipse(pix, lx, ly, 5, 4, '#3F7A2E');
-      pEllipse(pix, lx - 1, ly - 1, 3, 2, '#5FA840');
-      pFill(pix, lx + dir * 2, ly - 1, 3, 1, '#82C45C');
-      pDot(pix, lx + dir * 3, ly, '#2E5E22');
-    };
-    leaf(130, 52, -1);
-    leaf(138, 48, 1);
-    leaf(126, 60, -1);
-    leaf(142, 58, 1);
-    leaf(134, 44, 1);
-    pFill(pix, 134, 74, 1, 8, '#2E5E22');
-    // 收银台后方的木框画与价签
-    pFill(pix, 60, 22, 34, 3, '#5E3A20');
-    pFill(pix, 60, 22, 1, 30, '#5E3A20');
-    pFill(pix, 93, 22, 1, 30, '#5E3A20');
-    pFill(pix, 60, 49, 34, 3, '#5E3A20');
-    pFill(pix, 62, 25, 30, 22, '#EFE1C6');
-    drawRoundText(pix.ctx, 'MCP', 77, 36, 9, '#7A4A2A', 'center', false, false);
-    pFill(pix, 66, 41, 22, 1, '#C9A27A');
-    pFill(pix, 70, 44, 14, 1, '#C9A27A');
-    // 墙面价签小贴
-    pFill(pix, 10, 66, 16, 9, '#FFF3C4');
-    pFill(pix, 11, 67, 14, 7, '#FDE68A');
-    pFill(pix, 12, 68, 12, 1, '#8A5307');
-    pFill(pix, 12, 71, 8, 1, '#B45309');
-    pDot(pix, 24, 67, '#E04832');
-    // 地板阴影与收银台座（动态柜台会覆盖）
-    pFill(pix, 0, 160, WALL_W, 42, '#D8C7AA');
-    pFill(pix, 0, 160, WALL_W, 2, '#B99E77');
-    for (let x = 0; x < WALL_W; x += 28) pFill(pix, x, 162, 1, 40, '#C9B694');
+    pFill(pix, 150, 0, 1, 22, '#C9C4B8');
+    pEllipse(pix, 150, 28, 10, 4, '#F7E7C4');
+    pDot(pix, 150, 33, '#FFE9A8');
+    pFill(pix, 128, 104, 10, 35, '#C87A0A');
+    for (let i = 0; i < 8; i++) {
+      const lx = 126 + Math.floor(rnd() * 14);
+      const ly = 88 + Math.floor(rnd() * 18);
+      pFill(pix, lx, ly, 3, 5, i % 2 ? '#6FA35C' : '#82B86C');
+    }
+    pFill(pix, 0, WALL_H - 44, WALL_W, 44, '#E2DED5');
+    pFill(pix, 0, WALL_H - 44, WALL_W, 2, '#D2CEC2');
+    for (let x = 0; x < WALL_W; x += 34) pFill(pix, x, WALL_H - 42, 1, 40, '#DAD6CB');
   }
+
 }
 
 function ctxSave(ctx: CanvasRenderingContext2D, fn: () => void): void {

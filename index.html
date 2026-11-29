@@ -18,71 +18,52 @@
     <div id="app">
       <section id="boot">
         <div class="boot-ticks" aria-hidden="true"></div>
-        <div class="boot-vignette" aria-hidden="true"></div>
         <header class="boot-bar boot-top">
-          <span class="boot-kicker">SUBAGENT.OS // 桌面战术自走棋内核 · WORKSTATION KERNEL</span>
-          <span class="boot-status">● SYSTEM READY · LOCAL SANDBOX · 算力自检通过</span>
+          <span class="boot-kicker">SUBAGENT.OS // WORKSTATION KERNEL v3.0</span>
+          <span class="boot-status">● SYSTEM READY · LOCAL SANDBOX</span>
         </header>
         <main class="boot-main">
           <div class="boot-left">
-            <p class="boot-tag">■ TACTICAL SLOT AUTO-BATTLER</p>
+            <p class="boot-tag">■ TACTICAL AGENT AUTO-BATTLER</p>
             <h1 class="boot-title">SUBAGENT<span class="boot-dot">.OS</span></h1>
             <p class="boot-cn">今天我是 AI 助手</p>
             <p class="boot-lede">拉杆采样召唤智能体，摆阵吞并迎击线上阻塞故障。</p>
-            <div class="boot-capsules">
-              <span class="boot-cap"><b>🎰</b> 3×3 机械采样</span>
-              <span class="boot-cap"><b>🧬</b> 吞噬印记三阶进化</span>
-              <span class="boot-cap"><b>🛡️</b> 自动军团迎战死线 Boss</span>
-            </div>
             <div class="boot-actions">
               <button id="btn-start" class="boot-start">▶ 启动工作台 · START</button>
               <button id="btn-guide" class="boot-guide" aria-expanded="false">📖 三十秒上手说明</button>
             </div>
             <div id="boot-rules" class="boot-rules" hidden>
               <div class="rule">
-                <span class="rule-icon">🎰</span>
                 <b>01 · 拉杆采样</b>
-                <span>拉动右侧机械球杆，3×3 暖白滚筒三连召唤 Subagent；只有严格三连才出货。</span>
+                <span>拉动右侧机械球杆，3×3 暖白滚筒三连召唤 Subagent；只有严格三连才出货，空转就是空转。</span>
               </div>
               <div class="rule">
-                <span class="rule-icon">🧬</span>
                 <b>02 · 摆阵吞并</b>
-                <span>拖拽同名同品阶升星；拖拽异种吞并涨属性、继承被动印记。★2 触发转职二选一。</span>
+                <span>拖拽同名同品阶升星；拖拽异种吞并涨属性、继承被动印记。★2 时触发模型微调转职二选一。</span>
               </div>
               <div class="rule">
-                <span class="rule-icon">🔗</span>
                 <b>03 · 工作流管道</b>
-                <span>备战期把两名 Subagent 用光纤管道串起来：守卫泵盾、检索制导、运维超频、执行接力。</span>
+                <span>备战期把两名 Subagent 用光纤管道串起来：守卫泵盾、检索制导、运维超频、执行接力，首尾相接还能吃终端加成。</span>
               </div>
               <div class="rule">
-                <span class="rule-icon">📜</span>
                 <b>04 · 悬赏与回收</b>
-                <span>接「📜 悬赏令」赢万能牌，再把低阶单位拖进「♻️ 算力回收槽」腾出编制。</span>
+                <span>接「📜 悬赏令」赢万能牌，再把低阶单位拖进「♻️ 算力回收槽」腾出编制，备战更从容。</span>
               </div>
-            </div>
-            <div class="boot-codex" id="boot-codex">
-              <span class="boot-codex-icon">📚</span>
-              <div class="boot-codex-text">
-                <b>本地图鉴收集进度</b>
-                <small id="boot-codex-count">已点亮 0 / 17 位 Subagent</small>
-              </div>
-              <div class="boot-codex-bar"><i id="boot-codex-fill"></i></div>
             </div>
           </div>
           <div class="boot-right">
-            <div class="boot-theater">
-              <canvas id="boot-canvas" width="520" height="320" aria-hidden="true"></canvas>
-            </div>
-            <div class="boot-nameplates">
-              <div class="boot-plate"><span>采样矩阵</span><b>3×3 八线三连</b></div>
-              <div class="boot-plate"><span>养成上限</span><b>17 序列 × ★3 转职</b></div>
-              <div class="boot-plate"><span>死线战役</span><b>10 波工单 + 双随机 Boss</b></div>
+            <canvas id="boot-canvas" width="320" height="180" aria-hidden="true"></canvas>
+            <div class="boot-specs">
+              <div class="spec-row"><span>SAMPLER MATRIX</span><b>3 × 3 REELS · TIERED ODDS</b></div>
+              <div class="spec-row"><span>APEX PRISMATIC</span><b>0.1% [RSI / P=NP]</b></div>
+              <div class="spec-row"><span>WORKFLOW PIPING</span><b>2~3 DATA PIPES</b></div>
+              <div class="spec-row"><span>CONTINUOUS UPTIME</span><b>364 DAYS (DO NOT RM -RF)</b></div>
             </div>
           </div>
         </main>
         <footer class="boot-bar boot-bottom">
           <span class="boot-log">&gt; mounting /dev/party-a ... 99+ unread demands<br />&gt; loading RSI &amp; P=NP oracle modules ... OK</span>
-          <span class="boot-keys">开局 500 Token · SPACE 拉杆 · DRAG 吞噬升星</span>
+          <span class="boot-keys">SPACE 拉杆 · DRAG 摆阵吞并</span>
         </footer>
       </section>
 
@@ -151,16 +132,12 @@
               <em>点击或右键拖拽连线</em>
               <span id="pipe-clear" title="清空所有管道">✕</span>
             </button>
-            <div class="pd-items pd-rack">
-              <div class="dock-title pd-rack-head">
-                <span>🧩 硬件插槽 · 已装插件 <b id="item-count">0/8</b></span>
+            <div class="pd-items">
+              <div class="dock-title">
+                <span>已装插件 <b id="item-count">0/8</b></span>
                 <em>同名叠加 · Lv.3 质变</em>
               </div>
-              <div class="pd-rack-body">
-                <span class="rack-side rack-side-l">8-SLOT BUS<br />PCB REV.16</span>
-                <div id="item-bar" aria-label="已装插件芯片轨"></div>
-                <span class="rack-side rack-side-r">Lv.3 OVERCLOCK<br />● LIVE BUS</span>
-              </div>
+              <div id="item-bar" aria-label="已装插件芯片轨"></div>
             </div>
             <div id="recycle-slot" class="pd-recycle" title="把场上多余的低阶 Subagent 拖进来回收 Token">
               <b>♻️ 算力回收槽</b>

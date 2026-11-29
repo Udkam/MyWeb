@@ -10,11 +10,10 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify": "node scripts/v16-upgrade-check.mjs",
+    "verify": "node scripts/v15-redesign-check.mjs",
     "verify:v15": "node scripts/v15-redesign-check.mjs",
     "verify:v13": "node scripts/v13-final-check.mjs",
-    "verify:v121": "node scripts/v121-check.mjs",
-    "verify:v16": "node scripts/v16-upgrade-check.mjs"
+    "verify:v121": "node scripts/v121-check.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1",

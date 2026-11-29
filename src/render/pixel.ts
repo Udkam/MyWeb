@@ -5,8 +5,6 @@ import {
   MOB_DRAW,
   SYMBOL_DRAW,
   UI_ICON_DRAW,
-  bossCanvasSize,
-  enemyCanvasSize,
   type ArtFn,
 } from './assets';
 import { INK } from './ink';
@@ -20,55 +18,48 @@ export interface Sprite {
 
 const cache = new Map<string, Sprite>();
 
-/** v16：我方深墨蓝 / 敌方深暗红黑 / Boss 深黑紫红的 1px 闭合外描边。 */
-const OUTLINE_HERO = '#141824';
-const OUTLINE_ENEMY = '#240B12';
-const OUTLINE_BOSS = '#1A0B12';
-
 /**
- * 精灵以原生像素网格烘焙（符号 24、角色 48/56、工单 44/48、Boss 72/80），
+ * 精灵以原生像素网格烘焙（符号 24、角色 32、Boss 48、猫老板 64×48），
  * 渲染端关闭平滑按最近邻放大，保证 1px 轮廓与四阶明暗不糊。
  */
-function bake(key: string, w: number, h: number, draw: ArtFn, outline: string, frame = 0): Sprite {
+function bake(key: string, w: number, h: number, draw: ArtFn, frame = 0): Sprite {
   let sprite = cache.get(key);
   if (sprite) return sprite;
   const pix = new Pix(w, h);
   draw(pix, frame);
-  outlineSprite(pix, outline);
+  outlineSprite(pix);
   sprite = { canvas: pix.canvas, key };
   cache.set(key, sprite);
   return sprite;
 }
 
 export function getSymbolSprite(id: SymbolId): Sprite {
-  return bake(`sym:${id}`, 24, 24, SYMBOL_DRAW[id], '#14121D');
+  return bake(`sym:${id}`, 24, 24, SYMBOL_DRAW[id]);
 }
 
 export function getHeroSprite(id: UnitLineId, star = 1, branch?: 'A' | 'B', frame = 0): Sprite {
   const f = frame % 2;
   const size = heroCanvasSize(id);
   const st = Math.max(1, Math.min(3, star));
-  return bake(`hero:${id}:${st}:${branch ?? '-'}:${f}`, size, size, (p, fr) => drawHero(p, id, st, branch, fr), OUTLINE_HERO, f);
+  return bake(`hero:${id}:${st}:${branch ?? '-'}:${f}`, size, size, (p, fr) => drawHero(p, id, st, branch, fr), f);
 }
 
 export function getEnemySprite(id: MobId, frame = 0): Sprite {
   const f = frame % 2;
-  const size = enemyCanvasSize(id);
-  return bake(`enemy:${id}:${f}`, size, size, MOB_DRAW[id], OUTLINE_ENEMY, f);
+  return bake(`enemy:${id}:${f}`, 32, 32, MOB_DRAW[id], f);
 }
 
 export function getBossSprite(id: BossId, frame = 0): Sprite {
   const f = frame % 2;
-  const size = bossCanvasSize(id);
-  return bake(`boss:${id}:${f}`, size, size, BOSS_DRAW[id], OUTLINE_BOSS, f);
+  return bake(`boss:${id}:${f}`, 48, 48, BOSS_DRAW[id], f);
 }
 
 export function getItemSprite(icon: string): Sprite {
-  return bake(`item:${icon}`, 24, 24, ITEM_ICON_DRAW[icon] ?? ITEM_ICON_DRAW.coin, '#14121D');
+  return bake(`item:${icon}`, 24, 24, ITEM_ICON_DRAW[icon] ?? ITEM_ICON_DRAW.coin);
 }
 
 export function getUiSprite(name: string): Sprite {
-  return bake(`ui:${name}`, 24, 24, UI_ICON_DRAW[name] ?? UI_ICON_DRAW.token, '#14121D');
+  return bake(`ui:${name}`, 24, 24, UI_ICON_DRAW[name] ?? UI_ICON_DRAW.token);
 }
 
 export function drawSprite(

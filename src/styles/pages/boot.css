@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Boot · 算力工作站微缩剧场 (v16)
+   Boot · 启动页
    ════════════════════════════════════════════════════════════════ */
 #boot {
   position: fixed;
@@ -8,41 +8,29 @@
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(ellipse at 78% 6%, rgba(255, 246, 224, 0.85), transparent 55%),
-    radial-gradient(ellipse at 12% 96%, rgba(224, 72, 50, 0.06), transparent 48%),
-    linear-gradient(rgba(29, 34, 44, 0.035) 1px, transparent 1.2px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgba(29, 34, 44, 0.035) 1px, transparent 1.2px) 0 0 / 24px 24px,
-    radial-gradient(rgba(29, 34, 44, 0.05) 1px, transparent 1.2px) 12px 12px / 24px 24px,
+    radial-gradient(ellipse at 82% 10%, rgba(255, 248, 232, 0.72), transparent 52%),
+    radial-gradient(rgba(29, 34, 44, 0.045) 1px, transparent 1.2px) 0 0 / 18px 18px,
     var(--bg-app);
   overflow: hidden;
 }
 
-/* 四角工程刻度准星 */
 .boot-ticks::before,
 .boot-ticks::after,
 #boot::before,
 #boot::after {
   content: '';
   position: absolute;
-  width: 18px;
-  height: 18px;
+  width: 12px;
+  height: 12px;
   border-color: var(--line-strong);
   border-style: solid;
   pointer-events: none;
 }
 
-.boot-ticks::before { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
-.boot-ticks::after { right: 12px; bottom: 12px; border-width: 0 1px 1px 0; }
-#boot::before { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
-#boot::after { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
-
-/* 柔和聚光暗角 */
-#boot .boot-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(29, 34, 44, 0.1) 100%);
-}
+.boot-ticks::before { top: 14px; left: 14px; border-width: 1px 0 0 1px; }
+.boot-ticks::after { right: 14px; bottom: 14px; border-width: 0 1px 1px 0; }
+#boot::before { top: 14px; right: 14px; border-width: 1px 1px 0 0; }
+#boot::after { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; }
 
 .boot-bar {
   flex: 0 0 auto;
@@ -50,17 +38,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 11px 34px;
+  padding: 12px 34px;
   font-family: var(--mono);
   font-size: var(--fs-xs);
-  letter-spacing: 1.1px;
+  letter-spacing: 1.2px;
   color: var(--ink-2);
-  background: linear-gradient(180deg, rgba(252, 251, 248, 0.72), rgba(239, 235, 227, 0.5));
-  backdrop-filter: blur(3px);
 }
 
-.boot-top { border-bottom: 1px solid var(--line-strong); }
-.boot-bottom { border-top: 1px solid var(--line-strong); align-items: flex-end; }
+.boot-top { border-bottom: 1px solid var(--line); }
+.boot-bottom { border-top: 1px solid var(--line); align-items: flex-end; }
 .boot-kicker { font-weight: 700; }
 .boot-status { color: var(--green-deep); font-weight: 700; }
 .boot-log { line-height: 1.8; color: var(--ink-3); white-space: pre-line; }
@@ -68,110 +54,56 @@
 
 .boot-main {
   flex: 1 1 auto;
-  width: min(1180px, 94vw);
+  width: min(1080px, 92vw);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 50fr 50fr;
+  grid-template-columns: 58fr 42fr;
   align-items: center;
-  gap: 56px;
-  padding: 16px 0;
+  gap: 48px;
+  padding: 18px 0;
   min-height: 0;
-  position: relative;
-  z-index: 1;
 }
 
 .boot-left { min-width: 0; }
 
 .boot-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: var(--red);
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #fff;
+  font-size: var(--fs-xs);
+  letter-spacing: 2.4px;
+  color: var(--red);
   font-weight: 700;
-  box-shadow: 0 2px 0 var(--red-deep);
 }
 
 .boot-title {
-  margin-top: 16px;
+  margin-top: 14px;
   font-family: var(--font-display);
-  font-size: clamp(48px, 5vw, 68px);
+  font-size: clamp(48px, 5.4vw, 70px);
   font-weight: 800;
-  letter-spacing: 1px;
-  line-height: 0.95;
+  letter-spacing: 0.5px;
+  line-height: 0.96;
   color: var(--ink);
-  text-shadow:
-    3px 3px 0 #c9c4b8,
-    4px 4px 0 rgba(29, 34, 44, 0.16);
 }
 
-.boot-dot {
-  color: var(--amber-deep);
-  text-shadow:
-    3px 3px 0 #d8b878,
-    4px 4px 0 rgba(138, 83, 7, 0.24);
-}
+.boot-dot { color: var(--red); }
 
 .boot-cn {
-  margin-top: 16px;
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--ink);
-  letter-spacing: 4px;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
-}
-
-.boot-cn::after {
-  content: '';
-  display: block;
-  width: 76px;
-  height: 3px;
-  margin-top: 10px;
-  background: linear-gradient(90deg, var(--red) 0 46%, var(--amber) 46% 100%);
-  border-radius: 2px;
+  margin-top: 14px;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700;
+  color: var(--ink-2);
+  letter-spacing: 2px;
 }
 
 .boot-lede {
-  margin-top: 12px;
+  margin-top: 16px;
   max-width: 520px;
   font-size: var(--fs-md);
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--ink-2);
-}
-
-.boot-capsules {
-  margin-top: 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.boot-cap {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-card);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 0 rgba(29, 34, 44, 0.06);
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.boot-cap b {
-  font-size: 14px;
-  line-height: 1;
 }
 
 .boot-actions {
-  margin-top: 22px;
+  margin-top: 26px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -179,38 +111,36 @@
 }
 
 .boot-start {
-  padding: 15px 34px;
+  padding: 14px 30px;
   font-size: var(--fs-lg);
-  font-weight: 800;
   letter-spacing: 0.8px;
   color: #fff;
-  background: linear-gradient(180deg, #ee5a42, var(--red));
+  background: var(--red);
   border: 1px solid var(--red-deep);
-  border-radius: 8px;
-  box-shadow: 0 5px 0 var(--red-deep), 0 10px 20px rgba(158, 37, 24, 0.22), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  border-radius: var(--r-sm);
+  box-shadow: 0 4px 0 var(--red-deep), var(--sh-raise);
   transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) ease, background var(--t-fast) ease;
 }
 
 .boot-start:hover {
-  background: linear-gradient(180deg, #f36b52, #e65540);
+  background: #ea5540;
   transform: translateY(-2px);
-  box-shadow: 0 7px 0 var(--red-deep), 0 14px 24px rgba(158, 37, 24, 0.24), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  box-shadow: 0 6px 0 var(--red-deep), var(--sh-float);
 }
 
 .boot-start:active {
-  transform: translateY(4px);
+  transform: translateY(3px);
   box-shadow: 0 1px 0 var(--red-deep);
 }
 
 .boot-guide {
-  padding: 14px 18px;
+  padding: 13px 18px;
   font-size: var(--fs-sm);
-  font-weight: 700;
   color: var(--ink);
   background: var(--surface-card);
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  box-shadow: 0 3px 0 rgba(29, 34, 44, 0.1), var(--sh-raise);
+  border-radius: var(--r-sm);
+  box-shadow: var(--sh-raise);
   transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease;
 }
 
@@ -224,221 +154,93 @@
   max-width: 640px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: rgba(252, 251, 248, 0.88);
-  box-shadow: var(--sh-raise);
+  gap: 10px 26px;
+  padding: 14px 0 2px;
+  border-top: 1px solid var(--line);
 }
 
-.boot-rules .rule {
-  min-width: 0;
-  position: relative;
-  padding: 9px 10px 9px 38px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #fff, #f6f3ec);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 0 rgba(29, 34, 44, 0.05);
-}
-
-.rule-icon {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: var(--amber-soft);
-  border: 1px solid #e7c98e;
-  font-size: 13px;
-}
-
+.boot-rules .rule { min-width: 0; }
 .boot-rules b {
   display: block;
   font-size: var(--fs-xs);
   letter-spacing: 0.6px;
   color: var(--red-deep);
 }
-
-.boot-rules span:not(.rule-icon) {
+.boot-rules span {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: var(--fs-xs);
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--ink-2);
 }
 
-/* 本地图鉴进度徽章 */
-.boot-codex {
-  margin-top: 18px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 430px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, #fdf8ec, #f4ead4);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 0 rgba(138, 83, 7, 0.1);
-}
-
-.boot-codex-icon {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: var(--amber);
-  color: #fff;
-  font-size: 16px;
-  box-shadow: 0 2px 0 var(--amber-deep);
-}
-
-.boot-codex-text {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.boot-codex-text b {
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: var(--amber-deep);
-  font-family: var(--mono);
-}
-
-.boot-codex-text small {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.boot-codex-bar {
-  flex: 0 0 76px;
-  height: 7px;
-  border-radius: 4px;
-  background: rgba(138, 83, 7, 0.16);
-  overflow: hidden;
-  box-shadow: var(--sh-inset);
-}
-
-.boot-codex-bar i {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--amber), #f2b53a);
-  transition: width 0.4s var(--ease-out);
-}
-
-/* 右栏：微缩剧场 */
 .boot-right {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  align-items: center;
-}
-
-.boot-theater {
-  width: 100%;
-  max-width: 560px;
-  padding: 9px;
-  border-radius: 16px;
-  border: 1.5px solid var(--line-ink);
-  background: linear-gradient(180deg, #373d49, #262b35);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.16) inset,
-    0 18px 40px rgba(20, 24, 34, 0.26),
-    0 4px 0 #b9b3a5;
+  gap: 18px;
 }
 
 #boot-canvas {
-  display: block;
   width: 100%;
-  aspect-ratio: 520 / 320;
+  max-width: 460px;
+  aspect-ratio: 16 / 9;
   height: auto;
-  border-radius: 9px;
-  image-rendering: pixelated;
-  background: #0e1420;
+  align-self: center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .boot-theater {
-    animation: floaty 4.6s ease-in-out infinite;
+  #boot-canvas {
+    animation: floaty 4.2s ease-in-out infinite;
   }
 }
 
 @keyframes floaty {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-6px); }
 }
 
-.boot-nameplates {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  max-width: 560px;
-}
-
-.boot-plate {
+.boot-specs {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, #fcfbf8, #efebe3);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 0 rgba(29, 34, 44, 0.08);
-  min-width: 0;
+  max-width: 460px;
+  width: 100%;
+  align-self: center;
+  border-top: 1px solid var(--line);
 }
 
-.boot-plate span {
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: var(--ink-3);
+.spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
   font-family: var(--mono);
 }
 
-.boot-plate b {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.spec-row span {
+  font-size: var(--fs-xs);
+  letter-spacing: 1.2px;
+  color: var(--ink-3);
 }
 
-@media (max-width: 1100px) {
-  .boot-main {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    width: 100%;
-    padding: 14px 20px;
-    align-content: start;
-    overflow-y: auto;
-  }
-  .boot-right { order: -1; }
-  .boot-title { font-size: clamp(40px, 9vw, 56px); }
-  .boot-rules { grid-template-columns: 1fr; }
+.spec-row b {
+  font-size: var(--fs-xs);
+  color: var(--ink);
+  font-weight: 700;
+  text-align: right;
 }
 
 @media (max-width: 860px) {
   .boot-bar { padding: 10px 16px; }
-  .boot-main { padding: 12px; }
-  .boot-cn { font-size: 22px; }
-  .boot-theater { padding: 6px; border-radius: 12px; }
-  .boot-nameplates { grid-template-columns: 1fr; }
-  .boot-nameplates .boot-plate {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
+  .boot-main {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 16px;
+    width: 100%;
   }
+  .boot-right { order: -1; }
+  .boot-title { font-size: clamp(40px, 12vw, 56px); }
+  .boot-rules { grid-template-columns: 1fr; }
 }
