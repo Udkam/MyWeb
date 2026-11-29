@@ -1677,15 +1677,15 @@ function renderStartButton(force = false): void {
   }
   const anchor = world.getPortalGateScreen();
   const stageRect = el.stageFrame.getBoundingClientRect();
-  const canvasRect = el.worldCanvas.getBoundingClientRect();
   let left = anchor.x - stageRect.left;
   if (railIsOpen()) {
     const railW = el.fieldRail.getBoundingClientRect().width || 292;
     left = Math.min(left, stageRect.width - railW - 120);
   }
-  const offset = Math.round(Math.max(86, Math.min(124, canvasRect.height * 0.16)));
+  const btnH = el.startWaveBtn.offsetHeight || 52;
+  const top = Math.max(28, Math.round(anchor.y - stageRect.top - btnH / 2 - 20));
   el.startWaveBtn.style.left = `${Math.round(left)}px`;
-  el.startWaveBtn.style.top = `${Math.round(anchor.y - stageRect.top - offset)}px`;
+  el.startWaveBtn.style.top = `${top}px`;
 }
 
 function telemetryMode(): 'live' | 'recap' | 'preview' {
