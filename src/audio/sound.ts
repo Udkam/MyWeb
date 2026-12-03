@@ -3,7 +3,7 @@ import type { Quality } from '../core/types';
 export type SoundMode = 'all' | 'sfx' | 'off';
 export type BgmScene = 'prep' | 'shop' | 'battle1' | 'battle2' | 'boss';
 
-const MODE_KEY = 'subagent-os.soundMode';
+const MODE_KEY = 'i-am-agentman.soundMode';
 
 const BGM: Record<BgmScene, { file: string; vol: number }> = {
   prep: { file: 'bgm-prep-village.ogg', vol: 0.34 },

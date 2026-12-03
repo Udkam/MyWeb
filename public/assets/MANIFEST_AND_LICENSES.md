@@ -1,6 +1,6 @@
-# `SubagentGame` 外部开源美术与音频素材包清单（v13）
+# `I am AgentMan` 外部开源美术与音频素材包清单
 
-本目录（`E:\Proj\Active\Earnings\SubagentGame-QA\assets-pack`）已收集、裁剪、像素化预处理并校验了全部商用友好/宽松开源协议（**MIT / CC0-1.0 Public Domain**）资源。Qoder 执行 v13 迭代时，请将所需资源同步至 `E:\Proj\Active\Earnings\SubagentGame\public\assets\` 下按需加载。
+本目录（`E:\Proj\Active\Earnings\I am AgentMan-QA\assets-pack`）已收集、裁剪、像素化预处理并校验了全部商用友好/宽松开源协议（**MIT / CC0-1.0 Public Domain**）资源，所需资源已同步至 `E:\Proj\Active\Earnings\I am AgentMan\public\assets\` 下按需加载。
 
 ---
 

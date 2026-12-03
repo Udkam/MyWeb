@@ -3,43 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SUBAGENT.OS · 今天我是 AI 助手</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23181C23'/%3E%3Crect x='2' y='2' width='12' height='12' rx='1' fill='%23ECE7DE'/%3E%3Crect x='4' y='4' width='8' height='5' fill='%23181C23'/%3E%3Crect x='5' y='6' width='2' height='1' fill='%2334D399'/%3E%3Crect x='9' y='6' width='2' height='1' fill='%2334D399'/%3E%3Crect x='5' y='11' width='6' height='2' fill='%23D9412A'/%3E%3C/svg%3E">
+  <title>I am AgentMan</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%2312141E'/%3E%3Crect x='2' y='2' width='12' height='12' rx='1' fill='%23EBE4CF'/%3E%3Crect x='4' y='4' width='8' height='5' fill='%2312141E'/%3E%3Crect x='5' y='6' width='2' height='1' fill='%232EB872'/%3E%3Crect x='9' y='6' width='2' height='1' fill='%232EB872'/%3E%3Crect x='5' y='11' width='6' height='2' fill='%23D9483B'/%3E%3C/svg%3E">
 </head>
 <body>
   <div id="app">
     <section id="boot" aria-label="启动界面">
       <main class="boot-hero">
         <div class="boot-copy">
-          <div class="boot-kicker"><i class="bk-led" aria-hidden="true"></i><span>WORKSTATION AUTO-BATTLER · REV 1.5</span></div>
-          <h1 class="boot-title">SUBAGENT<span>.OS</span></h1>
-          <p class="boot-cn">今天我是 AI 助手</p>
-          <p class="boot-pitch">拉动机械采样杆编组智能体，拖拽吞并升阶构筑阵型，在死线到来前守住本地核心。</p>
+          <div class="boot-kicker"><i class="bk-led" aria-hidden="true"></i><span>PIXEL SLOT AUTO-BATTLER</span></div>
+          <h1 class="boot-title">I am <span>AgentMan</span></h1>
+          <p class="boot-cn">机械采样 × 智能体自走防线</p>
+          <p class="boot-pitch">拉动街机采样杆召唤编队，拖拽吞并升阶转职，在死线潮水冲垮本地核心前稳住防线。</p>
           <div class="boot-actions">
             <button id="btn-start" class="boot-btn">
               <svg class="ui-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2l8.5 4.8-8.5 4.8V3.2z"/></svg>
-              <span>启动工作台 · START</span>
+              <span>开始值班 · START</span>
             </button>
             <button id="btn-guide" class="boot-guide" aria-expanded="false">
               <svg class="ui-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" aria-hidden="true"><path d="M3 2.8h8.5a1.5 1.5 0 0 1 1.5 1.5v8.9H4.5A1.5 1.5 0 0 1 3 11.7V2.8z"/><path d="M5.5 5.8h5M5.5 8.2h3.5"/></svg>
-              <span>三十秒上手说明</span>
+              <span>三十秒上手</span>
             </button>
           </div>
           <div id="boot-rules" class="boot-guide-drawer" hidden>
             <div class="bg-row">
               <b>01 · 3×3 机械采样</b>
-              <span>拉下拉杆或按 Space；横/竖/斜三连即出货，差一格可用列底「▼ 微调」补齐。</span>
+              <span>拉下拉杆或按 Space；横/竖/斜三连即出货，差一格可用列底「▼」微调救场。</span>
             </div>
             <div class="bg-row">
               <b>02 · 吞并升阶与转职</b>
-              <span>拖拽同名同品阶升星，★2 触发 A/B 微调分支；拖拽异种吞并吸收属性并继承印记。</span>
+              <span>拖拽同名同品阶升星，★2 触发 A/B 分支转职；拖拽异种吞并吸收属性并继承印记。</span>
             </div>
             <div class="bg-row">
               <b>03 · 拉闸迎战与守核</b>
-              <span>点击「拉闸接单」开战。普攻与受击积攒能量自动施放主动技，切勿让工单突破左端核心。</span>
+              <span>点击「拉闸接单」开战。普攻与受击攒满能量自动施放主动技，守住左端核心耐久。</span>
             </div>
             <div class="bg-row">
-              <b>04 · 悬赏、插件与回收</b>
+              <b>04 · 悬赏、大肥鱼商店与回收</b>
               <span>揭榜赢取万能牌装填中心格；多余低阶单位拖入「算力回收槽」返还 Token 腾出编制。</span>
             </div>
           </div>
@@ -49,7 +49,7 @@
         <div class="boot-stage">
           <div class="boot-monitor">
             <div class="bm-head">
-              <span class="bm-model">CRT-09 // LOCALHOST FIELD PREVIEW</span>
+              <span class="bm-model">I am AgentMan // LIVE FIELD PREVIEW</span>
               <span class="bm-leds" aria-hidden="true"><i class="led-on"></i><i></i></span>
             </div>
             <div class="bm-screen">
@@ -84,9 +84,9 @@
                 <div class="dock-title">
                   <span>
                     <svg class="ui-ico sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M8 4.8l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="currentColor" stroke="none"/></svg>
-                    万能牌插槽 <b id="wild-count">0/3</b>
+                    万能牌 <b id="wild-count">0/3</b>
                   </span>
-                  <em>装填后中心格必出百搭</em>
+                  <em>装填后中心格必出 WILD</em>
                 </div>
                 <div id="wild-cards"></div>
               </div>
@@ -94,7 +94,7 @@
                 <div class="wd-tome-row">
                   <span class="wd-tome-label">
                     <svg class="ui-ico sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M3 3h4.5c1 0 1.5.5 1.5 1.5V13c0-.8-.7-1.2-1.5-1.2H3V3z"/><path d="M13 3H8.5C7.5 3 7 3.5 7 4.5V13c0-.8.7-1.2 1.5-1.2H13V3z"/></svg>
-                    命运秘典
+                    秘典
                   </span>
                   <div id="tome-dock"></div>
                 </div>
@@ -158,12 +158,12 @@
                 <svg class="ui-ico sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>
               </span>
             </span>
-            <small>点击或右键拖拽连线</small>
+            <small>右键拖拽串联友军</small>
           </button>
           <div class="pd-bus">
             <div class="dock-title">
-              <span>已装插件总线 <b id="item-count">0/8</b></span>
-              <em>同名叠加 · LV.3 质变</em>
+              <span>插件</span>
+              <span><b id="item-count">0/8</b></span>
             </div>
             <div id="item-bar"></div>
           </div>

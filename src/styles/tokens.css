@@ -1,60 +1,67 @@
 /* ════════════════════════════════════════════════════════════════
-   SUBAGENT.OS · Design Tokens
-   工业精密工作台 × 像素独立游戏统一视觉语言
+   I am AgentMan · Pixel Arcade Terminal Tokens
+   借鉴 Slotbound 像素一体架构 × 复古桌面终端视觉语言（全新重制）
    ════════════════════════════════════════════════════════════════ */
 :root {
-  /* ── 材质表面：暖灰工业壳体 / 技术档案纸 / 阳极石墨仪表面板 ─── */
-  --surface-desk: #e3ded4;
-  --surface-shell: #ece7de;
-  --surface-card: #f9f7f2;
-  --surface-sunken: #dbd5c9;
-  --surface-dark: #181c23;
-  --surface-dark-2: #222833;
-  --surface-dark-3: #2b3240;
+  /* ── 核心暗色机壳与桌面层（高对比衬托明亮像素战场） ──────── */
+  --bg-void: #151722;
+  --bg-chassis: #1e2130;
+  --bg-panel: #272b3d;
+  --bg-panel-hi: #32374e;
+  --bg-well: #161824;
+  --bg-well-2: #1c1f2e;
 
-  /* ── 油墨与线框层级 ───────────────────────────────────────── */
-  --ink: #171b22;
-  --ink-2: #464e5d;
-  --ink-3: #767d8a;
-  --ink-4: #9ea4ae;
-  --ink-on-dark: #f2efe8;
-  --ink-on-dark-2: #a9b1be;
+  /* ── 暖米白物理相框 / 档案纸 / 滚筒纸 ───────────────────────── */
+  --bezel: #dcd4be;
+  --bezel-hi: #eee8d5;
+  --bezel-lo: #b4ab94;
+  --paper: #ebe4cf;
+  --paper-hi: #f5f0e1;
+  --paper-lo: #d6ceb6;
+  --paper-line: #bfb599;
 
-  --line: rgba(23, 27, 34, 0.13);
-  --line-strong: rgba(23, 27, 34, 0.26);
-  --line-ink: #1c212b;
-  --line-dark: rgba(255, 255, 255, 0.12);
+  /* ── 像素墨线与文字层级 ───────────────────────────────────── */
+  --ink: #12141e;
+  --ink-paper: #23202b;
+  --ink-paper-2: #575261;
+  --ink-paper-3: #807989;
+  --ink-light: #f2ede0;
+  --ink-light-2: #b4b9cc;
+  --ink-light-3: #7a8199;
 
-  /* ── 严格功能色：朱红信号 / 琥珀数值 / 翡翠运行 / 钴蓝管道 / 棱彩紫 ── */
-  --red: #d9412a;
-  --red-deep: #a42c1a;
-  --red-soft: #f7e3df;
+  --line-dark: #3b415a;
+  --line-dark-soft: rgba(255, 255, 255, 0.09);
 
-  --amber: #c97a0c;
-  --amber-deep: #8c5205;
-  --amber-soft: #f8ecd7;
+  /* ── 像素游戏语义色（克制高辨识度） ───────────────────────── */
+  --red: #d9483b;
+  --red-deep: #8f261e;
+  --red-soft: rgba(217, 72, 59, 0.18);
 
-  --green: #148354;
-  --green-deep: #0e5f3d;
-  --green-soft: #dff1e8;
+  --gold: #eab338;
+  --gold-deep: #9c6c10;
+  --gold-soft: rgba(234, 179, 56, 0.18);
 
-  --blue: #2256c4;
-  --blue-deep: #173d8e;
-  --blue-soft: #e2eaf9;
+  --green: #2eb872;
+  --green-deep: #187547;
+  --green-soft: rgba(46, 184, 114, 0.18);
 
-  --violet: #6d35d4;
-  --violet-deep: #4c21a0;
-  --violet-soft: #ece6fa;
+  --blue: #4c8bf5;
+  --blue-deep: #2452a8;
+  --blue-soft: rgba(76, 139, 245, 0.18);
 
-  --prism: #b822ca;
-  --prism-soft: #f7e4fa;
+  --violet: #9d68ff;
+  --violet-deep: #5e32b5;
+  --violet-soft: rgba(157, 104, 255, 0.2);
 
-  /* ── 五档品质色阶 ─────────────────────────────────────────── */
-  --q-normal: #6c7687;
-  --q-rare: #2256c4;
-  --q-epic: #6d35d4;
-  --q-legendary: #c97a0c;
-  --q-prismatic: #b822ca;
+  --prism: #e052f5;
+  --prism-soft: rgba(224, 82, 245, 0.18);
+
+  /* ── 五档品质色 ───────────────────────────────────────────── */
+  --q-normal: #9aa3b8;
+  --q-rare: #4c8bf5;
+  --q-epic: #9d68ff;
+  --q-legendary: #eab338;
+  --q-prismatic: #e052f5;
 
   /* ── 字体栈 ───────────────────────────────────────────────── */
   --font-display: 'Bahnschrift', 'DIN Alternate', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
@@ -69,41 +76,34 @@
   --fs-lg: 17px;
   --fs-xl: 21px;
 
-  /* ── 间距 ─────────────────────────────────────────────────── */
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 20px;
+  /* ── 像素阶梯倒角（利落硬边，零 SaaS 大圆角） ─────────────── */
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 5px;
 
-  /* ── 精密倒角（克制、非 SaaS 泡泡圆角） ───────────────────── */
-  --r-xs: 3px;
-  --r-sm: 5px;
-  --r-md: 8px;
-  --r-lg: 10px;
-
-  /* ── 实体硬件层次（利落硬边 + 细微高光，拒绝虚浮毛玻璃投影） ── */
-  --sh-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(23, 27, 34, 0.05);
-  --sh-inset: inset 0 1px 3px rgba(23, 27, 34, 0.12);
-  --sh-key: 0 2px 0 rgba(23, 27, 34, 0.16);
-  --sh-raise: 0 2px 0 rgba(23, 27, 34, 0.08), 0 4px 12px rgba(23, 27, 34, 0.05);
-  --sh-float: 0 3px 0 rgba(23, 27, 34, 0.14), 0 14px 32px rgba(23, 27, 34, 0.18);
+  /* ── 硬边街机阴影与倒角高光 ───────────────────────────────── */
+  --px-outline: 2px solid var(--ink);
+  --sh-block: 0 3px 0 var(--ink);
+  --sh-block-lg: 0 5px 0 var(--ink), 0 12px 24px rgba(8, 10, 16, 0.55);
+  --sh-bevel-dark: inset 0 2px 0 rgba(255, 255, 255, 0.08), inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  --sh-bevel-light: inset 0 2px 0 var(--bezel-hi), inset 0 -2px 0 var(--bezel-lo);
+  --sh-well: inset 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 
   /* ── 动效节奏 ─────────────────────────────────────────────── */
-  --t-fast: 110ms;
-  --t-mid: 180ms;
-  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --t-fast: 95ms;
+  --t-mid: 160ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.25, 1);
 
   /* ── 兼容旧变量别名 ───────────────────────────────────────── */
-  --bg: var(--surface-desk);
-  --paper: var(--surface-card);
-  --shell: var(--surface-shell);
-  --panel: var(--surface-sunken);
-  --border: var(--line);
-  --border-strong: var(--line-strong);
-  --border-ink: var(--line-ink);
-  --muted: var(--ink-2);
-  --dim: var(--ink-3);
-  --accent: var(--red);
-  --accent-deep: var(--red-deep);
+  --amber: var(--gold);
+  --amber-deep: var(--gold-deep);
+  --amber-soft: var(--gold-soft);
+  --surface-card: var(--bg-panel);
+  --surface-shell: var(--bg-chassis);
+  --surface-sunken: var(--bg-well);
+  --surface-dark: var(--bg-well);
+  --line: var(--line-dark-soft);
+  --line-strong: var(--line-dark);
+  --line-ink: var(--ink);
 }

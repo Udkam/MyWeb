@@ -1,359 +1,29 @@
 /* ════════════════════════════════════════════════════════════════
-   Layout · 主工作台骨架：精密仪表顶栏 + 一体采样主机 + 中央舞台 + 底舱
+   Layout · Slotbound 级整屏像素一体骨架
+   左整列通顶采样主机 + 右侧仅覆盖舞台的极简暗色资源条 + 复古相框舞台 + 悬挂双色书签 + 方砖底栏
    ════════════════════════════════════════════════════════════════ */
 #game {
-  --tabs-w: 68px;
+  --tabs-w: 62px;
   height: 100dvh;
   width: 100vw;
-  display: flex;
-  flex-direction: column;
-  padding: 0 12px 10px;
-  gap: 8px;
-  overflow: hidden;
-}
-
-/* ── 顶栏：一体式精密仪表条（告别分散的白色 SaaS 卡片气泡） ── */
-#topbar {
-  flex: 0 0 50px;
-  margin: 0 -12px;
-  padding: 0 14px;
-  background: var(--surface-shell);
-  border-bottom: 1.5px solid var(--line-ink);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.tb-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.tb-logo {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.tb-logo span {
-  color: var(--red);
-}
-
-.wave-capsule {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 3px 9px;
-  border-radius: var(--r-xs);
-  background: var(--surface-dark);
-  border: 1px solid #0d1015;
-  color: var(--ink-on-dark);
-}
-
-.tb-wave {
-  font-family: var(--mono);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  white-space: nowrap;
-}
-
-.wave-ticks {
-  display: inline-flex;
-  gap: 2px;
-  align-items: center;
-}
-
-.wave-ticks i {
-  width: 4px;
-  height: 9px;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.wave-ticks i.on {
-  background: #34d399;
-}
-
-.wave-ticks i.now {
-  background: var(--red);
-  height: 11px;
-}
-
-/* ── 连续型资源仪表盘（统一底座 + 细竖线分割） ─────────────── */
-.tb-res {
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-  flex: 0 1 auto;
-  background: var(--surface-card);
-  border: 1.5px solid var(--line-ink);
-  border-radius: var(--r-sm);
-  overflow: hidden;
-  box-shadow: var(--sh-bevel);
-}
-
-.res {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 11px;
-  border-right: 1px solid var(--line);
-  cursor: help;
-  transition: background var(--t-fast) ease;
-}
-
-.res:last-child {
-  border-right: none;
-}
-
-.res:hover {
-  background: #fff;
-}
-
-.res canvas {
-  width: 20px;
-  height: 20px;
-  image-rendering: pixelated;
-  flex-shrink: 0;
-}
-
-.res-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  line-height: 1.05;
-}
-
-.res-label {
-  font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--ink-3);
-  letter-spacing: 0.3px;
-  white-space: nowrap;
-}
-
-.res-num {
-  font-family: var(--mono);
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  transition: transform var(--t-fast) var(--ease-out);
-}
-
-.res-num.bump {
-  transform: scale(1.14);
-}
-
-.res.gold .res-num {
-  color: var(--amber-deep);
-}
-
-.res.hp .res-num {
-  color: var(--red-deep);
-}
-
-.res.gem .res-num {
-  color: var(--violet-deep);
-}
-
-.res.pop.over {
-  background: var(--red-soft);
-}
-
-.res.pop.over .res-num {
-  color: var(--red);
-}
-
-/* ── 顶栏右侧：机械三段拨挡开关 + 过热仪 + 声效/手册键 ─────── */
-.tb-right {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.runmode {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.runmode-label {
-  font-family: var(--mono);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  color: var(--ink-3);
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-}
-
-.runmode-seg {
-  display: inline-flex;
-  background: var(--surface-sunken);
-  border: 1.5px solid var(--line-ink);
-  border-radius: var(--r-sm);
-  padding: 2px;
-  gap: 2px;
-  box-shadow: var(--sh-inset);
-}
-
-.runmode-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  padding: 2px 7px;
-  border-radius: var(--r-xs);
-  color: var(--ink-2);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.1;
-  transition: background var(--t-fast) ease, color var(--t-fast) ease;
-}
-
-.runmode-btn b {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.runmode-btn:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--ink);
-}
-
-.runmode-btn.active {
-  background: var(--surface-dark);
-  color: #fff;
-}
-
-.runmode-btn[data-temp='1'].active {
-  background: var(--green);
-}
-
-.runmode-btn[data-temp='2'].active {
-  background: var(--red);
-}
-
-.overheat {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ink-3);
-}
-
-.overheat-bar {
-  width: 46px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--surface-sunken);
-  border: 1px solid var(--line-strong);
-  overflow: hidden;
-}
-
-.overheat-bar i {
-  display: block;
-  height: 100%;
-  width: 0%;
-  background: var(--green);
-  transition: width 160ms ease, background 160ms ease;
-}
-
-.overheat.warn {
-  color: var(--red);
-}
-
-.sound-btn,
-.rule-btn {
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: var(--r-sm);
-  background: var(--surface-card);
-  border: 1.5px solid var(--line-ink);
-  color: var(--ink);
-  box-shadow: var(--sh-key);
-  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease;
-}
-
-.sound-btn {
-  width: 32px;
-}
-
-.sound-btn canvas {
-  width: 17px;
-  height: 17px;
-  image-rendering: pixelated;
-}
-
-.sound-btn.sfx-only {
-  background: var(--amber-soft);
-}
-
-.rule-btn {
-  padding: 0 10px;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-}
-
-.rule-btn b {
-  width: 15px;
-  height: 15px;
   display: grid;
-  place-items: center;
-  border-radius: 2px;
-  background: var(--surface-dark);
-  color: #fff;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.sound-btn:hover,
-.rule-btn:hover {
-  background: #fff;
-  transform: translateY(-1px);
-}
-
-.sound-btn:active,
-.rule-btn:active {
-  transform: translateY(1px);
-  box-shadow: none;
-}
-
-/* ── 主网格（左侧整列采样机 + 右侧舞台与底栏，严格 100dvh 零裁切） ── */
-#layout {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: clamp(332px, 24.5vw, 372px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) 78px;
+  grid-template-columns: clamp(322px, 25vw, 384px) minmax(0, 1fr);
+  grid-template-rows: 46px minmax(0, 1fr) 72px;
   gap: 8px 12px;
+  padding: 10px 12px 10px;
+  overflow: hidden;
   align-items: stretch;
 }
 
-/* ── 左侧一体式采样主机（上舱滚轮 + 下舱装填） ─────────────── */
+/* 透传网格：使左机通顶跨越全部 3 行，右侧精确排布 顶栏 / 舞台 / 底栏 */
+#layout {
+  display: contents;
+}
+
+/* ── 左侧通顶一体采样主机（全高三行 + 底部紧凑暗槽） ──────── */
 #machine-col {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 3;
   min-height: 0;
   min-width: 0;
   display: flex;
@@ -374,21 +44,20 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: var(--r-md);
   touch-action: none;
   image-rendering: pixelated;
 }
 
-/* ── 左下舱：万能牌插槽 + 单行命运秘典仪表 ─────────────────── */
+/* ── 左下舱：暗色像素凹槽（万能牌 + 单行秘典） ────────────── */
 #wild-dock {
-  flex: 0 0 92px;
+  flex: 0 0 88px;
   min-height: 0;
   overflow: hidden;
-  padding: 7px 10px;
-  border: 1.5px solid var(--line-ink);
-  border-radius: var(--r-md);
-  background: var(--surface-shell);
-  box-shadow: var(--sh-bevel);
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  box-shadow: var(--sh-bevel-dark), var(--sh-block);
 }
 
 .wd-frame {
@@ -396,7 +65,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
 }
 
 .wd-left,
@@ -408,14 +77,14 @@
 }
 
 .wd-right {
-  padding-top: 5px;
-  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  border-top: 1px solid var(--line-dark-soft);
 }
 
 .wd-tome-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -423,9 +92,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--fs-xs);
+  font-size: 11px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--ink-light-2);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -443,14 +112,303 @@
   flex-direction: column;
 }
 
-#wild-dock .tome-hint {
+/* ── 右上方极简暗色资源条（Slotbound 风格：仅覆盖主舞台上方） ── */
+#topbar {
+  grid-column: 2;
+  grid-row: 1;
+  margin-right: var(--tabs-w);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+}
+
+/* 左侧复古卷签波次牌（呼应 Slotbound 舞台左上角羊皮纸波次签） */
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tb-logo {
   display: none;
 }
 
-/* ── 中央舞台 + 右侧实体索引标签 ───────────────────────────── */
+.wave-capsule {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  background: var(--bezel);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-xs);
+  color: var(--ink-paper);
+  box-shadow: var(--sh-bevel-light), 0 3px 0 var(--ink);
+}
+
+.tb-wave {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.wave-ticks {
+  display: none;
+}
+
+/* 暗色内凹资源数值条（图标 + 粗体数字，零冗余中文副标题） */
+.tb-res {
+  height: 38px;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-xs);
+  box-shadow: var(--sh-bevel-dark), 0 3px 0 var(--ink);
+  overflow: hidden;
+}
+
+.res {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  border-right: 1px solid var(--line-dark-soft);
+  cursor: help;
+  transition: background var(--t-fast) ease;
+}
+
+.res:last-child {
+  border-right: none;
+}
+
+.res:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.res canvas {
+  width: 19px;
+  height: 19px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.res-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+/* 像 Slotbound 一样彻底隐去每项资源的重复标签字（悬停看完整说明） */
+.res-label {
+  display: none;
+}
+
+.res-num {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink-light);
+  text-shadow: 0 2px 0 var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.res-num.bump {
+  transform: scale(1.16);
+}
+
+.res.gold .res-num {
+  color: var(--gold);
+}
+
+.res.hp .res-num {
+  color: #ff7b72;
+}
+
+.res.gem .res-num {
+  color: #79c0ff;
+}
+
+.res.pop.over {
+  background: rgba(217, 72, 59, 0.32);
+}
+
+.res.pop.over .res-num {
+  color: #ff9c94;
+}
+
+/* 顶栏右侧：紧凑暗色温度拨片 + 声效/规则像素方键 */
+.tb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.runmode {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.runmode-label {
+  display: none;
+}
+
+.runmode-seg {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-well);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-xs);
+  padding: 2px;
+  gap: 2px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.runmode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 100%;
+  padding: 0 6px;
+  border-radius: 2px;
+  color: var(--ink-light-3);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.05;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease;
+}
+
+.runmode-btn b {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.runmode-btn:hover:not(.active) {
+  color: var(--ink-light);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.runmode-btn.active {
+  background: var(--blue-deep);
+  color: #fff;
+}
+
+.runmode-btn[data-temp='1'].active {
+  background: var(--green-deep);
+}
+
+.runmode-btn[data-temp='2'].active {
+  background: var(--red);
+}
+
+.overheat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.overheat span {
+  display: none;
+}
+
+.overheat-bar {
+  width: 34px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
+  overflow: hidden;
+}
+
+.overheat-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--green);
+  transition: width 160ms ease, background 160ms ease;
+}
+
+.sound-btn,
+.rule-btn {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: var(--r-xs);
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
+  color: var(--ink-light);
+  box-shadow: var(--sh-bevel-dark), 0 3px 0 var(--ink);
+  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease;
+}
+
+.sound-btn {
+  width: 38px;
+}
+
+.sound-btn canvas {
+  width: 18px;
+  height: 18px;
+  filter: invert(0.92);
+}
+
+.sound-btn.sfx-only {
+  background: #47391e;
+  border-color: var(--gold-deep);
+}
+
+.rule-btn {
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rule-btn b {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sound-btn:hover,
+.rule-btn:hover {
+  background: var(--bg-panel-hi);
+  transform: translateY(-1px);
+}
+
+.sound-btn:active,
+.rule-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* ── 中央舞台：Slotbound 标志性暖米白厚相框 + 右侧悬挂双色耳标 ── */
 #stage-row {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--tabs-w);
   gap: 0;
@@ -462,11 +420,14 @@
   position: relative;
   min-height: 0;
   min-width: 0;
-  background: var(--surface-dark);
-  border: 1.5px solid var(--line-ink);
-  border-radius: var(--r-md);
-  padding: 5px;
-  box-shadow: var(--sh-raise);
+  background: var(--bezel);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-sm);
+  padding: 8px;
+  box-shadow:
+    inset 0 3px 0 var(--bezel-hi),
+    inset 0 -3px 0 var(--bezel-lo),
+    0 5px 0 var(--ink);
   overflow: hidden;
 }
 
@@ -474,17 +435,18 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 5px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
   touch-action: none;
 }
 
-/* ── 右侧书签（紧贴主舞台右壁的机械索引键） ──────────────── */
+/* ── 右侧悬挂书签（上组暗色机械耳标 / 下组暖米白档案耳标，无缝咬合相框） ── */
 #tabs {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-height: 0;
-  padding: 4px 0 4px;
+  padding: 10px 0;
 }
 
 .tab-group {
@@ -495,8 +457,7 @@
 
 .tab-group.bottom {
   margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-strong);
+  padding-top: 8px;
 }
 
 .tab-btn {
@@ -507,51 +468,63 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  background: var(--surface-sunken);
-  border: 1.5px solid var(--line-strong);
+  gap: 3px;
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
   border-left: none;
-  border-radius: 0 var(--r-md) var(--r-md) 0;
-  color: var(--ink-2);
-  margin-left: -1px;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  color: var(--ink-light-2);
+  margin-left: -2px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1), 0 3px 0 var(--ink);
   transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease, color var(--t-fast) ease;
 }
 
+.tab-group.bottom .tab-btn {
+  background: var(--bezel-lo);
+  color: var(--ink-paper);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 3px 0 var(--ink);
+}
+
 .tab-btn canvas {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   image-rendering: pixelated;
 }
 
 .tab-label {
-  font-size: var(--fs-xs);
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.2px;
 }
 
 .tab-btn:hover:not(.active) {
-  background: var(--surface-shell);
-  color: var(--ink);
-  transform: translateX(2px);
+  transform: translateX(3px);
+  color: #fff;
+  background: var(--bg-panel-hi);
+}
+
+.tab-group.bottom .tab-btn:hover:not(.active) {
+  background: var(--bezel);
+  color: var(--ink-paper);
 }
 
 .tab-btn.active {
-  background: var(--surface-card);
-  border-color: var(--line-ink);
-  color: var(--ink);
-  z-index: 2;
-  box-shadow: inset -3px 0 0 var(--red), 2px 2px 0 rgba(23, 27, 34, 0.1);
+  background: var(--bezel-hi);
+  color: var(--ink-paper);
+  z-index: 3;
+  transform: translateX(4px);
+  box-shadow: inset -4px 0 0 var(--red), 0 3px 0 var(--ink);
 }
 
 .tab-btn .tab-pulse {
   position: absolute;
-  top: 6px;
-  right: 7px;
+  top: 5px;
+  right: 6px;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: 1px;
   background: var(--green);
-  border: 1.5px solid var(--surface-card);
+  border: 1.5px solid var(--ink);
   animation: tabPulse 1.8s ease-out infinite;
 }
 
@@ -569,162 +542,115 @@
 }
 
 @keyframes tabPulse {
-  0% { box-shadow: 0 0 0 0 rgba(20, 131, 84, 0.5); }
-  80% { box-shadow: 0 0 0 6px rgba(20, 131, 84, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(20, 131, 84, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(46, 184, 114, 0.55); }
+  80% { box-shadow: 0 0 0 6px rgba(46, 184, 114, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 184, 114, 0); }
 }
 
-/* ── 战场下方三段式底舱（管道 | 8槽硬件总线 | 回收槽） ──────── */
+/* ── 舞台下方三段式暗色像素底栏（管道 | 8 槽插件方砖 | 回收槽） ── */
 #plugin-dock {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 3;
   margin-right: var(--tabs-w);
   display: grid;
-  grid-template-columns: 204px minmax(0, 1fr) 216px;
+  grid-template-columns: 186px minmax(0, 1fr) 196px;
   gap: 8px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: 6px 8px;
+  padding: 6px;
+  background: var(--bg-chassis);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  box-shadow: var(--sh-bevel-dark);
   align-items: stretch;
 }
 
-/* ── 响应式：1920+ 舒适大屏 ───────────────────────────────── */
+/* ── 1920+ 舒适大屏 ───────────────────────────────────────── */
 @media (min-width: 1920px) {
-  :root {
-    --fs-xs: 12px;
-    --fs-sm: 13.5px;
-    --fs-md: 15px;
-    --fs-lg: 18px;
-    --fs-xl: 22px;
-  }
   #game {
-    --tabs-w: 72px;
-    padding: 0 14px 12px;
-    gap: 10px;
-  }
-  #topbar {
-    flex-basis: 56px;
-    margin: 0 -14px;
-    padding: 0 18px;
-  }
-  .res {
-    padding: 5px 13px;
-  }
-  .res-num {
-    font-size: 18px;
-  }
-  #layout {
-    grid-template-columns: 376px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 86px;
+    --tabs-w: 66px;
+    grid-template-columns: 382px minmax(0, 1fr);
+    grid-template-rows: 48px minmax(0, 1fr) 76px;
     gap: 10px 14px;
+    padding: 12px 14px 12px;
   }
   #wild-dock {
-    flex-basis: 100px;
-    padding: 8px 11px;
+    flex-basis: 96px;
+    padding: 8px 10px;
   }
   .wild-slot {
-    height: 36px;
-  }
-  .tray-item {
-    height: 46px;
-  }
-  .tray-item canvas {
-    width: 34px;
     height: 34px;
   }
+  .tray-item {
+    height: 52px;
+  }
+  .tray-item canvas {
+    width: 38px;
+    height: 38px;
+  }
   .tab-btn {
-    height: 64px;
+    height: 62px;
   }
 }
 
-/* ── 响应式：1366×768 紧凑笔记本屏（严格零溢出、零裁切） ──── */
+/* ── 1366×768 紧凑笔记本屏（严格零溢出、零裁切） ──────────── */
 @media (max-width: 1440px) {
   #game {
-    --tabs-w: 60px;
-    padding: 0 10px 8px;
-    gap: 6px;
+    --tabs-w: 56px;
+    grid-template-columns: clamp(296px, 24vw, 326px) minmax(0, 1fr);
+    grid-template-rows: 40px minmax(0, 1fr) 64px;
+    gap: 6px 10px;
+    padding: 8px 10px 8px;
   }
-  #topbar {
-    flex-basis: 46px;
-    margin: 0 -10px;
-    padding: 0 12px;
-    gap: 10px;
-  }
-  .tb-logo {
-    font-size: 14.5px;
+  .wave-capsule,
+  .tb-res,
+  .runmode-seg,
+  .sound-btn,
+  .rule-btn {
+    height: 34px;
   }
   .res {
-    padding: 3px 8px;
+    padding: 0 8px;
     gap: 5px;
-  }
-  .res canvas {
-    width: 18px;
-    height: 18px;
   }
   .res-num {
     font-size: 14.5px;
   }
   .runmode-btn {
-    min-width: 42px;
-    padding: 2px 5px;
+    min-width: 38px;
+    padding: 0 4px;
   }
-  .overheat span {
-    display: none;
-  }
-  #layout {
-    grid-template-columns: clamp(304px, 23.5vw, 336px) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 70px;
-    gap: 6px 10px;
+  #stage-frame {
+    padding: 6px;
   }
   #wild-dock {
-    flex-basis: 84px;
-    padding: 6px 8px;
+    flex-basis: 80px;
+    padding: 5px 8px;
   }
   .wild-slot {
-    height: 28px;
+    height: 26px;
   }
   #plugin-dock {
-    grid-template-columns: 172px minmax(0, 1fr) 182px;
+    grid-template-columns: 164px minmax(0, 1fr) 172px;
     gap: 6px;
-    padding: 5px 6px;
-  }
-  .pd-bus {
-    padding: 4px 7px;
+    padding: 5px;
   }
   .tray-item {
-    height: 34px;
+    height: 42px;
   }
   .tray-item canvas {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
   .pd-tac {
     padding: 4px 8px;
   }
   .tab-btn {
-    height: 52px;
+    height: 50px;
   }
 }
 
-@media (max-width: 1080px) {
-  .tb-res .res-label,
-  .runmode-label,
-  .wave-ticks {
-    display: none;
-  }
-  #game {
-    --tabs-w: 54px;
-  }
-  #layout {
-    grid-template-columns: 290px minmax(0, 1fr);
-  }
-  #plugin-dock {
-    grid-template-columns: 148px minmax(0, 1fr) 156px;
-  }
-}
-
-/* ── 移动端回退 ───────────────────────────────────────────── */
 @media (max-width: 860px) {
   body {
     overflow-y: auto;
@@ -736,56 +662,19 @@
   }
   #game {
     --tabs-w: 0px;
-    height: auto;
-    min-height: 100dvh;
-    padding: 0 8px 10px;
-  }
-  #topbar {
-    flex-wrap: wrap;
-    height: auto;
-    flex: 0 0 auto;
-    padding: 6px 10px;
-  }
-  #layout {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    height: auto;
+    min-height: 100dvh;
+  }
+  #topbar,
+  #plugin-dock {
+    margin-right: 0;
   }
   #machine-frame {
-    height: 420px;
-  }
-  #stage-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    height: 440px;
   }
   #stage-frame {
     height: 400px;
-  }
-  #tabs {
-    flex-direction: row;
-    width: 100%;
-  }
-  #tabs .tab-group {
-    flex-direction: row;
-    flex: 1 1 auto;
-  }
-  #tabs .tab-group.bottom {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: none;
-  }
-  .tab-btn {
-    flex: 1 1 0;
-    width: auto;
-    height: 44px;
-    margin-left: 0;
-    border-left: 1.5px solid var(--line-strong);
-    border-radius: var(--r-sm);
-    flex-direction: row;
-  }
-  #plugin-dock {
-    margin-right: 0;
-    height: auto;
-    grid-template-columns: 1fr;
   }
 }

@@ -1,9 +1,10 @@
 /* ════════════════════════════════════════════════════════════════
-   Shop · MCP 硬件铺（大肥鱼店长柜台 + 阳极石墨规格屏 + 3+3 硬件货架）
+   Shop · Slotbound 全场景柜台商店架构 × 完整保留蓝色大肥鱼店长
+   大肥鱼与橡木柜台完全舒展展示，右上暗色像素悬浮说明框，底栏横排 3+3 像素柜台托盘
    ════════════════════════════════════════════════════════════════ */
 #shop-layer {
   position: absolute;
-  inset: 5px;
+  inset: 8px;
   z-index: 20;
   pointer-events: none;
 }
@@ -12,36 +13,37 @@
   pointer-events: auto;
 }
 
-/* ── 大肥鱼店长对话签（精简利落，不挡货架、无彩色 Emoji） ──── */
+/* ── 大肥鱼店长像素对话签（左上角，绝不挡脸不挡柜台） ─────── */
 .whale-bubble {
   position: absolute;
   left: 16px;
   top: 14px;
-  width: min(268px, 34%);
-  padding: 9px 12px;
-  background: var(--surface-card);
-  border: 1.5px solid var(--line-ink);
-  border-radius: var(--r-md);
-  box-shadow: 0 3px 0 rgba(23, 27, 34, 0.16);
+  width: min(276px, 35%);
+  padding: 8px 11px;
+  background: var(--paper-hi);
+  color: var(--ink-paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+  box-shadow: var(--sh-bevel-light), 0 4px 0 var(--ink);
 }
 
 .whale-bubble::after {
   content: '';
   position: absolute;
   left: 34px;
-  bottom: -7px;
-  width: 11px;
-  height: 11px;
-  background: var(--surface-card);
-  border-right: 1.5px solid var(--line-ink);
-  border-bottom: 1.5px solid var(--line-ink);
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  background: var(--paper-hi);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
   transform: rotate(45deg);
 }
 
 .wb-line {
-  font-size: var(--fs-xs);
+  font-size: 12px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--ink-paper);
   line-height: 1.45;
 }
 
@@ -51,85 +53,85 @@
   font-family: var(--mono);
   font-size: 10px;
   color: var(--blue-deep);
-  font-weight: 700;
+  font-weight: 800;
 }
 
-/* ── 右侧硬件工作台陈列区（紧凑居中定高，消除卡片内部大块留白） ── */
+/* ── 右侧与柜台双区域透明容器（彻底告别巨型白侧栏！） ─────── */
 .shop-right {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  right: 16px;
-  left: 42%;
-  height: min(calc(100% - 28px), 472px);
-  display: grid;
-  grid-template-rows: 102px minmax(0, 1fr) 70px auto;
-  gap: 8px;
-  padding: 10px;
-  background: rgba(236, 231, 222, 0.95);
-  border: 1.5px solid var(--line-ink);
-  border-radius: var(--r-md);
-  box-shadow: var(--sh-float);
+  inset: 0;
+  pointer-events: none;
 }
 
-/* ── 顶部阳极石墨 OLED 规格检视屏 ─────────────────────────── */
+.shop-right > * {
+  pointer-events: auto;
+}
+
+/* ── 右上：Slotbound 风格暗灰像素悬浮规格框（对应 steam_06 右上角） ── */
 .shop-inspector {
-  background: var(--surface-dark);
-  border: 1.5px solid #0b0e14;
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: min(370px, 46%);
+  background: rgba(39, 43, 61, 0.96);
+  border: 3px solid var(--ink);
   border-radius: var(--r-sm);
-  padding: 9px 12px;
-  color: var(--ink-on-dark);
+  padding: 11px 13px;
+  color: var(--ink-light);
+  box-shadow: var(--sh-bevel-dark), 0 5px 0 var(--ink);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  gap: 6px;
 }
 
 .si-kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
   font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  color: #60a5fa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--gold);
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--ink);
 }
 
 .si-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
   gap: 10px;
-  align-items: center;
-  min-height: 0;
+  align-items: start;
 }
 
 .si-ic {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  border-radius: var(--r-xs);
-  background: var(--surface-dark-2);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  background: var(--bg-well);
+  border: 2px solid var(--ink);
 }
 
 .si-ic canvas {
   width: 36px;
   height: 36px;
-  image-rendering: pixelated;
 }
 
 .si-main {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .si-title {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: #fff;
+  text-shadow: 0 2px 0 var(--ink);
   line-height: 1.2;
 }
 
@@ -141,30 +143,28 @@
 
 .si-tag {
   font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
   padding: 1px 6px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--ink-on-dark);
+  background: var(--bg-well);
+  border: 1px solid var(--line-dark);
+  color: var(--ink-light-2);
 }
 
 .si-desc {
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--ink-on-dark-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-light-2);
 }
 
 .si-desc b {
-  color: #f6b647;
+  color: var(--gold);
 }
 
 .si-desc.dim {
-  font-size: 10px;
-  color: #8c95a6;
+  font-size: 10.5px;
+  color: var(--ink-light-3);
 }
 
 .si-side {
@@ -179,21 +179,21 @@
   font-family: var(--mono);
   font-size: 18px;
   font-weight: 800;
-  color: #f6b647;
-  line-height: 1.1;
+  color: var(--gold);
+  text-shadow: 0 2px 0 var(--ink);
 }
 
 .si-price small {
   font-size: 10px;
-  color: var(--ink-on-dark-2);
-  margin-left: 3px;
+  color: var(--ink-light-2);
+  margin-left: 2px;
 }
 
 .si-owned,
 .si-state {
   font-family: var(--mono);
   font-size: 10px;
-  color: var(--ink-on-dark-2);
+  color: var(--ink-light-2);
 }
 
 .si-foot {
@@ -201,19 +201,41 @@
   gap: 14px;
   font-family: var(--mono);
   font-size: 11px;
-  color: var(--ink-on-dark-2);
+  color: var(--ink-light-2);
 }
 
 .si-foot b {
-  color: #f6b647;
+  color: var(--gold);
 }
 
-/* ── 上排：3 件硬件插件卡（机械托盘 + 顶部品质色带 + 实体价格键） ── */
+/* ── 下方横向暗色像素柜台展示盒（Slotbound steam_06 标志性横盘！） ── */
+.shop-counter-bar {
+  position: absolute;
+  left: 34%;
+  right: 16px;
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) 2px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  padding: 12px 14px;
+  background: rgba(39, 43, 61, 0.96);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-sm);
+  box-shadow: var(--sh-bevel-dark), 0 6px 0 var(--ink);
+}
+
+.shop-counter-divider {
+  background: var(--ink);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.08);
+  margin: 4px 0;
+}
+
+/* ── 左侧：3 件硬件插件方格（纯像素图块 + 价格栏，悬停亮白框） ── */
 .shop-row-plugins {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  min-height: 0;
 }
 
 .shop-card {
@@ -221,22 +243,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 6px;
-  padding: 14px 10px 10px;
-  background: var(--surface-card);
-  border: 1.5px solid var(--line-ink);
-  border-radius: var(--r-sm);
+  padding: 8px 6px 7px;
+  background: var(--bg-well-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-xs);
   text-align: center;
-  overflow: hidden;
-  box-shadow: var(--sh-key);
-  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) ease, background var(--t-fast) ease;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 3px 0 var(--ink);
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) ease, background var(--t-fast) ease;
 }
 
-.shop-card:hover:not(.sold) {
-  background: #fff;
+.shop-card:hover:not(.sold),
+.shop-card.is-focus:not(.sold) {
+  background: var(--bg-panel-hi);
+  border-color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 0 rgba(23, 27, 34, 0.2);
 }
 
 .shop-card:active:not(.sold) {
@@ -245,9 +267,8 @@
 }
 
 .shop-card.sold {
-  opacity: 0.42;
-  filter: grayscale(0.6);
-  box-shadow: none;
+  opacity: 0.36;
+  filter: grayscale(0.7);
   cursor: default;
 }
 
@@ -262,39 +283,25 @@
 
 .shop-card .icon,
 .shop-card .icon canvas {
-  width: 52px;
-  height: 52px;
-  image-rendering: pixelated;
+  width: 54px;
+  height: 54px;
 }
 
 .shop-card .item-name-sm {
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.2;
-}
-
-.shop-card .item-desc {
   font-size: 11px;
-  line-height: 1.45;
-  color: var(--ink-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  font-weight: 800;
+  color: var(--ink-light);
+  line-height: 1.2;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
+/* 详细文字统一交由右上角规格屏呈现，卡片内部极度干净 */
+.shop-card .item-desc,
 .shop-card .owned-badge {
-  margin-top: auto;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ink-3);
-  background: var(--surface-shell);
-  border: 1px solid var(--line);
-  border-radius: var(--r-xs);
-  padding: 1px 7px;
+  display: none;
 }
 
 .price-row {
@@ -303,10 +310,11 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 4px 8px;
-  border-radius: var(--r-xs);
-  background: var(--surface-dark);
-  color: #fff;
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
+  color: var(--gold);
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 800;
@@ -316,177 +324,110 @@
 .price-row canvas {
   width: 14px;
   height: 14px;
-  image-rendering: pixelated;
 }
 
-/* ── 中排：3 件服务卡（删符 / 刷新 / 投喂大肥鱼白米饭） ───── */
+/* ── 右侧：3 件服务方格（删符 / 刷新 / 投喂大肥鱼白米饭） ──── */
 .shop-row-tools {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  min-height: 0;
 }
 
 .fn-card {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 2px 8px;
-  padding: 7px 9px;
-  background: var(--surface-card);
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  text-align: left;
-  box-shadow: var(--sh-key);
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 6px 7px;
+  background: var(--bg-well-2);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-xs);
+  text-align: center;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 3px 0 var(--ink);
   transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) ease, background var(--t-fast) ease;
 }
 
 .fn-card:hover {
-  background: #fff;
-  border-color: var(--line-ink);
-  transform: translateY(-1px);
+  background: var(--bg-panel-hi);
+  border-color: #ffffff;
+  transform: translateY(-2px);
 }
 
 .fn-card.feed {
+  background: rgba(36, 82, 168, 0.42);
   border-color: var(--blue);
-  background: #f2f6fe;
 }
 
 .fn-card.feed:hover {
-  background: #fff;
-  border-color: var(--blue-deep);
+  background: rgba(76, 139, 245, 0.48);
+  border-color: #ffffff;
 }
 
 .fn-icon {
-  grid-row: 1 / span 2;
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
-  border-radius: var(--r-xs);
-  background: var(--surface-shell);
-  border: 1px solid var(--line);
-  color: var(--ink);
+  border-radius: 2px;
+  background: var(--bg-well);
+  border: 1.5px solid var(--line-dark);
+  color: var(--ink-light);
+}
+
+.fn-icon .ui-ico {
+  width: 24px;
+  height: 24px;
 }
 
 .fn-card.feed .fn-icon {
-  background: var(--blue-soft);
-  border-color: rgba(34, 86, 196, 0.3);
-  color: var(--blue-deep);
+  background: rgba(18, 28, 52, 0.85);
+  border-color: var(--blue);
+  color: #93c5fd;
 }
 
 .fn-icon canvas {
-  width: 24px;
-  height: 24px;
-  image-rendering: pixelated;
+  width: 32px;
+  height: 32px;
 }
 
 .fn-text {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  max-width: 100%;
 }
 
 .fn-label {
-  font-size: 11.5px;
+  display: block;
+  font-size: 11px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--ink-light);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .fn-desc {
-  font-size: 10px;
-  color: var(--ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: none;
 }
 
-.fn-card .price-row {
-  grid-column: 2;
-  width: fit-content;
-  padding: 1px 7px;
-  font-size: 10.5px;
-}
-
-/* ── 底排：账本速览条（与规格屏统一石墨色，无跳脱棕色） ───── */
 .shop-ledger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 10px;
-  border-radius: var(--r-sm);
-  background: var(--surface-dark);
-  border: 1px solid #0b0e14;
-  color: var(--ink-on-dark-2);
-}
-
-.sl-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.sl-head b {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--font-ui);
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--ink-on-dark);
-}
-
-.sl-head span {
   display: none;
 }
 
-.sl-chips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.sl-chips span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--ink-on-dark);
-  background: var(--surface-dark-2);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--r-xs);
-  padding: 1px 7px;
-}
-
-.shop-ledger p,
-.sl-note {
-  display: none;
-}
-
-/* ── rm -rf 禁断拨动开关 ──────────────────────────────────── */
+/* ── 左下：禁断按钮 rm -rf ─────────────────────────────────── */
 .rmrf-btn {
   position: absolute;
   left: 16px;
-  bottom: 14px;
+  bottom: 18px;
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 800;
   color: #ffb4a8;
-  background: #2b1412;
-  border: 1.5px solid var(--red);
-  border-radius: var(--r-xs);
-  padding: 4px 10px;
-  box-shadow: 0 2px 0 #140807;
-  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease;
+  background: #361618;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  padding: 5px 11px;
+  box-shadow: inset 0 2px 0 rgba(255, 180, 168, 0.16), 0 3px 0 var(--ink);
 }
 
 .rmrf-btn:hover {
@@ -502,17 +443,17 @@
   z-index: 42;
   display: grid;
   place-items: center;
-  background: rgba(18, 22, 29, 0.5);
-  backdrop-filter: blur(2px);
+  background: rgba(12, 14, 22, 0.72);
 }
 
 .rmp-panel {
   width: min(500px, 90%);
-  background: var(--surface-card);
-  border: 2px solid var(--line-ink);
-  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink-paper);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-sm);
   padding: 14px 16px;
-  box-shadow: var(--sh-float);
+  box-shadow: var(--sh-bevel-light), var(--sh-block-lg);
 }
 
 .rmp-head {
@@ -520,7 +461,7 @@
   justify-content: space-between;
   align-items: center;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--paper-line);
 }
 
 .rmp-grid {
@@ -536,57 +477,54 @@
   align-items: center;
   gap: 4px;
   padding: 8px 6px;
-  border-radius: var(--r-sm);
-  background: var(--surface-shell);
-  border: 1.5px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--paper-hi);
+  border: 2px solid var(--ink);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .rmp-cell:hover {
   border-color: var(--red);
-  background: var(--red-soft);
+  background: #fde8e6;
 }
 
 .rmp-cell canvas {
   width: 34px;
   height: 34px;
-  image-rendering: pixelated;
 }
 
 @media (max-width: 1440px) {
   .whale-bubble {
     left: 12px;
     top: 10px;
-    width: min(230px, 34%);
-    padding: 7px 9px;
+    width: min(236px, 36%);
+    padding: 6px 9px;
   }
-  .shop-right {
-    left: 40%;
-    top: 50%;
-    transform: translateY(-50%);
-    right: 10px;
-    height: min(calc(100% - 18px), 426px);
-    grid-template-rows: 92px minmax(0, 1fr) 62px auto;
-    gap: 6px;
-    padding: 8px;
+  .shop-inspector {
+    top: 10px;
+    right: 12px;
+    width: min(318px, 46%);
+    padding: 8px 10px;
   }
-  .shop-card {
-    padding: 9px 7px 7px;
+  .shop-counter-bar {
+    left: 30%;
+    right: 12px;
+    bottom: 12px;
+    padding: 9px 10px;
+    gap: 8px;
   }
   .shop-card .icon,
   .shop-card .icon canvas {
     width: 42px;
     height: 42px;
   }
-  .shop-card .item-desc {
-    -webkit-line-clamp: 2;
-    font-size: 10px;
+  .fn-icon {
+    width: 38px;
+    height: 38px;
   }
-  .fn-desc {
-    display: none;
-  }
-  .fn-card {
-    padding: 5px 7px;
+  .fn-icon canvas {
+    width: 24px;
+    height: 24px;
   }
 }

@@ -1,21 +1,19 @@
 /* ════════════════════════════════════════════════════════════════
-   Bounty · 精密工单悬赏调度台（统一工业工作台语言，告别廉价假木板）
+   Bounty · Slotbound 三联像素卷轴/档案单（呼应 steam_03.jpg）
    ════════════════════════════════════════════════════════════════ */
 #bounty-layer {
   position: absolute;
-  inset: 5px;
+  inset: 8px;
   z-index: 22;
-  border-radius: var(--r-md);
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .bb-window-body {
-  padding: 10px 12px;
-  background: var(--surface-desk);
-  background-image:
-    linear-gradient(rgba(23, 27, 34, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 27, 34, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
+  padding: 12px 16px;
+  background: rgba(18, 20, 30, 0.94);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 10px 10px;
 }
 
 .bb-board {
@@ -23,18 +21,19 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-/* ── 三张并列契约工单（端正利落、无歪斜假羊皮纸、无红塑料图钉） ── */
+/* ── 三张并列像素卷轴卡片（顶部与底部带实体卷轴端杆） ──────── */
 .bb-planks {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
+  gap: 18px;
+  align-items: center;
   align-content: center;
+  padding: 6px 8px;
 }
 
 .bb-paper {
@@ -42,51 +41,64 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
-  min-height: 336px;
-  max-height: 416px;
-  padding: 14px 15px 12px;
-  background: var(--surface-card);
-  border: 1.5px solid var(--line-ink);
-  border-top-width: 4px;
-  border-top-color: var(--line-ink);
-  border-radius: var(--r-md);
-  box-shadow: var(--sh-raise);
-  overflow: hidden;
-  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) ease;
+  min-height: 348px;
+  max-height: 430px;
+  padding: 20px 16px 18px;
+  background: var(--paper);
+  color: var(--ink-paper);
+  border: 3px solid var(--ink);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 4px 0 var(--paper-hi),
+    inset 0 -4px 0 var(--paper-lo),
+    0 6px 0 var(--ink);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+/* 顶部与底部卷轴像素压条（呼应 Slotbound 卷轴卡片造型） */
+.bb-paper::before,
+.bb-paper::after {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 10px;
+  background: var(--bezel-hi);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: inset 0 -2px 0 var(--bezel-lo);
+  pointer-events: none;
+}
+
+.bb-paper::before {
+  top: -7px;
+}
+
+.bb-paper::after {
+  bottom: -7px;
 }
 
 .bb-paper:hover {
-  transform: translateY(-2px);
-}
-
-.bb-paper.tier-hard,
-.bb-paper.tier-high {
-  border-top-color: var(--red);
-}
-
-.bb-paper.tier-mid {
-  border-top-color: var(--amber);
-}
-
-.bb-paper.tier-easy,
-.bb-paper.tier-low {
-  border-top-color: var(--green);
+  transform: translateY(-3px);
 }
 
 .bb-paper.active {
   border-color: var(--green);
-  box-shadow: 0 0 0 2px rgba(20, 131, 84, 0.2), var(--sh-raise);
+  box-shadow: 0 0 0 2px var(--green), 0 6px 0 var(--ink);
 }
 
 .bb-paper-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
   padding-bottom: 9px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--paper-line);
 }
 
 .bb-head-top {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -95,150 +107,133 @@
 
 .bb-id {
   font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink-paper-3);
 }
 
 .bb-tier-tag {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
-  padding: 2px 7px;
-  border-radius: var(--r-xs);
-  letter-spacing: 0.4px;
+  padding: 1px 7px;
+  border-radius: 2px;
+  border: 1.5px solid var(--ink);
 }
 
-.bb-paper.tier-hard .bb-tier-tag,
-.bb-paper.tier-high .bb-tier-tag {
-  background: var(--red-soft);
-  color: var(--red-deep);
+.bb-paper.tier-hard .bb-tier-tag {
+  background: var(--red);
+  color: #fff;
 }
 
 .bb-paper.tier-mid .bb-tier-tag {
-  background: var(--amber-soft);
-  color: var(--amber-deep);
+  background: var(--gold);
+  color: var(--ink);
 }
 
-.bb-paper.tier-easy .bb-tier-tag,
-.bb-paper.tier-low .bb-tier-tag {
-  background: var(--green-soft);
-  color: var(--green-deep);
+.bb-paper.tier-easy .bb-tier-tag {
+  background: var(--green);
+  color: #fff;
 }
 
 .bb-title-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 
 .bb-emblem {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: var(--r-sm);
-  background: var(--surface-dark);
-  color: var(--ink-on-dark);
-  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
+  color: var(--gold);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12);
 }
 
-.bb-paper.tier-hard .bb-emblem,
-.bb-paper.tier-high .bb-emblem {
-  color: #ff8b78;
-}
-
-.bb-paper.tier-mid .bb-emblem {
-  color: #f6b647;
-}
-
-.bb-paper.tier-easy .bb-emblem,
-.bb-paper.tier-low .bb-emblem {
-  color: #34d399;
-}
-
-.bb-emblem .ui-ico {
-  width: 19px;
-  height: 19px;
-}
+.bb-paper.tier-hard .bb-emblem { color: #ff8b7d; }
+.bb-paper.tier-mid .bb-emblem { color: var(--gold); }
+.bb-paper.tier-easy .bb-emblem { color: #6ee7b7; }
+.bb-emblem .ui-ico { width: 22px; height: 22px; }
 
 .bb-paper h4 {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
-  color: var(--ink);
-  line-height: 1.2;
+  color: var(--ink-paper);
+  background: var(--paper-lo);
+  border: 1.5px solid var(--paper-line);
+  padding: 2px 12px;
+  border-radius: 2px;
 }
 
-/* ── 结构化契约条目（目标 / 代价 / 就绪核对 / 悬赏报酬） ─── */
 .bb-spec-block {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .bb-spec-label {
   font-family: var(--mono);
   font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  color: var(--ink-3);
-  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--ink-paper-3);
 }
 
 .bb-goal {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-paper);
   line-height: 1.45;
 }
 
 .bb-cost {
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 11.5px;
+  line-height: 1.45;
   color: var(--red-deep);
-  background: var(--surface-shell);
-  border-left: 2.5px solid var(--red);
-  padding: 5px 8px;
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  background: rgba(217, 72, 59, 0.12);
+  border-left: 3px solid var(--red);
+  padding: 4px 8px;
 }
 
 .bb-progress {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: var(--ink-2);
-  padding: 4px 8px;
-  background: var(--surface-shell);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--r-xs);
+  color: var(--ink-paper-2);
+  padding: 3px 7px;
+  background: var(--paper-hi);
+  border: 1px dashed var(--paper-line);
 }
 
 .bb-reward-band {
   margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 8px 10px;
-  border-radius: var(--r-sm);
-  background: var(--surface-dark);
-  color: var(--ink-on-dark);
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 2px;
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
+  color: var(--ink-light);
 }
 
 .bb-reward-band span {
   font-family: var(--mono);
-  font-size: 9.5px;
-  letter-spacing: 0.8px;
-  color: #f6b647;
-  font-weight: 700;
+  font-size: 9px;
+  color: var(--gold);
+  font-weight: 800;
 }
 
 .bb-reward-band b {
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.45;
+  font-size: 11.5px;
+  font-weight: 800;
   color: #fff;
+  line-height: 1.4;
 }
 
 .bb-paper-foot {
@@ -246,8 +241,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  border-top: 2px solid var(--paper-line);
 }
 
 .bb-ready {
@@ -256,58 +251,46 @@
   font-weight: 800;
 }
 
-.bb-ready.ok {
-  color: var(--green-deep);
-}
-
-.bb-ready.wait {
-  color: var(--ink-3);
-}
+.bb-ready.ok { color: var(--green-deep); }
+.bb-ready.wait { color: var(--ink-paper-3); }
 
 .bb-seal {
-  padding: 6px 14px;
-  border-radius: var(--r-sm);
+  padding: 5px 14px;
+  border-radius: 2px;
   background: var(--red);
-  border: 1.5px solid var(--red-deep);
+  border: 2px solid var(--ink);
   color: #fff;
   font-size: 12px;
   font-weight: 800;
-  box-shadow: 0 2px 0 var(--red-deep);
-  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 var(--ink);
 }
 
 .bb-seal:hover:not(:disabled) {
-  background: #e44b33;
+  background: #e85547;
   transform: translateY(-1px);
-}
-
-.bb-seal:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: none;
 }
 
 .bb-stamped {
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 800;
-  color: var(--green-deep);
-  background: var(--green-soft);
-  border: 1.5px solid var(--green);
-  border-radius: var(--r-xs);
+  color: #fff;
+  background: var(--green-deep);
+  border: 2px solid var(--ink);
   padding: 3px 9px;
 }
 
-/* ── 底部就绪度仪表条（深石墨统一材质，拒绝棕+紫混搭） ────── */
+/* ── 底部单行暗色就绪度条 ─────────────────────────────────── */
 .bb-contract {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 9px 12px;
-  border-radius: var(--r-md);
-  background: var(--surface-dark);
-  border: 1.5px solid #0b0e14;
-  color: var(--ink-on-dark);
+  padding: 8px 12px;
+  border-radius: 2px;
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
+  color: var(--ink-light);
 }
 
 .bb-contract-head {
@@ -321,15 +304,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-ui);
   font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-on-dark);
+  font-weight: 800;
+  color: var(--gold);
 }
 
 .bb-contract-head span {
   font-size: 11px;
-  color: var(--ink-on-dark-2);
+  color: var(--ink-light-3);
 }
 
 .bb-facts {
@@ -341,11 +323,10 @@
 .bb-fact {
   font-family: var(--mono);
   font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-on-dark);
-  background: var(--surface-dark-2);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--r-xs);
+  font-weight: 800;
+  color: var(--ink-light);
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
   padding: 2px 8px;
 }
 
@@ -353,17 +334,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-top: 6px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  padding-top: 5px;
+  border-top: 1px dashed var(--line-dark-soft);
   font-size: 11px;
-  color: var(--ink-on-dark-2);
+  color: var(--ink-light-2);
 }
 
 .bb-wild-note b {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #c4b5fd;
+  color: #d8b4fe;
   white-space: nowrap;
 }
 
@@ -372,44 +353,15 @@
   display: grid;
   place-items: center;
   min-height: 200px;
-  color: var(--ink-3);
-  font-size: var(--fs-sm);
-  border: 1.5px dashed var(--line-strong);
-  border-radius: var(--r-md);
-  background: var(--surface-card);
+  color: var(--ink-light-3);
+  border: 2px dashed var(--line-dark);
+  background: var(--bg-panel);
 }
 
 @media (max-width: 1440px) {
-  .bb-planks {
-    gap: 9px;
-  }
-  .bb-paper {
-    min-height: 278px;
-    max-height: 356px;
-    padding: 10px 11px 9px;
-    gap: 6px;
-  }
-  .bb-paper h4 {
-    font-size: 15.5px;
-  }
-  .bb-emblem {
-    width: 32px;
-    height: 32px;
-  }
-  .bb-goal,
-  .bb-cost,
-  .bb-reward-band b {
-    font-size: 11px;
-  }
-  .bb-contract {
-    padding: 7px 10px;
-    gap: 5px;
-  }
-}
-
-@media (max-width: 860px) {
-  .bb-planks {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-  }
+  .bb-planks { gap: 12px; padding: 2px 4px; }
+  .bb-paper { min-height: 278px; max-height: 356px; padding: 14px 12px 12px; gap: 6px; }
+  .bb-emblem { width: 34px; height: 34px; }
+  .bb-paper h4 { font-size: 15px; }
+  .bb-goal, .bb-cost, .bb-reward-band b { font-size: 11px; }
 }

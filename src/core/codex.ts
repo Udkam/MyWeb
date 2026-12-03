@@ -1,6 +1,6 @@
 import type { BossId, CodexData, MobId, UnitLineId } from './types';
 
-const KEY = 'subagent-os.codex.v1';
+const KEY = 'i-am-agentman.codex.v1';
 
 export const ALL_ENDINGS: { id: string; name: string; desc: string; hint: string }[] = [
   {

@@ -1,11 +1,11 @@
 /* ════════════════════════════════════════════════════════════════
-   Report · 战报复盘（统一精密工作台风格）
+   Report · 暗色像素战报复盘视图
    ════════════════════════════════════════════════════════════════ */
 #report-layer {
   position: absolute;
-  inset: 5px;
+  inset: 8px;
   z-index: 21;
-  border-radius: var(--r-md);
+  border-radius: 2px;
   overflow: hidden;
 }
 
@@ -16,9 +16,8 @@
   font-style: normal;
   color: #fff;
   background: var(--red);
-  border-radius: var(--r-xs);
+  border: 1.5px solid var(--ink);
   padding: 1px 7px;
-  letter-spacing: 0.4px;
 }
 
 .rp-body {
@@ -40,42 +39,30 @@
 }
 
 .rp-sec-title {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--font-ui);
+  font-size: 12px;
   font-weight: 800;
-  color: var(--ink);
-  letter-spacing: 0.4px;
+  color: var(--gold);
 }
 
-.rp-sec-title small {
-  font-size: 10.5px;
-  color: var(--ink-3);
-  font-weight: 500;
-  margin-left: 6px;
-}
-
+.rp-sec-title small { font-size: 10.5px; color: var(--ink-light-3); font-weight: 500; margin-left: 6px; }
 .rp-sec-title--tight { margin-top: 4px; }
 
-.rp-kpis {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
+.rp-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 
 .rp-kpi {
-  background: var(--surface-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  background: var(--bg-well);
+  border: 2px solid var(--ink);
   padding: 7px 10px;
   font-size: 11px;
-  color: var(--ink-3);
+  color: var(--ink-light-3);
 }
 
 .rp-kpi b {
   display: block;
   font-family: var(--mono);
   font-size: 19px;
-  color: var(--ink);
+  color: #fff;
   margin-top: 1px;
   font-weight: 800;
 }
@@ -89,83 +76,63 @@
   gap: 3px;
   height: 68px;
   padding: 7px 9px;
-  background: var(--surface-dark);
-  border: 1.5px solid #0b0e14;
-  border-radius: var(--r-sm);
+  background: var(--bg-well);
+  border: 2px solid var(--ink);
 }
 
-.rp-spark i {
-  flex: 1 1 0;
-  min-width: 3px;
-  height: var(--h, 4px);
-  border-radius: 1px 1px 0 0;
-  background: #60a5fa;
-}
-
+.rp-spark i { flex: 1 1 0; min-width: 3px; height: var(--h, 4px); background: var(--blue); }
 .rp-spark i.hot { background: var(--red); }
-.rp-spark i.now { background: #f6b647; }
+.rp-spark i.now { background: var(--gold); }
 .rp-spark i.spark-null { height: 2px; opacity: 0.16; }
-.rp-spark .rp-empty { width: 100%; }
 
 .rp-ally {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
-  background: var(--surface-card);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
   padding: 6px 10px;
 }
 
-.rp-ally canvas { width: 30px; height: 30px; image-rendering: pixelated; }
+.rp-ally canvas { width: 30px; height: 30px; }
 [data-report-hero] { display: grid; place-items: center; }
-.rp-ally-name { font-size: 12px; font-weight: 800; }
-.rp-ally-name small { font-size: 11px; color: var(--qc, var(--amber-deep)); }
-.rp-ally-bar { height: 5px; border-radius: 1px; color: var(--qc, var(--ink-2)); background: var(--surface-sunken); margin-top: 3px; overflow: hidden; }
+.rp-ally-name { font-size: 12px; font-weight: 800; color: #fff; }
+.rp-ally-name small { font-size: 11px; color: var(--gold); }
+.rp-ally-bar { height: 5px; background: var(--bg-well); margin-top: 3px; overflow: hidden; }
 .rp-ally-bar i { display: block; height: 100%; width: var(--pct, 0%); background: currentColor; }
 .rp-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
-.rp-tag { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--ink-2); background: var(--surface-shell); border-radius: 2px; padding: 0 5px; }
-.rp-tag.hot { color: var(--red-deep); background: var(--red-soft); }
-.rp-tag.good { color: var(--green-deep); background: var(--green-soft); }
-.rp-ally-num { font-family: var(--mono); font-size: 11px; text-align: right; color: var(--ink-2); }
-.rp-ally-num b { font-size: 13px; color: var(--ink); font-weight: 800; }
-.rp-ally-num small { display: block; font-size: 10px; color: var(--ink-3); }
+.rp-tag { font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--ink-light-2); background: var(--bg-well); padding: 0 5px; }
+.rp-tag.hot { color: #fca5a5; background: rgba(217, 72, 59, 0.25); }
+.rp-tag.good { color: #6ee7b7; background: rgba(46, 184, 114, 0.25); }
+.rp-ally-num { font-family: var(--mono); font-size: 11px; text-align: right; color: var(--ink-light-2); }
+.rp-ally-num b { font-size: 13px; color: var(--gold); font-weight: 800; }
+.rp-ally-num small { display: block; font-size: 10px; color: var(--ink-light-3); }
 
 .rp-log { display: flex; flex-direction: column; gap: 5px; }
-
 .rp-log-row {
   display: flex;
   gap: 7px;
-  background: var(--surface-card);
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--line-ink);
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  background: var(--bg-well);
+  border: 1.5px solid var(--ink);
+  border-left: 3px solid var(--line-dark);
   padding: 5px 9px;
 }
 
 .rp-log-row.warn { border-left-color: var(--red); }
 .rp-log-row.mutation { border-left-color: var(--violet); }
-.rp-log-row.boss { border-left-color: var(--amber); }
+.rp-log-row.boss { border-left-color: var(--gold); }
 .rp-log-row.tactic { border-left-color: var(--blue); }
-.rp-log-time { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); white-space: nowrap; padding-top: 1px; }
+.rp-log-time { font-family: var(--mono); font-size: 10.5px; color: var(--ink-light-3); white-space: nowrap; }
 .rp-log-body { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.rp-log-body b { font-size: 11.5px; }
-.rp-log-body span { font-size: 11px; color: var(--ink-2); }
+.rp-log-body b { font-size: 11.5px; color: #fff; }
+.rp-log-body span { font-size: 11px; color: var(--ink-light-2); }
 
 .rp-empty {
-  color: var(--ink-3);
+  color: var(--ink-light-3);
   font-size: 11.5px;
   padding: 14px;
   text-align: center;
-  background: var(--surface-card);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--r-sm);
-}
-
-.rp-right-hint { font-size: 11px; color: var(--ink-3); }
-
-@media (max-width: 1280px) {
-  .rp-body { grid-template-columns: 1fr; overflow-y: auto; }
-  .rp-col { overflow: visible; }
+  background: var(--bg-well);
+  border: 2px dashed var(--line-dark);
 }

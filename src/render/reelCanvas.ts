@@ -56,36 +56,41 @@ interface SpinAnim {
 
 const W = 364;
 
-// 采样机内部横向布局尺寸恒定；纵向随机框高度自适应放大滚轮。
-const CASE_MARGIN = 4;
-const CELL_W = 84;
-const GAP = 2;
-const REEL_X = 26;
+// Slotbound 级暗色像素街机结构：顶部吉祥物冠座 + 三联极简控栏 + 巨幅圆柱米白滚筒 + 底部整合微调键
+const CASE_X = 8;
+const CASE_W = 300;
+const CASE_TOP = 46;
+const CELL_W = 86;
+const GAP = 4;
+const REEL_X = 25;
 const REEL_W = CELL_W * 3 + GAP * 2;
-const NUDGE_H = 26;
-const REEL_TOP = 116;
-const ROD_LEN = 148;
-const BALL_R = 17;
-const SHAFT_X = 332;
-const LEVER_ZONE_X0 = 296;
+const NUDGE_H = 30;
+const REEL_TOP = 142;
+const ROD_LEN = 142;
+const BALL_R = 16;
+const SHAFT_X = 336;
+const LEVER_ZONE_X0 = 302;
 const LEVER_ZONE_X1 = 362;
-const POOL_BTN = { x: 324, y: 76, w: 22, h: 22 };
-const BATCH_BTN = { x: 240, y: 30, w: 92, h: 34 };
-const BILLING = { x: 78, y: 26, w: 154, h: 44 };
-const PET_AREA = { x: 18, y: 24, w: 46, h: 46 };
+const PET_AREA = { x: 120, y: 4, w: 76, h: 52 };
+const BATCH_BTN = { x: 24, y: 68, w: 66, h: 36 };
+const BILLING = { x: 98, y: 66, w: 120, h: 40 };
+const POOL_BTN = { x: 226, y: 68, w: 66, h: 36 };
 
-const INK = '#171B22';
-const SHELL = '#ECE7DE';
-const SHELL_EDGE = '#1C212B';
-const BASE_DARK = '#CFC9BC';
-const PAPER = '#F9F7F2';
-const TRAY = '#DDD7CB';
-const SUBTLE = '#C9C3B6';
-const MUTED = '#767D8A';
-const SECONDARY = '#464E5D';
-const ORANGE = '#D9412A';
-const GREEN = '#148354';
-const AMBER = '#C97A0C';
+const INK = '#12141E';
+const CABINET = '#34384C';
+const CABINET_HI = '#494E69';
+const CABINET_LO = '#222534';
+const GOLD_CAB = '#D49624';
+const GOLD_HI = '#F2C14E';
+const GOLD_LO = '#966312';
+const PAPER = '#DFD8C6';
+const PAPER_HI = '#EFE9D8';
+const TRAY = '#1A1D2B';
+const SUBTLE = '#4A506B';
+const MUTED = '#8A91AB';
+const ORANGE = '#D9483B';
+const GREEN = '#2EB872';
+const AMBER = '#EAB338';
 
 const QUALITY_DOT: Record<Quality, string> = {
   normal: QUALITY_META.normal.color,
@@ -173,12 +178,12 @@ export class MachineRenderer {
     this.scaleY = (ch * dpr) / this.H;
     this.ctx.setTransform(this.scaleX, 0, 0, this.scaleY, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
-    // 锁定近正方形 3×3 紧凑滚轮：格子高 84~92，符号占 74%，绝不随窗口拉成细长烟囱
-    this.cellH = Math.max(84, Math.min(92, Math.floor((this.H - 470) / 3)));
-    this.reelY = 116;
+    // Slotbound 比例：大幅放大 3×3 圆柱滚筒，彻底取消冗长值班速查文本块
+    this.cellH = Math.max(88, Math.min(130, Math.floor((this.H - 252) / 3)));
+    this.reelY = REEL_TOP;
     this.reelH = this.cellH * 3;
-    this.nudgeY = this.reelY + this.reelH + 10;
-    this.shaftY = Math.round(this.reelY + this.reelH * 0.52);
+    this.nudgeY = this.reelY + this.reelH + 12;
+    this.shaftY = Math.round(this.reelY + this.reelH * 0.56);
   }
 
   get spinning(): boolean {
@@ -219,7 +224,7 @@ export class MachineRenderer {
   }
 
   petScreen(): { x: number; y: number } {
-    return this.toScreenPoint(40, 47);
+    return this.toScreenPoint(PET_AREA.x + PET_AREA.w / 2, PET_AREA.y + PET_AREA.h / 2);
   }
 
   poolScreen(): { x: number; y: number } {
@@ -537,231 +542,202 @@ export class MachineRenderer {
     ctx.restore();
   }
 
-  // ── 机壳 ────────────────────────────────────────────────────
+  // ── 暗色像素街机机壳（狂热状态切换炫金机壳，呼应 Slotbound） ───
   private drawCase(ctx: CanvasRenderingContext2D, overdrive: boolean): void {
-    const caseH = this.H - CASE_MARGIN * 2 - 4;
-    // 机座厚度
-    ctx.fillStyle = BASE_DARK;
-    ctx.beginPath();
-    ctx.roundRect(CASE_MARGIN + 2, CASE_MARGIN + 6, W - CASE_MARGIN * 2 - 18, caseH - 4, 12);
-    ctx.fill();
-    // 柔和米白机壳
-    ctx.fillStyle = SHELL;
-    ctx.beginPath();
-    ctx.roundRect(CASE_MARGIN, CASE_MARGIN, W - CASE_MARGIN * 2 - 18, caseH - 6, 12);
-    ctx.fill();
-    // 顶部微亮边
-    ctx.fillStyle = '#FCFBF7';
-    ctx.fillRect(CASE_MARGIN + 10, CASE_MARGIN + 2, W - CASE_MARGIN * 2 - 38, 2);
-    // 2px 深石板灰干净外轮廓
-    ctx.strokeStyle = SHELL_EDGE;
+    const bodyFill = overdrive ? GOLD_CAB : CABINET;
+    const bodyHi = overdrive ? GOLD_HI : CABINET_HI;
+    const bodyLo = overdrive ? GOLD_LO : CABINET_LO;
+    const caseH = this.H - CASE_TOP - 8;
+
+    // 底部厚像素投影
+    ctx.fillStyle = INK;
+    ctx.fillRect(CASE_X + 2, CASE_TOP + 6, CASE_W, caseH);
+
+    // 机壳主体（硬边像素框）
+    ctx.fillStyle = bodyFill;
+    ctx.fillRect(CASE_X, CASE_TOP, CASE_W, caseH);
+    ctx.fillStyle = bodyHi;
+    ctx.fillRect(CASE_X + 2, CASE_TOP + 2, CASE_W - 4, 4);
+    ctx.fillStyle = bodyLo;
+    ctx.fillRect(CASE_X + 2, CASE_TOP + caseH - 6, CASE_W - 4, 6);
+
+    // 左右肩部金属横梁与铆钉（呼应 Slotbound 顶梁锁扣）
+    ctx.fillStyle = bodyHi;
+    ctx.fillRect(CASE_X - 4, CASE_TOP - 2, CASE_W + 8, 12);
+    ctx.fillStyle = bodyLo;
+    ctx.fillRect(CASE_X - 4, CASE_TOP + 8, CASE_W + 8, 3);
+    ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(CASE_MARGIN, CASE_MARGIN, W - CASE_MARGIN * 2 - 18, caseH - 6, 12);
-    ctx.stroke();
-    // 底部机座暗边
-    ctx.fillStyle = BASE_DARK;
-    ctx.fillRect(CASE_MARGIN + 12, CASE_MARGIN + caseH - 12, W - CASE_MARGIN * 2 - 42, 4);
-    // 下部机舱：散热格栅 + 宽口金属出奖槽（不再让 TOKEN OUT 压边框）
-    const chuteW = 236;
-    const chuteX = (W - 18 - chuteW) / 2;
-    const chuteY = this.H - 66;
-    const bottomTop = this.nudgeY + NUDGE_H + 22;
-    if (chuteY - 10 > bottomTop) {
-      const innerW = W - CASE_MARGIN * 2 - 44;
-      ctx.save();
-      ctx.globalAlpha = 0.42;
-      ctx.fillStyle = '#A9A396';
-      for (let y = bottomTop; y < chuteY - 16; y += 6) {
-        ctx.fillRect(CASE_MARGIN + 24, y, innerW - 34, 1);
-      }
-      ctx.restore();
-      // 两侧黄黑警示斜纹托架
-      for (const side of [-1, 1] as const) {
-        const bx = side < 0 ? chuteX - 18 : chuteX + chuteW + 4;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(bx, chuteY + 2, 14, 28);
-        ctx.clip();
-        for (let i = 0; i < 5; i++) {
-          ctx.fillStyle = i % 2 === 0 ? '#C99A2E' : '#1E242E';
-          ctx.beginPath();
-          ctx.moveTo(bx - 8 + i * 8, chuteY + 2);
-          ctx.lineTo(bx - 3 + i * 8, chuteY + 2);
-          ctx.lineTo(bx - 9 + i * 8, chuteY + 30);
-          ctx.lineTo(bx - 14 + i * 8, chuteY + 30);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-      }
+    ctx.strokeRect(CASE_X - 4, CASE_TOP - 2, CASE_W + 8, 13);
+
+    // 两侧像素螺钉装饰
+    for (const bx of [CASE_X + 6, CASE_X + CASE_W - 12]) {
+      ctx.fillStyle = '#B7BDD1';
+      ctx.fillRect(bx, CASE_TOP + 1, 6, 6);
+      ctx.fillStyle = INK;
+      ctx.fillRect(bx + 2, CASE_TOP + 3, 2, 2);
     }
-    ctx.fillStyle = '#20262F';
-    ctx.beginPath();
-    ctx.roundRect(chuteX, chuteY, chuteW, 32, 7);
-    ctx.fill();
-    ctx.strokeStyle = SHELL_EDGE;
+
+    // 机身 2px 硬墨轮廓
+    ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = '#080B11';
-    ctx.beginPath();
-    ctx.roundRect(chuteX + 7, chuteY + 5, chuteW - 14, 15, 5);
-    ctx.fill();
+    ctx.strokeRect(CASE_X, CASE_TOP, CASE_W, caseH);
+
+    // 底部金属出奖槽
+    const chuteW = 248;
+    const chuteX = CASE_X + Math.round((CASE_W - chuteW) / 2);
+    const chuteY = this.H - 46;
+    ctx.fillStyle = INK;
+    ctx.fillRect(chuteX - 2, chuteY - 2, chuteW + 4, 30);
+    ctx.fillStyle = '#181B27';
+    ctx.fillRect(chuteX, chuteY, chuteW, 26);
+    ctx.fillStyle = '#0B0D14';
+    ctx.fillRect(chuteX + 6, chuteY + 4, chuteW - 12, 12);
+
     const litWin = this.lastWins.length > 0 && this.winsT <= 2.4;
     if (litWin) {
       const q = this.lastWins.find((w) => w.quality)?.quality;
       ctx.fillStyle = q ? QUALITY_DOT[q] : AMBER;
-      ctx.globalAlpha = 0.28 + Math.sin(this.time * 0.02) * 0.16;
-      ctx.fillRect(chuteX + 10, chuteY + 7, chuteW - 20, 11);
+      ctx.globalAlpha = 0.42 + Math.sin(this.time * 0.025) * 0.2;
+      ctx.fillRect(chuteX + 8, chuteY + 6, chuteW - 16, 8);
       ctx.globalAlpha = 1;
     }
-    drawRoundText(ctx, 'REWARD OUT', W / 2 - 9, chuteY + 13, 8.5, litWin ? '#FFF3C4' : '#8A93A2', 'center', false, false);
-    drawRoundText(ctx, 'SUBAGENT SAMPLER MK.V', W / 2 - 9, chuteY + 26, 6.5, '#6B7484', 'center', false, false);
-    if (overdrive) {
-      ctx.save();
-      ctx.globalAlpha = 0.5 + Math.sin(this.time * 0.008) * 0.2;
-      ctx.strokeStyle = '#9333EA';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(CASE_MARGIN + 3, CASE_MARGIN + 3, W - CASE_MARGIN * 2 - 24, caseH - 12, 10);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  // ── 状态栏：宠物 / 内凹琥珀数码计费屏 / 并发胶囊 ──────────
-  private drawStatusBar(ctx: CanvasRenderingContext2D, run: Run): void {
-    const overdrive = run.overdriveSpins > 0;
-    this.drawPet(ctx, run);
-    const preview = run.spinCostPreview();
-    const label = preview.free ? `FREE ×${overdrive ? run.overdriveSpins : Math.max(1, run.freeSpins)}` : `${preview.cost}`;
-    const color = preview.free ? (overdrive ? '#C084FC' : '#34D399') : run.gold >= preview.cost ? '#FBBF24' : '#FF6B57';
-    // 深石板黑内凹 LED 计费屏
-    ctx.fillStyle = '#141923';
-    ctx.beginPath();
-    ctx.roundRect(BILLING.x, BILLING.y, BILLING.w, BILLING.h, 6);
-    ctx.fill();
-    ctx.strokeStyle = '#2C3340';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.38)';
-    ctx.fillRect(BILLING.x + 3, BILLING.y + 3, BILLING.w - 6, 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    ctx.fillRect(BILLING.x + 3, BILLING.y + BILLING.h - 4, BILLING.w - 6, 1);
-    const priceSize = preview.free ? 15 : preview.cost >= 1000 ? 17 : 21;
-    if (!preview.free) {
-      drawSpriteC(ctx, getSymbolSprite('gold_bag'), BILLING.x + 16, BILLING.y + 16, 16);
-    }
     drawRoundText(
       ctx,
-      label,
-      BILLING.x + (preview.free ? 30 : 34),
-      BILLING.y + 17,
-      priceSize,
-      color,
-      'left',
-      false,
-      false,
-    );
-    const stageRoman = ['I', 'II', 'III', 'IV', 'V', 'VI'][Math.min(5, run.stageIndex)] ?? 'I';
-    const pairIn = (run.stageSpins % 2) + 1;
-    drawRoundText(
-      ctx,
-      `STAGE ${stageRoman} · 抽次 ${pairIn}/2`,
-      BILLING.x + 10,
-      BILLING.y + 33,
-      8.5,
-      '#FBBF24',
-      'left',
-      false,
-      false,
-    );
-    for (let i = 0; i < 2; i++) {
-      ctx.fillStyle = pairIn > i ? '#FBBF24' : '#3A4354';
-      ctx.fillRect(BILLING.x + BILLING.w - 24 + i * 10, BILLING.y + 29, 7, 5);
-    }
-    // 并发倍率拨片键：×1 单抽 / ×2 · 3费 / ×3 · 6费
-    const active = run.batch > 1;
-    const mode = run.concurrentMode();
-    const modeLabel = run.batch === 1 ? '×1 单抽' : `×${run.batch} · ${mode.costMult}费`;
-    ctx.fillStyle = active ? INK : TRAY;
-    ctx.beginPath();
-    ctx.roundRect(BATCH_BTN.x, BATCH_BTN.y, BATCH_BTN.w, BATCH_BTN.h, BATCH_BTN.h / 2);
-    ctx.fill();
-    ctx.strokeStyle = active ? INK : SUBTLE;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    drawRoundText(
-      ctx,
-      modeLabel,
-      BATCH_BTN.x + BATCH_BTN.w / 2,
-      BATCH_BTN.y + BATCH_BTN.h / 2,
-      10.5,
-      active ? '#FAF8F3' : INK,
+      litWin ? 'PAYOUT // 派发中' : 'I am AgentMan · MK.VI',
+      CASE_X + CASE_W / 2,
+      chuteY + 20,
+      7.5,
+      litWin ? '#FDE68A' : MUTED,
       'center',
       false,
       false,
     );
-    // 狂热 / 余额不足 / 停稳提示：一行细字，绝不与价格重叠
-    let hint = '';
-    if (overdrive) hint = 'FATE OVERDRIVE · 狂热免费';
-    else if (preview.free) hint = '本波免费采样';
-    else if (this.spinning) hint = '采样中 · 停稳统一结算';
-    else if (run.gold < preview.cost) hint = 'TOKEN 不足 · 回收/结算后再拉杆';
-    if (hint) {
-      drawRoundText(
-        ctx,
-        hint,
-        BILLING.x + BILLING.w / 2,
-        BILLING.y + BILLING.h + 9,
-        8.5,
-        overdrive ? '#C084FC' : run.gold < preview.cost && !preview.free ? ORANGE : SECONDARY,
-        'center',
-        false,
-        false,
-      );
+  }
+
+  // ── 顶部冠座宠物 + 三联极简控栏（倍率 / 计费 LED / 符号池） ──
+  private drawStatusBar(ctx: CanvasRenderingContext2D, run: Run): void {
+    const overdrive = run.overdriveSpins > 0;
+    this.drawPet(ctx, run);
+
+    // 左：并发倍率键
+    const active = run.batch > 1;
+    const mode = run.concurrentMode();
+    ctx.fillStyle = INK;
+    ctx.fillRect(BATCH_BTN.x - 1, BATCH_BTN.y + 1, BATCH_BTN.w + 2, BATCH_BTN.h + 1);
+    ctx.fillStyle = active ? ORANGE : TRAY;
+    ctx.fillRect(BATCH_BTN.x, BATCH_BTN.y, BATCH_BTN.w, BATCH_BTN.h);
+    ctx.strokeStyle = active ? '#FF9C94' : SUBTLE;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(BATCH_BTN.x + 1, BATCH_BTN.y + 1, BATCH_BTN.w - 2, BATCH_BTN.h - 2);
+    drawRoundText(
+      ctx,
+      `×${run.batch}`,
+      BATCH_BTN.x + BATCH_BTN.w / 2,
+      BATCH_BTN.y + 13,
+      13,
+      active ? '#FFFFFF' : '#F2EDE0',
+      'center',
+      false,
+      false,
+    );
+    drawRoundText(
+      ctx,
+      run.batch === 1 ? '单抽' : `${mode.costMult}×费`,
+      BATCH_BTN.x + BATCH_BTN.w / 2,
+      BATCH_BTN.y + 27,
+      8.5,
+      active ? '#FFE4DE' : MUTED,
+      'center',
+      false,
+      false,
+    );
+
+    // 中：深黑内凹像素 LED 计费屏
+    const preview = run.spinCostPreview();
+    const label = preview.free ? `FREE ×${overdrive ? run.overdriveSpins : Math.max(1, run.freeSpins)}` : `${preview.cost}`;
+    const color = preview.free ? (overdrive ? '#FDE68A' : '#6EE7B7') : run.gold >= preview.cost ? '#F6C647' : '#FF7B72';
+    ctx.fillStyle = '#0F111A';
+    ctx.fillRect(BILLING.x, BILLING.y, BILLING.w, BILLING.h);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(BILLING.x, BILLING.y, BILLING.w, BILLING.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(BILLING.x + 2, BILLING.y + BILLING.h - 3, BILLING.w - 4, 1);
+
+    const priceSize = preview.free ? 13.5 : preview.cost >= 1000 ? 16 : 20;
+    drawRoundText(ctx, label, BILLING.x + BILLING.w / 2, BILLING.y + 15, priceSize, color, 'center', false, false);
+    const stageRoman = ['I', 'II', 'III', 'IV', 'V', 'VI'][Math.min(5, run.stageIndex)] ?? 'I';
+    const pairIn = (run.stageSpins % 2) + 1;
+    drawRoundText(
+      ctx,
+      `S${stageRoman} · ${pairIn}/2`,
+      BILLING.x + BILLING.w / 2 - 10,
+      BILLING.y + 31,
+      8.5,
+      MUTED,
+      'center',
+      false,
+      false,
+    );
+    for (let i = 0; i < 2; i++) {
+      ctx.fillStyle = pairIn > i ? AMBER : '#33384D';
+      ctx.fillRect(BILLING.x + BILLING.w - 28 + i * 9, BILLING.y + 28, 6, 5);
     }
+
+    // 右：像素翻开书本「符号池」按钮（呼应 Slotbound 右上白色图鉴本键）
+    ctx.fillStyle = INK;
+    ctx.fillRect(POOL_BTN.x - 1, POOL_BTN.y + 1, POOL_BTN.w + 2, POOL_BTN.h + 1);
+    ctx.fillStyle = PAPER_HI;
+    ctx.fillRect(POOL_BTN.x, POOL_BTN.y, POOL_BTN.w, POOL_BTN.h);
+    ctx.fillStyle = '#B4AB94';
+    ctx.fillRect(POOL_BTN.x, POOL_BTN.y + POOL_BTN.h - 3, POOL_BTN.w, 3);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(POOL_BTN.x, POOL_BTN.y, POOL_BTN.w, POOL_BTN.h);
+    // 像素双页书本图标 + 「池」字
+    const bx = POOL_BTN.x + 12;
+    const by = POOL_BTN.y + 10;
+    ctx.fillStyle = '#2452A8';
+    ctx.fillRect(bx, by, 18, 14);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(bx + 2, by + 2, 6, 10);
+    ctx.fillRect(bx + 10, by + 2, 6, 10);
+    ctx.fillStyle = '#4A506B';
+    ctx.fillRect(bx + 3, by + 4, 4, 2);
+    ctx.fillRect(bx + 3, by + 8, 4, 2);
+    ctx.fillRect(bx + 11, by + 4, 4, 2);
+    ctx.fillRect(bx + 11, by + 8, 4, 2);
+    drawRoundText(ctx, '池', POOL_BTN.x + 48, POOL_BTN.y + 18, 12, INK, 'center', false, false);
   }
 
   private drawPet(ctx: CanvasRenderingContext2D, run: Run): void {
-    const cx = 40;
-    const cy = 47;
+    const cx = PET_AREA.x + PET_AREA.w / 2;
+    const cy = PET_AREA.y + 30;
     const heat = run.isHeat;
-    // 天线
-    ctx.strokeStyle = '#8A93A2';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(cx + 1, cy - 14);
-    ctx.quadraticCurveTo(cx + 7, cy - 22, cx + 5, cy - 27);
-    ctx.stroke();
+    // 双像素天线
+    ctx.fillStyle = '#8A91AB';
+    ctx.fillRect(cx - 14, cy - 22, 3, 9);
+    ctx.fillRect(cx + 11, cy - 22, 3, 9);
     ctx.fillStyle = heat ? ORANGE : GREEN;
-    ctx.beginPath();
-    ctx.arc(cx + 5, cy - 28, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-    // 机身
+    ctx.fillRect(cx - 15, cy - 26, 5, 5);
+    ctx.fillRect(cx + 10, cy - 26, 5, 5);
+    // 顶部像素 CRT 吉祥物主冠座（像素硬边）
     ctx.fillStyle = INK;
-    ctx.beginPath();
-    ctx.roundRect(cx - 17, cy - 12, 34, 28, 7);
-    ctx.fill();
-    ctx.fillStyle = SHELL;
-    ctx.beginPath();
-    ctx.roundRect(cx - 15, cy - 10, 30, 24, 6);
-    ctx.fill();
-    ctx.fillStyle = INK;
-    ctx.beginPath();
-    ctx.roundRect(cx - 12, cy - 7, 24, 16, 4);
-    ctx.fill();
-    drawRoundText(ctx, this.petFace(run), cx, cy + 1, 8, heat ? '#FFB6A4' : '#7DE3BC', 'center', false, false);
-    // 脚
-    ctx.fillStyle = '#8A93A2';
-    ctx.fillRect(cx - 10, cy + 16, 6, 3);
-    ctx.fillRect(cx + 4, cy + 16, 6, 3);
+    ctx.fillRect(cx - 28, cy - 14, 56, 36);
+    ctx.fillStyle = PAPER_HI;
+    ctx.fillRect(cx - 25, cy - 11, 50, 30);
+    ctx.fillStyle = '#B4AB94';
+    ctx.fillRect(cx - 25, cy + 15, 50, 4);
+    ctx.fillStyle = '#121622';
+    ctx.fillRect(cx - 20, cy - 7, 40, 20);
+    drawRoundText(ctx, this.petFace(run), cx, cy + 4, 9.5, heat ? '#FF8B7B' : '#6EE7B7', 'center', false, false);
     if (this.petGlow > 0.03 || heat) {
       ctx.save();
-      ctx.globalAlpha = Math.min(1, this.petGlow + (heat ? 0.3 : 0));
+      ctx.globalAlpha = Math.min(1, this.petGlow + (heat ? 0.35 : 0));
       ctx.fillStyle = heat ? ORANGE : AMBER;
-      ctx.fillRect(cx + 20, cy - 16, 2, 2);
-      ctx.fillRect(cx - 23, cy + 4, 2, 2);
+      ctx.fillRect(cx + 30, cy - 12, 3, 3);
+      ctx.fillRect(cx - 33, cy + 4, 3, 3);
       ctx.restore();
     }
   }
@@ -775,45 +751,35 @@ export class MachineRenderer {
     return '( •̀ ω •́ )';
   }
 
-  // ── 五阶爆率色点条 + 圆形 ? 按钮 ──────────────────────────
+  // ── 精简五阶爆率条（紧贴滚筒上方） ──────────────────────────
   private drawOdds(ctx: CanvasRenderingContext2D, run: Run): void {
     const rates = run.rates();
     const buffed = run.rateBuff.spins > 0;
+    const rowY = 122;
     QUALITIES.forEach((q, i) => {
-      const gx = 22 + i * 56;
+      const gx = 28 + i * 54;
       if (q === 'prismatic') {
-        ctx.fillStyle = '#9333EA';
-        drawStarPixel(ctx, gx, 88, 4.6, '#9333EA');
-        drawStarPixel(ctx, gx, 88, 2.6, '#67E8F9');
+        drawStarPixel(ctx, gx, rowY, 4, '#E052F5');
+        drawStarPixel(ctx, gx, rowY, 2, '#67E8F9');
       } else {
         ctx.fillStyle = QUALITY_DOT[q];
-        ctx.beginPath();
-        ctx.arc(gx, 88, 4.4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(gx - 3, rowY - 3, 6, 6);
       }
       const pct = rates[q] * 100;
       const base = pct >= 20 && Math.abs(pct - Math.round(pct)) < 0.05 ? `${Math.round(pct)}%` : `${pct.toFixed(1)}%`;
       const highlighted = buffed && (q === 'legendary' || q === 'prismatic');
-      const text = highlighted ? `▲${base}` : base;
-      drawRoundText(ctx, text, gx + 8, 88, 13, highlighted ? GREEN : INK, 'left', false, false);
+      drawRoundText(ctx, highlighted ? `↑${base}` : base, gx + 7, rowY + 0.5, 10.5, highlighted ? '#6EE7B7' : '#F2EDE0', 'left', false, false);
     });
-    // 分段爆率条：宽度按真实概率分配
-    let barX = 22;
-    const barW = 280;
+    let barX = REEL_X - 2;
+    const barW = REEL_W + 4;
+    ctx.fillStyle = INK;
+    ctx.fillRect(barX, 132, barW, 5);
     for (const q of QUALITIES) {
-      const w = Math.max(2.5, rates[q] * barW);
+      const w = Math.max(3, rates[q] * barW);
       ctx.fillStyle = QUALITY_DOT[q];
-      ctx.fillRect(barX, 99, Math.max(1.5, w - 1.5), 3);
+      ctx.fillRect(barX, 133, Math.max(2, w - 1), 3);
       barX += w;
     }
-    ctx.fillStyle = TRAY;
-    ctx.beginPath();
-    ctx.arc(POOL_BTN.x + POOL_BTN.w / 2, POOL_BTN.y + POOL_BTN.h / 2, POOL_BTN.w / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = SUBTLE;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    drawRoundText(ctx, '?', POOL_BTN.x + POOL_BTN.w / 2, POOL_BTN.y + POOL_BTN.h / 2, 12, SECONDARY, 'center', false, false);
   }
 
   // ── 3×3 暖白滚筒视窗 ────────────────────────────────────────
@@ -865,10 +831,10 @@ export class MachineRenderer {
     ctx.fillRect(winX, midY - 2, 3, 5);
     ctx.fillRect(winX + winW - 3, midY - 2, 3, 5);
     ctx.restore();
-    // 视窗仅一道 2px 内凹边框
-    ctx.strokeStyle = SHELL_EDGE;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(winX + 1, this.reelY + 1, winW - 2, this.reelH - 2);
+    // 视窗仅一道 3px 硬墨内凹边框
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(winX, this.reelY, winW, this.reelH);
     // 中奖柔光
     if (this.lastWins.length > 0 && this.winsT <= 2.4) {
       ctx.save();
@@ -970,7 +936,7 @@ export class MachineRenderer {
     ctx.beginPath();
     ctx.roundRect(x0 + CELL_W / 2 - 34, y0 + 9, 68, 12, 6);
     ctx.fill();
-    drawRoundText(ctx, '🃏 WILD 锁定', x0 + CELL_W / 2, y0 + 15, 7.5, '#FBBF24', 'center', false, false);
+    drawRoundText(ctx, 'WILD LOCK', x0 + CELL_W / 2, y0 + 15, 7.5, '#FDE68A', 'center', false, false);
     ctx.restore();
   }
 
@@ -1162,104 +1128,53 @@ export class MachineRenderer {
     }
   }
 
-  // ── 列底微调键 ──────────────────────────────────────────────
+  // ── Slotbound 风格内嵌暗色像素微调踏板 ──────────────────────
   private drawNudges(ctx: CanvasRenderingContext2D, run: Run): void {
     const enabled = run.phase === 'prep' && !this.spinning && run.nudgesLeft > 0;
+    const overdrive = run.overdriveSpins > 0;
     for (let c = 0; c < 3; c++) {
-      const x = REEL_X + c * (CELL_W + GAP) + 4;
-      const w = CELL_W - 8;
-      // 干净浅灰立体小按键
-      ctx.fillStyle = BASE_DARK;
-      ctx.beginPath();
-      ctx.roundRect(x, this.nudgeY + 2, w, NUDGE_H, 6);
-      ctx.fill();
-      ctx.fillStyle = enabled ? '#E9E5DC' : '#DCD8CE';
-      ctx.beginPath();
-      ctx.roundRect(x, this.nudgeY, w, NUDGE_H - 1, 6);
-      ctx.fill();
-      ctx.fillStyle = enabled ? '#FAF8F3' : '#E5E1D7';
-      ctx.fillRect(x + 8, this.nudgeY + 2, w - 16, 1);
-      drawRoundText(
-        ctx,
-        '▼ 微调',
-        x + w / 2,
-        this.nudgeY + NUDGE_H / 2 - 1,
-        9.5,
-        enabled ? INK : MUTED,
-        'center',
-        false,
-        false,
-      );
+      const x = REEL_X + c * (CELL_W + GAP) + 2;
+      const w = CELL_W - 4;
+      ctx.fillStyle = INK;
+      ctx.fillRect(x, this.nudgeY + 2, w, NUDGE_H);
+      ctx.fillStyle = overdrive ? (enabled ? GOLD_HI : GOLD_LO) : enabled ? '#494E69' : '#252838';
+      ctx.fillRect(x, this.nudgeY, w, NUDGE_H - 2);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, this.nudgeY, w, NUDGE_H - 2);
+      // 像素倒三角图标
+      const mx = Math.round(x + w / 2);
+      const my = Math.round(this.nudgeY + NUDGE_H / 2 - 4);
+      ctx.fillStyle = enabled ? (overdrive ? INK : '#F2EDE0') : '#58607A';
+      ctx.fillRect(mx - 8, my, 16, 3);
+      ctx.fillRect(mx - 5, my + 3, 10, 3);
+      ctx.fillRect(mx - 2, my + 6, 4, 3);
     }
-    // 可用微调徽章：紧贴第三个键帽右侧，省掉整行底部说明
-    const badgeX = REEL_X + 2 * (CELL_W + GAP) + CELL_W + 6;
-    ctx.fillStyle = enabled ? AMBER : SUBTLE;
-    ctx.beginPath();
-    ctx.roundRect(badgeX, this.nudgeY + 3, 46, NUDGE_H - 6, 8);
-    ctx.fill();
-    drawRoundText(
-      ctx,
-      `×${run.nudgesLeft}`,
-      badgeX + 23,
-      this.nudgeY + NUDGE_H / 2,
-      11,
-      enabled ? '#FFF8E7' : MUTED,
-      'center',
-      false,
-      false,
-    );
+    // 右下角微调剩余计数徽标（紧凑无遮挡）
+    const badgeW = 66;
+    const badgeX = CASE_X + CASE_W - badgeW - 14;
+    const badgeY = this.nudgeY + NUDGE_H + 8;
+    if (badgeY + 20 < this.H - 48) {
+      ctx.fillStyle = '#141722';
+      ctx.fillRect(badgeX, badgeY, badgeW, 18);
+      ctx.strokeStyle = enabled ? AMBER : SUBTLE;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(badgeX, badgeY, badgeW, 18);
+      drawRoundText(ctx, `微调 ×${run.nudgesLeft}`, badgeX + badgeW / 2, badgeY + 9.5, 9, enabled ? '#FDE68A' : MUTED, 'center', false, false);
+    }
   }
 
-  /** 下舱值班速查铭牌：用操作说明填满机身高柜的留白。 */
+  /** Slotbound 风格极简机身下舱：仅保留轻量像素指示条与呼吸散热槽，告别文字墙。 */
   private drawLowerManual(ctx: CanvasRenderingContext2D): void {
-    const top = this.nudgeY + NUDGE_H + 24;
-    const bottom = this.H - 92;
+    const top = this.nudgeY + NUDGE_H + 34;
+    const bottom = this.H - 54;
     const h = bottom - top;
-    if (h < 64) return;
-    const x = 24;
-    const w = 270;
-    ctx.fillStyle = '#E9E4D8';
-    ctx.beginPath();
-    ctx.roundRect(x, top, w, h, 8);
-    ctx.fill();
-    ctx.strokeStyle = '#C9C4B8';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.fillRect(x + 6, top + 4, w - 12, 1);
-    for (const [sx, sy] of [
-      [x + 7, top + 7],
-      [x + w - 7, top + 7],
-      [x + 7, top + h - 7],
-      [x + w - 7, top + h - 7],
-    ] as const) {
-      ctx.fillStyle = '#B7B1A3';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    drawRoundText(ctx, 'OPERATOR MANUAL · 值班速查', x + w / 2, top + 15, 9, '#4B5464', 'center', false, false);
-    const lines = [
-      ['1', '拉杆 3×3 · 横/竖/斜三连出货'],
-      ['2', '同名拖拽升星 · 异种吞噬继承印记'],
-      ['3', '普攻/受击攒能量 · 满格自动施放'],
-      ['4', '守卫阻挡前排 · 远程点杀绕后飞蝠'],
-      ['5', '守护左侧核心 · 耐久跨波次保留'],
-    ];
-    const rowH = 21;
-    const maxRows = Math.max(1, Math.min(lines.length, Math.floor((h - 46) / rowH)));
-    for (let i = 0; i < maxRows; i++) {
-      const ly = top + 34 + i * rowH;
-      ctx.fillStyle = '#1D222C';
-      ctx.beginPath();
-      ctx.roundRect(x + 12, ly - 7, 12, 12, 3);
-      ctx.fill();
-      drawRoundText(ctx, lines[i][0], x + 18, ly, 7.5, '#FAF8F3', 'center', false, false);
-      drawRoundText(ctx, lines[i][1], x + 30, ly, 8.6, '#5A6272', 'left', false, false);
-    }
-    if (h > 200) {
-      const oy = top + 42 + maxRows * rowH;
-      drawRoundText(ctx, 'ODDS · 70.9 / 21 / 7.0 / 1.0 / 0.1', x + w / 2, oy, 8, '#8A93A2', 'center', false, false);
+    if (h < 16) return;
+    const x = CASE_X + 18;
+    const w = CASE_W - 36;
+    ctx.fillStyle = 'rgba(14, 16, 26, 0.42)';
+    for (let y = top; y < bottom - 4; y += 7) {
+      ctx.fillRect(x, y, w, 3);
     }
   }
 

@@ -1,19 +1,15 @@
 {
-  "name": "subagent-exe",
+  "name": "i-am-agentman",
   "private": true,
   "version": "1.1.0",
-  "description": "SUBAGENT.OS · 今天我是 AI 助手 — 高清 Q 版桌面沙箱滚轮召唤 × 吞并 × 温度推杆",
+  "description": "I am AgentMan — 像素街机机械采样 × 智能体自走防线",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "verify": "node scripts/v15-redesign-check.mjs",
-    "verify:v15": "node scripts/v15-redesign-check.mjs",
-    "verify:v13": "node scripts/v13-final-check.mjs",
-    "verify:v121": "node scripts/v121-check.mjs"
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "playwright": "^1.65.1",

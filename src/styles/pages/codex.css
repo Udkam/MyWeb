@@ -1,25 +1,32 @@
 /* ════════════════════════════════════════════════════════════════
-   Codex · 技术档案手册（统一工业工作台双页规格书，去除厚重蓝壳）
+   Codex · Slotbound 像素双页羊皮纸图鉴（呼应 steam_07.jpg）
+   左页细线分割 3×3 标本（无套框卡片）+ 像素四角准星选中 + 右页工程规格书 + 书口章节耳标
    ════════════════════════════════════════════════════════════════ */
 #stats-layer {
   position: absolute;
-  inset: 5px;
+  inset: 8px;
   z-index: 20;
-  border-radius: var(--r-md);
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .codex-body {
-  padding: 0;
-  background: var(--surface-desk);
+  padding: 10px 14px;
+  background: var(--bg-void);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 10px 10px;
 }
 
 .codex-book {
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) 10px minmax(350px, 1fr) 46px;
-  background: var(--surface-card);
+  grid-template-columns: minmax(0, 1.02fr) 16px minmax(340px, 1fr) 48px;
+  background: var(--paper);
+  color: var(--ink-paper);
+  border: 3px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: inset 0 3px 0 var(--paper-hi), 0 6px 0 var(--ink);
   overflow: hidden;
 }
 
@@ -28,9 +35,9 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 12px 14px;
+  padding: 12px 16px;
   overflow: hidden;
-  background: var(--surface-card);
+  background: var(--paper);
 }
 
 .codex-page-left {
@@ -39,30 +46,29 @@
 
 .codex-page-right {
   overflow-y: auto;
-  gap: 7px;
+  gap: 8px;
 }
 
+/* 书脊立体折痕阴影（呼应 Slotbound 中缝） */
 .codex-spine {
   background: linear-gradient(
     90deg,
-    rgba(23, 27, 34, 0.08) 0%,
-    rgba(23, 27, 34, 0.02) 45%,
-    rgba(23, 27, 34, 0.14) 50%,
-    rgba(23, 27, 34, 0.02) 55%,
-    rgba(23, 27, 34, 0.06) 100%
+    rgba(64, 52, 34, 0.05) 0%,
+    rgba(64, 52, 34, 0.24) 44%,
+    rgba(32, 24, 16, 0.42) 50%,
+    rgba(64, 52, 34, 0.18) 56%,
+    rgba(64, 52, 34, 0.04) 100%
   );
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
 }
 
 /* ── 右侧书口章节索引耳标 ─────────────────────────────────── */
 .codex-chapters {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   padding: 8px 4px 8px 0;
-  background: var(--surface-shell);
-  border-left: 1px solid var(--line-strong);
+  background: var(--bg-chassis);
+  border-left: 3px solid var(--ink);
 }
 
 .codex-chapter {
@@ -74,12 +80,12 @@
   justify-content: center;
   gap: 3px;
   padding: 4px 2px;
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  background: var(--surface-sunken);
-  border: 1px solid var(--line-strong);
+  border-radius: 0 3px 3px 0;
+  background: var(--bezel-lo);
+  border: 2px solid var(--ink);
   border-left: none;
-  color: var(--ink-2);
-  transition: background var(--t-fast) ease, color var(--t-fast) ease;
+  color: var(--ink-paper);
+  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease;
 }
 
 .codex-chapter span {
@@ -92,47 +98,47 @@
 .codex-chapter b {
   font-family: var(--mono);
   font-size: 9px;
-  font-weight: 700;
-  color: var(--ink-3);
+  font-weight: 800;
+  color: var(--ink-paper-2);
 }
 
 .codex-chapter:hover:not(.active) {
-  background: var(--surface-card);
-  color: var(--ink);
+  background: var(--bezel);
+  transform: translateX(2px);
 }
 
 .codex-chapter.active {
-  background: var(--surface-dark);
-  border-color: #0b0e14;
-  color: #fff;
-  box-shadow: inset -3px 0 0 var(--red);
+  background: var(--paper-hi);
+  color: var(--ink-paper);
+  box-shadow: inset -4px 0 0 var(--red);
+  transform: translateX(3px);
 }
 
 .codex-chapter.active b {
-  color: #f6b647;
+  color: var(--red-deep);
 }
 
-/* ── 左页：章节抬头 + 筛选条 + 固定 3×3 样本网格 + 翻页 ────── */
+/* ── 左页：章节抬头 + 顶部分类像素耳标 + 无套框细线 3×3 网格 ── */
 .cd-page-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1.5px solid var(--line-ink);
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--paper-line);
 }
 
 .cd-page-head b {
   font-family: var(--font-display);
   font-size: 16px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--ink-paper);
 }
 
 .cd-page-head span {
   font-family: var(--mono);
   font-size: 10.5px;
-  color: var(--ink-3);
+  color: var(--ink-paper-3);
 }
 
 .codex-filters {
@@ -142,38 +148,36 @@
 }
 
 .codex-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   font-size: 11.5px;
-  font-weight: 700;
-  border-radius: var(--r-xs);
+  font-weight: 800;
+  border-radius: 2px;
   padding: 3px 9px;
-  border: 1px solid var(--line-strong);
-  color: var(--ink-2);
-  background: var(--surface-shell);
-  transition: background var(--t-fast) ease, color var(--t-fast) ease;
+  border: 2px solid var(--paper-line);
+  color: var(--ink-paper-2);
+  background: var(--paper-lo);
 }
 
 .codex-filter:hover:not(.active) {
-  background: #fff;
-  color: var(--ink);
+  background: var(--paper-hi);
+  color: var(--ink-paper);
 }
 
 .codex-filter.active {
-  background: var(--surface-dark);
-  color: #fff;
-  border-color: #0b0e14;
+  background: var(--bg-panel);
+  color: var(--gold);
+  border-color: var(--ink);
 }
 
-/* 固定 3×3 样本索引格（自适应填充、零拉伸失真） */
+/* Slotbound 精髓：3×3 仅以 1px 淡褐网格线切分，绝不套 9 个独立浮卡！ */
 .codex-grid-fixed {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 2px;
+  background: var(--paper-line);
+  border: 2px solid var(--paper-line);
 }
 
 .codex-card {
@@ -185,41 +189,34 @@
   gap: 4px;
   min-width: 0;
   min-height: 0;
-  padding: 6px 6px 5px;
-  border-radius: var(--r-sm);
-  background: var(--surface-shell);
-  background-image:
-    linear-gradient(rgba(23, 27, 34, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 27, 34, 0.035) 1px, transparent 1px);
-  background-size: 10px 10px;
-  border: 1.5px solid var(--line-strong);
-  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) ease, background var(--t-fast) ease;
+  padding: 6px;
+  background: var(--paper);
+  transition: background var(--t-fast) ease;
 }
 
 .codex-card:hover {
-  background-color: #fff;
-  border-color: var(--line-ink);
-  transform: translateY(-1px);
+  background: var(--paper-hi);
 }
 
+/* 选中项：Slotbound 同款四角像素雕花准星框 */
 .codex-card.selected {
-  background-color: #fff;
-  border: 2px solid var(--red);
-  box-shadow: 0 2px 0 rgba(217, 65, 42, 0.25);
+  background: var(--paper-hi);
+  z-index: 2;
+  outline: 2.5px solid var(--ink-paper);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px var(--paper-hi), inset 0 0 0 8px var(--red);
 }
 
 .codex-card.apex {
-  border-color: var(--prism);
-  background-color: var(--prism-soft);
+  background: #ede0f2;
 }
 
 .codex-card.locked {
-  background-color: var(--surface-sunken);
-  border-style: dashed;
+  background: var(--paper-lo);
 }
 
 .codex-card.locked canvas {
-  opacity: 0.36;
+  opacity: 0.42;
 }
 
 .codex-card-icon {
@@ -234,13 +231,12 @@
   max-height: min(64px, 100%);
   width: auto;
   height: auto;
-  image-rendering: pixelated;
 }
 
 .codex-card-name {
   font-size: 11.5px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--ink-paper);
   text-align: center;
   line-height: 1.2;
   white-space: nowrap;
@@ -251,76 +247,74 @@
 
 .codex-card-sub {
   font-size: 10px;
-  color: var(--ink-3);
+  color: var(--ink-paper-3);
 }
 
 .codex-cell-empty {
   display: grid;
   place-items: center;
-  border-radius: var(--r-sm);
-  border: 1px dashed var(--line);
-  color: var(--ink-4);
+  background: var(--paper);
+  color: var(--paper-line);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .codex-pager {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 4px;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 2px;
 }
 
 .codex-pager button {
   padding: 4px 12px;
-  border-radius: var(--r-xs);
-  background: var(--surface-shell);
-  border: 1.5px solid var(--line-ink);
+  border-radius: 2px;
+  background: var(--paper-lo);
+  border: 2px solid var(--ink);
   font-size: 11.5px;
-  font-weight: 700;
-  color: var(--ink);
+  font-weight: 800;
+  color: var(--ink-paper);
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .codex-pager button:hover:not(:disabled) {
-  background: #fff;
+  background: var(--paper-hi);
 }
 
 .codex-pager span {
   font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-paper);
 }
 
 .codex-page-note {
   flex: 0 0 auto;
-  padding: 6px 9px;
-  border-radius: var(--r-xs);
-  background: var(--surface-shell);
-  border-left: 2.5px solid var(--line-ink);
+  padding: 5px 8px;
+  background: var(--paper-lo);
+  border-left: 3px solid var(--ink-paper);
   font-size: 10.5px;
   line-height: 1.45;
-  color: var(--ink-2);
+  color: var(--ink-paper-2);
 }
 
-/* ── 右页：工程规格详情书 ─────────────────────────────────── */
+/* ── 右页：Slotbound 风格羊皮纸规格详情书 ─────────────────── */
 .cd-hero {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-bottom: 9px;
-  border-bottom: 1.5px solid var(--line-ink);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--paper-line);
 }
 
 .cd-hero canvas {
-  width: 68px;
-  height: 68px;
-  padding: 4px;
-  border-radius: var(--r-sm);
-  background: var(--surface-shell);
-  border: 1.5px solid var(--line-strong);
-  image-rendering: pixelated;
+  width: 72px;
+  height: 72px;
+  padding: 5px;
+  background: var(--paper-hi);
+  border: 2px solid var(--paper-line);
   flex-shrink: 0;
 }
 
@@ -328,7 +322,7 @@
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 800;
-  color: var(--ink);
+  color: var(--ink-paper);
   line-height: 1.15;
 }
 
@@ -342,86 +336,49 @@
 .cd-tags span {
   font-family: var(--mono);
   font-size: 10.5px;
-  font-weight: 700;
-  color: var(--ink-2);
-  background: var(--surface-shell);
-  border: 1px solid var(--line);
-  border-radius: var(--r-xs);
+  font-weight: 800;
+  color: var(--ink-paper-2);
+  background: var(--paper-lo);
+  border: 1.5px solid var(--paper-line);
   padding: 1px 7px;
 }
 
-.cd-tags span.ok {
-  color: var(--green-deep);
-  background: var(--green-soft);
-  border-color: rgba(20, 131, 84, 0.35);
-}
+.cd-tags span.ok { color: var(--green-deep); background: rgba(46, 184, 114, 0.2); border-color: var(--green-deep); }
+.cd-tags span.lock { color: var(--red-deep); background: rgba(217, 72, 59, 0.16); border-color: var(--red-deep); }
 
-.cd-tags span.lock {
-  color: var(--red-deep);
-  background: var(--red-soft);
-  border-color: rgba(217, 65, 42, 0.35);
-}
-
-/* 形态实时预览拨片 */
-.cd-form-switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
+.cd-form-switch { display: flex; flex-wrap: wrap; gap: 5px; }
 .cd-form-switch button {
   padding: 3px 9px;
-  border-radius: var(--r-xs);
-  background: var(--surface-shell);
-  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--paper-lo);
+  border: 2px solid var(--paper-line);
   font-family: var(--mono);
   font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-2);
-}
-
-.cd-form-switch button:hover:not(.active) {
-  background: #fff;
-  color: var(--ink);
+  font-weight: 800;
+  color: var(--ink-paper-2);
 }
 
 .cd-form-switch button.active {
   background: var(--red);
-  border-color: var(--red-deep);
+  border-color: var(--ink);
   color: #fff;
 }
 
-.cd-form-note {
-  font-size: 10.5px;
-  color: var(--ink-3);
-  line-height: 1.45;
-}
+.cd-form-note { font-size: 10.5px; color: var(--ink-paper-3); }
 
 .codex-page-right h4 {
   font-family: var(--font-ui);
   font-size: 11.5px;
   font-weight: 800;
-  color: var(--ink);
-  letter-spacing: 0.2px;
-  margin-top: 6px;
+  color: var(--ink-paper);
+  margin-top: 4px;
   padding-bottom: 3px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1.5px solid var(--paper-line);
 }
 
-.cd-desc {
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--ink-2);
-}
-
-.cd-desc--tier {
-  font-size: 11px;
-  color: var(--ink-3);
-}
-
-.cd-desc--tier b {
-  color: var(--qc, var(--ink));
-}
+.cd-desc { font-size: 12px; line-height: 1.6; color: var(--ink-paper-2); }
+.cd-desc--tier { font-size: 11px; color: var(--ink-paper-3); }
+.cd-desc--tier b { color: var(--red-deep); }
 
 .cd-stats {
   display: grid;
@@ -430,21 +387,19 @@
 }
 
 .cd-stats div {
-  background: var(--surface-shell);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-xs);
+  background: var(--paper-hi);
+  border: 2px solid var(--paper-line);
   padding: 5px 8px;
   font-size: 10.5px;
-  color: var(--ink-3);
+  color: var(--ink-paper-3);
 }
 
 .cd-stats b {
   display: block;
   font-family: var(--mono);
   font-size: 14.5px;
-  color: var(--ink);
+  color: var(--ink-paper);
   font-weight: 800;
-  margin-top: 1px;
 }
 
 .cd-tier-table {
@@ -458,127 +413,75 @@
 }
 
 .cd-tier {
-  background: var(--surface-shell);
-  border: 1px solid var(--line-strong);
+  background: var(--paper-hi);
+  border: 2px solid var(--paper-line);
   border-top-width: 3px;
-  border-top-color: var(--qc, var(--line-strong));
-  border-radius: var(--r-xs);
+  border-top-color: var(--qc, var(--paper-line));
   padding: 4px 5px;
   font-family: var(--mono);
   font-size: 10px;
-  color: var(--ink-3);
+  color: var(--ink-paper-3);
   text-align: center;
 }
 
-.cd-tier b {
-  display: block;
-  font-size: 11.5px;
-  color: var(--ink);
-  font-weight: 800;
-}
-
-.cd-tier small {
-  display: block;
-  font-size: 10px;
-  color: var(--ink-3);
-}
+.cd-tier b { display: block; font-size: 11.5px; color: var(--ink-paper); font-weight: 800; }
+.cd-tier small { display: block; font-size: 10px; color: var(--ink-paper-3); }
 
 .cd-hint {
-  background: var(--surface-shell);
-  border: 1px dashed var(--line-strong);
-  border-left: 3px solid var(--red);
-  border-radius: var(--r-xs);
+  background: var(--paper-hi);
+  border: 2px dashed var(--paper-line);
+  border-left: 4px solid var(--red);
   padding: 7px 10px;
 }
 
 .cd-hint b { font-size: 12px; color: var(--red-deep); }
-.cd-hint p { font-size: 11.5px; color: var(--ink-2); line-height: 1.55; margin-top: 2px; }
+.cd-hint p { font-size: 11.5px; color: var(--ink-paper-2); line-height: 1.5; margin-top: 2px; }
 
-.cd-locked-frame { font-size: 11.5px; color: var(--ink-2); line-height: 1.55; }
-.cd-locked-frame b { font-size: 12px; color: var(--ink); display: block; margin-bottom: 2px; }
+.cd-locked-frame { font-size: 11.5px; color: var(--ink-paper-2); line-height: 1.55; }
+.cd-locked-frame b { font-size: 12px; color: var(--ink-paper); display: block; margin-bottom: 2px; }
 
 .cd-tactics {
-  background: var(--surface-shell);
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--line-ink);
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  background: var(--paper-hi);
+  border: 2px solid var(--paper-line);
+  border-left: 4px solid var(--ink-paper);
   padding: 7px 10px;
 }
 
-.cd-tactics b { font-size: 11.5px; color: var(--ink); }
-.cd-tactics p { font-size: 11.5px; color: var(--ink-2); line-height: 1.55; margin-top: 2px; }
+.cd-tactics b { font-size: 11.5px; color: var(--ink-paper); }
+.cd-tactics p { font-size: 11.5px; color: var(--ink-paper-2); line-height: 1.55; margin-top: 2px; }
 
 .cd-record {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 7px 9px;
-  background: var(--surface-dark);
-  border-radius: var(--r-xs);
+  background: var(--bg-panel);
+  border: 2px solid var(--ink);
   font-family: var(--mono);
   font-size: 10px;
-  color: var(--ink-on-dark-2);
+  color: var(--ink-light-3);
 }
 
-.cd-record b {
-  display: block;
-  color: #f6b647;
-  font-size: 13px;
-  margin-top: 1px;
-}
+.cd-record b { display: block; color: var(--gold); font-size: 13px; }
 
-.cd-branches {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-
+.cd-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .cd-branches div {
-  background: var(--surface-shell);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-xs);
+  background: var(--paper-hi);
+  border: 2px solid var(--paper-line);
   padding: 7px 9px;
 }
+.cd-branches b { font-size: 12px; color: var(--ink-paper); }
+.cd-branches p { font-size: 11px; color: var(--ink-paper-2); line-height: 1.5; margin-top: 2px; }
+.cd-branches em { font-style: normal; display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: var(--red-deep); margin-top: 3px; }
 
-.cd-branches b { font-size: 12px; color: var(--ink); }
-.cd-branches p { font-size: 11px; color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
-.cd-branches em { font-style: normal; display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--amber-deep); margin-top: 3px; }
-
-.cd-foot { font-size: 11px; color: var(--ink-3); margin-top: 4px; }
-.cd-foot b { color: var(--tc, var(--ink)); }
-
-.empty-note { font-size: 11.5px; color: var(--ink-3); padding: 14px 0; text-align: center; }
+.cd-foot { font-size: 11px; color: var(--ink-paper-3); }
+.empty-note { font-size: 11.5px; color: var(--ink-paper-3); padding: 14px 0; text-align: center; }
 
 @media (max-width: 1440px) {
-  .codex-book {
-    grid-template-columns: minmax(0, 1.02fr) 8px minmax(310px, 1fr) 40px;
-  }
-  .codex-page {
-    padding: 9px 10px;
-  }
-  .codex-grid-fixed {
-    gap: 6px;
-  }
-  .codex-card-icon canvas {
-    max-width: min(46px, 100%);
-    max-height: min(46px, 100%);
-  }
-  .cd-hero canvas {
-    width: 56px;
-    height: 56px;
-  }
-  .codex-page-note {
-    font-size: 9.5px;
-    padding: 4px 7px;
-  }
-}
-
-@media (max-width: 860px) {
-  .codex-book {
-    grid-template-columns: 1fr;
-  }
-  .codex-spine,
-  .codex-chapters {
-    display: none;
-  }
+  .codex-body { padding: 6px 8px; }
+  .codex-book { grid-template-columns: minmax(0, 1fr) 12px minmax(300px, 1fr) 42px; }
+  .codex-page { padding: 8px 10px; }
+  .codex-card-icon canvas { max-width: min(46px, 100%); max-height: min(46px, 100%); }
+  .cd-hero canvas { width: 56px; height: 56px; }
+  .codex-page-note { font-size: 9.5px; padding: 4px 7px; }
 }

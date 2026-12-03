@@ -231,7 +231,7 @@ export function boot(): void {
     const pct = Math.min(100, Math.round((uCount / Math.max(1, totalU)) * 100));
     prog.innerHTML = `<span class="bp-badge">${uiSvg('codex')}</span>
       <div class="bp-body">
-        <div class="bp-head"><b>本地档案库收集进度</b><span>${uCount} / ${totalU} SUBAGENT</span></div>
+        <div class="bp-head"><b>本地档案库收集进度</b><span>${uCount} / ${totalU} AGENT</span></div>
         <div class="bp-bar"><i style="width:${pct}%"></i></div>
       </div>`;
   }
@@ -845,7 +845,7 @@ function drawBootArt(): void {
   ctx.fillRect(0, H - 22, W, 22);
   ctx.fillStyle = '#D9412A';
   ctx.fillRect(8, H - 15, 6, 8);
-  drawRoundText(ctx, 'SUBAGENT.OS  //  READY FOR DISPATCH', 22, H - 10, 7.5, '#A9B1BE', 'left', false, false);
+  drawRoundText(ctx, 'I am AgentMan  //  READY FOR DISPATCH', 22, H - 10, 7.5, '#A9B1BE', 'left', false, false);
   drawRoundText(ctx, 'WAVE 01', W - 12, H - 10, 7.5, '#F6B647', 'right', false, false);
 
   // 棱彩星光点缀
@@ -1064,8 +1064,8 @@ function buildTopbar(): void {
   const brand = document.createElement('div');
   brand.className = 'tb-brand';
   const ticks = Array.from({ length: 10 }, () => '<i></i>').join('');
-  brand.innerHTML = `<b class="tb-logo">SUBAGENT<span>.OS</span></b>
-    <span class="wave-capsule" title="关卡进度：当前波次 / 10"><span class="tb-wave">WAVE 1/10</span><span class="wave-ticks" aria-hidden="true">${ticks}</span></span>`;
+  brand.innerHTML = `<b class="tb-logo">I am <span>AgentMan</span></b>
+    <span class="wave-capsule" title="关卡进度：当前波次 / 10"><span class="tb-wave">W1/10</span><span class="wave-ticks" aria-hidden="true">${ticks}</span></span>`;
   waveTagEl = brand.querySelector('.tb-wave');
   waveTicksEl = brand.querySelector('.wave-ticks');
   el.topbar.appendChild(brand);
@@ -1208,7 +1208,7 @@ function refreshTopbar(): void {
       window.setTimeout(() => node.classList.remove('bump'), 150);
     }
   }
-  if (waveTagEl) waveTagEl.textContent = `WAVE ${Math.min(10, run.wave)}/10`;
+  if (waveTagEl) waveTagEl.textContent = `W${Math.min(10, run.wave)}/10`;
   if (waveTicksEl) {
     const wave = Math.min(10, run.wave);
     Array.from(waveTicksEl.children).forEach((tick, i) => {
@@ -1253,7 +1253,14 @@ function renderWaveProgress(force = false): void {
   const mid = run.bossPair.mid;
   const final = run.bossPair.final;
   const nodes: string[] = [];
-  for (let i = 1; i <= 10; i++) {
+  const cur = Math.min(10, run.wave);
+  const lo = Math.max(1, cur - 2);
+  const hi = Math.min(10, Math.max(cur + 2, 5));
+  const shown: number[] = [];
+  for (let i = lo; i <= hi; i++) shown.push(i);
+  if (!shown.includes(5) && cur < 5) shown.push(5);
+  if (!shown.includes(10) && cur >= 5) shown.push(10);
+  shown.forEach((i, idx) => {
     const cleared = i < run.wave;
     const current = i === run.wave && run.phase !== 'over';
     const bossNode = i === 5 || i === 10;
@@ -1261,13 +1268,11 @@ function renderWaveProgress(force = false): void {
       ? uiSvg('check', 'sm')
       : bossNode
         ? `${uiSvg('boss', 'sm')}${i}`
-        : current
-          ? `W${i}`
-          : `${i}`;
+        : `${i}`;
     const cls = ['wp-node', cleared ? 'cleared' : '', current ? 'current' : '', bossNode ? 'boss' : ''].join(' ');
     nodes.push(`<button class="${cls}" data-wave="${i}" title="${bossNode ? (i === 5 ? '中期审判 Boss 节点' : '终局 Boss 节点') : `第 ${i} 波`}"><i>${label}</i></button>`);
-    if (i < 10) nodes.push('<span class="wp-link"></span>');
-  }
+    if (idx < shown.length - 1) nodes.push('<span class="wp-link"></span>');
+  });
   if (battle) {
     nodes.push(`<span class="wp-live">交战中 ${battle.kills}/${battle.total}</span>`);
   }
@@ -2899,8 +2904,8 @@ function renderBountyLayer(): void {
     .join('');
   el.bountyLayer.innerHTML = windowShell({
     icon: uiSvg('bounty'),
-    title: 'SUBAGENT.OS · 工作流悬赏调度台',
-    subtitle: 'WORKFLOW BOUNTY DISPATCH · 每波限揭 1 单 · 胜场自动结算',
+    title: 'I am AgentMan · 工作流悬赏卷轴',
+    subtitle: 'WORKFLOW BOUNTY · 每波限揭 1 单 · 胜场自动结算',
     meta: `${buff}${chip('万能牌', { value: `${run.wildCards}/3` })}${chip('TOKEN', { value: run.gold })}${chip('晶石', { value: run.gems })}`,
     bodyClass: 'os-window__body bb-window-body',
     body: `<div class="bb-board">
@@ -3137,7 +3142,7 @@ function bindRailEvents(): void {
 
 function bindLiveToggle(): void {
   try {
-    liveDpsOn = localStorage.getItem('subagent-os.liveDps') === '1';
+    liveDpsOn = localStorage.getItem('i-am-agentman.liveDps') === '1';
   } catch {
     liveDpsOn = false;
   }
@@ -3145,7 +3150,7 @@ function bindLiveToggle(): void {
   el.btnLiveDps.addEventListener('click', () => {
     liveDpsOn = !liveDpsOn;
     try {
-      localStorage.setItem('subagent-os.liveDps', liveDpsOn ? '1' : '0');
+      localStorage.setItem('i-am-agentman.liveDps', liveDpsOn ? '1' : '0');
     } catch {
       /* ignore */
     }
@@ -3405,8 +3410,6 @@ function renderShop(): void {
     card.append(border, icon, name, desc, badge, price);
     plugins.appendChild(card);
   });
-  right.appendChild(plugins);
-
   const tools = document.createElement('div');
   tools.className = 'shop-row-tools';
   const makeTool = (action: string, icon: HTMLElement | string, label: string, desc: string, priceNode: HTMLElement, cls = ''): HTMLButtonElement => {
@@ -3453,13 +3456,18 @@ function renderShop(): void {
     makeTool(
       'feed',
       uiSvgEl('rice'),
-      '投喂店长白米饭',
+      '投喂白米饭',
       run.catQuestClaimed ? '今日已吃饱打嗝' : `进度 ${run.fishFed}/2 · 得 2 晶石 + 1 万能牌`,
       feedPrice,
       'feed',
     ),
   );
-  right.appendChild(tools);
+  const counterBar = document.createElement('div');
+  counterBar.className = 'shop-counter-bar';
+  const divider = document.createElement('div');
+  divider.className = 'shop-counter-divider';
+  counterBar.append(plugins, divider, tools);
+  right.appendChild(counterBar);
 
   const ledger = document.createElement('div');
   ledger.className = 'shop-ledger';
@@ -3503,7 +3511,7 @@ function buildWhaleBubble(): HTMLElement {
   hint.className = 'wb-hint';
   hint.textContent = run.catQuestClaimed
     ? '本局已领取：+2 晶石 · +1 万能牌'
-    : `投喂进度 ${run.fishFed}/2 · 点右侧「投喂店长白米饭」服务卡`;
+    : `投喂进度 ${run.fishFed}/2 · 点右下「投喂白米饭」服务卡`;
   bubble.append(line, hint);
   return bubble;
 }
@@ -4185,8 +4193,8 @@ function renderStats(): void {
   const barWrap = document.createElement('div');
   barWrap.innerHTML = windowBar({
     icon: uiSvg('codex'),
-    title: 'SUBAGENT 技术档案手册',
-    subtitle: 'TECHNICAL CODEX · 左页 3×3 标本索引 / 右页工程规格书',
+    title: 'I am AgentMan · 技术图鉴手册',
+    subtitle: 'FIELD CODEX · 左页 3×3 索引 / 右页规格书',
     meta: `${chip('TOKEN', { value: run.gold })}${chip('晶石', { value: run.gems })}${chip('WAVE', { value: `${Math.min(10, run.wave)}/10` })}`,
   });
   const bar = barWrap.firstElementChild as HTMLElement;
@@ -4599,7 +4607,7 @@ function bindStatsEvents(): void {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `subagent-os-report-wave${run.wave}.json`;
+    a.download = `i-am-agentman-report-wave${run.wave}.json`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
     sound.click();
@@ -4844,7 +4852,7 @@ function openRules(): void {
   el.rulesModal.hidden = false;
   el.rulesModal.innerHTML = `<div class="rm-panel">
     <div class="rm-head">
-      <div><h3>SUBAGENT.OS · 规则速查手册</h3><p>FIELD MANUAL · 快捷键 H / ? 随时打开 · Esc 关闭</p></div>
+      <div><h3>I am AgentMan · 规则速查手册</h3><p>FIELD MANUAL · 快捷键 H / ? 随时打开 · Esc 关闭</p></div>
       <button class="rm-close" data-rm-close="1" aria-label="关闭">${uiSvg('close', 'sm')}</button>
     </div>
     <div class="rm-grid">
@@ -4893,7 +4901,7 @@ function bindRulesEvents(): void {
 }
 
 // ── 首次进入 4 步高亮交互教学 ──────────────────────────────
-const ONBOARDING_KEY = 'subagent-os.onboarding.v1';
+const ONBOARDING_KEY = 'i-am-agentman.onboarding.v1';
 
 interface OnboardingStep {
   title: string;
