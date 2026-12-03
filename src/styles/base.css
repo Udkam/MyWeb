@@ -1,29 +1,30 @@
 /* ════════════════════════════════════════════════════════════════
-   Base · reset / typography / accessibility
+   Base · 全局重置、工程网格底纹、矢量图标与无障碍焦点
    ════════════════════════════════════════════════════════════════ */
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-[hidden] {
-  display: none !important;
-}
-
 html,
 body {
+  width: 100%;
   height: 100%;
-}
-
-body {
-  background: var(--bg-app);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--fs-md);
-  font-weight: 500;
-  line-height: 1.45;
   overflow: hidden;
+  background-color: var(--surface-desk);
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.45), transparent 52%),
+    linear-gradient(rgba(23, 27, 34, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 27, 34, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  user-select: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -31,108 +32,87 @@ body {
 button {
   font-family: inherit;
   font-size: inherit;
-  font-weight: 700;
   color: inherit;
-  border: none;
   background: none;
+  border: none;
   cursor: pointer;
 }
 
-b,
-strong {
-  font-weight: 700;
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-weight: 700;
-}
-
-canvas {
-  display: block;
-}
-
-#game canvas,
-#boot-canvas,
-button,
-.tab-btn,
-.wild-slot,
-.tray-item {
-  user-select: none;
-}
-
-/* 可读文本允许选中 */
-p,
-span,
-small,
-em,
-.tt-line,
-.cd-desc {
-  user-select: text;
-}
-
-::selection {
-  background: var(--blue-soft);
-  color: var(--blue-deep);
-}
-
-:focus {
-  outline: none;
-}
-
-:focus-visible {
+button:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
-.tabular,
-.res-num,
-.rp-kpi b,
-.overlay-stat b,
-.si-price,
-.price-row,
-.bc-reward,
-.wr-num b,
-.cd-stats b,
-.summary-cell b,
-.dmg-num {
+[hidden] {
+  display: none !important;
+}
+
+#app {
+  width: 100vw;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+.tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* 细滚动条 */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+/* ── 统一矢量图标 ─────────────────────────────────────────── */
+.ui-ico {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
 }
 
-*::-webkit-scrollbar {
+.ui-ico.sm {
+  width: 12px;
+  height: 12px;
+}
+
+.ui-ico.lg {
+  width: 18px;
+  height: 18px;
+}
+
+.ui-ico.xl {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── 细滚动条 ─────────────────────────────────────────────── */
+::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 27, 34, 0.22);
   border-radius: 3px;
 }
 
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-3);
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 27, 34, 0.38);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

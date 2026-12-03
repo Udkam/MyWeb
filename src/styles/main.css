@@ -1,7 +1,3 @@
-/* ════════════════════════════════════════════════════════════════
-   SUBAGENT.OS v14 · 样式汇总入口
-   顺序：tokens → base → components → layout → pages
-   ════════════════════════════════════════════════════════════════ */
 @import './tokens.css';
 @import './base.css';
 @import './components.css';
@@ -12,4 +8,3 @@
 @import './pages/report.css';
 @import './pages/codex.css';
 @import './pages/shop.css';
-@import './v15.css';

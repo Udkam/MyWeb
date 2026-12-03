@@ -54,6 +54,7 @@ import { TEMPS } from '../data/temperature';
 import { ALL_ENDINGS, ALL_EGGS, CODEX_TOTALS } from '../core/codex';
 import { sound } from '../audio/sound';
 import { btn, chip, windowBar, windowShell } from './dom';
+import { uiSvg, uiSvgEl, type UiIconName } from './icons';
 
 const QUALITY_EN: Record<Quality, string> = {
   normal: 'NORMAL',
@@ -222,6 +223,18 @@ const topCache = new Map<string, string>();
 // ── 启动 ─────────────────────────────────────────────────────
 export function boot(): void {
   drawBootArt();
+  const prog = document.getElementById('boot-progress');
+  if (prog) {
+    const tmpRun = new Run();
+    const uCount = tmpRun.codex.data.units.length;
+    const totalU = UNIT_LINES.length;
+    const pct = Math.min(100, Math.round((uCount / Math.max(1, totalU)) * 100));
+    prog.innerHTML = `<span class="bp-badge">${uiSvg('codex')}</span>
+      <div class="bp-body">
+        <div class="bp-head"><b>本地档案库收集进度</b><span>${uCount} / ${totalU} SUBAGENT</span></div>
+        <div class="bp-bar"><i style="width:${pct}%"></i></div>
+      </div>`;
+  }
   $('btn-start').addEventListener('click', startGame);
   const guide = $('btn-guide');
   const rules = $('boot-rules');
@@ -731,93 +744,113 @@ export function boot(): void {
 function drawBootArt(): void {
   const canvas = el.bootCanvas;
   const dpr = 2;
-  canvas.width = 320 * dpr;
-  canvas.height = 180 * dpr;
+  const W = 440;
+  const H = 270;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.scale(dpr, dpr);
   ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, 320, 180);
-  // 暖色工位台面
-  const desk = ctx.createLinearGradient(0, 128, 0, 180);
-  desk.addColorStop(0, 'rgba(218,214,203,0.55)');
-  desk.addColorStop(1, 'rgba(229,226,218,0)');
-  ctx.fillStyle = desk;
-  ctx.fillRect(0, 128, 320, 52);
-  ctx.fillStyle = '#C9C4B8';
-  ctx.fillRect(14, 146, 292, 2);
-  // 柔和晨光
-  const glow = ctx.createRadialGradient(160, 66, 8, 160, 66, 120);
-  glow.addColorStop(0, 'rgba(255,248,230,0.65)');
-  glow.addColorStop(1, 'rgba(255,248,230,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 320, 180);
-  // 迷你 CRT 电子宠物
-  ctx.fillStyle = '#2C3340';
+
+  // 像素蓝天背景
+  const sky = ctx.createLinearGradient(0, 0, 0, 165);
+  sky.addColorStop(0, '#2B6EDB');
+  sky.addColorStop(0.62, '#5BA4F5');
+  sky.addColorStop(1, '#9FD0FF');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // 像素白云
+  const drawCloud = (x: number, y: number, w: number): void => {
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillRect(x, y, w, 10);
+    ctx.fillRect(x + 8, y - 6, w - 16, 6);
+    ctx.fillRect(x + 14, y - 10, Math.max(10, w - 30), 4);
+    ctx.fillStyle = 'rgba(205,228,255,0.75)';
+    ctx.fillRect(x + 2, y + 8, w - 4, 3);
+  };
+  drawCloud(36, 36, 56);
+  drawCloud(194, 24, 68);
+  drawCloud(326, 48, 62);
+
+  // 远近像素青草丘陵（致敬经典桌面草原战场）
+  ctx.fillStyle = '#4B9B3B';
   ctx.beginPath();
-  ctx.roundRect(112, 48, 96, 70, 12);
+  ctx.moveTo(0, 152);
+  ctx.quadraticCurveTo(135, 118, 275, 146);
+  ctx.quadraticCurveTo(360, 162, W, 140);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#F4F2EC';
-  ctx.beginPath();
-  ctx.roundRect(115, 51, 90, 64, 10);
-  ctx.fill();
-  ctx.fillStyle = '#1C212B';
-  ctx.beginPath();
-  ctx.roundRect(124, 58, 72, 46, 7);
-  ctx.fill();
-  drawRoundText(ctx, '( •̀ ω •́ )', 160, 81, 14, '#7DE3BC', 'center', false, false);
-  ctx.fillStyle = '#2C3340';
-  ctx.fillRect(130, 118, 14, 8);
-  ctx.fillRect(176, 118, 14, 8);
-  // 天线
-  ctx.strokeStyle = '#8A93A2';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(160, 48);
-  ctx.quadraticCurveTo(168, 34, 164, 26);
-  ctx.stroke();
-  ctx.fillStyle = '#E04832';
-  ctx.beginPath();
-  ctx.arc(164, 25, 3, 0, Math.PI * 2);
-  ctx.fill();
-  // 键盘
-  ctx.fillStyle = '#2C3340';
-  ctx.beginPath();
-  ctx.roundRect(104, 134, 112, 12, 3);
-  ctx.fill();
-  const keys = ['#E04832', '#C87A0A', '#149660', '#2563EB', '#9333EA'];
-  for (let i = 0; i < 10; i++) {
-    ctx.fillStyle = i % 5 === 0 ? keys[i % 5] : '#FAF8F3';
-    ctx.fillRect(108 + i * 10, 136, 8, 3);
-    ctx.fillStyle = '#3B465C';
-    ctx.fillRect(108 + i * 10, 141, 8, 3);
+
+  ctx.fillStyle = '#3A822D';
+  ctx.fillRect(0, 186, W, H - 186);
+  ctx.fillStyle = '#2F6C24';
+  for (let x = 0; x < W; x += 16) {
+    ctx.fillRect(x, 184, 8, 4);
+    ctx.fillRect(x + 6, 206 + ((x * 7) % 18), 4, 2);
   }
-  // 三名代表性像素 Subagent
+
+  // 左侧 LOCALHOST CORE 主机塔
+  ctx.fillStyle = '#181C23';
+  ctx.fillRect(28, 148, 46, 68);
+  ctx.fillStyle = '#2B3342';
+  ctx.fillRect(32, 152, 38, 60);
+  ctx.fillStyle = '#11161F';
+  ctx.fillRect(36, 158, 30, 22);
+  drawRoundText(ctx, 'O w O', 51, 170, 8, '#34D399', 'center', false, false);
+  ctx.fillStyle = '#148354';
+  ctx.fillRect(28, 138, 46, 6);
+  ctx.fillStyle = '#34D399';
+  ctx.fillRect(30, 139, 42, 4);
+  drawRoundText(ctx, 'LOCALHOST CORE', 51, 131, 7, '#F9F7F2', 'center', true, false);
+
+  // 右侧 INGRESS 龙门与敌方异常工单剪影
+  ctx.fillStyle = '#181C23';
+  ctx.fillRect(356, 136, 56, 80);
+  ctx.fillStyle = '#2B1835';
+  ctx.fillRect(364, 148, 40, 62);
+  ctx.strokeStyle = '#D9412A';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(364, 148, 40, 62);
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#C97A0C' : '#181C23';
+    ctx.fillRect(356 + i * 9, 212, 6, 5);
+  }
+  drawRoundText(ctx, 'INGRESS GATE', 384, 128, 7, '#FFB4A8', 'center', true, false);
+
+  // 四名像素 Subagent 编队
   const agents: { line: UnitLineId; x: number; y: number; s: number }[] = [
-    { line: 'coder', x: 56, y: 132, s: 48 },
-    { line: 'regex', x: 244, y: 132, s: 46 },
-    { line: 'rag', x: 284, y: 138, s: 38 },
+    { line: 'coder', x: 118, y: 210, s: 52 },
+    { line: 'firewall', x: 184, y: 206, s: 54 },
+    { line: 'regex', x: 242, y: 212, s: 50 },
+    { line: 'barista', x: 294, y: 216, s: 46 },
   ];
   for (const a of agents) {
-    ctx.fillStyle = 'rgba(28,33,43,0.16)';
+    ctx.fillStyle = 'rgba(16,22,28,0.28)';
     ctx.beginPath();
-    ctx.ellipse(a.x, a.y + 2, a.s * 0.34, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(a.x, a.y + 2, a.s * 0.34, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
     drawSprite(ctx, getHeroSprite(a.line), a.x - a.s / 2, a.y - a.s, a.s, a.s);
   }
-  // 桌面小盆栽
-  ctx.fillStyle = '#C87A0A';
-  ctx.fillRect(14, 132, 14, 12);
-  for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = i % 2 ? '#6FA35C' : '#82B86C';
-    ctx.fillRect(12 + i * 3, 120 + (i % 3) * 4, 4, 10);
-  }
-  // 棱彩奇点光点
-  for (let i = 0; i < 6; i++) {
-    const x = 30 + ((Math.sin(i * 2.3) + 1) / 2) * 260;
-    const y = 20 + ((Math.cos(i * 1.7) + 1) / 2) * 86;
-    drawStarPixel(ctx, x, y, 2 + (i % 2), i % 3 === 0 ? '#C026D3' : i % 3 === 1 ? '#67E8F9' : '#C87A0A');
-  }
+
+  // 右侧两只像素异常工单
+  drawSprite(ctx, getEnemySprite('voice'), 330, 174, 38, 38);
+  drawSprite(ctx, getEnemySprite('popup'), 316, 138, 32, 32);
+
+  // 细微底栏（呼应工作台底部状态条）
+  ctx.fillStyle = '#181C23';
+  ctx.fillRect(0, H - 22, W, 22);
+  ctx.fillStyle = '#D9412A';
+  ctx.fillRect(8, H - 15, 6, 8);
+  drawRoundText(ctx, 'SUBAGENT.OS  //  READY FOR DISPATCH', 22, H - 10, 7.5, '#A9B1BE', 'left', false, false);
+  drawRoundText(ctx, 'WAVE 01', W - 12, H - 10, 7.5, '#F6B647', 'right', false, false);
+
+  // 棱彩星光点缀
+  drawStarPixel(ctx, 134, 88, 2, '#F6B647');
+  drawStarPixel(ctx, 274, 76, 2, '#FFFFFF');
 }
 
 function startGame(): void {
@@ -865,7 +898,7 @@ function startGame(): void {
   resetRun();
   lastFrame = performance.now();
   requestAnimationFrame(frame);
-  window.setTimeout(() => toast('拉下机械拉杆 · 3×3 暖白滚筒已就绪 · 战斗数据在右上「📊 遥测」随时查看', 'good'), 600);
+  window.setTimeout(() => toast('拉下机械拉杆召唤编队 · 战斗数据可在右上「遥测」随时查看', 'good'), 600);
   window.setTimeout(() => maybeShowOnboarding(), 900);
 }
 
@@ -1224,7 +1257,13 @@ function renderWaveProgress(force = false): void {
     const cleared = i < run.wave;
     const current = i === run.wave && run.phase !== 'over';
     const bossNode = i === 5 || i === 10;
-    const label = cleared ? '✓' : bossNode ? (i === 5 ? '💀5' : '👹10') : current ? `第${i}波` : `${i}`;
+    const label = cleared
+      ? uiSvg('check', 'sm')
+      : bossNode
+        ? `${uiSvg('boss', 'sm')}${i}`
+        : current
+          ? `W${i}`
+          : `${i}`;
     const cls = ['wp-node', cleared ? 'cleared' : '', current ? 'current' : '', bossNode ? 'boss' : ''].join(' ');
     nodes.push(`<button class="${cls}" data-wave="${i}" title="${bossNode ? (i === 5 ? '中期审判 Boss 节点' : '终局 Boss 节点') : `第 ${i} 波`}"><i>${label}</i></button>`);
     if (i < 10) nodes.push('<span class="wp-link"></span>');
@@ -1325,18 +1364,19 @@ function renderTelemetryButton(force = false): void {
   const visible = tab === 'field';
   el.telemetryBtn.hidden = !visible;
   if (!visible) return;
-  let label = '📊 遥测 ▾';
+  const ico = uiSvg('telemetry', 'sm');
+  let label = `${ico} 遥测 ▾`;
   if (battle) {
     const dps = Math.round(battle.totalDealt / Math.max(0.6, battle.elapsed));
-    label = `📊 团队 ${dps} DPS ▾`;
+    label = `${ico} 团队 ${dps} DPS ▾`;
   } else if (run.phase === 'prep' && lastBattleData && run.wave > 1) {
     const mvpId = lastBattleData.allies[0]?.lineId;
     const mvp = mvpId ? UNIT_LINE_BY_ID[mvpId].name : '—';
-    label = `📊 上波复盘 · MVP ${mvp} ▾`;
+    label = `${ico} 上波复盘 · MVP ${mvp} ▾`;
   } else if (run.phase === 'prep') {
-    label = '📊 本波编队预览 ▾';
+    label = `${ico} 本波编队预览 ▾`;
   } else {
-    label = '📊 战报复盘 ▾';
+    label = `${ico} 战报复盘 ▾`;
   }
   if (force || label !== telemetryBtnSig) {
     el.telemetryBtn.innerHTML = label;
@@ -1362,12 +1402,12 @@ function renderStartButton(force = false): void {
     el.startWaveBtn.classList.toggle('locked', empty);
     el.startWaveBtn.classList.toggle('over', !empty && over);
     const label = empty
-      ? '🔒 请先拉杆召唤智能体'
+      ? `<span class="sw-main">${uiSvg('lock', 'sm')} 请先拉杆召唤智能体</span>`
       : over
-        ? `⚠️ 超编 ${run.fieldCount()}/${run.popCap} · 请合并或回收`
-        : `⚡ 拉闸接单 · WAVE ${run.wave}`;
+        ? `<span class="sw-main">${uiSvg('warn', 'sm')} 超编 ${run.fieldCount()}/${run.popCap} · 请合并或回收</span>`
+        : `<span class="sw-main">${uiSvg('bolt', 'sm')} 拉闸接单 · WAVE ${run.wave}</span>`;
     const sub = empty
-      ? '拉下右侧红球 · 3×3 三连出货'
+      ? '拉下左侧红球 · 3×3 三连出货'
       : over
         ? '拖入回收槽或吞并后再开战'
         : `迎击 ${waveTotal(run.wave)} 份工单 [Enter]`;
@@ -1401,7 +1441,7 @@ function buildRailTelemetry(): void {
   railTelemetryBuiltFor = sig;
   const body = el.railTelemetryBody;
   if (mode === 'live' && battle) {
-    el.railTelemetryTitle.textContent = `📊 实时战报舱 · WAVE ${battle.wave}`;
+    el.railTelemetryTitle.innerHTML = `${uiSvg('telemetry', 'sm')} 实时战报舱 · WAVE ${battle.wave}`;
     const ids = battle.allies
       .filter((a) => !a.temp && a.unit)
       .sort((x, y) => y.dealt - x.dealt)
@@ -1435,7 +1475,7 @@ function buildRailTelemetry(): void {
   if (mode === 'recap' && lastBattleData) {
     const d = lastBattleData;
     const mvpId = d.allies[0]?.lineId;
-    el.railTelemetryTitle.textContent = `📊 上波复盘 · WAVE ${d.wave}`;
+    el.railTelemetryTitle.innerHTML = `${uiSvg('telemetry', 'sm')} 上波复盘 · WAVE ${d.wave}`;
     const maxDealt = Math.max(1, ...d.allies.map((a) => a.dealt));
     body.innerHTML = `<div class="rl-kpis">
         <div class="rl-kpi">MVP<b>${mvpId ? UNIT_LINE_BY_ID[mvpId].name : '—'}</b></div>
@@ -1464,7 +1504,7 @@ function buildRailTelemetry(): void {
     });
     return;
   }
-  el.railTelemetryTitle.textContent = `📊 本波编队预览 · WAVE ${run.wave}`;
+  el.railTelemetryTitle.innerHTML = `${uiSvg('telemetry', 'sm')} 本波编队预览 · WAVE ${run.wave}`;
   const groups = waveGroups(run.wave);
   const boss = run.isBossWave() ? (run.wave === 5 ? run.bossPair.mid : run.bossPair.final) : null;
   const enemies = groups
@@ -1474,12 +1514,12 @@ function buildRailTelemetry(): void {
   const totalAtk = run.units.reduce((s, u) => s + u.atk, 0);
   body.innerHTML = `<div class="rl-preview-row"><span>本波敌军总数</span><b>${waveTotal(run.wave)} 份工单</b></div>
     ${enemies}
-    ${boss ? `<div class="rl-preview-row"><span>☠ 本波 Boss</span><b>${boss.name}</b></div>` : ''}
+    ${boss ? `<div class="rl-preview-row"><span>${uiSvg('boss', 'sm')} 本波 Boss</span><b>${boss.name}</b></div>` : ''}
     <div class="rl-preview-row"><span>当前上阵</span><b>${run.fieldCount()}/${run.popCap}</b></div>
     <div class="rl-preview-row"><span>阵容总生命</span><b>${totalHp}</b></div>
     <div class="rl-preview-row"><span>阵容总攻击</span><b>${Math.round(totalAtk * 10) / 10}</b></div>
     <div class="rl-preview-row"><span>核心耐久</span><b>${run.hp}/${run.maxHp}</b></div>
-    <p class="rl-note">开战前点开也有情报价值：按上表补齐前排守卫与后排远程，点击「⚡ 拉闸接单」迎击。</p>`;
+    <p class="rl-note">按上表补齐前排守卫与后排远程，点击「拉闸接单」迎击。</p>`;
 }
 
 function buildRailInspector(): void {
@@ -1509,19 +1549,19 @@ function buildRailInspector(): void {
         </div>
       </div>
       <div class="ins-stats">
-        <div class="ins-stat"><span>❤️ 生命</span><b data-live-al-hp>—</b></div>
-        <div class="ins-stat"><span>⚔️ 攻击</span><b data-live-al-atk>—</b></div>
-        <div class="ins-stat"><span>🛡 护盾</span><b data-live-al-shield>—</b></div>
-        <div class="ins-stat"><span>⚡ 能量</span><b data-live-al-energy>—</b></div>
-        <div class="ins-stat"><span>💥 伤害</span><b data-live-al-dealt>—</b></div>
-        <div class="ins-stat"><span>🎯 击杀</span><b data-live-al-kills>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('heart', 'sm')} 生命</span><b data-live-al-hp>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('sword', 'sm')} 攻击</span><b data-live-al-atk>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('shield', 'sm')} 护盾</span><b data-live-al-shield>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('bolt', 'sm')} 能量</span><b data-live-al-energy>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('flame', 'sm')} 伤害</span><b data-live-al-dealt>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('target', 'sm')} 击杀</span><b data-live-al-kills>—</b></div>
       </div>
-      <div class="ins-sec"><b class="ins-sec-title">⚡ 主动技：${line.skillName}（${skillLabel}）</b><p>${line.skillDesc}</p></div>
-      <div class="ins-sec"><b class="ins-sec-title">🧬 印记 (${marks.length})</b>
+      <div class="ins-sec"><b class="ins-sec-title">${uiSvg('bolt', 'sm')} 主动技 · ${line.skillName}（${skillLabel}）</b><p>${line.skillDesc}</p></div>
+      <div class="ins-sec"><b class="ins-sec-title">${uiSvg('dna', 'sm')} 印记 (${marks.length})</b>
         <div class="ins-mark own"><b>【${MARKS[line.mark].name}】</b><span>${MARKS[line.mark].desc}</span></div>
-        ${marks.map((m) => `<div class="ins-mark"><b>🧬 ${MARKS[m].name}</b><span>${MARKS[m].desc}</span></div>`).join('')}
+        ${marks.map((m) => `<div class="ins-mark"><b>${MARKS[m].name}</b><span>${MARKS[m].desc}</span></div>`).join('')}
       </div>
-      <div class="ins-note" data-live-al-state>${battle ? '交战中 · 数据每 200ms 刷新' : '备战期 · 点击拉闸接单开战'}</div>`;
+      <div class="ins-note" data-live-al-state>${battle ? '交战中 · 实时监测' : '备战期 · 点击拉闸接单开战'}</div>`;
   } else {
     const enemy = battle?.enemies.find((e) => e.id === sel.id);
     const meta = railSelMeta;
@@ -1532,12 +1572,12 @@ function buildRailInspector(): void {
         </div>
       </div>
       <div class="ins-stats">
-        <div class="ins-stat"><span>❤️ 生命</span><b data-live-en-hp>—</b></div>
-        <div class="ins-stat"><span>⚔️ 攻击</span><b data-live-en-atk>—</b></div>
-        <div class="ins-stat"><span>🛡 护盾</span><b data-live-en-shield>—</b></div>
-        <div class="ins-stat"><span>🏃 移速</span><b data-live-en-speed>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('heart', 'sm')} 生命</span><b data-live-en-hp>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('sword', 'sm')} 攻击</span><b data-live-en-atk>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('shield', 'sm')} 护盾</span><b data-live-en-shield>—</b></div>
+        <div class="ins-stat"><span>${uiSvg('speed', 'sm')} 移速</span><b data-live-en-speed>—</b></div>
       </div>
-      <div class="ins-sec"><b class="ins-sec-title">👾 讨伐情报</b><p>${enemy?.boss?.desc ?? enemy?.mob.trait ?? meta?.trait ?? ''}</p></div>
+      <div class="ins-sec"><b class="ins-sec-title">${uiSvg('bug', 'sm')} 讨伐情报</b><p>${enemy?.boss?.desc ?? enemy?.mob.trait ?? meta?.trait ?? ''}</p></div>
       <div class="ins-note" data-live-en-state>${enemy ? '交战中 · 已被锁定' : '已击破 / 不在场'}</div>`;
   }
   body.querySelectorAll<HTMLElement>('[data-rail-portrait]').forEach((node) => {
@@ -1614,7 +1654,7 @@ function syncRailInspector(): void {
       set('[data-live-al-energy]', `${Math.round(ally.energy)}/${ally.maxEnergy}`);
       set('[data-live-al-dealt]', fmtLive(ally.dealt));
       set('[data-live-al-kills]', String(ally.kills));
-      set('[data-live-al-state]', ally.bannedT > 0 ? `⛔ 风控封禁 ${ally.bannedT.toFixed(1)}s · 无法普攻与回能` : '交战中 · 数据每 200ms 刷新');
+      set('[data-live-al-state]', ally.bannedT > 0 ? `风控封禁 ${ally.bannedT.toFixed(1)}s · 无法普攻与回能` : '交战中 · 实时监测');
     } else if (unit) {
       set('[data-live-al-hp]', `${unit.maxHp}`);
       set('[data-live-al-atk]', `${Math.round(unit.atk * 10) / 10}`);
@@ -1636,10 +1676,10 @@ function syncRailInspector(): void {
       set('[data-live-en-speed]', enemy.speed.toFixed(3));
       set(
         '[data-live-en-state]',
-        enemy.breached ? '⚠ 已突破防线 · 正在啃咬核心' : enemy.stealth ? '🌫 隐身中 · 需检索/雷达破隐' : '交战中 · 已被锁定',
+        enemy.breached ? '已突破防线 · 正在啃咬核心' : enemy.stealth ? '隐身中 · 需检索/雷达破隐' : '交战中 · 已被锁定',
       );
     } else {
-      set('[data-live-en-state]', '✅ 已击破 / 不在场');
+      set('[data-live-en-state]', '已击破 / 不在场');
     }
   }
 }
@@ -1693,7 +1733,7 @@ function buildTabs(): void {
 
 function setTab(next: SceneTab): void {
   if (battle && next !== 'field') {
-    toast('战斗进行中：保持战场视角，可打开右上「📊 遥测」查看实时战报与检视舱', 'warn');
+    toast('战斗进行中：保持战场视角，可打开右上「遥测」查看实时战报与检视舱', 'warn');
     return;
   }
   if ((machine.spinning || machine.nudgeBusy) && next !== tab) {
@@ -2001,7 +2041,7 @@ function completePipe(toUid: number): void {
     sound.pipeLink();
     const fromName = UNIT_LINE_BY_ID[run.units.find((u) => u.uid === from)?.lineId ?? 'coder'].name;
     const toName = UNIT_LINE_BY_ID[run.units.find((u) => u.uid === toUid)?.lineId ?? 'coder'].name;
-    toast(`🔗 工作流管道已接通：${fromName} → ${toName}`, 'good');
+    toast(`工作流管道已接通：${fromName} → ${toName}`, 'good');
   } else {
     toast(res.reason ?? '无法建立管道', 'warn');
     sound.error();
@@ -2254,7 +2294,7 @@ function finishDrag(e: PointerEvent): void {
     const res = run.recycleUnit(d.uid);
     if (res.ok) {
       sound.coin();
-      toast(`♻️ 已回收 ${UNIT_LINE_BY_ID[u.lineId].name} · 返还 ${res.gold} Token`, 'good');
+      toast(`已回收 ${UNIT_LINE_BY_ID[u.lineId].name} · 返还 ${res.gold} Token`, 'good');
       fx.coinRain(el.recycleSlot.getBoundingClientRect().left + 60, el.recycleSlot.getBoundingClientRect().top, 12);
       renderDocks();
       updateTopbar(true);
@@ -2311,24 +2351,24 @@ function renderMergePreview(preview: MergePreview, target: Unit): void {
   let markBlock = '';
   if (preview.kind === 'devour' && preview.markName) {
     if (preview.markInherited) {
-      markBlock = `<div class="mp-mark learn">✨ 习得新被动技能：【${preview.markName}】${preview.markDesc}（印记槽 ${preview.markCount + 1}/${preview.markCap}）</div>`;
+      markBlock = `<div class="mp-mark learn">${uiSvg('spark', 'sm')} 习得新被动技能：【${preview.markName}】${preview.markDesc}（印记槽 ${preview.markCount + 1}/${preview.markCap}）</div>`;
     } else if (preview.markRepeated) {
-      markBlock = `<div class="mp-mark repeat">ℹ️ 已拥有【${preview.markName}】印记 · 本次仅吸收生命与攻击属性</div>`;
+      markBlock = `<div class="mp-mark repeat">已拥有【${preview.markName}】印记 · 本次仅吸收生命与攻击属性</div>`;
     } else {
-      markBlock = `<div class="mp-mark full">⚠️ 印记槽已满 (${preview.markCount}/${preview.markCap}) · 本次仅吸收属性（插件铺可扩容印记槽）</div>`;
+      markBlock = `<div class="mp-mark full">${uiSvg('warn', 'sm')} 印记槽已满 (${preview.markCount}/${preview.markCap}) · 本次仅吸收属性（插件铺可扩容印记槽）</div>`;
     }
-    if (preview.washed) markBlock += '<div class="mp-mark wash">🧼 净化学术洗白：保留 ×1.8 高额属性养分，彻底消除幻觉走神副作用！</div>';
-    if (preview.gold > 0 || preview.gems > 0) markBlock += `<div class="mp-mark gain">+🪙${preview.gold} / +💎${preview.gems}</div>`;
+    if (preview.washed) markBlock += `<div class="mp-mark wash">${uiSvg('check', 'sm')} 净化学术洗白：保留 ×1.8 高额属性养分，彻底消除幻觉走神副作用</div>`;
+    if (preview.gold > 0 || preview.gems > 0) markBlock += `<div class="mp-mark gain">+${preview.gold} Token / +${preview.gems} 晶石</div>`;
   }
   el.mergePreview.className = preview.kind === 'star' ? 'mp star' : 'mp devour';
   el.mergePreview.innerHTML = preview.kind === 'star'
-    ? `<div class="mp-title">✨ 同名升星：★${preview.targetStar} → ★${preview.nextStar}</div>
-      <div class="mp-row">❤️ 最大生命：${preview.hpBefore} → <b>${preview.hpAfter}</b> <i>+${dHp}</i></div>
-      <div class="mp-row">⚔️ 攻击面板：${preview.atkBefore.toFixed(1)} → <b>${preview.atkAfter.toFixed(1)}</b> <i>+${dAtk}</i></div>
-      <div class="mp-tip">⚡ 体型进阶 · 技能伤害与护盾同步随面板暴涨！</div>`
-    : `<div class="mp-title">🍴 吞并进化：${preview.targetName} 吸收 ${preview.sourceName}</div>
-      <div class="mp-row">❤️ 最大生命：${preview.hpBefore} → <b>${preview.hpAfter}</b> <i>+${dHp}</i></div>
-      <div class="mp-row">⚔️ 攻击面板：${preview.atkBefore.toFixed(1)} → <b>${preview.atkAfter.toFixed(1)}</b> <i>+${dAtk}</i></div>
+    ? `<div class="mp-title">${uiSvg('spark', 'sm')} 同名升星：★${preview.targetStar} → ★${preview.nextStar}</div>
+      <div class="mp-row">${uiSvg('heart', 'sm')} 最大生命：${preview.hpBefore} → <b>${preview.hpAfter}</b> <i>+${dHp}</i></div>
+      <div class="mp-row">${uiSvg('sword', 'sm')} 攻击面板：${preview.atkBefore.toFixed(1)} → <b>${preview.atkAfter.toFixed(1)}</b> <i>+${dAtk}</i></div>
+      <div class="mp-tip">体型进阶 · 技能伤害与护盾同步随面板提升</div>`
+    : `<div class="mp-title">${uiSvg('dna', 'sm')} 吞并进化：${preview.targetName} 吸收 ${preview.sourceName}</div>
+      <div class="mp-row">${uiSvg('heart', 'sm')} 最大生命：${preview.hpBefore} → <b>${preview.hpAfter}</b> <i>+${dHp}</i></div>
+      <div class="mp-row">${uiSvg('sword', 'sm')} 攻击面板：${preview.atkBefore.toFixed(1)} → <b>${preview.atkAfter.toFixed(1)}</b> <i>+${dAtk}</i></div>
       ${markBlock}`;
   el.mergePreview.hidden = false;
   const width = 340;
@@ -2515,10 +2555,10 @@ function qualityGrowthTable(lineId: UnitLineId): string {
 }
 
 const ROLE_TAG_META: Record<'guard' | 'recon' | 'striker' | 'support', { label: string; color: string }> = {
-  guard: { label: '🛡 守卫', color: '#1D4ED8' },
-  recon: { label: '🔍 检索', color: '#0D9488' },
-  striker: { label: '⚡ 执行', color: '#B45309' },
-  support: { label: '☕ 运维', color: '#BE185D' },
+  guard: { label: '守卫', color: '#1D4ED8' },
+  recon: { label: '检索', color: '#0D9488' },
+  striker: { label: '执行', color: '#B45309' },
+  support: { label: '运维', color: '#BE185D' },
 };
 
 function unitTooltipHtml(u: Unit, ally?: BattleAlly): string {
@@ -2527,9 +2567,9 @@ function unitTooltipHtml(u: Unit, ally?: BattleAlly): string {
   const downPipe = run.pipes.find((p) => p.fromUid === u.uid);
   const upPipe = run.pipes.find((p) => p.toUid === u.uid);
   const pipeNote = downPipe
-    ? `<div class="ins-note">🔗 下游管道 → ${UNIT_LINE_BY_ID[run.units.find((x) => x.uid === downPipe.toUid)?.lineId ?? 'coder'].name}${run.pipeTerminal(downPipe.toUid) ? '（终端 +25% 技能伤害）' : ''}</div>`
+    ? `<div class="ins-note">${uiSvg('pipe', 'sm')} 下游管道 → ${UNIT_LINE_BY_ID[run.units.find((x) => x.uid === downPipe.toUid)?.lineId ?? 'coder'].name}${run.pipeTerminal(downPipe.toUid) ? '（终端 +25% 技能伤害）' : ''}</div>`
     : upPipe
-      ? `<div class="ins-note">🔗 上游管道 ← ${UNIT_LINE_BY_ID[run.units.find((x) => x.uid === upPipe.fromUid)?.lineId ?? 'coder'].name}</div>`
+      ? `<div class="ins-note">${uiSvg('pipe', 'sm')} 上游管道 ← ${UNIT_LINE_BY_ID[run.units.find((x) => x.uid === upPipe.fromUid)?.lineId ?? 'coder'].name}</div>`
       : '';
   const hp = ally ? `${Math.ceil(ally.hp)}/${Math.round(ally.maxHp)}` : `${u.maxHp}`;
   const atk = Math.round((ally?.atk ?? u.atk) * 10) / 10;
@@ -2538,11 +2578,11 @@ function unitTooltipHtml(u: Unit, ally?: BattleAlly): string {
   const ownMark = MARKS[line.mark];
   const markList = u.marks.length
     ? u.marks
-        .map((m) => `<div class="ins-mark"><b>🧬 ${MARKS[m].name}</b><span>${MARKS[m].desc}</span></div>`)
+        .map((m) => `<div class="ins-mark"><b>${MARKS[m].name}</b><span>${MARKS[m].desc}</span></div>`)
         .join('')
     : '<div class="ins-empty">尚未继承任何被动印记</div>';
   const hallu = u.hallucinated
-    ? '<div class="ins-note warn">⚠️ 幻觉态：面板 ×1.8，幻觉过载时会走神放彩虹烟花；吞并可洗净副作用</div>'
+    ? `<div class="ins-note warn">${uiSvg('warn', 'sm')} 幻觉态：面板 ×1.8，幻觉过载时会走神放彩虹烟花；吞并可洗净副作用</div>`
     : '';
   const energyLabel = ally
     ? `能量 ${Math.round(ally.energy)}/${ally.maxEnergy}`
@@ -2556,13 +2596,13 @@ function unitTooltipHtml(u: Unit, ally?: BattleAlly): string {
       </div>
     </div>
     <div class="ins-stats">
-      <div class="ins-stat"><span>❤️ 生命</span><b>${hp}</b>${u.absorbHp > 0 ? '<small>+吞并</small>' : ''}</div>
-      <div class="ins-stat"><span>⚔️ 攻击</span><b>${atk}</b>${u.absorbAtk > 0 ? '<small>+吞并</small>' : ''}</div>
-      <div class="ins-stat"><span>⚡ 攻速</span><b>${(1 / u.interval).toFixed(2)}/s</b></div>
-      <div class="ins-stat"><span>🎯 射程</span><b>${u.range.toFixed(2)}</b></div>
+      <div class="ins-stat"><span>${uiSvg('heart', 'sm')} 生命</span><b>${hp}</b>${u.absorbHp > 0 ? '<small>+吞并</small>' : ''}</div>
+      <div class="ins-stat"><span>${uiSvg('sword', 'sm')} 攻击</span><b>${atk}</b>${u.absorbAtk > 0 ? '<small>+吞并</small>' : ''}</div>
+      <div class="ins-stat"><span>${uiSvg('bolt', 'sm')} 攻速</span><b>${(1 / u.interval).toFixed(2)}/s</b></div>
+      <div class="ins-stat"><span>${uiSvg('target', 'sm')} 射程</span><b>${u.range.toFixed(2)}</b></div>
     </div>
-    <div class="ins-sec"><b class="ins-sec-title">⚡ 主动技：${line.skillName}（${energyLabel}）</b><p>${line.skillDesc}</p></div>
-    <div class="ins-sec"><b class="ins-sec-title">🧬 自身印记 / 已继承 (${u.marks.length}/${cap})</b>
+    <div class="ins-sec"><b class="ins-sec-title">${uiSvg('bolt', 'sm')} 主动技 · ${line.skillName}（${energyLabel}）</b><p>${line.skillDesc}</p></div>
+    <div class="ins-sec"><b class="ins-sec-title">${uiSvg('dna', 'sm')} 自身印记 / 已继承 (${u.marks.length}/${cap})</b>
       <div class="ins-mark own"><b>【${ownMark.name}】</b><span>${ownMark.desc}（被吞并时献出）</span></div>
       ${markList}
     </div>
@@ -2579,13 +2619,13 @@ function enemyTooltipHtml(e: BattleEnemy): string {
         </div>
       </div>
       <div class="ins-stats">
-        <div class="ins-stat"><span>❤️ 生命</span><b>${Math.ceil(e.hp)}/${Math.round(e.maxHp)}</b></div>
-        <div class="ins-stat"><span>⚔️ 攻击</span><b>${Math.round(e.atk)}</b></div>
-        <div class="ins-stat"><span>⚡ 攻速</span><b>${(1 / e.interval).toFixed(2)}/s</b></div>
-        <div class="ins-stat"><span>🎯 进度</span><b>${ratio}%</b></div>
+        <div class="ins-stat"><span>${uiSvg('heart', 'sm')} 生命</span><b>${Math.ceil(e.hp)}/${Math.round(e.maxHp)}</b></div>
+        <div class="ins-stat"><span>${uiSvg('sword', 'sm')} 攻击</span><b>${Math.round(e.atk)}</b></div>
+        <div class="ins-stat"><span>${uiSvg('bolt', 'sm')} 攻速</span><b>${(1 / e.interval).toFixed(2)}/s</b></div>
+        <div class="ins-stat"><span>${uiSvg('target', 'sm')} 进度</span><b>${ratio}%</b></div>
       </div>
-      <div class="ins-sec"><b class="ins-sec-title">💀 机制</b><p>${e.boss.desc}</p></div>
-      <div class="ins-note">🛡 祖传旧接口：侧后方攻击或主动技能命中触发接口绕过 ×1.25；需求分裂症用检索扫描识破虚影。</div>`;
+      <div class="ins-sec"><b class="ins-sec-title">${uiSvg('boss', 'sm')} 机制</b><p>${e.boss.desc}</p></div>
+      <div class="ins-note">${uiSvg('shield', 'sm')} 祖传旧接口：侧后方攻击或主动技能命中触发接口绕过 ×1.25；需求分裂症用检索扫描识破虚影。</div>`;
   }
   return `<div class="ins-head">
       <div class="ins-portrait enemy" data-portrait="enemy:${e.mobId}"></div>
@@ -2594,13 +2634,13 @@ function enemyTooltipHtml(e: BattleEnemy): string {
       </div>
     </div>
     <div class="ins-stats">
-      <div class="ins-stat"><span>❤️ 生命</span><b>${Math.ceil(e.hp)}/${Math.round(e.maxHp)}</b></div>
-      <div class="ins-stat"><span>⚔️ 攻击</span><b>${Math.round(e.atk)}</b></div>
-      <div class="ins-stat"><span>⚡ 攻速</span><b>${(1 / e.interval).toFixed(2)}/s</b></div>
-      <div class="ins-stat"><span>🏃 移速</span><b>${e.speed.toFixed(3)}</b></div>
+      <div class="ins-stat"><span>${uiSvg('heart', 'sm')} 生命</span><b>${Math.ceil(e.hp)}/${Math.round(e.maxHp)}</b></div>
+      <div class="ins-stat"><span>${uiSvg('sword', 'sm')} 攻击</span><b>${Math.round(e.atk)}</b></div>
+      <div class="ins-stat"><span>${uiSvg('bolt', 'sm')} 攻速</span><b>${(1 / e.interval).toFixed(2)}/s</b></div>
+      <div class="ins-stat"><span>${uiSvg('speed', 'sm')} 移速</span><b>${e.speed.toFixed(3)}</b></div>
     </div>
-    <div class="ins-sec"><b class="ins-sec-title">👾 讨伐情报</b><p>${e.mob.trait ?? ''}</p></div>
-    <div class="ins-note">🔍 检索位普攻或主动技能可 250% 破盾；隐身/虚影用检索感知、雷达或红外夜视仪识破。</div>`;
+    <div class="ins-sec"><b class="ins-sec-title">${uiSvg('bug', 'sm')} 讨伐情报</b><p>${e.mob.trait ?? ''}</p></div>
+    <div class="ins-note">${uiSvg('inspect', 'sm')} 检索位普攻或主动技能可 250% 破盾；隐身/虚影用检索感知、雷达或红外夜视仪识破。</div>`;
 }
 
 function mobFaction(behavior: string): string {
@@ -2639,12 +2679,12 @@ function handleMachineHover(hover: MachineHover, anchor: AnchorRect | null = nul
         </div>
       </div>
       <div class="ins-stats">
-        <div class="ins-stat"><span>🎲 出现率</span><b>${(hover.chance * 100).toFixed(1)}%</b></div>
-        <div class="ins-stat"><span>📦 类型</span><b>${def.kind === 'unit' ? '召唤单位' : def.kind === 'gold' ? '货币' : def.kind === 'gem' ? '晶石' : def.kind === 'tome' ? '秘典' : def.kind === 'joker' ? '万能卡' : '干扰'}</b></div>
+        <div class="ins-stat"><span>出现率</span><b>${(hover.chance * 100).toFixed(1)}%</b></div>
+        <div class="ins-stat"><span>类型</span><b>${def.kind === 'unit' ? '召唤单位' : def.kind === 'gold' ? '货币' : def.kind === 'gem' ? '晶石' : def.kind === 'tome' ? '秘典' : def.kind === 'joker' ? '万能卡' : '干扰'}</b></div>
       </div>
-      <div class="ins-sec"><b class="ins-sec-title">🧩 三连效果</b><p>${def.hint}</p></div>
-      ${line ? `<div class="ins-sec"><b class="ins-sec-title">⚡ 召唤对象：${line.name}（${line.role}）</b><p>主动技【${line.skillName}】${line.skillDesc}</p></div>` : ''}
-      <div class="ins-note">📌 滚轮上方常驻爆率圆点实时反映插件与工作流悬赏加成，不再受运行模式影响。</div>`);
+      <div class="ins-sec"><b class="ins-sec-title">三连效果</b><p>${def.hint}</p></div>
+      ${line ? `<div class="ins-sec"><b class="ins-sec-title">${uiSvg('bolt', 'sm')} 召唤对象：${line.name}（${line.role}）</b><p>主动技【${line.skillName}】${line.skillDesc}</p></div>` : ''}
+      <div class="ins-note">滚轮上方爆率圆点实时反映插件与悬赏加成，不受运行模式影响。</div>`);
   } else if (hover.type === 'pool') {
     tip(`<div class="tt-title">当前采样符号池</div>
       <div class="tt-line">点击机面上的 <b>[?]</b> 按钮，在右侧打开全部 20 种自然符号 + WILD 的像素图标、精确出现率与三连效果。</div>
@@ -2667,7 +2707,7 @@ function handleMachineHover(hover: MachineHover, anchor: AnchorRect | null = nul
       <div class="tt-line">${costLine} · 空格键也可拉杆</div>
       <div class="tt-line">阶段 ${run.stageIndex + 1} · 本阶段已付费采样 ${run.stageSpins} 次（每满 2 次单价 +50，过普通波不重置，击败 Boss 后重置并 +50 底价）。</div>
       <div class="tt-chips">${chips}</div>
-      <div class="ins-note">🎯 中奖连线会从格心飞向左侧场上的精确站位，地面先亮起预瞄法阵。</div>`);
+      <div class="ins-note">${uiSvg('target', 'sm')} 中奖连线会从格心飞向战场精确站位，地面亮起预瞄法阵。</div>`);
   } else if (hover.type === 'batch') {
     tip(`<div class="tt-title">并发采样 · 结果 ×${hover.value}</div>
       <div class="tt-line">点击循环切换 <b>结果×1/费用×1</b> → <b>结果×2/费用×3</b> → <b>结果×3/费用×6</b>：一次付费采样按结果倍率复制全部召唤单位与三连奖励，但只计 1 次阶段抽数与 1 层爆率 Buff。</div>
@@ -2734,25 +2774,25 @@ const BOUNTY_TIER: Record<BountyId, 'easy' | 'mid' | 'hard'> = {
   bossrush: 'hard',
 };
 
-const BOUNTY_STAMP: Record<BountyId, string> = {
-  sla: '🛡',
-  elite: '💀',
-  multiclass: '👥',
-  overclock: '🌡',
-  pipeline: '🔗',
-  devour2: '🧬',
-  solo: '🕊',
-  noNudge: '🚫',
-  flash: '⚡',
-  wild2: '🃏',
-  breaker: '🛡',
-  bossrush: '☠',
+const BOUNTY_ICON: Record<BountyId, UiIconName> = {
+  sla: 'shield',
+  elite: 'boss',
+  multiclass: 'target',
+  overclock: 'flame',
+  pipeline: 'pipe',
+  devour2: 'dna',
+  solo: 'sword',
+  noNudge: 'ban',
+  flash: 'bolt',
+  wild2: 'wild',
+  breaker: 'shield',
+  bossrush: 'boss',
 };
 
 const BOUNTY_TIER_LABEL: Record<'easy' | 'mid' | 'hard', string> = {
-  easy: '常规绿',
-  mid: '高压琥珀',
-  hard: '死线赤红',
+  easy: '常规悬赏',
+  mid: '高压悬赏',
+  hard: '死线悬赏',
 };
 
 function bountyHint(id: BountyId): string {
@@ -2812,27 +2852,36 @@ function renderBountyLayer(): void {
     .map((id, i) => {
       const b = run.bountyDef(id);
       const tier = BOUNTY_TIER[id];
-      const tilt = ['-0.7deg', '0.4deg', '-0.5deg'][i % 3];
       const isActive = active?.id === id;
       const ready = isActive ? true : bountyReady(id);
       const accept = run.phase === 'prep' && ready && !active;
-      return `<article class="bb-paper tier-${tier}${isActive ? ' active' : ''}" style="--tilt:${tilt}" data-stamp="${BOUNTY_STAMP[id]}">
-        <i class="bb-pin" aria-hidden="true"></i>
+      return `<article class="bb-paper tier-${tier}${isActive ? ' active' : ''}">
         <header class="bb-paper-head">
           <div class="bb-head-top"><span class="bb-id">#BOUNTY-0${i + 1}</span><span class="bb-tier-tag">${BOUNTY_TIER_LABEL[tier]}</span></div>
-          <h4>${b.name}</h4>
-          <span class="bb-target-stamp" title="目标剪影印章">${BOUNTY_STAMP[id]}</span>
+          <div class="bb-title-row">
+            <span class="bb-emblem" aria-hidden="true">${uiSvg(BOUNTY_ICON[id])}</span>
+            <h4>${b.name}</h4>
+          </div>
         </header>
-        <p class="bb-goal">🎯 ${b.desc}</p>
-        <p class="bb-cost">⚠️ 代价：${b.costDesc}</p>
+        <div class="bb-spec-block">
+          <span class="bb-spec-label">OBJECTIVE // 验收指标</span>
+          <p class="bb-goal">${b.desc}</p>
+        </div>
+        <div class="bb-spec-block">
+          <span class="bb-spec-label">RISK // 契约代价</span>
+          <p class="bb-cost">${b.costDesc}</p>
+        </div>
         <div class="bb-progress">${bountyHint(id)}</div>
-        <div class="bb-reward-band">🎁 ${b.reward}</div>
+        <div class="bb-reward-band">
+          <span>BOUNTY PAYOUT // 达成报酬</span>
+          <b>${b.reward}</b>
+        </div>
         <footer class="bb-paper-foot">
           <span class="bb-ready ${ready ? 'ok' : 'wait'}">${isActive ? '契约生效中' : ready ? '条件已满足' : '条件未满足'}</span>
           ${
             isActive
               ? '<span class="bb-stamped">已揭榜 · 待结算</span>'
-              : `<button class="bb-seal" data-bounty="${id}" ${accept ? '' : 'disabled'}>${run.phase === 'prep' ? '【揭榜接单】' : '战斗中'}</button>`
+              : `<button class="bb-seal" data-bounty="${id}" ${accept ? '' : 'disabled'}>${run.phase === 'prep' ? '揭榜接单' : '战斗中'}</button>`
           }
         </footer>
       </article>`;
@@ -2840,28 +2889,28 @@ function renderBountyLayer(): void {
     .join('');
   const facts = [
     `上阵 ${run.fieldCount()}/${run.popCap}`,
-    `本波已吞并 ${run.devoursThisWave} 次`,
-    `已连管道 ${run.pipes.length}/${run.maxPipes} 条`,
-    `可用押金 ${run.gold} Token`,
-    `本波微调剩余 ${run.nudgesLeft} 次`,
-    `核心耐久 ${run.hp}/${run.maxHp}`,
+    `吞并 ${run.devoursThisWave}`,
+    `管道 ${run.pipes.length}/${run.maxPipes}`,
+    `押金 ${run.gold} Token`,
+    `微调余 ${run.nudgesLeft}`,
+    `核心 ${run.hp}/${run.maxHp}`,
   ]
     .map((f) => `<span class="bb-fact">${f}</span>`)
     .join('');
   el.bountyLayer.innerHTML = windowShell({
-    icon: '📜',
-    title: 'SUBAGENT.OS · 街头悬赏布告栏',
-    subtitle: 'WORKFLOW BOUNTY BOARD · 每波限揭 1 张 · 完成自动结算',
-    meta: `${buff}${chip('🃏 万能牌', { value: `${run.wildCards}/3` })}${chip('🪙', { value: run.gold })}${chip('💎', { value: run.gems })}`,
+    icon: uiSvg('bounty'),
+    title: 'SUBAGENT.OS · 工作流悬赏调度台',
+    subtitle: 'WORKFLOW BOUNTY DISPATCH · 每波限揭 1 单 · 胜场自动结算',
+    meta: `${buff}${chip('万能牌', { value: `${run.wildCards}/3` })}${chip('TOKEN', { value: run.gold })}${chip('晶石', { value: run.gems })}`,
     bodyClass: 'os-window__body bb-window-body',
     body: `<div class="bb-board">
-      <div class="bb-planks">${cards || '<div class="bb-empty">本次没有可接悬赏 · 打完本波会刷新新的工单</div>'}</div>
+      <div class="bb-planks">${cards || '<div class="bb-empty">本波暂无可接悬赏 · 通关后自动刷新新工单</div>'}</div>
       <div class="bb-contract">
-        <div class="bb-contract-head"><b>📋 本波契约就绪度监测</b><span>不用切回战场也能判断哪张单子能接</span></div>
+        <div class="bb-contract-head"><b>${uiSvg('telemetry', 'sm')} 本波契约就绪度监测</b><span>当前备战状态实时同步</span></div>
         <div class="bb-facts">${facts}</div>
         <div class="bb-wild-note">
-          <b>🃏 万能牌便签</b>
-          <span>持有 ${run.wildCards}/3 张 · 悬赏令稳定产出；在采样机下舱装填后，下一抽中心格必落 WILD（覆盖 4 条连线）。</span>
+          <b>${uiSvg('wild', 'sm')} 万能牌</b>
+          <span>持有 ${run.wildCards}/3 张 · 悬赏令稳定产出；在左侧下舱装填后，下一抽中心格必落 WILD（覆盖 4 条连线）。</span>
         </div>
       </div>
     </div>`,
@@ -2917,7 +2966,7 @@ function renderReportPage(): void {
   const meta = `${live ? '<i class="rp-live">LIVE</i>' : ''}${chip('切回「战场」继续指挥')}`;
   if (!data) {
     el.reportLayer.innerHTML = windowShell({
-      icon: '📊',
+      icon: uiSvg('telemetry'),
       title: barTitle,
       subtitle,
       meta,
@@ -2972,12 +3021,12 @@ function renderReportPage(): void {
       const dps = Math.round(a.dealt / Math.max(1, data.elapsed));
       const tags: string[] = [];
       if (info) {
-        if (info.bannedT > 0) tags.push('<span class="rp-tag hot">🔒 风控冻结</span>');
-        if (info.energyRatio >= 0.999) tags.push('<span class="rp-tag good">⚡ 满能待发</span>');
-        if (battle?.tempIndex === 2) tags.push('<span class="rp-tag hot">🔥 1.8 超频</span>');
-        if (info.hallu) tags.push('<span class="rp-tag">💫 幻觉走神</span>');
-        if (info.shield > 0) tags.push('<span class="rp-tag">🛡 护盾</span>');
-        if (info.iters > 0) tags.push(`<span class="rp-tag">♾ RSI 递归 ×${info.iters.toFixed(0)}</span>`);
+        if (info.bannedT > 0) tags.push('<span class="rp-tag hot">风控冻结</span>');
+        if (info.energyRatio >= 0.999) tags.push('<span class="rp-tag good">满能待发</span>');
+        if (battle?.tempIndex === 2) tags.push('<span class="rp-tag hot">1.8 超频</span>');
+        if (info.hallu) tags.push('<span class="rp-tag">幻觉走神</span>');
+        if (info.shield > 0) tags.push('<span class="rp-tag">护盾</span>');
+        if (info.iters > 0) tags.push(`<span class="rp-tag">RSI 递归 ×${info.iters.toFixed(0)}</span>`);
         if (info.temp) tags.push('<span class="rp-tag">召唤物</span>');
       }
       return `<div class="rp-ally">
@@ -2997,7 +3046,7 @@ function renderReportPage(): void {
     .join('');
   const shieldPct = hpNow + shieldNow > 0 ? Math.round((shieldNow / (hpNow + shieldNow)) * 100) : 0;
   el.reportLayer.innerHTML = windowShell({
-    icon: '📊',
+    icon: uiSvg('telemetry'),
     title: barTitle,
     subtitle,
     meta,
@@ -3015,7 +3064,7 @@ function renderReportPage(): void {
           <div class="rp-kpi">交战时长<b>${data.elapsed.toFixed(1)}s</b></div>
         </div>
         <div class="rp-spark">${sparkBars || '<div class="rp-empty">等待第一秒 DPS 采样…</div>'}</div>
-        <div class="rp-sec-title rp-sec-title--tight">⚡ 战场事件归因时间轴 <small>为什么这一刻输出暴涨 / 掉血</small></div>
+        <div class="rp-sec-title rp-sec-title--tight">${uiSvg('bolt', 'sm')} 战场事件归因时间轴 <small>为什么这一刻输出暴涨 / 掉血</small></div>
         <div class="rp-log">${logRows || '<div class="rp-empty">暂无事件记录</div>'}</div>
       </div>
       <div class="rp-col">
@@ -3189,6 +3238,7 @@ function renderBag(): void {
     slot.className = 'tray-item';
     if (!entry) {
       slot.classList.add('empty');
+      slot.dataset.slotIdx = String(i + 1).padStart(2, '0');
       el.itemBar.appendChild(slot);
       continue;
     }
@@ -3241,7 +3291,7 @@ function renderDocks(): void {
     const armed = filled && i === 0 && run.armedWild;
     slots.push(
       `<button class="wild-slot${filled ? ' filled' : ''}${armed ? ' armed' : ''}" data-wild-slot="${i}" ${filled ? '' : 'disabled'}>
-        ${filled ? `<b>🃏 WILD</b><small>${armed ? '已装填 ×1' : '点击装填'}</small>` : '<span>空卡槽</span>'}
+        ${filled ? `<b>${uiSvg('wild', 'sm')} WILD</b><small>${armed ? '已装填' : '装填'}</small>` : '<span>空槽</span>'}
       </button>`,
     );
   }
@@ -3288,7 +3338,7 @@ function bindDockEvents(): void {
     sound.click();
     toast(
       pipeMode
-        ? '🔗 连线模式：依次点击两名 Subagent（上游 → 下游），或按住 Shift/右键直接拖拽'
+        ? '连线模式：依次点击两名 Subagent（上游 → 下游），或按住 Shift/右键直接拖拽'
         : '已退出连线模式 · 右键任意管道可无损断开',
       pipeMode ? 'good' : '',
     );
@@ -3402,9 +3452,9 @@ function renderShop(): void {
   tools.appendChild(
     makeTool(
       'feed',
-      '🍚',
+      uiSvgEl('rice'),
       '投喂店长白米饭',
-      run.catQuestClaimed ? '今日已吃饱打嗝' : `进度 ${run.fishFed}/2 · 喂满得 💎×2 + 🃏×1`,
+      run.catQuestClaimed ? '今日已吃饱打嗝' : `进度 ${run.fishFed}/2 · 得 2 晶石 + 1 万能牌`,
       feedPrice,
       'feed',
     ),
@@ -3413,12 +3463,10 @@ function renderShop(): void {
 
   const ledger = document.createElement('div');
   ledger.className = 'shop-ledger';
-  ledger.innerHTML = `<div class="sl-head"><b>📒 今日摸鱼账本</b><span>本波合约与服务记录</span></div>
+  ledger.innerHTML = `<div class="sl-head"><b>${uiSvg('ledger', 'sm')} 货架状态</b></div>
     <div class="sl-chips">
-      <span>🪙 ${run.gold} Token</span><span>💎 ${run.gems}</span><span>🃏 ${run.wildCards}/${run.wildCap}</span><span>🧩 ${run.bag.length}/${run.bagCap}</span><span>👥 ${run.fieldCount()}/${run.popCap}</span>
-    </div>
-    <p>同名插件自动叠加至 Lv.3 质变；刷新货架会重掷上排 3 件商品。背包满 8 件后多余插件将无法入库。</p>
-    <div class="sl-note">「rm -rf」是店长压箱底的禁断按钮，千万别连按两次。</div>`;
+      <span>TOKEN ${run.gold}</span><span>晶石 ${run.gems}</span><span>万能牌 ${run.wildCards}/${run.wildCap}</span><span>插件 ${run.bag.length}/${run.bagCap}</span><span>编制 ${run.fieldCount()}/${run.popCap}</span>
+    </div>`;
   right.appendChild(ledger);
 
   layer.appendChild(right);
@@ -3455,7 +3503,7 @@ function buildWhaleBubble(): HTMLElement {
   hint.className = 'wb-hint';
   hint.textContent = run.catQuestClaimed
     ? '本局已领取：+2 晶石 · +1 万能牌'
-    : `投喂进度 ${run.fishFed}/2 · 请点下方「🍚 投喂白米饭」服务卡`;
+    : `投喂进度 ${run.fishFed}/2 · 点右侧「投喂店长白米饭」服务卡`;
   bubble.append(line, hint);
   return bubble;
 }
@@ -3761,9 +3809,9 @@ function showWaveReport(): void {
   const mvp = report.mvp;
   const head = document.createElement('div');
   head.className = 'wr-head';
-  head.innerHTML = `<div class="wr-kicker">本波交付战报 · WAVE ${report.waveCleared} · ⏱ 3.5s 后自动收起</div>
+  head.innerHTML = `<div class="wr-kicker">WAVE ${report.waveCleared} DELIVERED · 3.5S AUTO-DISMISS</div>
     <div class="wr-title">第 ${report.waveCleared} 波需求成功交付${mvp ? ` · MVP ${UNIT_LINE_BY_ID[mvp.lineId].name}` : ''}</div>
-    <div class="wr-rewards"><span>+🪙 ${report.gold} Token</span><span>+💎 ${report.gems} 算力晶石</span><span>团队输出 ${report.rows.reduce((s, r) => s + r.damage, 0)}</span></div>
+    <div class="wr-rewards"><span>+${report.gold} TOKEN</span><span>+${report.gems} 晶石</span><span>团队输出 ${report.rows.reduce((s, r) => s + r.damage, 0)}</span></div>
     ${report.bounty ? `<div class="wr-bounty"><b>工作流悬赏达成 · ${report.bounty.name}</b><span>${report.bounty.reward}</span></div>` : ''}`;
   panel.appendChild(head);
   const list = document.createElement('div');
@@ -3779,7 +3827,7 @@ function showWaveReport(): void {
     iconWrap.appendChild(spriteCanvas(getHeroSprite(row.lineId), 34));
     const name = document.createElement('span');
     name.className = 'wr-name';
-    name.innerHTML = `${line.name} <small class="q-${row.quality}">${'★'.repeat(row.star)}</small>${i === 0 && report.mvp ? ' <b class="wr-crown">👑 MVP</b>' : ''}`;
+    name.innerHTML = `${line.name} <small class="q-${row.quality}">${'★'.repeat(row.star)}</small>${i === 0 && report.mvp ? ' <b class="wr-crown">MVP</b>' : ''}`;
     const bar = document.createElement('div');
     bar.className = 'wr-bar';
     const fill = document.createElement('i');
@@ -3796,13 +3844,13 @@ function showWaveReport(): void {
   const actions = document.createElement('div');
   actions.className = 'wr-actions';
   const cont = document.createElement('button');
-  cont.className = 'pixel-btn-sm gold wr-continue';
+  cont.className = 'btn btn--primary wr-continue';
   cont.dataset.action = 'continue';
-  cont.textContent = '⚡ 继续备战';
+  cont.innerHTML = `${uiSvg('bolt', 'sm')} 继续备战`;
   const reportBtn = document.createElement('button');
-  reportBtn.className = 'pixel-btn-sm wr-shop';
+  reportBtn.className = 'btn wr-shop';
   reportBtn.dataset.action = 'report';
-  reportBtn.textContent = '📊 查看完整战报';
+  reportBtn.innerHTML = `${uiSvg('telemetry', 'sm')} 查看完整战报`;
   actions.append(reportBtn, cont);
   panel.appendChild(actions);
   el.waveReport.appendChild(panel);
@@ -3979,11 +4027,11 @@ function codexFilters(): { key: string; label: string }[] {
   if (codexCategory === 'units') {
     return [
       { key: 'all', label: '全部' },
-      { key: 'guard', label: '🛡 守卫' },
-      { key: 'striker', label: '⚡ 执行' },
-      { key: 'recon', label: '🔍 检索' },
-      { key: 'support', label: '☕ 运维' },
-      { key: 'prismatic', label: '✦ 棱彩' },
+      { key: 'guard', label: '守卫' },
+      { key: 'striker', label: '执行' },
+      { key: 'recon', label: '检索' },
+      { key: 'support', label: '运维' },
+      { key: 'prismatic', label: '棱彩' },
     ];
   }
   if (codexCategory === 'mobs') {
@@ -3993,7 +4041,7 @@ function codexFilters(): { key: string; label: string }[] {
       { key: 'ranged', label: '远程' },
       { key: 'heavy', label: '重装' },
       { key: 'special', label: '特种' },
-      { key: 'boss', label: '💀 Boss' },
+      { key: 'boss', label: 'Boss' },
     ];
   }
   if (codexCategory === 'items') {
@@ -4136,10 +4184,10 @@ function renderStats(): void {
   win.className = 'os-window';
   const barWrap = document.createElement('div');
   barWrap.innerHTML = windowBar({
-    icon: '📚',
+    icon: uiSvg('codex'),
     title: 'SUBAGENT 技术档案手册',
-    subtitle: 'TECHNICAL CODEX · 精装双页 · 左页 3×3 索引 / 右页规格书',
-    meta: `${chip('Token', { value: run.gold })}${chip('晶石', { value: run.gems })}${chip('WAVE', { value: `${Math.min(10, run.wave)}/10` })}`,
+    subtitle: 'TECHNICAL CODEX · 左页 3×3 标本索引 / 右页工程规格书',
+    meta: `${chip('TOKEN', { value: run.gold })}${chip('晶石', { value: run.gems })}${chip('WAVE', { value: `${Math.min(10, run.wave)}/10` })}`,
   });
   const bar = barWrap.firstElementChild as HTMLElement;
   const body = document.createElement('div');
@@ -4796,31 +4844,31 @@ function openRules(): void {
   el.rulesModal.hidden = false;
   el.rulesModal.innerHTML = `<div class="rm-panel">
     <div class="rm-head">
-      <div><h3>SUBAGENT.OS · 规则速查手册</h3><p>双栏速查 · 快捷键 H / ? 随时打开 · Esc 关闭</p></div>
-      <button class="rm-close" data-rm-close="1" aria-label="关闭">✕</button>
+      <div><h3>SUBAGENT.OS · 规则速查手册</h3><p>FIELD MANUAL · 快捷键 H / ? 随时打开 · Esc 关闭</p></div>
+      <button class="rm-close" data-rm-close="1" aria-label="关闭">${uiSvg('close', 'sm')}</button>
     </div>
     <div class="rm-grid">
-      <div class="rm-card"><h4>① 拉杆抽奖（开局 500 Token）</h4>
+      <div class="rm-card"><h4><span class="rm-idx">01</span>拉杆抽奖（开局 500 Token）</h4>
         <p>开局拥有 <b>500 Token</b>：第 1 阶段前 3 抽单价 150 / 150 / 200，恰好覆盖首波阵容。每满 2 抽 +50，击败 Boss 后重置抽数、底价 +50。<br/>
         拉下红球或按 Space，3×3 滚轮横/竖/斜三连即出货；差一格可点列底 ▼ 微调，右上可切并发采样倍率。</p></div>
-      <div class="rm-card"><h4>② 吞噬与升阶构筑</h4>
+      <div class="rm-card"><h4><span class="rm-idx">02</span>吞噬与升阶构筑</h4>
         <p>召唤出的 Subagent 落在战场上。拖拽同名同品质合并升星（★2 触发 A/B 微调，解锁专属形态）；拖拽异种吞噬可吸收属性并继承其被动印记。<br/>
-        开战前上阵人数须 ≤ 编制上限，多余低阶单位拖入底栏「♻️ 算力回收槽」返还 50 / 120 / 260 Token。</p></div>
-      <div class="rm-card"><h4>③ 拉闸开战与能量大招</h4>
-        <p>点击战场右侧闸门上的「⚡ 拉闸接单」（或按 Enter）开启自动战斗。单位<b>普攻命中与受击时积攒能量</b>，头顶黄条充满后自动施放主动技能。<br/>
+        开战前上阵人数须 ≤ 编制上限，多余低阶单位拖入底栏「算力回收槽」返还 50 / 120 / 260 Token。</p></div>
+      <div class="rm-card"><h4><span class="rm-idx">03</span>拉闸开战与能量大招</h4>
+        <p>点击战场右侧闸门上的「拉闸接单」（或按 Enter）开启自动战斗。单位<b>普攻命中与受击时积攒能量</b>，头顶黄条充满后自动施放主动技能。<br/>
         顶栏右侧可随时切换 0.1 严谨 / 0.7 标准 / 1.8 超频 调整全队攻防节奏。</p></div>
-      <div class="rm-card"><h4>④ 守护核心耐久</h4>
+      <div class="rm-card"><h4><span class="rm-idx">04</span>守护核心耐久</h4>
         <p>左侧 LOCALHOST CORE 拥有 <b>10 点跨波次耐久</b>。用前排守卫阻挡冲锋工单，用远程及时点杀绕后的弹窗飞蝠；前排阻挡溢出时多余近战会直扑核心。<br/>
         清完本波前只要核心耐久 &gt; 0 即获胜，归零则防线崩盘——漏怪会永久消耗整局容错！</p></div>
     </div>
     <div class="rm-advanced">
       <b>进阶速览</b>
-      <span>📜 悬赏令：每波限接 1 张，赢取 🃏 万能牌装填中心格</span>
-      <span>🔗 工作流管道：串联两名友军触发泵能 / 制导 / 协同波</span>
-      <span>↺ RESTART：备战失误可一键回退至本波起点</span>
+      <span>${uiSvg('bounty', 'sm')} 悬赏令：每波限接 1 单，赢取万能牌装填中心格</span>
+      <span>${uiSvg('pipe', 'sm')} 工作流管道：串联两名友军触发泵能 / 制导 / 协同波</span>
+      <span>${uiSvg('reset', 'sm')} RESTART：备战失误可一键回退至本波起点</span>
     </div>
     <div class="rm-actions">
-      <button class="rm-replay" data-rm-replay="1">↺ 重新播放新手引导</button>
+      <button class="rm-replay" data-rm-replay="1">${uiSvg('reset', 'sm')} 重新播放新手引导</button>
       <button data-rm-close="1">关闭</button>
     </div>
   </div>`;
@@ -4873,7 +4921,7 @@ function onboardingSteps(): OnboardingStep[] {
     },
     {
       title: '③ 模式与书签',
-      text: '右上切换 0.1 / 0.7 / 1.8 战斗节奏；右侧 4 枚书签：上方战场/插件铺，下方悬赏令/图册。战斗数据改由右上「📊 遥测」边缘停靠双舱承载。',
+      text: '右上切换 0.1 / 0.7 / 1.8 战斗节奏；右侧 4 枚书签：上方战场/插件铺，下方悬赏令/图册。战斗数据由右上「遥测」边缘停靠双舱承载。',
       spot: () => {
         const r = el.tabs.getBoundingClientRect();
         if (!r.width) return { x: window.innerWidth - 90, y: 70, w: 80, h: 320 };
@@ -4882,7 +4930,7 @@ function onboardingSteps(): OnboardingStep[] {
     },
     {
       title: '④ 拉闸接单',
-      text: '点击工单闸门上的「⚡ 拉闸接单」开战！单位普攻与受击攒满能量自动放大招；守住左侧核心 10 点耐久，清场即胜利。',
+      text: '点击工单闸门上的「拉闸接单」开战！单位普攻与受击攒满能量自动放大招；守住左侧核心 10 点耐久，清场即胜利。',
       spot: () => {
         const p = (window as unknown as { __v9: { portalScreen: () => { x: number; y: number } | null } }).__v9.portalScreen();
         if (!p) return { x: window.innerWidth / 2 - 150, y: window.innerHeight / 2 - 150, w: 300, h: 300 };

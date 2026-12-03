@@ -1,162 +1,377 @@
 /* ════════════════════════════════════════════════════════════════
-   Bounty · 悬赏令（统一窗口外壳）
+   Bounty · 精密工单悬赏调度台（统一工业工作台语言，告别廉价假木板）
    ════════════════════════════════════════════════════════════════ */
 #bounty-layer {
   position: absolute;
-  inset: 6px;
-  z-index: 21;
-  border-radius: var(--r-lg);
+  inset: 5px;
+  z-index: 22;
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 
-/* 难度语义条：绿 / 琥珀 / 红 */
-.bounty-card {
-  --tier: var(--green);
-  position: relative;
+.bb-window-body {
+  padding: 10px 12px;
+  background: var(--surface-desk);
+  background-image:
+    linear-gradient(rgba(23, 27, 34, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 27, 34, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bb-board {
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 0;
-  padding: 16px 16px 14px;
-  border-radius: var(--r-md);
-  background: var(--surface-card);
-  border: 1px solid var(--line);
-  box-shadow: var(--sh-raise);
-  color: var(--ink);
-  align-self: start;
-  transition: box-shadow var(--t-mid) var(--ease-out), transform var(--t-fast) var(--ease-out), border-color var(--t-fast) ease;
 }
 
-.bounty-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  background: var(--tier);
-}
-
-.bounty-card.easy { --tier: var(--green); }
-.bounty-card.mid { --tier: var(--amber); }
-.bounty-card.hard { --tier: var(--red); }
-
-.bounty-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--sh-float);
-  border-color: var(--line-strong);
-}
-
-.bounty-card.active {
-  outline: 2px solid var(--green);
-  outline-offset: 1px;
-}
-
-.bc-title {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  padding-top: 2px;
-}
-
-.bc-limits { display: flex; flex-wrap: wrap; gap: 4px; }
-
-.bc-tag {
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--red-deep);
-  background: var(--red-soft);
-  border: 1px solid #f3c1b7;
-  border-radius: 4px;
-  padding: 2px 7px;
-  line-height: 1.45;
-}
-
-.bc-goal {
-  font-size: var(--fs-md);
-  line-height: 1.65;
-  color: var(--ink-2);
-}
-
-.bc-goal b { color: var(--red-deep); }
-
-.bc-reward {
-  margin-top: auto;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--amber-deep);
-  background: var(--amber-soft);
-  border: 1px solid #f0d9a8;
-  border-radius: var(--r-sm);
-  padding: 8px 10px;
-  line-height: 1.55;
-}
-
-.bc-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.bc-wild {
-  font-size: var(--fs-xs);
-  color: var(--violet-deep);
-  font-weight: 500;
-}
-
-.bc-seal {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: #fff;
-  background: var(--red);
-  border: 1px solid var(--red-deep);
-  border-radius: var(--r-sm);
-  padding: 7px 18px;
-  box-shadow: 0 2px 0 var(--red-deep);
-  transition: transform var(--t-fast) var(--ease-out), box-shadow var(--t-fast) ease;
-}
-
-.bc-seal:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 var(--red-deep);
-}
-
-.bc-seal:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--red-deep);
-}
-
-.bc-seal:disabled {
-  background: var(--surface-inset);
-  border-color: var(--line-strong);
-  box-shadow: none;
-  color: var(--ink-3);
-  cursor: default;
-  transform: none;
-}
-
-.bc-done {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--green-deep);
-}
-
-.bb-cards {
+/* ── 三张并列契约工单（端正利落、无歪斜假羊皮纸、无红塑料图钉） ── */
+.bb-planks {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  align-content: start;
+  gap: 12px;
+  align-items: stretch;
+  align-content: center;
+}
+
+.bb-paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 336px;
+  max-height: 416px;
+  padding: 14px 15px 12px;
+  background: var(--surface-card);
+  border: 1.5px solid var(--line-ink);
+  border-top-width: 4px;
+  border-top-color: var(--line-ink);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-raise);
+  overflow: hidden;
+  transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) ease;
+}
+
+.bb-paper:hover {
+  transform: translateY(-2px);
+}
+
+.bb-paper.tier-hard,
+.bb-paper.tier-high {
+  border-top-color: var(--red);
+}
+
+.bb-paper.tier-mid {
+  border-top-color: var(--amber);
+}
+
+.bb-paper.tier-easy,
+.bb-paper.tier-low {
+  border-top-color: var(--green);
+}
+
+.bb-paper.active {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(20, 131, 84, 0.2), var(--sh-raise);
+}
+
+.bb-paper-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bb-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bb-id {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--ink-3);
+}
+
+.bb-tier-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--r-xs);
+  letter-spacing: 0.4px;
+}
+
+.bb-paper.tier-hard .bb-tier-tag,
+.bb-paper.tier-high .bb-tier-tag {
+  background: var(--red-soft);
+  color: var(--red-deep);
+}
+
+.bb-paper.tier-mid .bb-tier-tag {
+  background: var(--amber-soft);
+  color: var(--amber-deep);
+}
+
+.bb-paper.tier-easy .bb-tier-tag,
+.bb-paper.tier-low .bb-tier-tag {
+  background: var(--green-soft);
+  color: var(--green-deep);
+}
+
+.bb-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bb-emblem {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--surface-dark);
+  color: var(--ink-on-dark);
+  flex-shrink: 0;
+}
+
+.bb-paper.tier-hard .bb-emblem,
+.bb-paper.tier-high .bb-emblem {
+  color: #ff8b78;
+}
+
+.bb-paper.tier-mid .bb-emblem {
+  color: #f6b647;
+}
+
+.bb-paper.tier-easy .bb-emblem,
+.bb-paper.tier-low .bb-emblem {
+  color: #34d399;
+}
+
+.bb-emblem .ui-ico {
+  width: 19px;
+  height: 19px;
+}
+
+.bb-paper h4 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+/* ── 结构化契约条目（目标 / 代价 / 就绪核对 / 悬赏报酬） ─── */
+.bb-spec-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bb-spec-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.bb-goal {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.bb-cost {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--red-deep);
+  background: var(--surface-shell);
+  border-left: 2.5px solid var(--red);
+  padding: 5px 8px;
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+}
+
+.bb-progress {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  padding: 4px 8px;
+  background: var(--surface-shell);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-xs);
+}
+
+.bb-reward-band {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface-dark);
+  color: var(--ink-on-dark);
+}
+
+.bb-reward-band span {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.8px;
+  color: #f6b647;
+  font-weight: 700;
+}
+
+.bb-reward-band b {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #fff;
+}
+
+.bb-paper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.bb-ready {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.bb-ready.ok {
+  color: var(--green-deep);
+}
+
+.bb-ready.wait {
+  color: var(--ink-3);
+}
+
+.bb-seal {
+  padding: 6px 14px;
+  border-radius: var(--r-sm);
+  background: var(--red);
+  border: 1.5px solid var(--red-deep);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--red-deep);
+  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease;
+}
+
+.bb-seal:hover:not(:disabled) {
+  background: #e44b33;
+  transform: translateY(-1px);
+}
+
+.bb-seal:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.bb-stamped {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border: 1.5px solid var(--green);
+  border-radius: var(--r-xs);
+  padding: 3px 9px;
+}
+
+/* ── 底部就绪度仪表条（深石墨统一材质，拒绝棕+紫混搭） ────── */
+.bb-contract {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-dark);
+  border: 1.5px solid #0b0e14;
+  color: var(--ink-on-dark);
+}
+
+.bb-contract-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bb-contract-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-on-dark);
+}
+
+.bb-contract-head span {
+  font-size: 11px;
+  color: var(--ink-on-dark-2);
+}
+
+.bb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bb-fact {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-on-dark);
+  background: var(--surface-dark-2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--r-xs);
+  padding: 2px 8px;
+}
+
+.bb-wild-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: var(--ink-on-dark-2);
+}
+
+.bb-wild-note b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #c4b5fd;
+  white-space: nowrap;
 }
 
 .bb-empty {
   grid-column: 1 / -1;
   display: grid;
   place-items: center;
-  min-height: 220px;
+  min-height: 200px;
   color: var(--ink-3);
   font-size: var(--fs-sm);
   border: 1.5px dashed var(--line-strong);
@@ -164,15 +379,37 @@
   background: var(--surface-card);
 }
 
-@media (max-width: 1280px) {
-  .bb-cards { gap: 12px; }
-  .bounty-card { padding: 13px 13px 11px; gap: 8px; }
-  .bc-title { font-size: 17px; }
-  .bc-goal { font-size: var(--fs-sm); }
-  .bc-reward { font-size: var(--fs-xs); }
+@media (max-width: 1440px) {
+  .bb-planks {
+    gap: 9px;
+  }
+  .bb-paper {
+    min-height: 278px;
+    max-height: 356px;
+    padding: 10px 11px 9px;
+    gap: 6px;
+  }
+  .bb-paper h4 {
+    font-size: 15.5px;
+  }
+  .bb-emblem {
+    width: 32px;
+    height: 32px;
+  }
+  .bb-goal,
+  .bb-cost,
+  .bb-reward-band b {
+    font-size: 11px;
+  }
+  .bb-contract {
+    padding: 7px 10px;
+    gap: 5px;
+  }
 }
 
 @media (max-width: 860px) {
-  .bb-cards { grid-template-columns: 1fr; }
-  .bc-title { font-size: 16px; }
+  .bb-planks {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
 }

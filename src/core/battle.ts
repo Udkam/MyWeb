@@ -382,7 +382,7 @@ export class Battle {
       this.spawnMob('legacy', 'elite');
       this.spawnMob('oom', 'elite');
       this.total += 2;
-      this.logEvent('warn', '🧪 高压红蓝压测生效', '额外增派 2 只精英阻塞体 · 全体敌军移速 +15%');
+      this.logEvent('warn', '高压红蓝压测生效', '额外增派 2 只精英阻塞体 · 全体敌军移速 +15%');
     }
     this.scheduleMutations();
     const tempName = ['0.1 严谨', '0.7 标准', '1.8 超频'][this.tempIndex];
@@ -604,7 +604,7 @@ export class Battle {
     const names = ['0.1 严谨', '0.7 标准', '1.8 超频'];
     this.logEvent(
       'mode',
-      index === 2 ? '🔥 切换至 1.8 超频' : index === 0 ? '🛡 切换至 0.1 严谨' : '▶ 切换至 0.7 标准',
+      index === 2 ? '切换至 1.8 超频' : index === 0 ? '切换至 0.1 严谨' : '切换至 0.7 标准',
       index === 2 ? '全队攻速与技伤 +35%（团队 DPS 跃升，注意过热）' : index === 0 ? '减伤 +15% / 每秒回复 0.5 / 攻速 -8%' : names[index],
     );
   }
@@ -657,7 +657,7 @@ export class Battle {
         m.warned = true;
         this.mutationWarn = { id: m.id, t: 0, dur: 2 };
         const def = this.mutationDef(m.id);
-        this.logEvent('warn', `🕒 预警【${def.name}】`, `${def.scope} · ${def.hint}`);
+        this.logEvent('warn', `预警【${def.name}】`, `${def.scope} · ${def.hint}`);
       }
       if (!m.started && this.elapsed >= m.at) {
         m.started = true;
@@ -691,7 +691,7 @@ export class Battle {
             this.float(ally.x, ally.y - 0.09, '代理掩护成功 · 攻速 +25%', '#149660', true);
             this.logEvent(
               'tactic',
-              `🛡 掩护【${UNIT_LINE_BY_ID[ally.lineId].name}】规避风控`,
+              `掩护【${UNIT_LINE_BY_ID[ally.lineId].name}】规避风控`,
               guarded ? '守卫贴身掩护完成代理伪装，反获攻速 +25%（4s）' : '工作流管道掩护完成代理伪装，反获攻速 +25%（4s）',
             );
           } else if (this.mods.auditShield > 0 && !this.auditShieldUsed) {
@@ -740,7 +740,7 @@ export class Battle {
   private trigger429(): void {
     this.rush429Triggered = true;
     this.rush429T = 4;
-    this.logEvent('warn', '🌊 429 并发洪流警报', '过半敌军已清 · 盾卫/后排/突袭混编小队从隧道门涌出');
+    this.logEvent('warn', '429 并发洪流警报', '过半敌军已清 · 盾卫/后排/突袭混编小队从隧道门涌出');
     const squad: MobId[] = ['legacy', 'rainbow', 'null', 'voice'];
     for (let i = 0; i < squad.length; i++) {
       this.spawnQueue.push({ mobId: squad[i], at: this.elapsed + 0.1 + i * 0.22 });
@@ -1706,7 +1706,7 @@ export class Battle {
     if (this.mods.radar > 0 && this.radarT >= 4) {
       this.radarT = 0;
       this.effect('ring', 0.5, 0.62, 0, 0.8, '#67E8F9');
-      this.logEvent('tactic', '📡 全域探照雷达扫描', '破除全场隐身与虚影 · 敌军减速 35% 且受伤害 +15%（2.5s）');
+      this.logEvent('tactic', '全域探照雷达扫描', '破除全场隐身与虚影 · 敌军减速 35% 且受伤害 +15%（2.5s）');
       for (const e of this.enemies) {
         e.scanT = Math.max(e.scanT, 2.5);
         e.slowT = Math.max(e.slowT, 2.5);
@@ -1956,7 +1956,7 @@ export class Battle {
       this.tokenDrops += 35;
       this.float(e.x, e.y - 0.08, '+35 Token 补贴', '#C87A0A', true);
       this.effect('ring', e.x, e.y, 0, 0.6, '#FFC94D');
-      this.logEvent('mutation', '💰 击杀计费刺客', 'Context 烧钱税补贴 +35 Token 到账');
+      this.logEvent('mutation', '击杀计费刺客', 'Context 烧钱税补贴 +35 Token 到账');
     }
     this.effect('explosion', e.x, e.y, 0, 0.45, e.isBoss ? '#FFD166' : '#B388FF');
     sound.explosion();
@@ -2026,7 +2026,7 @@ export class Battle {
     if (e.isBoss && e.boss) {
       this.effect('ring', e.x, e.y, 0, 0.8, '#FFD166');
       this.float(0.5, 0.5, 'WAVE CLEAR', '#FFD166', true);
-      this.logEvent('boss', `💀 Boss【${e.boss.name}】被击破`, '阶段结算：下一阶段采样底价 +50，本阶段抽数重置');
+      this.logEvent('boss', `Boss【${e.boss.name}】被击破`, '阶段结算：下一阶段采样底价 +50，本阶段抽数重置');
     }
   }
 
@@ -2222,7 +2222,7 @@ export class Battle {
           color: '#3B82F6',
         });
         this.effect('ring', target.x, target.y, 0, 1.1, '#3B82F6');
-        this.logEvent('boss', '💾 蓝屏死机区锁定', '1.5 秒后冻结区域内友军并降下落雷');
+        this.logEvent('boss', '蓝屏死机区锁定', '1.5 秒后冻结区域内友军并降下落雷');
       }
     } else if (boss.ability === 'hydra') {
       if (e.specialTimer <= 0) {
@@ -2275,7 +2275,7 @@ export class Battle {
         e.specialTimer = 8;
         for (let i = 0; i < 3; i++) this.spawnQueue.push({ mobId: 'popup', at: this.elapsed + 0.2 + i * 0.2, variant: 'mutated' });
         this.total += 3;
-        this.logEvent('boss', '📎 回形针虫群增殖', '3 只自爆回形针从残骸中涌出');
+        this.logEvent('boss', '回形针虫群增殖', '3 只自爆回形针从残骸中涌出');
       }
       if (e.abilityTimer <= 0) {
         e.abilityTimer = 9;
@@ -2678,7 +2678,7 @@ export class Battle {
       this.spawnQueue.push({ mobId, variant, at: this.elapsed + 0.3 + i * 0.24 });
     }
     this.total += count;
-    this.logEvent('mutation', '📨 加塞追加需求', `额外增派 ${count} 只【${MOB_BY_ID[mobId].name}】`);
+    this.logEvent('mutation', '加塞追加需求', `额外增派 ${count} 只【${MOB_BY_ID[mobId].name}】`);
   }
 
   rushEnemies(seconds = 3): void {

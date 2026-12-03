@@ -129,14 +129,14 @@ export const BOUNTIES: BountyDef[] = [
     name: '全歼压测',
     costDesc: '本波额外增派 2 只精英阻塞体且全体敌军移速 +15%',
     desc: '全歼本波敌军',
-    reward: '+2 算力晶石 · +1 张 🃏 万能牌',
+    reward: '+2 算力晶石 · +1 张万能牌',
   },
   {
     id: 'multiclass',
     name: '精简三人敏捷小组',
     costDesc: '本波临时锁定上阵人口上限为 3（需合并/回收多余单位）',
     desc: '仅靠 ≤3 名智能体赢下本波',
-    reward: '+1 张 🃏 万能牌 · 下 2 次采样传说率 ↑6%',
+    reward: '+1 张万能牌 · 下 2 次采样传说率 ↑6%',
   },
   {
     id: 'overclock',
@@ -150,28 +150,28 @@ export const BOUNTIES: BountyDef[] = [
     name: '前后端解耦架构',
     costDesc: '本波前排近战受到的治疗与护盾效果 -25%',
     desc: '左后排（x < 0.28）≥2 名远程且右前排（x ≥ 0.34）≥1 名近战存活获胜',
-    reward: '下 3 次采样传说率 ↑5% · 棱彩率 ↑1.2% · +1 张 🃏 万能牌',
+    reward: '下 3 次采样传说率 ↑5% · 棱彩率 ↑1.2% · +1 张万能牌',
   },
   {
     id: 'devour2',
     name: '吞并重组指标',
     costDesc: '本波备战期必须已至少完成 1 次异种吞并（消耗 1 名队友）',
     desc: '打赢本波',
-    reward: '+150 Token · +1 算力晶石 · +1 张 🃏 万能牌',
+    reward: '+150 Token · +1 算力晶石 · +1 张万能牌',
   },
   {
     id: 'solo',
     name: '守卫零阵亡',
     costDesc: '本波不允许任何友军阵亡（含复活）',
     desc: '全队零阵亡赢下本波',
-    reward: '+2 算力晶石 · +1 张 🃏 万能牌',
+    reward: '+2 算力晶石 · +1 张万能牌',
   },
   {
     id: 'noNudge',
     name: '零微调盲盒冲刺',
     costDesc: '接单即清空本波微调次数，只能靠一次成型',
     desc: '不使用任何微调赢下本波',
-    reward: '+120 Token · +1 张 🃏 万能牌',
+    reward: '+120 Token · +1 张万能牌',
   },
   {
     id: 'flash',
@@ -185,21 +185,21 @@ export const BOUNTIES: BountyDef[] = [
     name: '双管道串联验收',
     costDesc: '接单需已建立 2 条首尾相接的工作流管道',
     desc: '以 A → B → C 三级工作流赢下本波',
-    reward: '+1 张 🃏 万能牌 · 下 3 次采样传说率 ↑5%',
+    reward: '+1 张万能牌 · 下 3 次采样传说率 ↑5%',
   },
   {
     id: 'breaker',
     name: '热修破盾攻坚',
     costDesc: '本波前 4 名入场敌军自带 35% 生命护盾',
     desc: '击破至少 3 层敌方护盾并获胜',
-    reward: '+2 算力晶石 · +1 张 🃏 万能牌',
+    reward: '+2 算力晶石 · +1 张万能牌',
   },
   {
     id: 'bossrush',
     name: 'Boss 速杀令',
     costDesc: '仅 Boss 波可接（第 5 / 10 波）',
     desc: '35 秒内击破本波 Boss 并清场',
-    reward: '+150 Token · +1 张 🃏 万能牌',
+    reward: '+150 Token · +1 张万能牌',
   },
 ]
 
@@ -1742,9 +1742,9 @@ export class Run {
       this.gems += 2;
       this.addWildCards(1);
       this.codex.unlockEgg('fat_fish');
-      return { ok: true, done: true, reward: '🍚 大肥鱼干掉第二碗白米饭！回赠 +2 算力晶石 +1 张 🃏 万能牌' };
+      return { ok: true, done: true, reward: '大肥鱼干掉第二碗白米饭！回赠 +2 算力晶石 · +1 张万能牌' };
     }
-    return { ok: true, done: false, reward: `🍚 大肥鱼捧着大碗扒饭中…（${this.fishFed}/2）` };
+    return { ok: true, done: false, reward: `大肥鱼捧着大碗扒饭中…（${this.fishFed}/2）` };
   }
 
   // ── 彩蛋 ────────────────────────────────────────────────────

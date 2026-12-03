@@ -1,124 +1,109 @@
 /* ════════════════════════════════════════════════════════════════
-   SUBAGENT.OS v14 · Design Tokens — Warm Workstation
+   SUBAGENT.OS · Design Tokens
+   工业精密工作台 × 像素独立游戏统一视觉语言
    ════════════════════════════════════════════════════════════════ */
 :root {
-  /* 表面（5 级） */
-  --bg-app: #e7e3da;
-  --surface-shell: #efebe3;
-  --surface-main: #f6f4ef;
-  --surface-card: #fcfbf8;
-  --surface-sunken: #e1ddd3;
-  --surface-inset: #d6d1c5;
+  /* ── 材质表面：暖灰工业壳体 / 技术档案纸 / 阳极石墨仪表面板 ─── */
+  --surface-desk: #e3ded4;
+  --surface-shell: #ece7de;
+  --surface-card: #f9f7f2;
+  --surface-sunken: #dbd5c9;
+  --surface-dark: #181c23;
+  --surface-dark-2: #222833;
+  --surface-dark-3: #2b3240;
 
-  /* 墨色（4 级） */
-  --ink: #1d222c;
-  --ink-2: #4b5464;
-  --ink-3: #7c8595;
-  --ink-4: #a7aebb;
+  /* ── 油墨与线框层级 ───────────────────────────────────────── */
+  --ink: #171b22;
+  --ink-2: #464e5d;
+  --ink-3: #767d8a;
+  --ink-4: #9ea4ae;
+  --ink-on-dark: #f2efe8;
+  --ink-on-dark-2: #a9b1be;
 
-  /* 描边 */
-  --line: #d3cec2;
-  --line-strong: #b9b3a5;
-  --line-ink: #2c3340;
+  --line: rgba(23, 27, 34, 0.13);
+  --line-strong: rgba(23, 27, 34, 0.26);
+  --line-ink: #1c212b;
+  --line-dark: rgba(255, 255, 255, 0.12);
 
-  /* 语义色：base / soft / deep */
-  --red: #e04832;
-  --red-soft: #fde7e2;
-  --red-deep: #9e2518;
-  --green: #149660;
-  --green-soft: #dcf3e8;
-  --green-deep: #0e6b45;
-  --blue: #2563eb;
-  --blue-soft: #e0eafe;
-  --blue-deep: #1e40af;
-  --amber: #c87a0a;
-  --amber-soft: #fcefd6;
-  --amber-deep: #8a5307;
-  --violet: #7c3aed;
-  --violet-soft: #ede5fe;
-  --violet-deep: #5b21b6;
-  --prism: #c026d3;
-  --prism-soft: #f9e2fc;
+  /* ── 严格功能色：朱红信号 / 琥珀数值 / 翡翠运行 / 钴蓝管道 / 棱彩紫 ── */
+  --red: #d9412a;
+  --red-deep: #a42c1a;
+  --red-soft: #f7e3df;
 
-  /* 间距 4pt 栅格 */
+  --amber: #c97a0c;
+  --amber-deep: #8c5205;
+  --amber-soft: #f8ecd7;
+
+  --green: #148354;
+  --green-deep: #0e5f3d;
+  --green-soft: #dff1e8;
+
+  --blue: #2256c4;
+  --blue-deep: #173d8e;
+  --blue-soft: #e2eaf9;
+
+  --violet: #6d35d4;
+  --violet-deep: #4c21a0;
+  --violet-soft: #ece6fa;
+
+  --prism: #b822ca;
+  --prism-soft: #f7e4fa;
+
+  /* ── 五档品质色阶 ─────────────────────────────────────────── */
+  --q-normal: #6c7687;
+  --q-rare: #2256c4;
+  --q-epic: #6d35d4;
+  --q-legendary: #c97a0c;
+  --q-prismatic: #b822ca;
+
+  /* ── 字体栈 ───────────────────────────────────────────────── */
+  --font-display: 'Bahnschrift', 'DIN Alternate', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --font-ui: 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+
+  /* ── 字号阶梯 ─────────────────────────────────────────────── */
+  --fs-2xs: 10px;
+  --fs-xs: 11.5px;
+  --fs-sm: 13px;
+  --fs-md: 14.5px;
+  --fs-lg: 17px;
+  --fs-xl: 21px;
+
+  /* ── 间距 ─────────────────────────────────────────────────── */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
   --s5: 20px;
-  --s6: 24px;
-  --s8: 32px;
 
-  /* 圆角 */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 18px;
+  /* ── 精密倒角（克制、非 SaaS 泡泡圆角） ───────────────────── */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 10px;
 
-  /* 阴影：凸起 / 内凹 / 浮层 */
-  --sh-raise: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 1px 2px rgba(40, 34, 20, 0.08), 0 2px 6px rgba(40, 34, 20, 0.06);
-  --sh-inset: inset 0 1px 2px rgba(40, 34, 20, 0.1), inset 0 0 0 1px var(--line);
-  --sh-float: 0 10px 30px rgba(30, 26, 18, 0.16), 0 2px 6px rgba(30, 26, 18, 0.08);
+  /* ── 实体硬件层次（利落硬边 + 细微高光，拒绝虚浮毛玻璃投影） ── */
+  --sh-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(23, 27, 34, 0.05);
+  --sh-inset: inset 0 1px 3px rgba(23, 27, 34, 0.12);
+  --sh-key: 0 2px 0 rgba(23, 27, 34, 0.16);
+  --sh-raise: 0 2px 0 rgba(23, 27, 34, 0.08), 0 4px 12px rgba(23, 27, 34, 0.05);
+  --sh-float: 0 3px 0 rgba(23, 27, 34, 0.14), 0 14px 32px rgba(23, 27, 34, 0.18);
 
-  /* 字号阶梯（最小 12px） */
-  --fs-xs: 12px;
-  --fs-sm: 13px;
-  --fs-md: 14px;
-  --fs-lg: 16px;
-  --fs-xl: 20px;
-  --fs-2xl: 28px;
+  /* ── 动效节奏 ─────────────────────────────────────────────── */
+  --t-fast: 110ms;
+  --t-mid: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
 
-  /* 动效 */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --t-fast: 120ms;
-  --t-mid: 220ms;
-
-  /* 字体链 */
-  --font: 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Arial Black', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'PingFang SC', sans-serif;
-  --mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', 'Microsoft YaHei', monospace;
-
-  /* 品质色（供 CSS 类使用，与 data/units.ts QUALITY_META 保持一致） */
-  --q-normal: #64748b;
-  --q-normal-soft: #e2e8f0;
-  --q-rare: #2563eb;
-  --q-rare-soft: #dbeafe;
-  --q-epic: #7c3aed;
-  --q-epic-soft: #ede9fe;
-  --q-legendary: #d97706;
-  --q-legendary-soft: #fef3c7;
-  --q-prismatic: #c026d3;
-  --q-prismatic-soft: #f5d0fe;
-
-  /* ── v13 兼容别名 ────────────────────────────────────────── */
-  --ink-secondary: var(--ink-2);
-  --ink-muted: var(--ink-3);
-  --border-subtle: var(--line);
-  --border-strong: var(--line-ink);
-  --accent-lever: var(--red);
-  --accent-agent: var(--green);
-  --accent-compute: var(--blue);
-  --accent-token: var(--amber);
-  --accent-epic: var(--violet);
-  --accent-prism: var(--prism);
+  /* ── 兼容旧变量别名 ───────────────────────────────────────── */
+  --bg: var(--surface-desk);
+  --paper: var(--surface-card);
+  --shell: var(--surface-shell);
+  --panel: var(--surface-sunken);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --border-ink: var(--line-ink);
+  --muted: var(--ink-2);
+  --dim: var(--ink-3);
+  --accent: var(--red);
+  --accent-deep: var(--red-deep);
 }
-
-/* 品质色类：--qc 底色 / --qcs 浅底 */
-.q-normal { --qc: var(--q-normal); --qcs: var(--q-normal-soft); }
-.q-rare { --qc: var(--q-rare); --qcs: var(--q-rare-soft); }
-.q-epic { --qc: var(--q-epic); --qcs: var(--q-epic-soft); }
-.q-legendary { --qc: var(--q-legendary); --qcs: var(--q-legendary-soft); }
-.q-prismatic { --qc: var(--q-prismatic); --qcs: var(--q-prismatic-soft); }
-
-/* 插件分类色类 */
-.cat-luck { --cc: #2563eb; }
-.cat-devour { --cc: #c87a0a; }
-.cat-army { --cc: #149660; }
-.cat-skill { --cc: #7c3aed; }
-.cat-tactic { --cc: #b45309; }
-.cat-prism { --cc: #c026d3; }
-
-/* 运行模式语义色 */
-.tone-0 { --tc: var(--blue); }
-.tone-1 { --tc: var(--green); }
-.tone-2 { --tc: var(--red); }

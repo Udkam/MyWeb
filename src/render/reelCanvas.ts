@@ -74,18 +74,18 @@ const BATCH_BTN = { x: 240, y: 30, w: 92, h: 34 };
 const BILLING = { x: 78, y: 26, w: 154, h: 44 };
 const PET_AREA = { x: 18, y: 24, w: 46, h: 46 };
 
-const INK = '#1D222C';
-const SHELL = '#EFEBE3';
-const SHELL_EDGE = '#2C3340';
-const BASE_DARK = '#C9C4B8';
-const PAPER = '#FCFBF8';
-const TRAY = '#E1DDD3';
-const SUBTLE = '#C9C4B8';
-const MUTED = '#7C8595';
-const SECONDARY = '#4B5464';
-const ORANGE = '#E04832';
-const GREEN = '#149660';
-const AMBER = '#C87A0A';
+const INK = '#171B22';
+const SHELL = '#ECE7DE';
+const SHELL_EDGE = '#1C212B';
+const BASE_DARK = '#CFC9BC';
+const PAPER = '#F9F7F2';
+const TRAY = '#DDD7CB';
+const SUBTLE = '#C9C3B6';
+const MUTED = '#767D8A';
+const SECONDARY = '#464E5D';
+const ORANGE = '#D9412A';
+const GREEN = '#148354';
+const AMBER = '#C97A0C';
 
 const QUALITY_DOT: Record<Quality, string> = {
   normal: QUALITY_META.normal.color,
