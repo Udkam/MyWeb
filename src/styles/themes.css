@@ -2,6 +2,7 @@
  * canonical; page hierarchy, interaction color, and the Pixi well move together. */
 
 .app[data-theme="mineral-mist"] {
+  --landscape: url("../assets/lake/mineral-mist.webp");
   color-scheme: light;
   --page: #dce7f1;
   --surface: #f8fafc;
@@ -30,34 +31,36 @@
 }
 
 .app[data-theme="deep-tide"] {
+  --landscape: url("../assets/lake/deep-tide.webp");
   color-scheme: dark;
-  --page: #0c1721;
-  --surface: #142430;
-  --raised: #1a2d3a;
-  --selected: #203844;
+  --page: #061328;
+  --surface: #0e213d;
+  --raised: #152e4c;
+  --selected: #1e4061;
   --well: #04111d;
-  --ink: #edf5f4;
-  --muted: #a9bec5;
-  --line: #344e5c;
-  --edge: #5f8190;
-  --classic: #53b7aa;
-  --race: #819ce0;
-  --sprint: #da9350;
-  --endgame: #a98ad0;
+  --ink: #f2f9ff;
+  --muted: #b4cde4;
+  --line: #2e4a68;
+  --edge: #52779b;
+  --classic: #59f2d8;
+  --race: #68afff;
+  --sprint: #ffac57;
+  --endgame: #c59aff;
   --selection: #cc7e91;
   --target: #dbc27d;
-  --action: #397488;
-  --hover: #47879a;
-  --focus: #7fc4d0;
+  --action: #146690;
+  --hover: #14759d;
+  --focus: #82e6ff;
   --action-ink: #f7fbfb;
-  --success: #6aa27f;
-  --danger: #d27483;
-  --muted-soft: #8da6af;
+  --success: #66dec4;
+  --danger: #ff92a0;
+  --muted-soft: #9cb7d3;
   --wordmark-field: #17364a;
   --theme-page-wash: radial-gradient(circle at 50% 24%, #172a36 0, #0c1721 66%, #08111a 100%);
 }
 
 .app[data-theme="sunstone"] {
+  --landscape: url("../assets/lake/sunstone.webp");
   color-scheme: light;
   --page: #e9e0d2;
   --surface: #faf5eb;
@@ -93,6 +96,29 @@
 .app[data-theme] :is(.landing-shell, .library-shell, .play-shell) {
   color: var(--ink);
   background: transparent;
+}
+
+/* Keep the same horizon on route changes. No filters on the gameplay canvas. */
+.app[data-theme] .app-route-viewport {
+  --veil: color-mix(in srgb, var(--page) 81%, transparent);
+  background: linear-gradient(var(--veil), var(--veil)), var(--landscape) center / 100% 100% no-repeat var(--page);
+}
+
+.app[data-theme] .app-route-viewport:has(.landing-shell) {
+  --veil: transparent;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .app[data-theme] .app-route-viewport {
+    background-size: 100% 100%, max(100%, 108dvh) 100%;
+  }
+}
+
+@media (min-aspect-ratio: 21/9) {
+  .app[data-theme] .app-route-viewport {
+    background-size: 100% 100%, cover;
+    background-position: center 76%;
+  }
 }
 
 .app[data-theme] :is(

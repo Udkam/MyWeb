@@ -32,6 +32,10 @@ describe('visual theme contract', () => {
       const start = themeCss.indexOf(`.app[data-theme="${theme}"] {`);
       expect(start, theme).toBeGreaterThanOrEqual(0);
       const block = themeCss.slice(start, themeCss.indexOf('\n}', start));
+      expect(block).toContain(`--landscape: url("../assets/lake/${theme}.webp")`);
+      const image = readFileSync(`src/assets/lake/${theme}.webp`);
+      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
+      expect(image.length).toBeLessThan(200_000);
       for (const token of ['--page:', '--surface:', '--well:', '--ink:', '--line:', '--action:', '--wordmark-field:', '--theme-page-wash:']) {
         expect(block, `${theme} ${token}`).toContain(token);
       }
