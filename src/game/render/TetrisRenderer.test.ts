@@ -18,6 +18,7 @@ import {
   type GameState,
   type MutationItem,
   type PieceType,
+  VISIBLE_HEIGHT,
   VISIBLE_START_ROW,
 } from '../core';
 import {
@@ -828,6 +829,96 @@ describe('Endgame undo presentation reset', () => {
         });
       }
     }
+  });
+
+  it('uses one rock texture across raises, relief, restarts and renderer teardown', async () => {
+    const { Texture, GraphicsContext, GraphicsContextSystem } = await import('pixi.js');
+    const system = new GraphicsContextSystem({
+      uid: 42,
+      limits: { maxBatchableTextures: 16 },
+      gc: { addResourceHash() {}, now: 0 },
+    } as unknown as ConstructorParameters<typeof GraphicsContextSystem>[0]);
+    const shapes = new GraphicsContext();
+    const groups = new Set<import('pixi.js').BindGroup>();
+    const context = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'getContext')!;
+    const paint = vi.fn();
+    const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      configurable: true,
+      value: () => ({ createImageData: pixels, putImageData: paint }),
+    });
+    const draw = (renderer: InstanceType<typeof TetrisRendererClass>, rows: number) => {
+      const { graphics, operations } = createGraphicsRecorder();
+      const cells = Array.from({ length: BOARD_WIDTH * rows }, (_, index) => {
+        const x = index % BOARD_WIDTH;
+        const y = VISIBLE_HEIGHT - rows + Math.floor(index / BOARD_WIDTH);
+        return { cell: { x, y }, x: 10 + x * 24, y: 20 + y * 24 };
+      });
+      const drawShelf = (target: unknown) => (renderer as unknown as RendererInternals)
+        .drawBedrockBody(target, cells, 24, BEDROCK_MATERIAL, 1);
+      drawShelf(graphics);
+      expect(operations[0]?.values).toEqual([10, 20 + (VISIBLE_HEIGHT - rows) * 24, 240, 24 * rows]);
+      const fill = operations[1]?.options as { texture: InstanceType<typeof Texture> };
+      // Match the non-batchable case that builds a cached texture group in Pixi.
+      shapes.clear();
+      drawShelf(shapes);
+      for (let layer = 0; layer < 3; layer++) {
+        for (let x = 0; x < 4; x++) shapes.roundRect(x * 24, 60, 23, 23 - layer, 4);
+        shapes.fill(0xcc77ff);
+      }
+      const gpu = system.updateGpuContext(shapes);
+      expect(gpu.isBatchable).toBe(false);
+      const v = gpu.geometryData.uvs.slice(0, 8).filter((_, i) => i % 2 === 1);
+      expect(Math.min(...v)).toBeCloseTo(0);
+      expect(Math.max(...v)).toBeCloseTo(rows / VISIBLE_HEIGHT);
+      const batch = system.getContextRenderData(shapes).batcher.batches[0]!;
+      groups.add(batch.bindGroup);
+      expect(Object.values(batch.bindGroup.resources)).toContain(fill.texture.source);
+      return fill;
+    };
+    const first = new TetrisRendererClass();
+    const second = new TetrisRendererClass();
+    try {
+      const { texture } = draw(first, 1);
+      expect(texture).toBeInstanceOf(Texture);
+      for (const rows of [2, 3, 4, 3, 4, 3, 4, 3, 12, VISIBLE_HEIGHT, 1, 3]) {
+        const fill = draw(first, rows);
+        expect(fill.texture === texture).toBe(true);
+      }
+      first.destroy();
+      expect(draw(second, 3).texture === texture).toBe(true);
+      second.destroy();
+      expect(texture.source.destroyed).toBe(false);
+      expect(paint).toHaveBeenCalledTimes(1);
+      expect(groups.size).toBe(1);
+      for (const group of groups) expect(Object.values(group.resources)).not.toContain(null);
+    } finally {
+      Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', context);
+      shapes.destroy();
+      system.destroy();
+    }
+  });
+
+  it('shares the fixed piece and frost fills without clearing their stops on unmount', () => {
+    const fills = (renderer: InstanceType<typeof TetrisRendererClass>) => {
+      const internals = renderer as unknown as RendererInternals & {
+        freezeAtmosphereFill(): { colorStops: readonly unknown[] };
+      };
+      const { graphics, operations } = createGraphicsRecorder();
+      internals.drawCellGroups(graphics, [{ x: 4, y: 1 }], 'I', 1, { originX: 0, originY: 0, unit: 24 });
+      const face = operations.at(-1)?.options as { fill: { colorStops: readonly unknown[] } };
+      return [face.fill, internals.freezeAtmosphereFill()] as const;
+    };
+    const first = new TetrisRendererClass();
+    const [ink, frost] = fills(first);
+    first.destroy();
+    const next = new TetrisRendererClass();
+    const [newInk, newFrost] = fills(next);
+    expect(newInk).toBe(ink);
+    expect(newFrost).toBe(frost);
+    next.destroy();
+    expect(ink.colorStops).toHaveLength(2);
+    expect(frost.colorStops).toHaveLength(4);
   });
 
   it('reveals deterministic new strata without stretching the existing shelf or repeating a cell tile', () => {

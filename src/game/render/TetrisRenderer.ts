@@ -4,6 +4,7 @@ import {
   DisplacementFilter,
   FillGradient,
   Graphics,
+  Matrix,
   NoiseFilter,
   Rectangle,
   Sprite,
@@ -506,6 +507,16 @@ const SCORE_DIGIT_SEGMENTS: Readonly<Record<string, readonly number[]>> = {
   '9': [0, 1, 2, 3, 5, 6],
 };
 
+// Pixi's texture batches outlive individual Graphics contexts. Keep immutable
+// artwork shared across games. Each Application still owns its GPU uploads.
+const materialFills = new WeakMap<PieceMaterial, FillGradient>();
+let frostFill: FillGradient | null = null;
+let shelfTexture: Texture | null = null;
+// Local texture coordinates use the inverse matrix. Sampling the first N/20
+// of the sheet keeps the contact line fixed even while the board is moving.
+const shelfTransforms = Array.from({ length: VISIBLE_HEIGHT }, (_, index) =>
+  new Matrix().scale(1, VISIBLE_HEIGHT / (index + 1)));
+
 export class TetrisRenderer {
   private app: Application | null = null;
   private host: HTMLElement | null = null;
@@ -530,13 +541,7 @@ export class TetrisRenderer {
   private collapseFilter: DisplacementFilter | null = null;
   private collapseDisplacementMap: Sprite | null = null;
   private readonly mutationFilterState = { freeze: false, collapse: false };
-  private readonly cellGradients = new Map<BoardMaterial, FillGradient>();
-  private readonly overrideGradients = new Map<PieceMaterial, FillGradient>();
-  /** One deterministic procedural rock face, reused by every bedrock draw. */
-  private bedrockTexture: Texture | null = null;
   private bedrockTextureUnavailable = false;
-  /** One renderer-lifetime alpha gradient prevents Ice from resolving into visible scan bands. */
-  private freezeAtmosphereGradient: FillGradient | null = null;
 
   private frameCallback: ((deltaMs: number) => void) | null = null;
   private presentation: PiecePresentation | null = null;
@@ -873,15 +878,7 @@ export class TetrisRenderer {
     if (app) app.ticker.remove(this.onTick);
     this.frameCallback = null;
     this.destroyMutationFilters();
-    for (const gradient of this.cellGradients.values()) gradient.destroy();
-    this.cellGradients.clear();
-    for (const gradient of this.overrideGradients.values()) gradient.destroy();
-    this.overrideGradients.clear();
-    this.bedrockTexture?.destroy(true);
-    this.bedrockTexture = null;
     this.bedrockTextureUnavailable = false;
-    this.freezeAtmosphereGradient?.destroy();
-    this.freezeAtmosphereGradient = null;
     app?.destroy({ removeView: true }, { children: true });
     this.app = null;
     this.host = null;
@@ -1601,22 +1598,9 @@ export class TetrisRenderer {
     return PIECE_MATERIALS[type];
   }
 
-  private gradientFor(type: BoardMaterial, materialOverride?: PieceMaterial): FillGradient {
-    if (materialOverride) {
-      const existingOverride = this.overrideGradients.get(materialOverride);
-      if (existingOverride) return existingOverride;
-      const gradient = this.createGradient(materialOverride);
-      this.overrideGradients.set(materialOverride, gradient);
-      return gradient;
-    }
-    const existing = this.cellGradients.get(type);
+  private gradientFor(material: PieceMaterial): FillGradient {
+    const existing = materialFills.get(material);
     if (existing) return existing;
-    const gradient = this.createGradient(this.materialFor(type));
-    this.cellGradients.set(type, gradient);
-    return gradient;
-  }
-
-  private createGradient(material: PieceMaterial): FillGradient {
     const gradient = new FillGradient({
       type: 'linear',
       start: { x: 0, y: 0 },
@@ -1627,6 +1611,7 @@ export class TetrisRenderer {
         { offset: 1, color: material.fillEnd },
       ],
     });
+    materialFills.set(material, gradient);
     return gradient;
   }
 
@@ -1687,17 +1672,16 @@ export class TetrisRenderer {
     for (const { x, y } of geometry) graphics.roundRect(x, y, size, size - foot, radius);
     graphics.fill({ color: material.innerEdge, alpha });
     for (const { x, y } of geometry) graphics.roundRect(x, y + lip, size, size - foot - lip, radius);
-    graphics.fill({ fill: this.gradientFor(type, options.material), alpha });
+    graphics.fill({ fill: this.gradientFor(material), alpha });
   }
 
-  private textureForBedrock(rows: number): Texture | null {
-    const resolution = 56;
-    const height = resolution * rows;
-    if (this.bedrockTexture?.height === height) return this.bedrockTexture;
+  private textureForBedrock(): Texture | null {
+    if (shelfTexture && !shelfTexture.destroyed) return shelfTexture;
     if (this.bedrockTextureUnavailable || typeof document === 'undefined') return null;
+    const resolution = 56;
     const canvas = document.createElement('canvas');
     canvas.width = resolution * BOARD_WIDTH;
-    canvas.height = height;
+    canvas.height = resolution * VISIBLE_HEIGHT;
     const context = canvas.getContext('2d');
     if (!context) {
       this.bedrockTextureUnavailable = true;
@@ -1706,11 +1690,9 @@ export class TetrisRenderer {
     const image = context.createImageData(canvas.width, canvas.height);
     image.data.set(buildBedrockTexturePixels(canvas.width, canvas.height));
     context.putImageData(image, 0, 0);
-    const texture = Texture.from(canvas, true);
-    texture.label = 'basalt-shelf';
-    this.bedrockTexture?.destroy(true);
-    this.bedrockTexture = texture;
-    return texture;
+    shelfTexture = Texture.from(canvas, true);
+    shelfTexture.label = 'basalt-shelf';
+    return shelfTexture;
   }
 
   /** Draws one flat-contact cavern wall with a continuous procedural rock face. */
@@ -1742,12 +1724,13 @@ export class TetrisRenderer {
     const bottom = Math.max(...ordered.map(({ y }) => y + size));
     const width = right - left;
     const height = bottom - top;
-    const bedrockTexture = this.textureForBedrock(maxCellY - minCellY + 1);
+    const bedrockTexture = this.textureForBedrock();
+    const matrix = shelfTransforms[maxCellY - minCellY];
     graphics
       .rect(left, top, width, height)
       .fill(bedrockTexture
-        ? { texture: bedrockTexture, textureSpace: 'local', alpha }
-        : { fill: this.gradientFor(BEDROCK_CELL), alpha });
+        ? { texture: bedrockTexture, textureSpace: 'local', matrix, alpha }
+        : { fill: this.gradientFor(material), alpha });
 
     graphics
       .poly(buildRockLip(left, top, width, size).flatMap(([x, y]) => [x, y]))
@@ -2826,7 +2809,7 @@ export class TetrisRenderer {
   }
 
   private freezeAtmosphereFill(): FillGradient {
-    if (this.freezeAtmosphereGradient) return this.freezeAtmosphereGradient;
+    if (frostFill) return frostFill;
     const token = MUTATION_VFX_TOKENS.freeze;
     const withAlpha = (color: number, alpha: number): string => {
       const rgb = color.toString(16).padStart(6, '0');
@@ -2835,7 +2818,7 @@ export class TetrisRenderer {
         .padStart(2, '0');
       return `#${rgb}${channel}`;
     };
-    this.freezeAtmosphereGradient = new FillGradient({
+    frostFill = new FillGradient({
       type: 'linear',
       start: { x: 0, y: 0 },
       end: { x: 0, y: 1 },
@@ -2847,7 +2830,7 @@ export class TetrisRenderer {
         { offset: 1, color: withAlpha(token.palette.primary, 0) },
       ],
     });
-    return this.freezeAtmosphereGradient;
+    return frostFill;
   }
 
   /**

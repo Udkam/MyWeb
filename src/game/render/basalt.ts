@@ -1,7 +1,7 @@
 /**
  * A cross section of the shelf, measured in game cells. Strata are anchored at
  * the contact line. Raising the shelf reveals more rock below it without
- * stretching, repainting or changing the old layers. One bake per new height.
+ * stretching, repainting or changing the old layers. One bake for the full well.
  */
 export function buildBedrockTexturePixels(width: number, height: number): Uint8ClampedArray {
   const pixels = new Uint8ClampedArray(width * height * 4);
