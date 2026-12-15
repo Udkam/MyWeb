@@ -16,6 +16,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   solid faces and a low edge. Keep the canonical colours and open Next area.
   Survival shows a continuous stratified floor, distinct falling and settled
   stones, and pressure, impact and relief cues separate from playable blocks.
+  Reveal one stable rock texture from the top as the floor changes height.
+  Reuse immutable material fills across rounds. Changing rows and returning
+  home must not dispose textures still held by Pixi's batch cache.
 - Opening a play URL for the first time lets the player read its introduction
   before the start countdown. Confirming it retains the active route and canvas,
   including a specific Endgame puzzle. Home still opens the mode on confirmation.

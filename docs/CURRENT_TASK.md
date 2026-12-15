@@ -2,6 +2,15 @@
 
 ## T41 · Arcade artwork and readability · 2026-12-16
 
+T41-R1 follows the independent resource review. The coordinator owns the
+bounded renderer repair in `src/game/render/{TetrisRenderer.ts,basalt.ts}`
+and the direct renderer tests. Fix texture replacement during shelf changes
+and teardown of shared material fills without changing movement, cell shape,
+art, input or rules. Check texture identity, sampling and cleanup across
+heights and sessions. After the repair, run the final gates and collect
+fresh source-bound browser evidence, then request independent review again.
+Keep the same evidence folder and local-only delivery.
+
 The coordinator owns implementation on `codex/tetramorph` from `988330f3`.
 Replace the previous scenic backgrounds, home composition and block finish.
 Keep mode labels in the selected language only, omit the home key legend and
