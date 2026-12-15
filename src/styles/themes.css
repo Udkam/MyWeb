@@ -12,9 +12,9 @@
   --line: #c4d4df;
   --edge: #9fb4c4;
   --classic: #31978d;
-  --race: #5878c4;
-  --sprint: #c77a35;
-  --endgame: #8a63b3;
+  --race: #bd6d28;
+  --sprint: #885bd2;
+  --endgame: #466ab9;
   --selection: #a75e71;
   --target: #d9c187;
   --action: #315f96;
@@ -66,9 +66,9 @@
   --line: #cdbda5;
   --edge: #a88964;
   --classic: #4f8c81;
-  --race: #687fae;
-  --sprint: #b96635;
-  --endgame: #866b9b;
+  --race: #b96635;
+  --sprint: #8548ab;
+  --endgame: #556cae;
   --selection: #a55866;
   --target: #c9a851;
   --action: #8a5b38;
@@ -223,7 +223,7 @@
 
 .visual-theme-control__selection:empty { display: none; }
 
-.app:not([data-reduced-motion="true"]) :is(.action-sheet, .settings-console, .mode-gate) {
+.app:not([data-reduced-motion="true"]) :is(.action-sheet, .settings-console) {
   transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 
@@ -254,8 +254,8 @@
 }
 
 .app[data-theme] .mode-gates--workbench .mode-gate:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--gate-accent) 72%, var(--focus));
-  outline-offset: 4px;
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
 }
 
 .app[data-theme] .mode-gates--workbench[data-input-modality="pointer"] .mode-gate:focus:not(:hover) {

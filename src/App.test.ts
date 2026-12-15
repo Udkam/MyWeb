@@ -2369,11 +2369,14 @@ describe('T6 frontend mode binding', () => {
     expect(view.container.textContent).not.toContain('目标：清空棋盘');
     expect(view.container.querySelector('.mode-preview')).toBeNull();
     expect(view.container.querySelector('.phase-seam')).toBeNull();
-    expect(view.container.querySelector('.landing-shell--workbench .mode-chooser--workbench')).not.toBeNull();
+    expect(view.container.querySelector('.landing-shell .mode-chooser--workbench')).not.toBeNull();
     expect(view.container.querySelectorAll('.mode-gate__index, .mode-gate__motif')).toHaveLength(0);
     expect(view.container.querySelector('.landing-header__signal, .landing-intro__eyebrow, .landing-intro__mark')).toBeNull();
     for (const selector of ['enter-marathon', 'enter-race', 'enter-sprint', 'enter-endgame']) {
-      expect(view.container.querySelectorAll(`[data-testid="${selector}"] .mode-gate__glyph rect`)).toHaveLength(4);
+      const scene = view.container.querySelector(`[data-testid="${selector}"] svg.mode-art`);
+      expect(scene?.getAttribute('data-scene')).toBe(selector.replace('enter-', ''));
+      expect(scene?.getAttribute('aria-hidden')).toBe('true');
+      expect(scene?.querySelectorAll('path').length).toBeGreaterThan(3);
     }
     expect(styles).not.toContain('.phase-seam');
     expect(styles).not.toContain('.action-sheet::before');

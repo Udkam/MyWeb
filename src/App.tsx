@@ -40,7 +40,7 @@ import { GameRuntime, randomRunSeed } from './game/runtime/GameRuntime';
 import { browserPlatform, type PlatformFrame, type PlatformTimeout } from './platform/browserPlatform';
 import { readLeaderboardStorage } from './leaderboardStorage';
 import { AppRecovery } from './ui/AppRecovery';
-import { ModeCrystal } from './ui/ModeCrystal';
+import { ModeArt } from './ui/ModeArt';
 import {
   DEFAULT_APP_NAVIGATION,
   appHistoryStateFor,
@@ -737,11 +737,11 @@ export function ModeHome({
     modeButtonRefs.current[nextIndex]?.focus();
   };
   return (
-    <main id="game" lang={language} className="landing-shell landing-shell--workbench landing-shell--wordmark app-route-surface" data-testid="mode-home" tabIndex={-1}>
-      <section className="landing-stage landing-stage--workbench" aria-labelledby="home-title">
+    <main id="game" lang={language} className="landing-shell app-route-surface" data-testid="mode-home" tabIndex={-1}>
+      <section className="landing-stage" aria-labelledby="home-title">
         <section className="mode-chooser mode-chooser--workbench">
           <div className="landing-intro">
-            <h1 id="home-title" className="mode-home-wordmark"><span>Tetra</span><span>Morph</span></h1>
+            <h1 id="home-title" className="mode-home-wordmark">TetraMorph</h1>
           </div>
           <div
             className="mode-gates mode-gates--workbench"
@@ -762,14 +762,15 @@ export function ModeHome({
                   data-testid={`enter-${mode}`}
                   tabIndex={focusMode === mode ? 0 : -1}
                   ref={(node) => { modeButtonRefs.current[index] = node; }}
-                  onFocus={() => setFocusMode(mode)}
+                  onFocus={(event) => {
+                    if (event.currentTarget.matches(':focus-visible')) setInputModality('keyboard');
+                    setFocusMode(mode);
+                  }}
                   onKeyDown={(event) => moveModeFocus(event, index)}
                   onClick={() => onEnter(mode)}
                 >
-                  <span className="mode-gate__glyph"><ModeCrystal mode={mode} /></span>
-                  <span className="mode-gate__body">
-                    <strong>{item.label}</strong>
-                  </span>
+                  <ModeArt mode={mode} />
+                  <strong>{item.label}</strong>
                   <span className="mode-gate__action" aria-hidden="true">
                     <svg viewBox="0 0 28 24" focusable="false">
                       <path d="M3 12h22m-6-6 6 6-6 6" />

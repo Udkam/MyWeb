@@ -53,7 +53,7 @@ describe('visual theme contract', () => {
   });
 
   it('keeps the focus treatment visible for keyboard navigation', () => {
-    expect(themeCss).toMatch(/\.mode-gate:focus-visible[^}]*outline:[^}]*var\(--gate-accent\)/);
+    expect(themeCss).toMatch(/\.mode-gate:focus-visible[^}]*outline:[^}]*var\(--ink\)/);
     expect(themeCss).toMatch(/data-input-modality="pointer"\] \.mode-gate:focus:not\(:hover\)/);
   });
 
