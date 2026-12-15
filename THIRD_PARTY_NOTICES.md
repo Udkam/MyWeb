@@ -1,13 +1,15 @@
 # Third-party notices
 
-TetraMorph packages all gameplay fonts locally. The application does not request a
-font CDN at runtime.
+TetraMorph packages its gameplay fonts locally. The current interface uses
+Noto Sans SC and Geist Mono. Both are covered by the notices distributed in
+[`public/font-licenses.txt`](public/font-licenses.txt). Metal and Playwrite
+remain in the dependency lockfile but are not loaded by the current interface.
 
 ## Metal
 
 - Package: `@fontsource/metal` `5.3.0`.
 - Upstream: <https://github.com/google/fonts>.
-- Packaged subset: Latin normal weight 400.
+- Installed subset: Latin normal weight 400.
 - License: SIL Open Font License 1.1, distributed in the package `LICENSE`.
 
 ## Geist Mono
@@ -21,7 +23,14 @@ font CDN at runtime.
 
 - Package: `@fontsource/noto-sans-sc` `5.3.0`.
 - Upstream: <https://github.com/notofonts/noto-cjk>.
-- Packaged subsets: Simplified Chinese normal weights 400, 500, 600, and 700.
+- Latin weights 400, 500, 600, 700 and 900, and Simplified Chinese weights
+  400, 500, 600 and 700.
+- The UI subsets in `src/assets/fonts/` retain the supported characters used
+  by the interface. The full local Simplified Chinese faces remain available
+  for additional glyphs. To refresh the subsets after a copy change, run
+  `python scripts/subset-ui-fonts.py` at the project root after installing
+  the locked packages. This optional authoring step uses FontTools and Brotli.
+  Normal builds use the committed WOFF2 files.
 - License: SIL Open Font License 1.1, distributed in the package `LICENSE`.
 
 ## Playwrite New Zealand Basic

@@ -1,5 +1,22 @@
 # T40 · Alpine lake presentation
 
+## 2026-12-16 · Coordinator disposition · Local acceptance
+
+I reviewed the independent reports and `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+The R1 evidence commit `274bc994168e67128695a69b81e94d16ee8c96d0`
+contains the exact content changes listed under T40-R1. QA recorded its
+disposition in `efed21c4e537ad917ac5ecbcafec5e9c5fe81337`, changing
+only its own log. The first-review keyboard issue is closed. The source at
+`77191715fa146b88ea65383846a9a3b777ebfcf0` is accepted for local use.
+
+The final coordinator checkpoint changes only this log, `docs/logs/CHANGELOG.md`
+and `THIRD_PARTY_NOTICES.md`. It records local acceptance and the current
+font packaging. The existing build is in `dist/`, with a separate
+[offline screenshot album](../../evidence/t40/index.html). No push, deployment
+or remote changes. All temporary task files were removed after hash checks.
+The browser task has ended and no listeners remain on the five preview ports.
+The inherited paths below remain unstaged. No follow-up action is pending.
+
 ## 2026-12-16 · T40-R1 · First-entry keyboard review
 
 Independent review and the coordinator's localhost reproduction found that S

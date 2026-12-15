@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-16 — T40 · Alpine lake visual refresh, local only
+
+- Added three original lake landscapes, four illustrated mode choices,
+  language and theme shortcuts, responsive keyboard navigation and reduced
+  motion support. Gameplay uses subdued scenery, a 1:2 board, a clearer
+  landing outline and separate gutters for numbered Endgame previews.
+- Updated bilingual settings, first-play rules, results and the library
+  for all 46 levels. Direct game links now wait for the player to finish
+  reading. Game shortcuts cannot replace the briefing and prevent startup.
+- Bundled compact Noto Sans SC UI glyphs. The two Chinese font files loaded
+  on the Chinese home screen total 130,824 bytes. The corresponding complete
+  files total 2,331,372 bytes and remain available locally for fallback.
+- Source `77191715` passed typecheck, 800 tests (17 opt-in skips), build and
+  all 12 release smoke scenes. Vite retained the warning for the 645.54 kB
+  main script. See the [offline album](../evidence/t40/index.html) and
+  [verification data](../evidence/t40/verification.json). No push or deployment.
+
 ## 2026-12-16 — Update the shared MyWeb directory
 
 - Link 断钟长夜 · Embernight to its renamed source branch and live game at
