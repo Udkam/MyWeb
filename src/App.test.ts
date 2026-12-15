@@ -1312,7 +1312,16 @@ describe('T6 frontend mode binding', () => {
       expect(runtime.start).not.toHaveBeenCalled();
       expect(runtime.playEntryCountdown).not.toHaveBeenCalled();
       expect(runtime.options.inputEnabled).toBe(false);
-      act(() => view.container.querySelector<HTMLButtonElement>('.action-sheet .primary-action')!.click());
+      const confirm = view.container.querySelector<HTMLButtonElement>('.action-sheet .primary-action')!;
+      const settingsKey = () => new KeyboardEvent('keydown', { code: 'KeyS', key: 's', bubbles: true, cancelable: true });
+      act(() => confirm.dispatchEvent(settingsKey()));
+      expect(view.container.querySelector('[data-testid="game-screen"]')?.hasAttribute('inert')).toBe(true);
+      expect(view.container.querySelector('[data-testid="settings-sheet"]')).toBeNull();
+      expect(view.container.querySelector('[role="dialog"] [data-testid="entry-mode-rules"]')).not.toBeNull();
+      expect(view.container.querySelector('[role="dialog"] .primary-action')).toBe(confirm);
+      expect(runtime.start).not.toHaveBeenCalled();
+      act(() => confirm.click());
+      expect(view.container.querySelector('[data-testid="game-screen"]')?.hasAttribute('inert')).toBe(false);
       expect(window.location.pathname).toBe(path);
       if (!path.includes('endgame')) {
         expect(runtime.playEntryCountdown).toHaveBeenCalledExactlyOnceWith(3);
@@ -1323,9 +1332,32 @@ describe('T6 frontend mode binding', () => {
       expect(runtime.setInputEnabled).toHaveBeenLastCalledWith(true);
       expect(runtime.getState().status).toBe('playing');
       expect(view.container.querySelector('canvas')).toBe(canvas);
+      act(() => canvas!.dispatchEvent(settingsKey()));
+      expect(view.container.querySelector('[role="dialog"] [data-testid="settings-sheet"]')).not.toBeNull();
+      expect(view.container.querySelector('canvas')).toBe(canvas);
       view.unmount();
     },
   );
+
+  it('keeps Escape with the briefing after S and starts Classic without an orphaned dialog', async () => {
+    vi.useFakeTimers();
+    window.history.replaceState({}, '', '/play/classic');
+    const view = render(createElement(App));
+    await act(async () => Promise.resolve());
+    const runtime = runtimeHarness.instances[0]!;
+    const confirm = view.container.querySelector<HTMLButtonElement>('.action-sheet .primary-action')!;
+    for (const [code, key] of [['KeyS', 's'], ['Escape', 'Escape']]) {
+      act(() => confirm.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true, cancelable: true })));
+    }
+    await advanceEntryCountdown();
+    expect(view.container.querySelector('[role="dialog"]')).toBeNull();
+    expect(view.container.querySelector('[data-testid="game-screen"]')?.hasAttribute('inert')).toBe(false);
+    expect(runtimeHarness.instances).toHaveLength(1);
+    expect(runtime.start).toHaveBeenCalledTimes(1);
+    expect(runtime.getState().status).toBe('playing');
+    expect(runtime.setInputEnabled).toHaveBeenLastCalledWith(true);
+    view.unmount();
+  });
 
   it('keeps every first-entry briefing to Goal, Mechanic, and Challenge in both languages', () => {
     for (const language of ['zh-CN', 'en'] as const) {

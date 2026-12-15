@@ -2345,8 +2345,11 @@ export function GameSession({
     };
   }, [countdownDigit, runtime]);
 
+  // Game sheets share one dialog slot with the introductory rules. Replacing
+  // the briefing while the board waits for it would leave no way to start.
+  const canOpenGameSheet = !entryRulesOpen && !settingsOpen && !exitOpen;
   const openSettings = useCallback(() => {
-    if (!runtime || settingsOpen || exitOpen) return;
+    if (!runtime || !canOpenGameSheet) return;
     const runtimeState = runtime.getState();
     if (runtimeState.status !== 'ready' && runtimeState.status !== 'playing' && runtimeState.status !== 'paused') return;
     settingsWasPlayingRef.current = restartConfirmOpen
@@ -2360,7 +2363,7 @@ export function GameSession({
     runtime.setInputEnabled(false);
     dispatchSettingsTabPresence({ type: 'reset', reduced: reducedMotionRef.current });
     setSettingsOpen(true);
-  }, [exitOpen, restartConfirmOpen, runtime, settingsOpen]);
+  }, [canOpenGameSheet, restartConfirmOpen, runtime]);
 
   const closeSettings = useCallback(() => {
     setSettingsOpen(false);
@@ -2466,18 +2469,18 @@ export function GameSession({
   }, [exitOpen, restartConfirmOpen, restartRun, resumeRun, settingsOpen, state.status]);
 
   useEffect(() => {
+    if (!canOpenGameSheet) return;
     const handleSettingsShortcut = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent;
       if (keyboardEvent.code !== 'KeyS' || keyboardEvent.repeat || keyboardEvent.isComposing || keyboardEvent.ctrlKey || keyboardEvent.metaKey || keyboardEvent.altKey) return;
-      if (exitOpen || settingsOpen) return;
       keyboardEvent.preventDefault();
       openSettings();
     };
     return browserPlatform.listenWindow('keydown', handleSettingsShortcut);
-  }, [exitOpen, openSettings, settingsOpen]);
+  }, [canOpenGameSheet, openSettings]);
 
   const requestExit = useCallback(() => {
-    if (!runtime || exitOpen || settingsOpen) return;
+    if (!runtime || !canOpenGameSheet) return;
     const runtimeState = runtime.getState();
     if (runtimeState.status !== 'ready' && runtimeState.status !== 'playing' && runtimeState.status !== 'paused') return;
     exitWasPlayingRef.current = restartConfirmOpen
@@ -2490,7 +2493,7 @@ export function GameSession({
     if (runtimeState.status === 'playing') runtime.togglePause();
     runtime.setInputEnabled(false);
     setExitOpen(true);
-  }, [exitOpen, restartConfirmOpen, runtime, settingsOpen]);
+  }, [canOpenGameSheet, restartConfirmOpen, runtime]);
 
   const cancelExit = useCallback(() => {
     setExitOpen(false);
@@ -2511,15 +2514,16 @@ export function GameSession({
   }, [countdownDigit, exitOpen, requestEndgameUndo, restartConfirmOpen, settingsOpen, state.mode, state.status]);
 
   useEffect(() => {
+    if (!canOpenGameSheet) return;
     const handleExitShortcut = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent;
       if (keyboardEvent.code !== 'Escape' || keyboardEvent.repeat || keyboardEvent.isComposing) return;
-      if ((state.status !== 'ready' && state.status !== 'playing' && state.status !== 'paused') || exitOpen || settingsOpen) return;
+      if (state.status !== 'ready' && state.status !== 'playing' && state.status !== 'paused') return;
       keyboardEvent.preventDefault();
       requestExit();
     };
     return browserPlatform.listenWindow('keydown', handleExitShortcut);
-  }, [exitOpen, requestExit, settingsOpen, state.status]);
+  }, [canOpenGameSheet, requestExit, state.status]);
 
   const terminal = terminalCopy(state, language);
   const activeEndgameCelebration = state.mode === 'endgame' && terminal?.success ? endgameCelebration : null;
@@ -2646,6 +2650,7 @@ export function GameSession({
       lang={language}
       className={`play-shell app-route-surface${pauseOpen || restartConfirmOpen ? ' play-shell--interrupted' : ''}`}
       data-testid="game-screen"
+      inert={entryRulesOpen}
       tabIndex={-1}
     >
       <header className="play-topbar" data-testid="cluster-header">
