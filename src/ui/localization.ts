@@ -14,7 +14,7 @@ export type RuleFactId =
   | 'pressure'
   | 'stonefall'
   | 'materials'
-  | 'items'
+  | MutationItem
   | 'queue'
   | 'undo'
   | 'record'
@@ -286,7 +286,7 @@ const COPY: Record<AppLanguage, Translation> = {
     modes: {
       marathon: { label: '经典', detail: '补全横行获得分数；每消 10 行下落加快。', action: '开始' },
       race: { label: '生存', detail: '在上升基岩上坚持；每消 3 行移除一层。', action: '开始' },
-      sprint: { label: '异变', detail: '异变材质方块触发道具；每消 6 行下落加快。', action: '开始' },
+      sprint: { label: '异变', detail: '带图案的方块可触发道具，每消 6 行下落加快。', action: '开始' },
       endgame: { label: '残局', detail: '清除全部原有方块；固定序列，可直接撤回。', action: '选关' },
     },
     rules: {
@@ -302,9 +302,12 @@ const COPY: Record<AppLanguage, Translation> = {
         { id: 'end', label: '结束', value: '基岩或堆叠令新方块无法进入棋盘时，本局结束。' },
       ],
       sprint: [
-        { id: 'goal', label: '消行', value: '基础规则与经典相同；每累计消除 6 行，下落速度提升一级。' },
-        { id: 'materials', label: '材质', value: '冰晶、熔岩、金辉或重力紫晶会覆盖整件方块；该方块任意一格被消除时，对应道具只触发一次。' },
-        { id: 'items', label: '道具', value: '冰冻令自动下落固定为 0.80 秒/格，持续 10 秒；超重令后续 5 个方块的自身各列独立下沉，已落定方块不移动；炸弹清除触发消行的该行及上下相邻行（在棋盘边缘截断），若爆破带引爆另一炸弹，则从首个炸弹向上下逐行清空棋盘，并触发所有已锁定材质方块一次；加倍令消行得分 ×2，持续 10 秒。再次触发冰冻或加倍会刷新时长，超重则刷新后续 5 块额度；加倍叠加后升级为超级加倍 ×4。' },
+        { id: 'goal', label: '消行', value: '基础规则与经典相同。每消除 6 行，下落加快一级。' },
+        { id: 'materials', label: '触发', value: '消除带图案方块的任意一格即可触发道具。每件方块只触发一次。' },
+        { id: 'freeze', label: '冰冻', value: '自动下落固定为 0.80 秒/格，持续 10 秒。再次触发会刷新时长。' },
+        { id: 'collapse', label: '超重', value: '后续 5 个方块按列独立下沉，已落定的方块不动。再次触发会重置为 5 个。' },
+        { id: 'bomb', label: '炸弹', value: '清除触发行及上下相邻行，范围止于棋盘边缘。若引爆另一枚炸弹，爆破从首枚炸弹向上下逐行扩散，清空棋盘并触发所有已落定的道具方块各一次。' },
+        { id: 'multiplier', label: '加倍', value: '消行得分 ×2，持续 10 秒。期间再次触发可升至 ×4，并刷新时长。' },
         { id: 'end', label: '结束', value: '新方块无法进入棋盘时，本局结束。' },
       ],
       endgame: [
@@ -326,8 +329,8 @@ const COPY: Record<AppLanguage, Translation> = {
         { id: 'challenge', label: '挑战', value: '同时规划上升节奏和危险列。' },
       ],
       sprint: [
-        { id: 'objective', label: '目标', value: '消行得分，并利用异变材质方块改变局面。' },
-        { id: 'mechanic', label: '机制', value: '消除异变材质方块的任意一格，即可触发整件方块对应的道具。' },
+        { id: 'objective', label: '目标', value: '消行得分，用带图案的方块触发道具。' },
+        { id: 'mechanic', label: '机制', value: '消除任意一个带图案的格子，整件方块的道具就会触发一次。' },
         { id: 'challenge', label: '挑战', value: '在加速堆叠中判断何时触发最有效。' },
       ],
       endgame: [
@@ -444,9 +447,12 @@ const COPY: Record<AppLanguage, Translation> = {
         { id: 'end', label: 'End', value: 'The run ends when bedrock or the stack prevents a new piece from entering.' },
       ],
       sprint: [
-        { id: 'goal', label: 'Clear', value: 'Classic rules apply; gravity increases one tier after every 6 cleared lines.' },
-        { id: 'materials', label: 'Materials', value: 'Ice crystal, lava, gold, or gravity-violet material covers the whole piece. Clearing any cell triggers that piece\'s item once.' },
-        { id: 'items', label: 'Items', value: 'Freeze fixes automatic gravity at 0.80 s/cell for 10 seconds; Supergravity settles only each of the next 5 pieces by its own occupied columns, without moving locked cells; Bomb clears the triggering line and its adjacent lines above and below, clipped at the board edges. If that blast hits another Bomb, the board clears row by row in both directions from the first Bomb and activates every locked material piece once; Double makes line-clear scores ×2 for 10 seconds. Repeating Freeze or Double refreshes its duration, while Supergravity refreshes its 5-piece quota; stacked Double becomes Super Double ×4.' },
+        { id: 'goal', label: 'Clear', value: 'Play as in Classic. Gravity increases one tier every 6 lines.' },
+        { id: 'materials', label: 'Trigger', value: 'Clear any marked cell to use the item, once per piece.' },
+        { id: 'freeze', label: 'Freeze', value: 'Gravity stays at 0.80 s/cell for 10 seconds. Another Freeze resets the timer.' },
+        { id: 'collapse', label: 'Supergravity', value: 'Each column of the next 5 pieces settles independently. Locked cells stay put. A new activation resets the count to 5.' },
+        { id: 'bomb', label: 'Bomb', value: 'Clear the triggering line and its neighbours above and below, up to the board edges. Hit another Bomb to clear the whole board row by row in both directions from the first Bomb, triggering each locked item piece once.' },
+        { id: 'multiplier', label: 'Double', value: 'Line scores double for 10 seconds. Trigger again to reach ×4 and reset the timer.' },
         { id: 'end', label: 'End', value: 'The run ends when a new piece cannot enter the board.' },
       ],
       endgame: [
@@ -468,8 +474,8 @@ const COPY: Record<AppLanguage, Translation> = {
         { id: 'challenge', label: 'Challenge', value: 'Plan around both the rise timer and the warned column.' },
       ],
       sprint: [
-        { id: 'objective', label: 'Goal', value: 'Clear lines and use Mutation material pieces to control the board.' },
-        { id: 'mechanic', label: 'Mechanic', value: 'Clearing any cell of a material piece triggers that whole piece\'s item.' },
+        { id: 'objective', label: 'Goal', value: 'Clear lines and use marked pieces to change the board.' },
+        { id: 'mechanic', label: 'Mechanic', value: 'Clear any marked cell to trigger the item once per piece.' },
         { id: 'challenge', label: 'Challenge', value: 'Trigger each item when it can change the board most.' },
       ],
       endgame: [

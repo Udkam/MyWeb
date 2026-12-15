@@ -1263,7 +1263,7 @@ describe('T6 frontend mode binding', () => {
       'mechanic',
       'challenge',
     ]);
-    expect(rules.textContent).toContain('消除异变材质方块的任意一格，即可触发整件方块对应的道具');
+    expect(rules.textContent).toContain('消除任意一个带图案的格子，整件方块的道具就会触发一次');
     expect(rules.textContent).not.toMatch(/核心|携带/);
     expect(rules.textContent).not.toContain('计时效果再次触发会刷新为 10 秒');
     expect(view.container.querySelector('[data-testid="mode-home"]')).not.toBeNull();
@@ -1633,7 +1633,7 @@ describe('T6 frontend mode binding', () => {
     const expected: Readonly<Record<GameMode, readonly string[]>> = {
       marathon: ['goal', 'pace', 'end'],
       race: ['start', 'pressure', 'stonefall', 'end'],
-      sprint: ['goal', 'materials', 'items', 'end'],
+      sprint: ['goal', 'materials', 'freeze', 'collapse', 'bomb', 'multiplier', 'end'],
       endgame: ['goal', 'queue', 'undo', 'record'],
     };
 
@@ -1996,6 +1996,15 @@ describe('T6 frontend mode binding', () => {
     const mutationSlot = mutation.container.querySelector<HTMLElement>('[data-testid="next-slot"]')!;
     expect(mutationSlot.getAttribute('aria-label')).toBe('下一个方块');
     await advanceEntryCountdown();
+    act(() => mutation.container.querySelector<HTMLButtonElement>('[data-testid="open-settings"]')!.click());
+    act(() => mutation.container.querySelector<HTMLButtonElement>('[data-testid="settings-tab-rules"]')!.click());
+    const itemKeys = mutation.container.querySelectorAll<SVGElement>('[data-testid="settings-rules"] svg[data-item]');
+    expect([...itemKeys].map((key) => key.dataset.item)).toEqual(['freeze', 'collapse', 'bomb', 'multiplier']);
+    for (const key of itemKeys) {
+      expect(key.closest('li')?.dataset.ruleId).toBe(key.dataset.item);
+      expect(key.querySelector('polygon')).not.toBeNull();
+    }
+    act(() => mutation.container.querySelector<HTMLButtonElement>('.settings-console__actions .primary-action')!.click());
     const mutationRuntime = runtimeHarness.instances.at(-1)!;
     let carrierPreviewState: GameState | null = null;
     for (let seed = 1; seed <= 512 && carrierPreviewState === null; seed += 1) {
@@ -2897,18 +2906,23 @@ describe('T6 frontend mode binding', () => {
     const bombState = { ...active, mutationLastItem: 'bomb' as const, mutationLastItemTicks: 120 };
     const bomb = render(createElement(MutationStatus, { state: bombState }));
     expect(bomb.container.textContent).not.toContain('炸弹已清除底部 3 行');
-    const mutationRule = modeRules('zh-CN', 'sprint').find((fact) => fact.id === 'items')?.value ?? '';
-    expect(mutationRule).toContain('冰冻令自动下落固定为 0.80 秒/格');
-    expect(mutationRule).toContain('超重令后续 5 个方块的自身各列独立下沉，已落定方块不移动');
-    expect(mutationRule).toContain('炸弹清除触发消行的该行及上下相邻行（在棋盘边缘截断）');
-    expect(mutationRule).toContain('若爆破带引爆另一炸弹，则从首个炸弹向上下逐行清空棋盘，并触发所有已锁定材质方块一次');
-    expect(mutationRule).not.toContain('冻结');
-    expect(mutationRule).not.toContain('底部 3 行');
-    const englishMutationRule = modeRules('en', 'sprint').find((fact) => fact.id === 'items')?.value ?? '';
-    expect(englishMutationRule).toContain('Freeze fixes automatic gravity at 0.80 s/cell');
-    expect(englishMutationRule).toContain('Bomb clears the triggering line and its adjacent lines above and below');
-    expect(englishMutationRule).toContain('the board clears row by row in both directions from the first Bomb');
-    expect(englishMutationRule).not.toContain('bottom 3 rows');
+    const rules = (language: 'zh-CN' | 'en') => Object.fromEntries(
+      modeRules(language, 'sprint').map(({ id, value }) => [id, value]),
+    );
+    const zh = rules('zh-CN');
+    expect(zh.freeze).toContain('自动下落固定为 0.80 秒/格，持续 10 秒');
+    expect(zh.collapse).toContain('后续 5 个方块按列独立下沉，已落定的方块不动');
+    expect(zh.bomb).toContain('清除触发行及上下相邻行，范围止于棋盘边缘');
+    expect(zh.bomb).toContain('从首枚炸弹向上下逐行扩散，清空棋盘并触发所有已落定的道具方块各一次');
+    expect(zh.multiplier).toMatch(/×2.*10 秒.*×4.*刷新/);
+    expect(Object.values(zh).join('')).not.toMatch(/冻结|底部 3 行/);
+    const en = rules('en');
+    expect(en.freeze).toContain('0.80 s/cell for 10 seconds');
+    expect(en.bomb).toContain('triggering line and its neighbours above and below');
+    expect(en.bomb).toContain('whole board row by row in both directions from the first Bomb');
+    expect(en.bomb).not.toContain('bottom 3 rows');
+    expect(en.collapse).toContain('next 5 pieces');
+    expect(en.multiplier).toMatch(/10 seconds.*×4.*timer/);
     supergravity.unmount();
     latchedSupergravity.unmount();
     derivedLatchedSupergravity.unmount();
