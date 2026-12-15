@@ -1,5 +1,31 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T40-QA-001 · Changes required for first-entry keyboard handling
+
+- Reviewed `bfd6f3651f3b4f3819e7ee9edd8879c30e7986a9..f18c2dbc50db629b8e2b9f58634d5444ab533350`.
+  Evidence `da0137e40eae80aab540e0337b8f6bce23d132eb` is its direct child.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Blocking issue in `src/App.tsx` lines 2348–2363 and 2468–2477. On a first
+  visit to `/play/classic`, press S during the rules, then Escape. The coordinator
+  reproduced a board with no countdown or scoring. Source review confirms that
+  settings can claim the only dialog while the runtime is ready. Closing settings
+  clears the active dialog in `src/ui/ActionSheet.tsx` without restoring the briefing.
+  The still-true `entryRulesOpen` suppresses startup at lines 2149 and 2163 of
+  `src/App.tsx`. All four direct play modes share this path.
+- Ran `git log --reverse`, `git diff`, `git diff --check`, `git show`, `rg`,
+  `Get-Content -Encoding UTF8` and read-only `node --input-type=commonjs -e`
+  assertions. Verified the coordinator's per-commit paths, album links and all
+  21 PNG dimensions and SHA-256 hashes from Git. Inspected every PNG with
+  `view_image`, including both narrow Endgame queues. Rechecked the stored
+  108 home, 324 library, 92 level, nine keyboard, 68 gameplay and 54 sheet
+  samples, 44.2 px minimum level target, 1:2 boards and 12 error-free smoke
+  scenes. The recorded four-move clear survives reload.
+- Used the coordinator's test, build and browser results. QA ran no browser,
+  build or suite. Device layouts were emulated. Local review only.
+- Next action is for the coordinator to keep the briefing in control of input,
+  cover S and subsequent confirmation in all four direct-entry regressions,
+  and submit the corrected source and fresh evidence for independent review.
+
 ## 2026-07-24 — TETRIS-T13-QA-READONLY-001 isolated reproducibility audit
 
 REPORT TETRIS-T13-QA TETRIS-T13-QA-READONLY-001 TECHNICAL-PASS / EXTERNAL-DISPOSITION-PENDING
