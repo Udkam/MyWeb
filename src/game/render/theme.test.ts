@@ -67,57 +67,24 @@ describe('T5 bright mineral matte material', () => {
   });
 
   it('freezes four complete high-contrast Mutation materials without an ordinary underlay', () => {
-    expect(MUTATION_MATERIALS).toEqual({
-      freeze: {
-        fillStart: 0xaccfd8,
-        fillEnd: 0x629aaa,
-        edge: 0x206d8a,
-        innerEdge: 0xe2fbff,
-        facet: 0x70d4e8,
-        glow: 0xbaf2ff,
-      },
-      collapse: {
-        fillStart: 0x9c83be,
-        fillEnd: 0x69517f,
-        edge: 0x321354,
-        innerEdge: 0xe2c6ff,
-        facet: 0x8659d4,
-        glow: 0xc396ff,
-      },
-      bomb: {
-        fillStart: 0xa77762,
-        fillEnd: 0x60463f,
-        edge: 0x251116,
-        innerEdge: 0xffa24c,
-        facet: 0xd85b2d,
-        glow: 0xffb347,
-      },
-      multiplier: {
-        fillStart: 0xe4c686,
-        fillEnd: 0xb09152,
-        edge: 0x76500f,
-        innerEdge: 0xfff3bd,
-        facet: 0xdfb24e,
-        glow: 0xffe29a,
-      },
-    });
+    expect(Object.keys(MUTATION_MATERIALS).sort()).toEqual(['bomb', 'collapse', 'freeze', 'multiplier']);
     const starts = Object.values(MUTATION_MATERIALS).map((material) => material.fillStart);
     expect(new Set(starts).size).toBe(4);
     for (const material of Object.values(MUTATION_MATERIALS)) {
       expect(contrastRatio(material.fillStart, COLORS.well)).toBeGreaterThanOrEqual(3);
-      // The lower endpoint may be dark mineral mass; the lit face and rim carry identity.
-      expect(contrastRatio(material.fillEnd, COLORS.well)).toBeGreaterThanOrEqual(1.5);
+      expect(contrastRatio(material.fillEnd, COLORS.well)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(material.ink, material.fillStart)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(material.ink, material.fillEnd)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(material.innerEdge, COLORS.well)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(material.glow, COLORS.well)).toBeGreaterThanOrEqual(3);
       expect(material.innerEdge).not.toBe(0xffffff);
-      expect(material.facet).not.toBe(material.fillStart);
     }
   });
 
   it('uses one material grammar with quieter settled and silhouette-safe Ghost roles', () => {
     expect(MUTATION_MATERIAL_STRENGTH.active.motif).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
     expect(MUTATION_MATERIAL_STRENGTH.next.motif).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
-    expect(MUTATION_MATERIAL_STRENGTH.ghost.facet).toBe(0);
+    expect(MUTATION_MATERIAL_STRENGTH.ghost.underprint).toBe(0);
     expect(MUTATION_MATERIAL_STRENGTH.ghost.motif).toBeLessThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
     expect(MUTATION_MATERIAL_STRENGTH.clear.motif).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
   });

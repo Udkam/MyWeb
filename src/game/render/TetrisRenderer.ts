@@ -10,6 +10,7 @@ import {
   Texture,
   type Ticker,
 } from 'pixi.js';
+import { mutationEmblem } from '../../design/mutationEmblems';
 import { buildBedrockTexturePixels } from './basalt';
 import {
   BOARD_HEIGHT,
@@ -74,7 +75,6 @@ import {
   approachPresentationPoint,
   boardShiftPresentationOffset,
   clampActivePresentationOffsetY,
-  exposedCellEdges,
   nextPreviewPieces,
   ORDINARY_LINE_CLEAR_TAIL_LIMIT,
   classicLineClearCellSample,
@@ -1441,7 +1441,7 @@ export class TetrisRenderer {
     this.drawMutationMaterialDetails(graphics, cells, item, alpha, role, options);
   }
 
-  /** Broad mineral planes and incised marks, never an overlaid item badge. */
+  /** Every surviving cell keeps its mark when a line splits the carrier. */
   private drawMutationMaterialDetails(
     graphics: Graphics,
     cells: readonly Cell[],
@@ -1460,6 +1460,12 @@ export class TetrisRenderer {
     const scale = options.scale ?? 1;
     const offsetX = options.offsetX ?? 0;
     const offsetY = options.offsetY ?? 0;
+    const size = options.unit * scale;
+    if (size < 5) return;
+    const ghost = role === 'ghost';
+    const compact = size < 24 || ghost;
+    const marks = mutationEmblem(item, compact);
+    const unit = size * (ghost ? .56 : compact ? .72 : .69) / 24;
     for (const component of orthogonalCellComponents(cells)) {
       const minX = Math.min(...component.map((cell) => cell.x));
       const maxX = Math.max(...component.map((cell) => cell.x));
@@ -1467,105 +1473,27 @@ export class TetrisRenderer {
       const maxY = Math.max(...component.map((cell) => cell.y));
       const componentCenterX = options.originX + ((minX + maxX + 1) * options.unit) / 2;
       const componentCenterY = options.originY + ((minY + maxY + 1) * options.unit) / 2;
-      const entries = component.map((cell) => {
-        const baseX = options.originX + cell.x * options.unit;
-        const baseY = options.originY + cell.y * options.unit;
-        const x = componentCenterX + (baseX - componentCenterX) * scale + offsetX;
-        const y = componentCenterY + (baseY - componentCenterY) * scale + offsetY;
-        const size = options.unit * scale;
-        return { cell, x, y, size, centerX: x + size / 2, centerY: y + size / 2 };
-      });
-
-      if (role !== 'ghost' && strength.facet > 0) {
-        for (const entry of entries) {
-          const inset = Math.max(1, entry.size * .13);
-          const left = entry.x + inset;
-          const top = entry.y + inset;
-          const right = entry.x + entry.size - inset;
-          const bottom = entry.y + entry.size - inset;
-          const shoulder = top + (bottom - top) * .32;
-          const heel = top + (bottom - top) * .68;
-          graphics
-            .moveTo(left, top)
-            .lineTo(right, top)
-            .lineTo(right, shoulder)
-            .lineTo(left, heel)
-            .lineTo(left, top)
-            .fill({ color: material.innerEdge, alpha: alpha * strength.facet * .6 * pulse })
-            .moveTo(right, bottom)
-            .lineTo(left, bottom)
-            .lineTo(left, heel)
-            .lineTo(right, shoulder)
-            .lineTo(right, bottom)
-            .fill({ color: material.edge, alpha: alpha * strength.facet * .28 });
-          // Satin striations run in one direction, without a four-triangle jewel X.
-          if (item === 'multiplier' || item === 'freeze') {
-            this.strokeSegments(graphics, [
-              [left, heel, right, shoulder],
-              [left, heel + entry.size * .045, right, shoulder + entry.size * .045],
-            ], material.innerEdge, alpha * strength.facet * .32, Math.max(.65, entry.size * .018));
+      for (const cell of component) {
+        const x = options.originX + (cell.x + .5) * options.unit;
+        const y = options.originY + (cell.y + .5) * options.unit;
+        const centerX = componentCenterX + (x - componentCenterX) * scale + offsetX;
+        const centerY = componentCenterY + (y - componentCenterY) * scale + offsetY;
+        const baseline = centerY - (ghost ? 0 : size * .044);
+        const print = (dy: number, color: number, intensity: number) => {
+          for (const mark of marks) {
+            const points = mark.map((v, i) => (i % 2 ? baseline + dy : centerX) + (v - 12) * unit);
+            graphics.poly(points);
           }
+          graphics.fill({ color, alpha: intensity * alpha });
+        };
+        // Offset underprint reads as a shallow impression at board scale. At
+        // small Next and ghost sizes a single ink silhouette stays legible.
+        if (!compact) print(1.25, material.innerEdge, strength.underprint);
+        print(0, ghost ? material.glow : material.ink, strength.motif * pulse);
+        if (!ghost && item === 'bomb') {
+          this.drawMutationStar(graphics, centerX, baseline, unit * 5.1, unit * 2.1, material.glow, alpha);
         }
       }
-
-      const motifEntries = role === 'ghost' ? [entries[0]!] : entries;
-      const motifAlpha = alpha * strength.motif * pulse;
-      const motifStroke = Math.max(.8, options.unit * scale * .032);
-      if (item === 'freeze') {
-        for (const entry of motifEntries.slice(0, role === 'ghost' ? 1 : 2)) {
-          const reach = entry.size * .34;
-          this.strokeSegments(graphics, [
-            [entry.centerX - reach, entry.centerY - reach * .72, entry.centerX + reach * .12, entry.centerY + reach * .05],
-            [entry.centerX + reach * .12, entry.centerY + reach * .05, entry.centerX + reach, entry.centerY + reach * .62],
-            [entry.centerX + reach * .08, entry.centerY, entry.centerX + reach * .54, entry.centerY - reach * .52],
-          ], material.glow, motifAlpha * .56, motifStroke);
-        }
-      } else if (item === 'bomb') {
-        for (const entry of motifEntries) {
-          const reach = entry.size * .37;
-          const bend = (entry.cell.x + entry.cell.y) % 2 === 0 ? .22 : -.22;
-          const seam: Array<readonly [number, number, number, number]> = [
-            [entry.centerX - reach, entry.centerY - reach * .6, entry.centerX + reach * bend, entry.centerY],
-            [entry.centerX + reach * bend, entry.centerY, entry.centerX + reach, entry.centerY + reach * .45],
-          ];
-          this.strokeSegments(graphics, seam, material.edge, motifAlpha, motifStroke * 3);
-          this.strokeSegments(graphics, seam, material.glow, motifAlpha * .82, motifStroke);
-        }
-      } else if (item === 'multiplier') {
-        const [primary] = motifEntries;
-        if (primary) {
-          this.drawMutationStar(
-            graphics,
-            primary.centerX,
-            primary.centerY,
-            primary.size * .12,
-            primary.size * .025,
-            material.glow,
-            motifAlpha * .9,
-          );
-        }
-      } else {
-        for (const entry of motifEntries) {
-          const reach = entry.size * .22;
-          for (const dy of [-.11, .11]) {
-            const y = entry.centerY + entry.size * dy;
-            const groove: Array<readonly [number, number, number, number]> = [
-              [entry.centerX - reach, y - reach * .3, entry.centerX, y + reach * .3],
-              [entry.centerX, y + reach * .3, entry.centerX + reach, y - reach * .3],
-            ];
-            this.strokeSegments(graphics, groove, material.edge, motifAlpha * .9, motifStroke * 2.4);
-            this.strokeSegments(graphics, groove, material.facet, motifAlpha * .65, motifStroke);
-          }
-        }
-      }
-
-      this.drawMutationMaterialRim(
-        graphics,
-        component,
-        item,
-        options,
-        alpha * strength.rim * pulse,
-      );
     }
   }
 
@@ -1617,76 +1545,14 @@ export class TetrisRenderer {
     width = Math.max(.8, options.unit * 0.032),
   ): void {
     if (cells.length === 0 || alpha <= 0) return;
-    const scale = options.scale ?? 1;
-    const offsetX = options.offsetX ?? 0;
-    const offsetY = options.offsetY ?? 0;
-    const minX = Math.min(...cells.map((cell) => cell.x));
-    const maxX = Math.max(...cells.map((cell) => cell.x));
-    const minY = Math.min(...cells.map((cell) => cell.y));
-    const maxY = Math.max(...cells.map((cell) => cell.y));
-    const componentCenterX = options.originX + ((minX + maxX + 1) * options.unit) / 2;
-    const componentCenterY = options.originY + ((minY + maxY + 1) * options.unit) / 2;
-    const size = options.unit * scale;
-    const inset = Math.max(1, size * .12);
-    const material = this.mutationMaterial(item);
-    const segments: Array<readonly [number, number, number, number]> = [];
-    const accents: Array<readonly [number, number, number, number]> = [];
-    const pushBroken = (x1: number, y1: number, x2: number, y2: number): void => {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      segments.push(
-        [x1, y1, x1 + dx * .38, y1 + dy * .38],
-        [x1 + dx * .62, y1 + dy * .62, x2, y2],
-      );
-    };
-    for (const { cell, exposed } of exposedCellEdges(cells)) {
-      const baseX = options.originX + cell.x * options.unit;
-      const baseY = options.originY + cell.y * options.unit;
-      const x = componentCenterX + (baseX - componentCenterX) * scale + offsetX;
-      const y = componentCenterY + (baseY - componentCenterY) * scale + offsetY;
-      const right = x + size;
-      const bottom = y + size;
-      const top: readonly [number, number, number, number] = [x + inset, y + inset, right - inset, y + inset];
-      const rightEdge: readonly [number, number, number, number] = [right - inset, y + inset, right - inset, bottom - inset];
-      const bottomEdge: readonly [number, number, number, number] = [right - inset, bottom - inset, x + inset, bottom - inset];
-      const left: readonly [number, number, number, number] = [x + inset, bottom - inset, x + inset, y + inset];
-      if (item === 'freeze') {
-        if (exposed.top) pushBroken(...top);
-        if (exposed.right) pushBroken(...rightEdge);
-        if (exposed.bottom) pushBroken(...bottomEdge);
-        if (exposed.left) pushBroken(...left);
-        if (exposed.top && exposed.left) {
-          accents.push([x + inset, y + inset * 1.9, x + inset * 1.9, y + inset]);
-        }
-        if (exposed.bottom && exposed.right) {
-          accents.push([right - inset * 1.9, bottom - inset, right - inset, bottom - inset * 1.9]);
-        }
-      } else {
-        if (exposed.top) segments.push(top);
-        if (exposed.right) segments.push(rightEdge);
-        if (exposed.bottom) segments.push(bottomEdge);
-        if (exposed.left) segments.push(left);
-      }
-      if (item === 'collapse' && exposed.bottom && accents.length < 3) {
-        const centerX = x + size / 2;
-        const baseline = bottom - inset * .72;
-        accents.push(
-          [x + inset * 1.25, baseline, right - inset * 1.25, baseline],
-          [centerX - size * .18, baseline + inset * .22, centerX, baseline + inset * .72],
-          [centerX, baseline + inset * .72, centerX + size * .18, baseline + inset * .22],
-        );
-      }
+    const inset = options.unit * .08;
+    const size = options.unit - inset * 2;
+    for (const cell of cells) {
+      const x = options.originX + cell.x * options.unit + (options.offsetX ?? 0);
+      const y = options.originY + cell.y * options.unit + (options.offsetY ?? 0);
+      graphics.roundRect(x + inset, y + inset, size, size, size * CELL_STYLE.radiusRatio);
     }
-    this.strokeSegments(
-      graphics,
-      segments,
-      item === 'bomb' ? material.glow : item === 'collapse' ? material.fillStart : material.innerEdge,
-      alpha,
-      item === 'collapse' ? width * 1.18 : width,
-    );
-    if (accents.length > 0) {
-      this.strokeSegments(graphics, accents, material.innerEdge, Math.min(1, alpha * 1.08), Math.max(1, width * .78));
-    }
+    graphics.stroke({ color: this.mutationMaterial(item).glow, alpha, width });
   }
 
   private drawMutationMaterialArrivalPulse(

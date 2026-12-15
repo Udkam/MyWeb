@@ -9,16 +9,15 @@ export interface PieceMaterial {
 }
 
 export interface MutationMaterial extends PieceMaterial {
-  facet: number;
+  ink: number;
   glow: number;
 }
 
 export type MutationMaterialRole = 'active' | 'next' | 'ghost' | 'settled' | 'clear';
 
 export interface MutationMaterialStrength {
-  facet: number;
+  underprint: number;
   motif: number;
-  rim: number;
 }
 
 export const CELL_STYLE = {
@@ -75,46 +74,29 @@ export const PIECE_MATERIALS: Record<PieceType, PieceMaterial> = {
 /** Complete tetromino materials. No ordinary seven-bag body is rendered underneath. */
 export const MUTATION_MATERIALS: Record<MutationItem, MutationMaterial> = {
   freeze: {
-    fillStart: 0xaccfd8,
-    fillEnd: 0x629aaa,
-    edge: 0x206d8a,
-    innerEdge: 0xe2fbff,
-    facet: 0x70d4e8,
-    glow: 0xbaf2ff,
+    fillStart: 0x76edff, fillEnd: 0x32c3eb, edge: 0x187197, innerEdge: 0xdfffff,
+    ink: 0x053857, glow: 0xc3faff,
   },
   collapse: {
-    fillStart: 0x9c83be,
-    fillEnd: 0x69517f,
-    edge: 0x321354,
-    innerEdge: 0xe2c6ff,
-    facet: 0x8659d4,
-    glow: 0xc396ff,
+    fillStart: 0xd1b1ff, fillEnd: 0x9d7afa, edge: 0x653bba, innerEdge: 0xf3e5ff,
+    ink: 0x2b105e, glow: 0xe1c4ff,
   },
   bomb: {
-    fillStart: 0xa77762,
-    fillEnd: 0x60463f,
-    edge: 0x251116,
-    innerEdge: 0xffa24c,
-    facet: 0xd85b2d,
-    glow: 0xffb347,
+    fillStart: 0xff9976, fillEnd: 0xff6b59, edge: 0xb1353a, innerEdge: 0xffdcc4,
+    ink: 0x62152a, glow: 0xffe797,
   },
   multiplier: {
-    fillStart: 0xe4c686,
-    fillEnd: 0xb09152,
-    edge: 0x76500f,
-    innerEdge: 0xfff3bd,
-    facet: 0xdfb24e,
-    glow: 0xffe29a,
+    fillStart: 0xffe489, fillEnd: 0xffbc3a, edge: 0xb36a1d, innerEdge: 0xfff7d8,
+    ink: 0x623214, glow: 0xffecad,
   },
 };
 
-/** State-aware signal strength; all roles reuse the same body and motif grammar. */
 export const MUTATION_MATERIAL_STRENGTH: Record<MutationMaterialRole, MutationMaterialStrength> = {
-  active: { facet: 0.34, motif: 0.94, rim: 0.46 },
-  next: { facet: 0.3, motif: 0.86, rim: 0.4 },
-  ghost: { facet: 0, motif: 0.22, rim: 0.34 },
-  settled: { facet: 0.2, motif: 0.62, rim: 0.28 },
-  clear: { facet: 0.26, motif: 0.74, rim: 0.46 },
+  active: { underprint: .85, motif: 1 },
+  next: { underprint: .78, motif: 1 },
+  ghost: { underprint: 0, motif: .52 },
+  settled: { underprint: .5, motif: .87 },
+  clear: { underprint: .67, motif: .94 },
 };
 
 export const BEDROCK_MATERIAL: PieceMaterial = {

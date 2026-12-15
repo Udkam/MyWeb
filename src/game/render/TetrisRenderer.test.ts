@@ -1581,7 +1581,7 @@ describe('Endgame undo presentation reset', () => {
     expect(geometrySignature(two.operations)).not.toBe(geometrySignature(four.operations));
   });
 
-  it('uses item-specific facets and sparse motifs without a central carrier plate', () => {
+  it('prints four distinct silhouettes without a central carrier plate', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const cells = [{ x: 2, y: 4 }, { x: 3, y: 4 }, { x: 2, y: 5 }, { x: 3, y: 5 }];
@@ -1598,7 +1598,11 @@ describe('Endgame undo presentation reset', () => {
       );
       signatures.add(geometrySignature(recorder.operations));
       expect(recorder.operations.some((operation) => operation.kind === 'roundRect'), item).toBe(false);
-      // Gravity is incised directional grooves, not circular badge-like wells.
+      const symbols = recorder.operations.filter(op => op.kind === 'poly');
+      expect(symbols.length).toBeGreaterThanOrEqual(4);
+      for (const shape of symbols) {
+        for (const value of shape.values) expect(value % 20).toBeGreaterThanOrEqual(1);
+      }
       expect(recorder.operations.some((operation) => operation.kind === 'circle'), item).toBe(false);
     }
     expect(signatures.size).toBe(4);
@@ -2379,7 +2383,7 @@ describe('Endgame undo presentation reset', () => {
     ))).toBe(false);
   });
 
-  it('uses crystalline facets across a connected Ice body without a central charm', () => {
+  it('prints each snowflake twice on the board and simplifies it at Next size', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const recorder = createGraphicsRecorder();
@@ -2394,9 +2398,15 @@ describe('Endgame undo presentation reset', () => {
     );
 
     expect(recorder.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
-    expect(recorder.operations.filter((operation) => operation.kind === 'fill')).toHaveLength(8);
-    expect(recorder.operations.filter((operation) => operation.kind === 'circle')).toHaveLength(0);
-    expect(recorder.operations.filter((operation) => operation.kind === 'segment').length).toBeGreaterThan(16);
+    const compact = recorder.operations.filter(op => op.kind === 'poly');
+    expect(compact).toHaveLength(4);
+    const board = createGraphicsRecorder();
+    internals.drawMutationMaterialDetails(board.graphics, [{ x: 3, y: 5 }], 'freeze', 1, 'active',
+      { originX: 0, originY: 0, unit: 34 });
+    const detailed = board.operations.filter(op => op.kind === 'poly');
+    expect(detailed).toHaveLength(2);
+    expect(detailed[1]!.values.length).toBeGreaterThan(compact[0]!.values.length);
+    expect(detailed[0]!.values[1]! - detailed[1]!.values[1]!).toBeCloseTo(1.25);
   });
 
   it('keeps Ice and Multiplier visible while reduced motion omits Supergravity trails', () => {
