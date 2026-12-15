@@ -29,6 +29,9 @@ describe('RC1 Settings composition', () => {
   });
 
   it('collapses columns without shrinking English or Chinese copy below the readable floor', () => {
+    expect(settingsCss).toMatch(/\.settings-console__controls\s*\{[^}]*grid-template-areas:\s*none;/s);
+    expect(settingsCss).toMatch(/\.settings-console__controls \.language-control\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
+    expect(settingsCss).toMatch(/\.classic-speed-control__preset:nth-last-child\(-n\+2\)\s*\{[^}]*grid-column:\s*span 3/s);
     const mobileStart = settingsCss.indexOf('@media (max-width: 680px)');
     const mobileEnd = settingsCss.indexOf('@media (max-width: 460px)', mobileStart);
     const mobileCss = settingsCss.slice(mobileStart, mobileEnd);

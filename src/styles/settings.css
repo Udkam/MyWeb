@@ -8,7 +8,7 @@
   box-sizing: border-box;
   width: min(780px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
-  padding: 20px;
+  padding: 10px;
   overflow: hidden;
   background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, white), var(--surface));
   border-color: color-mix(in srgb, var(--edge) 78%, var(--surface));
@@ -17,6 +17,7 @@
 }
 
 .sheet-backdrop:has(.action-sheet--settings) {
+  padding: 12px;
   animation: none !important;
 }
 
@@ -33,37 +34,41 @@
 .action-sheet--settings > .action-sheet__actions {
   display: block;
   min-height: 0;
-  max-height: calc(100dvh - 96px);
+  max-height: calc(100dvh - 46px);
   margin-top: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
 }
 
 .settings-console {
   --settings-accent: color-mix(in srgb, var(--focus) 78%, var(--ink));
   --settings-rule-tone: color-mix(in srgb, var(--classic) 72%, var(--ink));
-  --settings-keyboard-tone: color-mix(in srgb, #28847d 78%, var(--ink));
-  --settings-record-tone: color-mix(in srgb, #9a5871 74%, var(--ink));
+  --settings-keyboard-tone: color-mix(in srgb, var(--classic) 52%, var(--ink));
+  --settings-record-tone: color-mix(in srgb, var(--selection) 48%, var(--ink));
   display: grid;
   grid-template-rows: auto auto;
   min-width: 0;
-  overflow: hidden;
+  overflow: clip;
   color: var(--ink);
   font-family: var(--font-ui);
-  background: color-mix(in srgb, var(--raised) 72%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--edge) 70%, var(--surface));
-  border-radius: 14px;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 72%, transparent);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
 }
 
 .settings-console__tabs {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 5px;
   background: color-mix(in srgb, var(--raised) 88%, var(--surface));
-  border-bottom: 1px solid color-mix(in srgb, var(--edge) 62%, var(--surface));
+  border-radius: 12px;
 }
 
 .settings-console__tabs button {
@@ -85,25 +90,10 @@
   box-shadow: none;
 }
 
-.settings-console__tabs button::after {
-  position: absolute;
-  right: 18px;
-  bottom: 5px;
-  left: 18px;
-  height: 2px;
-  content: '';
-  background: transparent;
-  border-radius: 999px;
-}
-
 .settings-console__tabs button[aria-selected="true"] {
   color: #fff;
   background: var(--settings-accent);
   box-shadow: 0 5px 14px color-mix(in srgb, var(--settings-accent) 24%, transparent);
-}
-
-.settings-console__tabs button[aria-selected="true"]::after {
-  background: color-mix(in srgb, white 78%, transparent);
 }
 
 .settings-console__tabs button[data-arrow-selected="true"] {
@@ -114,11 +104,18 @@
 .settings-console__panel {
   min-width: 0;
   padding: 18px;
+  border-top: 0;
   animation: none;
+}
+
+.settings-console__panel :is(button, input) {
+  scroll-margin-block: 62px 8px;
 }
 
 .settings-console__controls {
   display: grid;
+  grid-template-areas: none;
+  align-items: start;
   grid-template-columns: minmax(170px, .75fr) minmax(280px, 1.2fr) minmax(140px, .62fr);
   gap: 0 20px;
   min-width: 0;
@@ -186,13 +183,17 @@
   gap: 7px;
 }
 
+.settings-console__controls .language-control {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .settings-console__controls .language-control button,
 .settings-console__controls .audio-toggle,
 .settings-console__controls .motion-toggle,
 .settings-console__actions > button {
   min-width: 0;
-  min-height: 42px;
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 8px 6px;
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 650;
@@ -216,7 +217,7 @@
 
 .settings-console__controls .audio-controls {
   display: grid;
-  grid-template-columns: minmax(104px, .38fr) minmax(168px, .62fr);
+  grid-template-columns: minmax(78px, .35fr) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   padding: 0;
@@ -250,7 +251,9 @@
 }
 
 .settings-console__controls .audio-volume input {
-  min-width: 72px;
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--settings-accent);
 }
 
 .settings-console__controls .audio-volume output {
@@ -284,9 +287,10 @@
 
 .classic-speed-control__heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   min-width: 0;
   color: var(--ink);
 }
@@ -391,8 +395,7 @@
 
 .classic-speed-control__preset[aria-checked="true"] {
   color: var(--action-ink);
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--settings-accent) 78%, white), var(--settings-accent));
+  background: var(--action);
   border-color: var(--settings-accent);
   box-shadow: 0 5px 12px color-mix(in srgb, var(--settings-accent) 24%, transparent);
 }
@@ -458,7 +461,7 @@
   min-height: 28px;
   color: var(--muted);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 450;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -566,9 +569,9 @@
   min-width: 0;
   color: var(--muted);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 450;
-  line-height: 1.45;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -629,8 +632,9 @@
 }
 
 .settings-console__panel--rules > .result-leaderboard > .result-leaderboard__grades button[aria-pressed="true"] {
-  background: var(--settings-record-tone);
-  border-color: var(--settings-record-tone);
+  color: var(--action-ink);
+  background: var(--action);
+  border-color: var(--action);
   box-shadow: 0 3px 9px color-mix(in srgb, var(--settings-record-tone) 18%, transparent);
 }
 
@@ -658,14 +662,24 @@
   border: 0;
 }
 
+@media (min-width: 681px) and (max-width: 759px) {
+  .settings-console__controls {
+    grid-template-columns: 164px minmax(0, 1fr) 130px;
+    gap: 0 12px;
+  }
+
+  .settings-console__preference--language,
+  .settings-console__preference--sound { padding-right: 12px; }
+}
+
 @media (max-width: 680px) {
   .action-sheet--settings {
     width: min(620px, 100%);
-    padding: 14px;
+    padding: 8px;
   }
 
   .settings-console__panel {
-    padding: 14px;
+    padding: 12px 8px 8px;
   }
 
   .settings-console__controls,
@@ -674,16 +688,21 @@
   }
 
   .settings-console__preference--language,
-  .settings-console__preference--sound,
-  .settings-console__key-group--shortcuts {
-    padding: 0 0 14px;
+  .settings-console__preference--sound {
+    padding: 0 0 10px;
+    border-left: 0;
     border-right: 0;
     border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
   }
 
+  .settings-console__key-group--shortcuts {
+    padding-left: 0;
+    border-left: 0;
+  }
+
   .settings-console__preference--sound,
   .settings-console__preference--motion {
-    padding-top: 14px;
+    padding-top: 10px;
   }
 
   .settings-console__actions {
@@ -707,8 +726,6 @@
     font-size: 12px;
   }
 
-  .settings-console__controls .audio-controls,
-  .settings-console__actions,
   .settings-console__key-group,
   .settings-console__panel--rules > .settings-console__record,
   .settings-console__panel--rules > .result-leaderboard[data-empty="true"] {
@@ -716,15 +733,20 @@
   }
 
   .settings-console__controls .audio-volume {
-    grid-template-columns: auto minmax(90px, 1fr) auto;
+    grid-template-columns: auto minmax(40px, 1fr) auto;
   }
 
-  .classic-speed-control__heading small { display: none; }
+  .classic-speed-control__presets {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 
   .classic-speed-control__preset {
+    grid-column: span 2;
     min-height: 48px;
     padding-inline: 2px;
   }
+
+  .classic-speed-control__preset:nth-last-child(-n+2) { grid-column: span 3; }
 
   .classic-speed-control__preset strong,
   .classic-speed-control__preset span { font-size: 11px; }
@@ -733,7 +755,7 @@
 @media (max-height: 520px) and (min-width: 700px) {
   .action-sheet--settings {
     width: min(820px, calc(100vw - 16px));
-    padding: 10px 14px;
+    padding: 8px;
   }
 
   .action-sheet--settings > h2 {
@@ -742,7 +764,7 @@
   }
 
   .action-sheet--settings > .action-sheet__actions {
-    max-height: calc(100dvh - 58px);
+    max-height: calc(100dvh - 42px);
   }
 
   .settings-console__tabs button {

@@ -131,7 +131,7 @@
   color: var(--ink);
 }
 
-.app[data-theme="deep-tide"] :is(.library-panel, .action-sheet, .settings-console) {
+.app[data-theme="deep-tide"] :is(.library-panel, .action-sheet) {
   box-shadow: 0 18px 48px rgba(0, 0, 0, .24);
 }
 
@@ -176,7 +176,7 @@
   color: var(--action-ink);
 }
 
-.app[data-theme="sunstone"] :is(.library-panel, .action-sheet, .settings-console) {
+.app[data-theme="sunstone"] :is(.library-panel, .action-sheet) {
   box-shadow: 0 18px 42px rgba(72, 50, 31, .14);
 }
 
@@ -203,15 +203,34 @@
   background: color-mix(in srgb, var(--raised) 84%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--edge) 78%, var(--surface));
   border-radius: 8px;
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--focus) 42%, transparent);
+  box-shadow: none;
 }
 
+.visual-theme-control__option > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.visual-theme-control__option > span:first-child::before {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  content: '';
+  background: var(--palette);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 42%, transparent);
+}
+
+.visual-theme-control__option[data-theme-option="mineral-mist"] { --palette: linear-gradient(145deg, #effaff 45%, #89afc8 46%, #587998); }
+.visual-theme-control__option[data-theme-option="deep-tide"] { --palette: linear-gradient(145deg, #54ebd4, #1976a0 45%, #0d3260 46%, #061328); }
+.visual-theme-control__option[data-theme-option="sunstone"] { --palette: linear-gradient(145deg, #ffe6a8, #ecaf68 45%, #ae5538 46%, #633331); }
+
 .visual-theme-control__option[aria-pressed="true"] {
-  color: var(--action-ink);
-  background: var(--action);
-  border-color: color-mix(in srgb, var(--action) 70%, var(--edge));
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  color: var(--focus);
+  background: color-mix(in srgb, var(--focus) 8%, var(--surface));
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
 }
 
 .visual-theme-control__option:focus-visible {
@@ -221,13 +240,14 @@
 
 .visual-theme-control__selection {
   display: block;
-  min-width: 3.5em;
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
   text-align: right;
 }
+
+.visual-theme-control__selection:empty { display: none; }
 
 .app:not([data-reduced-motion="true"]) :is(.action-sheet, .settings-console, .mode-gate) {
   transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;

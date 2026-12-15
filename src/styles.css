@@ -9485,16 +9485,28 @@ kbd,
 .app[data-reduced-motion="true"] .console-node button,
 .app[data-reduced-motion="true"] .console-node--selected button { animation: none !important; transition: none !important; }
 
+.action-sheet:has(.mode-rule-summary--intro) {
+  width: min(540px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(135deg, var(--raised), var(--surface) 64%);
+}
+
+.action-sheet:has(.mode-rule-summary--intro) .action-sheet__actions {
+  gap: 12px;
+  margin-top: 14px;
+}
+
 .action-sheet .mode-rule-summary--intro {
   padding: 0;
-  overflow: hidden;
-  background: #eef4f7;
-  border-color: #b8cdd8;
+  background: transparent;
+  border: 0;
 }
 
 .action-sheet .mode-rule-summary--intro ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   margin: 0;
   padding: 0;
@@ -9503,28 +9515,30 @@ kbd,
 
 .action-sheet .mode-rule-summary--intro li {
   display: grid;
-  align-content: start;
-  gap: 5px;
+  grid-template-columns: 7em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
   min-width: 0;
-  padding: 14px 15px 16px;
+  padding: 12px 0;
+  font-size: 14px;
 }
 
 .action-sheet .mode-rule-summary--intro li + li {
-  border-left: 1px solid #c4d5de;
+  border-top: 1px solid var(--line);
 }
 
 .action-sheet .mode-rule-summary--intro li b {
-  color: #2e6a80;
+  color: var(--focus);
   font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 760;
-  letter-spacing: .08em;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .015em;
 }
 
 .action-sheet .mode-rule-summary--intro li span {
-  color: #49687a;
-  font-size: 12px;
-  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 52%, var(--muted));
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .entry-countdown__digit--start {
@@ -9536,10 +9550,20 @@ kbd,
   text-transform: uppercase;
 }
 
-@media (max-width: 599px) {
-  .action-sheet .mode-rule-summary--intro ul { grid-template-columns: minmax(0, 1fr); }
-  .action-sheet .mode-rule-summary--intro li + li { border-top: 1px solid #c4d5de; border-left: 0; }
-  .action-sheet .mode-rule-summary--intro li { padding: 11px 13px 12px; }
+@media (max-width: 460px) {
+  .action-sheet .mode-rule-summary--intro li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 10px 0;
+  }
+}
+
+@media (max-height: 460px) {
+  .action-sheet .mode-rule-summary--intro li { padding: 6px 0; }
+  .action-sheet:has(.mode-rule-summary--intro) .action-sheet__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 6px;
+  }
 }
 
 .app[data-reduced-motion="true"] .entry-countdown__digit--start { animation: none !important; }
