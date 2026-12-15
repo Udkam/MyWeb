@@ -1147,6 +1147,20 @@ export class TetrisRenderer {
           ))
           .map((cell) => ({ x: cell.x, y: cell.y - VISIBLE_START_ROW }));
         if (visiblePairCells.length === 0) continue;
+        if (!this.options.reducedMotion) {
+          // Draw in the clipped piece layer, behind the stones. Three short
+          // tapered streaks follow the interpolated crown without painting a lane.
+          const unit = layout.cell;
+          const x = layout.x + (pair.x + .5) * unit;
+          const topRow = Math.min(...visiblePairCells.map(cell => cell.y));
+          const y = layout.y + (topRow + presented.y - pair.y) * unit + boardShiftOffsetY;
+          for (const i of [-1, 0, 1]) {
+            const left = x + i * .32 * unit;
+            const length = (i === 0 ? .58 : i > 0 ? .89 : 1.23) * unit;
+            graphics.poly([left, y - length, left + unit * .042, y, left - unit * .042, y])
+              .fill({ color: i === 0 ? 0xffca84 : 0x94aacc, alpha: .59 });
+          }
+        }
         this.drawCellGroups(
           graphics,
           visiblePairCells,
@@ -1960,7 +1974,7 @@ export class TetrisRenderer {
   ): void {
     if (state.mode !== 'race') return;
 
-    const warningColor = COLORS.target;
+    const warningColor = 0xffbd72;
     const pulseWave = this.options.reducedMotion
       ? 1
       : 0.5 + 0.5 * Math.sin((this.mutationClockMs / 800) * Math.PI * 2);
@@ -1976,8 +1990,8 @@ export class TetrisRenderer {
         [centerX, top, centerX, markerBottom],
         [centerX - markerWidth, markerBottom - markerWidth, centerX, markerBottom],
         [centerX, markerBottom, centerX + markerWidth, markerBottom - markerWidth],
-      ], warningColor, this.options.reducedMotion ? 0.98 : 0.2 + warningFlash * 0.8,
-      Math.max(1.8, layout.cell * 0.085));
+      ], warningColor, this.options.reducedMotion ? 0.98 : 0.61 + warningFlash * 0.39,
+      Math.max(2, layout.cell * 0.10));
     }
 
     for (const cue of this.survivalStoneCues) {
@@ -2010,17 +2024,32 @@ export class TetrisRenderer {
           layout.y + layout.height - Math.max(1, layout.cell * 0.04),
           layout.y + (visibleY + 1) * layout.cell,
         );
-        const spread = layout.cell * (this.options.reducedMotion ? 0.26 : 0.22 + eased * 0.18);
+        const spread = layout.cell * (this.options.reducedMotion ? 0.32 : 0.18 + eased * 0.29);
         this.strokeSegments(graphics, [
           [centerX - spread, contactY, centerX - layout.cell * 0.06, contactY],
           [centerX + layout.cell * 0.06, contactY, centerX + spread, contactY],
         ], SURVIVAL_STONE_MATERIAL.innerEdge, alpha * 0.74, Math.max(1.1, layout.cell * 0.055));
         if (!this.options.reducedMotion) {
-          const dustOffset = layout.cell * (0.22 + eased * 0.18);
-          graphics
-            .circle(centerX - dustOffset, contactY - layout.cell * 0.04, Math.max(1, layout.cell * 0.05))
-            .circle(centerX + dustOffset, contactY - layout.cell * 0.04, Math.max(1, layout.cell * 0.05))
-            .fill({ color: SURVIVAL_STONE_MATERIAL.innerEdge, alpha: alpha * 0.24 });
+          // Chips leave the outside corners, arc under gravity, and disappear
+          // at contact. Skip any chip that would leave the playfield.
+          for (const side of [-1, 1]) {
+            for (let i = 0; i < 4; i++) {
+              const t = Math.min(1, progress * (1 + i * .13));
+              const reach = .42 + (.52 + i * .22) * t;
+              const lift = [.94, .53, .69, .26][i]! * 4 * t * (1 - t);
+              const x = centerX + side * layout.cell * reach;
+              const y = contactY - layout.cell * (.09 + lift);
+              const r = layout.cell * (.11 - i * .014) * (1 - t * .65);
+              if (x - r < layout.x || x + r > layout.x + layout.width || y - r < layout.y || t >= 1) continue;
+              graphics.poly([x - r, y, x - r * .35, y - r, x + r, y - .3 * r, x + r * .52, y + r * .67])
+                .fill({ color: i === 1 ? 0xffb966 : i % 2 === 0 ? 0xa2b7c8 : 0x6e7e99, alpha: 1 - t * t });
+            }
+            const x = centerX + side * (.28 + .58 * eased) * layout.cell;
+            const r = (.08 + .23 * eased) * layout.cell;
+            if (x - r >= layout.x && x + r <= layout.x + layout.width && contactY - 2 * r >= layout.y) {
+              graphics.circle(x, contactY - r, r).fill({ color: 0xbac8d1, alpha: .31 * (1 - progress) });
+            }
+          }
         }
       }
     }
@@ -2030,33 +2059,28 @@ export class TetrisRenderer {
       const progress = Math.min(1, cue.elapsed / cue.duration);
       const bedrockEased = easeOutCubic(progress);
       const alpha = this.options.reducedMotion ? Math.max(0, 0.46 * (1 - progress)) : Math.max(0, 1 - bedrockEased);
+      const shift = this.options.reducedMotion ? 0
+        : boardShiftPresentationOffset(cue.direction, cue.elapsed, cue.duration, layout.cell);
       const boundaryY = Math.max(
         layout.y + Math.max(1, layout.cell * 0.04),
         Math.min(
           layout.y + layout.height - Math.max(1, layout.cell * 0.04),
-          layout.y + (VISIBLE_HEIGHT - cue.height) * layout.cell,
+          layout.y + (VISIBLE_HEIGHT - cue.height) * layout.cell + shift,
         ),
       );
-      const segments: Array<[number, number, number, number]> = [];
-      for (let column = 0; column < BOARD_WIDTH; column += 1) {
-        const left = layout.x + column * layout.cell + layout.cell * 0.12;
-        const right = layout.x + (column + 1) * layout.cell - layout.cell * 0.12;
-        const drift = ((column * 7 + cue.height * 3) % 3 - 1) * layout.cell * 0.025;
-        segments.push([left, boundaryY + drift, right, boundaryY - drift]);
-      }
-      this.strokeSegments(
-        graphics,
-        segments,
-        cue.direction === 'up' ? BEDROCK_MATERIAL.innerEdge : BEDROCK_MATERIAL.edge,
-        alpha * 0.72,
-        Math.max(1.1, layout.cell * 0.05),
-      );
+      const up = cue.direction === 'up';
+      const tone = up ? 0xffbc6f : 0x86efd1;
+      const inset = layout.cell * .08;
+      this.strokeSegments(graphics, [[layout.x + inset, boundaryY, layout.x + layout.width - inset, boundaryY]],
+        tone, alpha, Math.max(1.3, layout.cell * .08));
       if (!this.options.reducedMotion) {
-        for (let column = 1; column < BOARD_WIDTH; column += 3) {
-          const centerX = layout.x + (column + 0.5) * layout.cell;
-          graphics
-            .circle(centerX, boundaryY - layout.cell * (0.08 + bedrockEased * 0.08), Math.max(1, layout.cell * 0.045))
-            .fill({ color: BEDROCK_MATERIAL.innerEdge, alpha: alpha * 0.18 });
+        for (let i = 0; i < 7; i++) {
+          const x = layout.x + (.11 + i * .13) * layout.width;
+          const y = boundaryY + (up ? -1 : 1) * (.13 + bedrockEased * (.33 + i % 3 * .15)) * layout.cell;
+          const r = layout.cell * (.09 - progress * .05);
+          if (y - r < layout.y || y + r > layout.y + layout.height) continue;
+          graphics.poly([x - r, y, x, y - r, x + r, y + .4 * r, x - r * .3, y + r])
+            .fill({ color: tone, alpha: .8 * (1 - progress) });
         }
       }
     }
@@ -4405,7 +4429,7 @@ export class TetrisRenderer {
       kind,
       cells: cells.map((cell) => ({ ...cell })),
       elapsed: 0,
-      duration: this.options.reducedMotion ? 80 : kind === 'spawn' ? 140 : 150,
+      duration: this.options.reducedMotion ? 80 : kind === 'spawn' ? 140 : 340,
     });
     if (this.survivalStoneCues.length > 8) {
       this.survivalStoneCues.splice(0, this.survivalStoneCues.length - 8);

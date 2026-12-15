@@ -795,15 +795,38 @@ describe('Endgame undo presentation reset', () => {
     expect(internals.impact).toBeGreaterThan(0.4);
     expect(internals.survivalStoneCues).toMatchObject([
       { kind: 'spawn', cells: [{ x: 2, y: 19 }, { x: 2, y: 20 }], elapsed: 0, duration: 140 },
-      { kind: 'land', cells: [{ x: 2, y: 38 }, { x: 2, y: 39 }], elapsed: 0, duration: 150 },
+      { kind: 'land', cells: [{ x: 2, y: 38 }, { x: 2, y: 39 }], elapsed: 0, duration: 340 },
     ]);
 
     internals.advanceEffects(140);
     expect(internals.survivalStoneCues).toMatchObject([
-      { kind: 'land', elapsed: 140, duration: 150 },
+      { kind: 'land', elapsed: 140, duration: 340 },
     ]);
-    internals.advanceEffects(10);
+    internals.advanceEffects(200);
     expect(internals.survivalStoneCues).toHaveLength(0);
+  });
+
+  it('keeps the falling-rock impact at the contact cell, clips the chips and omits motion on request', () => {
+    for (const reducedMotion of [false, true]) {
+      const renderer = new TetrisRendererClass();
+      renderer.setOptions({ reducedMotion });
+      const internals = renderer as unknown as RendererInternals;
+      const layout = { x: 40, y: 24, width: 200, height: 400, cell: 20, compact: false };
+      const state = createInitialState(81, 'race');
+      const recorder = createGraphicsRecorder();
+      internals.consumeEvents([{ type: 'survival-stones-landed', cells: [{ x: 0, y: 38 }, { x: 0, y: 39 }] }]);
+      internals.advanceEffects(reducedMotion ? 40 : 135);
+      internals.drawSurvivalPressureEffects(recorder.graphics, state, layout);
+      const chips = recorder.operations.filter(op => op.kind === 'poly');
+      expect(chips).toHaveLength(reducedMotion ? 0 : 4);
+      expect(recorder.operations.filter(op => op.kind === 'circle')).toHaveLength(reducedMotion ? 0 : 1);
+      for (const chip of chips) {
+        chip.values.forEach((v, i) => {
+          expect(v).toBeGreaterThanOrEqual(i % 2 === 0 ? 40 : 394);
+          expect(v).toBeLessThanOrEqual(i % 2 === 0 ? 85 : 424);
+        });
+      }
+    }
   });
 
   it('reveals deterministic new strata without stretching the existing shelf or repeating a cell tile', () => {
@@ -1374,7 +1397,9 @@ describe('Endgame undo presentation reset', () => {
     expect(trough.filter((operation) => operation.kind === 'stroke')).toHaveLength(1);
     const troughAlpha = (trough.find((operation) => operation.kind === 'stroke')?.options as { alpha?: number } | undefined)?.alpha ?? 0;
     const peakAlpha = (peak.find((operation) => operation.kind === 'stroke')?.options as { alpha?: number } | undefined)?.alpha ?? 0;
-    expect(peakAlpha - troughAlpha).toBeGreaterThan(0.7);
+    expect(troughAlpha).toBeGreaterThanOrEqual(.6);
+    expect(peakAlpha).toBe(1);
+    expect(peakAlpha - troughAlpha).toBeGreaterThan(.35);
     expect(trough.filter((operation) => operation.kind === 'circle')).toHaveLength(0);
     expect(trough.filter((operation) => operation.kind === 'poly')).toHaveLength(0);
 
