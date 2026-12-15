@@ -1963,10 +1963,11 @@ export class TetrisRenderer {
     mutationGraphics.clear();
     this.drawSurvivalPressureEffects(graphics, state, layout);
     this.drawActiveMutationAtmosphere(mutationGraphics, state, layout);
-    if (this.mutationFlash) {
-      this.drawMutationActivationEffect(mutationGraphics, this.mutationFlash, layout);
-    }
-    this.drawMutationParticles(mutationGraphics, layout);
+    // The value belongs above every sparkle, including the tail of a previous activation.
+    const reward = this.mutationFlash?.item === 'multiplier';
+    if (reward) this.drawMutationParticles(mutationGraphics, layout);
+    if (this.mutationFlash) this.drawMutationActivationEffect(mutationGraphics, this.mutationFlash, layout);
+    if (!reward) this.drawMutationParticles(mutationGraphics, layout);
     this.drawOrdinaryMultiLineClearCueFaces(graphics, layout);
     this.drawOrdinaryLineClearRewardTails(graphics, layout);
     this.drawClassicFeedbackCues(graphics, state, layout);
@@ -3088,7 +3089,7 @@ export class TetrisRenderer {
       graphics,
       centerX,
       centerY + size * .82,
-      size * .32,
+      size * .56,
       factor,
       token.palette.highlight,
       1,
@@ -3243,8 +3244,8 @@ export class TetrisRenderer {
       this.drawReducedMutationEndpoint(
         graphics,
         flash.item,
-        anchorX,
-        anchorY,
+        Math.max(layout.x + layout.cell, Math.min(layout.x + layout.width - layout.cell, anchorX)),
+        Math.max(layout.y + layout.cell, Math.min(layout.y + layout.height - layout.cell * 1.32, anchorY)),
         Math.max(layout.cell * .72, layout.width * .042),
         flash.multiplierFactor,
       );
@@ -3419,35 +3420,20 @@ export class TetrisRenderer {
     const scorePop = flash.timeline.sample('score-pop');
     const sparkTail = flash.timeline.sample('spark-tail');
     if (!scorePop.active && !sparkTail.active) return;
-    const alpha = Math.max(scorePop.active ? 1 - scorePop.progress * .2 : 0, sparkTail.active ? 1 - sparkTail.progress : 0);
-    const intensity = flash.multiplierFactor === 4 ? 1.32 : 1;
-    const starRadius = Math.max(layout.cell * .74, layout.width * .048) * intensity;
-    // Sparse gold facets leave the multiplier value unobstructed.
-    for (let index = 0; index < 3; index += 1) {
-      const angle = index * Math.PI * 2 / 3 - Math.PI / 2 + scorePop.value * .35;
-      const radius = starRadius * (1.1 + scorePop.value * .5);
-      this.drawMutationDiamond(graphics, anchorX + Math.cos(angle) * radius,
-        anchorY + Math.sin(angle) * radius, starRadius * .13, starRadius * .24,
-        token.palette.highlight, .72 * alpha);
+    const alpha = 1 - sparkTail.progress ** 4;
+    const unit = layout.cell;
+    const scale = (flash.multiplierFactor === 4 ? .81 : .68) * (.66 + .34 * scorePop.value);
+    const x = Math.max(layout.x + 1.5 * unit, Math.min(layout.x + layout.width - 1.5 * unit, anchorX));
+    const y = Math.max(layout.y + unit * 1.76, anchorY - unit * (.6 + 1.04 * scorePop.value + .38 * sparkTail.progress));
+    const step = scale * unit;
+    for (const side of [-1, 1]) {
+      this.drawMutationStar(graphics, x + side * 1.68 * step, y - side * step * .49,
+        step * .35, step * .1, token.palette.highlight, .98 * alpha);
+      this.drawMutationDiamond(graphics, x + side * 1.21 * step, y + side * step * 1.05,
+        step * .09, step * .19, token.palette.primary, .93 * alpha);
     }
-    this.drawMutationMultiplierValue(
-      graphics,
-      anchorX,
-      anchorY - starRadius * (1.58 + scorePop.value * .72),
-      starRadius * .58,
-      flash.multiplierFactor,
-      token.palette.highlight,
-      alpha,
-    );
-    this.drawMutationScoreValue(
-      graphics,
-      anchorX,
-      anchorY - starRadius * (2.85 + scorePop.value * .88),
-      starRadius * .34,
-      flash.score,
-      token.palette.highlight,
-      alpha,
-    );
+    this.drawMutationMultiplierValue(graphics, x, y, step, flash.multiplierFactor, token.palette.highlight, alpha);
+    this.drawMutationScoreValue(graphics, x, y - 1.38 * step, step * .56, flash.score, token.palette.highlight, alpha);
   }
 
   /**
@@ -3463,40 +3449,30 @@ export class TetrisRenderer {
     color: number,
     alpha: number,
   ): void {
-    const width = unit * 2.48;
-    const height = unit * 1.3;
-    const left = centerX - width / 2;
-    const top = centerY - height / 2;
-    const stroke = Math.max(1, unit * .14);
-    graphics
-      .roundRect(left - unit * .3, top - unit * .24, width + unit * .6, height + unit * .48, Math.max(2, unit * .3))
-      .fill({ color: MUTATION_VFX_TOKENS.multiplier.palette.deep, alpha: .22 * alpha })
-      .stroke({ color, alpha: .62 * alpha, width: Math.max(1, stroke * .55) });
-    const crossX = left + unit * .52;
-    this.strokeSegments(graphics, [
-      [crossX - unit * .24, centerY - unit * .24, crossX + unit * .24, centerY + unit * .24],
-      [crossX + unit * .24, centerY - unit * .24, crossX - unit * .24, centerY + unit * .24],
-    ], color, alpha, stroke);
-
-    const digitLeft = left + unit * 1.12;
-    const digitRight = digitLeft + unit * .78;
-    const digitTop = top;
-    const digitMiddle = centerY;
-    const digitBottom = top + height;
-    const segments: Array<readonly [number, number, number, number]> = factor === 2
-      ? [
-        [digitLeft, digitTop, digitRight, digitTop],
-        [digitRight, digitTop, digitRight, digitMiddle],
-        [digitLeft, digitMiddle, digitRight, digitMiddle],
-        [digitLeft, digitMiddle, digitLeft, digitBottom],
-        [digitLeft, digitBottom, digitRight, digitBottom],
-      ]
-      : [
-        [digitLeft, digitTop, digitLeft, digitMiddle],
-        [digitRight, digitTop, digitRight, digitBottom],
-        [digitLeft, digitMiddle, digitRight, digitMiddle],
-      ];
-    this.strokeSegments(graphics, segments, color, alpha, stroke);
+    const w = unit * 2.92, h = unit * 1.72;
+    const left = centerX - w * .5, top = centerY - h * .5;
+    const palette = MUTATION_VFX_TOKENS.multiplier.palette;
+    graphics.roundRect(left, top + unit * .14, w, h, unit * .43)
+      .fill({ color: palette.deep, alpha })
+      .roundRect(left, top, w, h, unit * .43)
+      .fill({ color: palette.primary, alpha })
+      .stroke({ color, width: Math.max(1, unit * .085), alpha });
+    // Draw the numerals as continuous strokes to avoid gaps at 320 px widths.
+    const draw = (points: number[]) => {
+      for (let i = 0; i < points.length; i += 2) {
+        const x = centerX + points[i]! * unit, y = centerY + points[i + 1]! * unit;
+        if (i === 0) graphics.moveTo(x, y);
+        else graphics.lineTo(x, y);
+      }
+      graphics.stroke({ color: 0x492319, alpha, width: unit * .225, cap: 'round', join: 'round' });
+    };
+    draw([-.98, -.27, -.44, .27]);
+    draw([-.44, -.27, -.98, .27]);
+    if (factor === 2) {
+      draw([.12, -.32, .31, -.52, .75, -.52, .92, -.36, .92, -.12, .13, .49, .97, .49]);
+    } else {
+      draw([.73, .52, .73, -.52, .55, -.52, .04, .19, 1.01, .19]);
+    }
   }
 
   /** Vector score numerals remain legible without introducing a DOM overlay. */
@@ -3885,7 +3861,8 @@ export class TetrisRenderer {
           .86 * alpha,
         );
       } else {
-        this.drawMutationStar(graphics, x, y, size, size * .34, particle.color, .82 * alpha);
+        const radius = size * (.68 + .32 * Math.sin(particle.rotation + progress * Math.PI * 3));
+        this.drawMutationStar(graphics, x, y, radius, radius * .29, particle.color, .82 * alpha);
       }
     }
   }

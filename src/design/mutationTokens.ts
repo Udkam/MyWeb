@@ -104,7 +104,7 @@ export const MUTATION_VFX_TOKENS: Record<MutationItem, MutationVfxToken> = {
   },
   multiplier: {
     palette: { primary: 0xffd166, highlight: 0xfff2b2, deep: 0x8d5b10, facet: 0xd1a244, glow: 0xffe29a },
-    particles: { burst: 28, drift: 18, lifeMs: 620, speed: 0.092, size: 0.3 },
+    particles: { burst: 15, drift: 18, lifeMs: 490, speed: 0.061, size: 0.22 },
     shader: { fieldAlpha: 0.2, edgeGlow: 0.9, distortion: 0.04 },
     animation: { enterMs: 180, pulseMs: 520, exitMs: 360, activationMs: 320 },
     audio: { activateHz: 523.25, accentHz: 659.25, waveform: 'sine', gain: 0.13 },

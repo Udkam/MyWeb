@@ -2286,6 +2286,30 @@ describe('Endgame undo presentation reset', () => {
     });
   });
 
+  it('keeps the complete multiplier readout inside all four corners in both motion modes', () => {
+    const layout = { x: 50, y: 20, width: 200, height: 400, cell: 20, compact: false };
+    for (const x of [0, 9]) for (const y of [VISIBLE_START_ROW, BOARD_HEIGHT - 1]) {
+      for (const reducedMotion of [false, true]) for (const multiplierFactor of [2, 4] as const) {
+        const renderer = new TetrisRendererClass();
+        renderer.setOptions({ reducedMotion });
+        const internals = renderer as unknown as RendererInternals;
+        internals.consumeEvents([{ type: 'mutation-activated', item: 'multiplier',
+          triggerCells: [{ x, y }], durationTicks: 600, multiplierFactor, score: 0, rowsRemoved: 0 }]);
+        internals.advanceEffects(108);
+        const { graphics, operations } = createGraphicsRecorder();
+        internals.drawMutationActivationEffect(graphics, internals.mutationFlash!, layout);
+        const faces = operations.filter(op => op.kind === 'roundRect');
+        expect(faces).toHaveLength(2);
+        for (const { values: [left, top, width, height] } of faces) {
+          expect(left).toBeGreaterThan(50);
+          expect(top).toBeGreaterThan(20);
+          expect(left! + width!).toBeLessThan(250);
+          expect(top! + height!).toBeLessThan(420);
+        }
+      }
+    }
+  });
+
   it('uses independent upper-field score glints without discs, stems, or a fixed badge', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
