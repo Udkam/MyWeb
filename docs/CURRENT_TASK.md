@@ -13,6 +13,8 @@ Use the workstream log for this task instead of the inherited dirty progress fil
 Local delivery only, with verified screenshots. No push or deployment.
 The first-visit direct game URL must keep its canvas and selected level while the
 rules are read. Cover slow confirmation and subsequent input with regression tests.
+Endgame acceptance includes visible Intro names, keyboard movement matching the
+rendered columns, all 5 / 25 / 16 levels in view and 44 px targets on small screens.
 
 Updated 2026-10-18. This is the sole current task entrypoint; archived instructions
 and old BLOCKED/ACTIVE labels do not authorize restarting work.
