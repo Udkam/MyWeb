@@ -205,17 +205,19 @@
   width: 100%;
   min-height: 48px;
   margin: 0;
-  color: #19102d;
-  background: #ccafff;
-  border-color: #d8c4ff;
-  box-shadow: 0 10px 22px rgba(45, 22, 70, .25);
+  color: #122939;
+  background: #7fe2c0;
+  border: 0;
+  border-radius: 14px;
+  font-size: 16px;
+  box-shadow: inset 0 -3px #37ab91;
 }
 
 .endgame-gallery__start:hover,
 .endgame-gallery__start:focus-visible {
-  color: #19102d;
-  background: #e0cfff;
-  border-color: #f2eaff;
+  color: #122939;
+  background: #91f0cd;
+  box-shadow: inset 0 -3px #37ab91;
 }
 
 .endgame-gallery__start:disabled {

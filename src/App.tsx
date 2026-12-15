@@ -834,18 +834,17 @@ function cssHex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
 }
 
-/** Project each visible square exactly once, sharing geometry between the fills and facets. */
+/** Use one rounded outline per visible cell, then shade its lip and foot at the same scale. */
 function buildEndgamePreview(id: EndgameId) {
   const board = createInitialState(APP_SEED, 'endgame', id).board.slice(-12);
   const unit = 4;
-  const face = 3.8;
   const paths = new Map<PieceType, string>();
   let anchorPath = '';
   let top = board.length - 1;
   board.forEach((row, y) => row.forEach((cell, x) => {
     if (!cell || cell === BEDROCK_CELL || cell === SURVIVAL_STONE_CELL) return;
     top = Math.min(top, y);
-    const square = `M${x * unit + .1} ${y * unit + .1}h${face}v${face}h-${face}z`;
+    const square = `M${x * unit + .72} ${y * unit + .06}h2.56q.66 0 .66 .66v2.56q0 .66-.66 .66h-2.56q-.66 0-.66-.66V${y * unit + .72}q0-.66 .66-.66Z`;
     if (cell === ANCHOR_CELL) anchorPath += square;
     else paths.set(cell, (paths.get(cell) ?? '') + square);
   }));
@@ -862,7 +861,7 @@ export function endgameAnchorSilhouettePath(id: EndgameId): string {
 }
 
 function EndgameSilhouette({ id, label }: { id: EndgameId; label: string }) {
-  const facets = useId();
+  const rim = useId();
   const { paths, anchorPath, viewBox } = useMemo(() => buildEndgamePreview(id), [id]);
   return (
     <svg
@@ -873,11 +872,10 @@ function EndgameSilhouette({ id, label }: { id: EndgameId; label: string }) {
       aria-label={label}
     >
       <defs>
-        <pattern id={facets} width="4" height="4" patternUnits="userSpaceOnUse">
-          <path fill="#fff" opacity=".38" d="M.1.1h3.8l-.6.6H.7z" />
-          <path fill="#fff" opacity=".17" d="M.1.1l.6.6v2.6l-.6.6zM.7.7h2.6L.7 2.6z" />
-          <path fill="#061528" opacity=".19" d="M3.9.1v3.8H.1l.6-.6h2.6V.7z" />
-          <path fill="#061528" opacity=".12" d="M.1 3.9l.6-.6h2.6l.6.6z" />
+        <pattern id={rim} width="4" height="4" patternUnits="userSpaceOnUse">
+          <path fill="#fff" opacity=".48" d="M0 0h4v.86Q4 .26 3.3 .26H.7Q0 .26 0 .86Z" />
+          <path fill="#0c1323" opacity=".13" d="M0 .86Q0 .26 .7 .26H3.3Q4 .26 4 .86V4H0Z" />
+          <path fill="#060c21" opacity=".36" d="M0 2.87Q0 3.5 .72 3.5h2.56Q4 3.5 4 2.87V4H0Z" />
         </pattern>
       </defs>
       {[...paths].map(([type, path]) => {
@@ -892,7 +890,6 @@ function EndgameSilhouette({ id, label }: { id: EndgameId; label: string }) {
           />
         );
       })}
-      <path d={[...paths.values()].join('')} fill={`url(#${facets})`} />
       {anchorPath && (
         <path
           className="endgame-silhouette__anchor"
@@ -902,6 +899,7 @@ function EndgameSilhouette({ id, label }: { id: EndgameId; label: string }) {
           stroke={cssHex(ANCHOR_MATERIAL.edge)}
         />
       )}
+      <path d={[...paths.values(), anchorPath].join('')} fill={`url(#${rim})`} />
     </svg>
   );
 }

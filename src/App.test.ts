@@ -3236,7 +3236,10 @@ describe('T6 frontend mode binding', () => {
       expect(previewCells).toBe(canonical.board.slice(-12).flat().filter(Boolean).length);
       expect(preview.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
       expect(preview.querySelectorAll('pattern')).toHaveLength(1);
-      expect([...endgameSilhouettePaths(level.id).values()].every((path) => path.includes('h3.8v3.8'))).toBe(true);
+      expect([...endgameSilhouettePaths(level.id).values()].every((path) =>
+        (path.match(/q/g)?.length ?? 0) === 4 * (path.match(/M/g)?.length ?? 0))).toBe(true);
+      expect(preview.querySelector('pattern')?.getAttribute('patternUnits')).toBe('userSpaceOnUse');
+      expect(preview.querySelector('pattern')?.getAttribute('width')).toBe('4');
       expect(Boolean(endgameAnchorSilhouettePath(level.id))).toBe(definition.anchorCells.length > 0);
       expect(view.container.querySelectorAll('.endgame-gallery__hero .endgame-silhouette [data-piece-type="anchor"]')).toHaveLength(
         definition.anchorCells.length > 0 ? 1 : 0,

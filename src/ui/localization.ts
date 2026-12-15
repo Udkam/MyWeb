@@ -312,7 +312,7 @@ const COPY: Record<AppLanguage, Translation> = {
       ],
       endgame: [
         { id: 'goal', label: '破解', value: '通过消行清除棋盘中全部原有方块；不可消除的锚点只会阻挡移动。' },
-        { id: 'queue', label: '推演', value: '每关使用固定方块序列，Next 同时展示后续两个方块，操作数没有上限。' },
+        { id: 'queue', label: '推演', value: '每关的方块顺序固定，可预览后续两个方块，操作数没有上限。' },
         { id: 'undo', label: '撤回', value: '按 Z 直接回到上一个方块尚未出现的状态，并重新开始它的下落。' },
         { id: 'record', label: '纪录', value: '通关后保存该关最少操作数；精通部分简单关可解锁相同技巧的困难关。' },
       ],
@@ -335,7 +335,7 @@ const COPY: Record<AppLanguage, Translation> = {
       ],
       endgame: [
         { id: 'objective', label: '目标', value: '清除棋盘中的全部原有方块。' },
-        { id: 'mechanic', label: '机制', value: '固定序列、双 Next 和直接撤回帮助推演。' },
+        { id: 'mechanic', label: '机制', value: '方块顺序固定，可预览后续两个方块，也可撤回。' },
         { id: 'challenge', label: '挑战', value: '绕开锚点，保留后续方块的入口与支撑。' },
       ],
     },
