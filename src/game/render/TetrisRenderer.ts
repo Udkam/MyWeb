@@ -2860,7 +2860,7 @@ export class TetrisRenderer {
       const width = layout.cell - inset * 2;
       const height = layout.cell - inset * 2;
       for (let layer = 0; layer < 2; layer += 1) {
-        const distance = layout.cell * (.17 + layer * .18 + phase * .035);
+        const distance = layout.cell * (.27 + layer * .36 + Math.sin(phase * Math.PI * 2) * .045);
         const rawTop = baseY - distance;
         const left = Math.max(wellLeft, baseX);
         const right = Math.min(wellRight, baseX + width);
@@ -2871,7 +2871,7 @@ export class TetrisRenderer {
           .roundRect(left, top, right - left, bottom - top, Math.max(1, layout.cell * .08))
           .fill({
             color: layer === 0 ? token.palette.highlight : token.palette.primary,
-            alpha: layer === 0 ? .15 : .08,
+            alpha: layer === 0 ? .24 : .13,
           });
       }
     }
@@ -3119,18 +3119,21 @@ export class TetrisRenderer {
       for (const direction of [-1, 1] as const) {
         const branchX = centerX + dx * radius * .62 * direction;
         const branchY = centerY + dy * radius * .62 * direction;
-        const reverseAngle = angle + (direction > 0 ? Math.PI : 0);
+        const branchAngle = angle + (direction < 0 ? Math.PI : 0);
         for (const branchTurn of [-.62, .62] as const) {
           segments.push([
             branchX,
             branchY,
-            branchX + Math.cos(reverseAngle + branchTurn) * branchRadius,
-            branchY + Math.sin(reverseAngle + branchTurn) * branchRadius,
+            branchX + Math.cos(branchAngle + branchTurn) * branchRadius,
+            branchY + Math.sin(branchAngle + branchTurn) * branchRadius,
           ]);
         }
       }
     }
-    this.strokeSegments(graphics, segments, color, alpha, Math.max(1, radius * .16));
+    if (radius > 4) {
+      this.strokeSegments(graphics, segments, 0x228aba, alpha * .63, Math.max(2.8, radius * .4));
+    }
+    this.strokeSegments(graphics, segments, color, alpha, Math.max(1.15, radius * .16));
   }
 
   private drawGravityFactorParticle(
@@ -3142,24 +3145,23 @@ export class TetrisRenderer {
     alpha: number,
     scale = 1,
   ): void {
-    const radiusX = radius * .72 * scale;
-    const radiusY = radius * scale;
-    graphics.poly([
-      centerX,
-      centerY - radiusY,
-      centerX + radiusX,
-      centerY - radiusY * .08,
-      centerX,
-      centerY + radiusY,
-      centerX - radiusX,
-      centerY - radiusY * .08,
-    ]).fill({ color, alpha });
-    const chevronTop = centerY + radiusY * 1.3;
-    const chevronHalf = radiusX * .72;
-    this.strokeSegments(graphics, [
-      [centerX - chevronHalf, chevronTop, centerX, chevronTop + radiusY * .42],
-      [centerX, chevronTop + radiusY * .42, centerX + chevronHalf, chevronTop],
-    ], color, alpha * .82, Math.max(1, radius * .14));
+    const r = radius * scale;
+    const trail = r * 2.1;
+    const x = centerX, y = centerY;
+    // A tapered afterimage and a second edge keep the downward direction
+    // legible even on a column full of ordinary pieces.
+    graphics.poly([x - r * .8, y - trail, x + r * .8, y - trail,
+      x + r, y, x, y + r * .65, x - r, y])
+      .fill({ color: 0x9257f4, alpha: .48 * alpha });
+    for (const offset of [-.76, 0]) {
+      const top = y + r * offset;
+      const lines = [
+        [x - r, top, x, top + r * .62],
+        [x, top + r * .62, x + r, top],
+      ] as const;
+      this.strokeSegments(graphics, lines, 0x49208b, alpha * .82, Math.max(2, r * .72));
+      this.strokeSegments(graphics, lines, color, alpha, Math.max(1.2, r * .39));
+    }
   }
 
   private drawMutationActivationEffect(
@@ -3201,7 +3203,7 @@ export class TetrisRenderer {
           .sort((left, right) => left.y - right.y || left.x - right.x)
           .filter((cell, index, ordered) => index === 0 || cell.x !== ordered[index - 1]!.x || cell.y !== ordered[index - 1]!.y);
         if (sourceCells.length === 0) return;
-        const offsets = [[-.18, -.08], [.19, .04], [-.04, .18]] as const;
+        const offsets = [[-.21, -.15], [.21, -.13], [-.04, .21]] as const;
         for (let index = 0; index < 3; index += 1) {
           const cell = sourceCells[Math.floor(index * sourceCells.length / 3)]!;
           const [offsetX, offsetY] = offsets[index]!;
@@ -3209,9 +3211,9 @@ export class TetrisRenderer {
             graphics,
             layout.x + (cell.x + .5 + offsetX) * layout.cell,
             layout.y + (cell.y + .5 + offsetY) * layout.cell,
-            layout.cell * [.12, .1, .11][index]!,
+            layout.cell * [.23, .19, .19][index]!,
             token.palette.highlight,
-            .52,
+            .94,
             [-.2, .16, -.12][index]!,
           );
         }
@@ -3229,11 +3231,11 @@ export class TetrisRenderer {
           const [column, bottom] = sources[Math.floor(index * sources.length / 3)]!;
           this.drawGravityFactorParticle(
             graphics,
-            layout.x + (column + .5 + [-.08, .06, 0][index]!) * layout.cell,
-            Math.min(layout.y + layout.height - layout.cell * .18, layout.y + bottom * layout.cell + layout.cell * [.06, .12, .18][index]!),
-            layout.cell * [.105, .09, .1][index]!,
+            layout.x + (column + .5) * layout.cell,
+            layout.y + Math.max(.34, bottom - .24 - index * .52) * layout.cell,
+            layout.cell * .18,
             token.palette.highlight,
-            .52,
+            .92,
           );
         }
         return;
@@ -3257,35 +3259,41 @@ export class TetrisRenderer {
         .sort((left, right) => left.y - right.y || left.x - right.x)
         .filter((cell, index, ordered) => index === 0 || cell.x !== ordered[index - 1]!.x || cell.y !== ordered[index - 1]!.y);
       if (sourceCells.length === 0) return;
-      const phaseProgress = bind.active ? bind.progress * .42 : .42 + release.progress * .58;
-      if (bind.active) {
-        for (const cell of sourceCells) {
-          const x = layout.x + (cell.x + .15) * layout.cell;
-          const y = layout.y + (cell.y + .18) * layout.cell;
-          graphics.moveTo(x, y + layout.cell * .5).lineTo(x, y)
-            .lineTo(x + layout.cell * .55 * bind.value, y)
-            .stroke({ color: token.palette.highlight, alpha: .48 * Math.sin(bind.progress * Math.PI), width: Math.max(1, layout.cell * .035) });
+      const t = bind.progress;
+      const spread = 1 - (1 - t) ** 3;
+      const fade = 1 - release.progress ** 2;
+      // Six crystal needles grow from each consumed square. The inner cut
+      // catches the light, then draws back as the larger flakes rise.
+      for (const cell of sourceCells) {
+        const cx = layout.x + (cell.x + .5) * layout.cell;
+        const cy = layout.y + (cell.y + .5) * layout.cell;
+        for (let i = 0; i < 6; i++) {
+          const angle = i * Math.PI / 3 - Math.PI / 2 + .17;
+          const dx = Math.cos(angle) * layout.cell, dy = Math.sin(angle) * layout.cell;
+          const length = (.82 + (i % 2) * .34) * spread;
+          const half = .115 * Math.sin(t * Math.PI);
+          const root = length * release.progress;
+          const mid = root + (length - root) * .46;
+          graphics.moveTo(cx + dx * root, cy + dy * root)
+            .lineTo(cx + dx * mid - dy * half, cy + dy * mid + dx * half)
+            .lineTo(cx + dx * length, cy + dy * length)
+            .lineTo(cx + dx * mid + dy * half, cy + dy * mid - dx * half)
+            .fill({ color: token.palette.primary, alpha: .78 * fade })
+            .moveTo(cx + dx * root, cy + dy * root)
+            .lineTo(cx + dx * length, cy + dy * length)
+            .stroke({ color: token.palette.highlight, alpha: fade, width: Math.max(1, layout.cell * .043) });
         }
       }
-      const sourceOffsets = [[-.22, -.04], [.18, .06], [-.08, .17], [.24, -.15]] as const;
-      const drift = [[-.1, -.34], [.08, -.45], [.04, -.29], [-.06, -.4]] as const;
-      const radii = [.12, .1, .11, .09] as const;
-      const rotations = [-.21, .17, -.14, .24] as const;
-      for (let index = 0; index < 4; index += 1) {
-        const cell = sourceCells[Math.floor(index * sourceCells.length / 4)]!;
-        const localProgress = Math.max(0, Math.min(1, (phaseProgress - index * .06) / .82));
-        const [offsetX, offsetY] = sourceOffsets[index]!;
-        const [driftX, driftY] = drift[index]!;
-        const releaseFade = release.active ? 1 - release.progress : 1;
-        this.drawMutationSnowflake(
-          graphics,
-          layout.x + (cell.x + .5 + offsetX + driftX * localProgress) * layout.cell,
-          layout.y + (cell.y + .5 + offsetY + driftY * localProgress) * layout.cell,
-          layout.cell * radii[index]! * (.62 + localProgress * .48),
-          token.palette.highlight,
-          (.24 + localProgress * .58) * releaseFade,
-          rotations[index]! + localProgress * (index % 2 === 0 ? -.38 : .34),
-        );
+      const paths = [[-1.14, -.56, .26], [-.42, -1.84, .39], [.6, -1.28, .32], [1.31, -.28, .22]] as const;
+      for (const [i, [dx, dy, radius]] of paths.entries()) {
+        const cell = sourceCells[Math.floor(i * sourceCells.length / paths.length)]!;
+        const travel = easeOutCubic(Math.max(0, t - i * .035));
+        const x = Math.max(.31, Math.min(BOARD_WIDTH - .31, cell.x + .5 + dx * travel));
+        const y = cell.y + .5 + (cell.y < 2 ? -dy : dy) * travel;
+        this.drawMutationSnowflake(graphics,
+          layout.x + x * layout.cell, layout.y + y * layout.cell,
+          layout.cell * radius * (.35 + .65 * travel),
+          token.palette.highlight, fade, i * .34 + (i % 2 ? -1 : 1) * travel);
       }
       return;
     }
@@ -3301,35 +3309,37 @@ export class TetrisRenderer {
       }
       const sources = [...bottomByColumn.entries()].sort(([left], [right]) => left - right);
       if (sources.length === 0) return;
-      const phaseProgress = pressure.active ? pressure.progress * .4 : .4 + release.progress * .6;
-      if (release.active) {
-        for (const [column, bottom] of sources) {
-          const x = layout.x + (column + .5) * layout.cell;
-          const y = layout.y + bottom * layout.cell;
-          const end = Math.min(layout.y + layout.height - layout.cell * .1, y + layout.cell * 1.8 * release.value);
-          graphics.moveTo(x, y).lineTo(x, end)
-            .stroke({ color: token.palette.facet, alpha: .3 * (1 - release.progress), width: Math.max(1, layout.cell * .04) });
+      const t = flash.elapsed / flash.duration;
+      const fade = release.active ? 1 - release.progress ** 3 : 1;
+      const unit = layout.cell;
+      for (const [column, bottom] of sources) {
+        const x = layout.x + (column + .5) * unit;
+        const y = layout.y + (bottom - .1) * unit;
+        const top = Math.max(layout.y, y - unit * 3.2 * (1 - t));
+        for (const side of [-1, 1]) {
+          const guide = x + side * unit * .39;
+          const tip = Math.min(y, top + unit * (.94 + t));
+          graphics.moveTo(guide, top).lineTo(guide + side * .049 * unit, tip)
+            .lineTo(guide - side * .049 * unit, tip)
+            .fill({ color: token.palette.glow, alpha: .71 * fade });
+          if (release.active) {
+            const reach = unit * (.23 + .4 * release.value);
+            graphics.moveTo(x + side * reach, y - .15 * unit)
+              .lineTo(x + side * .18 * unit, y)
+              .stroke({ color: token.palette.highlight, alpha: fade, width: Math.max(1, unit * .055) });
+          }
         }
       }
-      const lateralDrift = [-.24, -.12, 0, .14, .25] as const;
-      const verticalTravel = [.38, .52, .62, .46, .56] as const;
-      for (let index = 0; index < 5; index += 1) {
-        const [column, bottom] = sources[Math.floor(index * sources.length / 5)]!;
-        const localProgress = Math.max(0, Math.min(1, (phaseProgress - index * .045) / .82));
-        const sourceY = layout.y + bottom * layout.cell;
-        const releaseFade = release.active ? 1 - release.progress : 1;
-        this.drawGravityFactorParticle(
-          graphics,
-          layout.x + (column + .5 + lateralDrift[index]! * localProgress) * layout.cell,
-          Math.min(
-            layout.y + layout.height - layout.cell * .25,
-            sourceY + layout.cell * (.04 + verticalTravel[index]! * localProgress),
-          ),
-          layout.cell * (.085 + (index % 2) * .012),
-          token.palette.highlight,
-          (.22 + localProgress * .58) * releaseFade,
-          .66 + localProgress * .52,
-        );
+      for (let i = 0; i < 5; i++) {
+        const [column, bottom] = sources[i % sources.length]!;
+        const rank = Math.floor(i / sources.length);
+        const travel = Math.max(0, Math.min(1, 1 - (t - rank * .042) * 1.27));
+        const distance = (1.65 + rank * .27) * travel + rank * .55;
+        const y = Math.max(.58, bottom - .3 - distance);
+        this.drawGravityFactorParticle(graphics,
+          layout.x + (column + .5) * unit, layout.y + y * unit,
+          unit * (rank === 0 ? .28 : .19), token.palette.highlight,
+          fade * (1 - rank * .11), .8 + t * .2);
       }
       return;
     }

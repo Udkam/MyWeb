@@ -1727,6 +1727,8 @@ describe('Endgame undo presentation reset', () => {
     expect(release.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
     expect(release.operations.filter((operation) => operation.kind === 'segment').length).toBeGreaterThan(0);
     expect(hasBroadHorizontalGeometry(release.operations, layout.width)).toBe(false);
+    expect(snowflakes.mock.calls.some(([, , y]) => y < layout.cell * 3)).toBe(true);
+    expect(release.operations.filter(op => op.kind === 'fill')).toHaveLength(12);
 
     const reduced = new TetrisRendererClass();
     reduced.setOptions({ reducedMotion: true });
@@ -1819,6 +1821,32 @@ describe('Endgame undo presentation reset', () => {
     expect(reducedFactors).toHaveBeenCalledTimes(3);
     expect(geometrySignature(reducedLater.operations)).toBe(geometrySignature(reducedStart.operations));
     expect(reducedStart.operations.filter((operation) => operation.kind === 'poly')).toHaveLength(3);
+  });
+
+  it('shows the Supergravity descent above a bottom-row trigger without spilling below the well', () => {
+    const internals = new TetrisRendererClass() as unknown as RendererInternals;
+    const layout = { x: 10, y: 15, width: 200, height: 400, cell: 20, compact: false };
+    internals.consumeEvents([{
+      type: 'mutation-activated', item: 'collapse', durationTicks: 0, score: 0, rowsRemoved: 0,
+      triggerCells: [{ x: 0, y: BOARD_HEIGHT - 1 }],
+    }]);
+    const leadingY: number[] = [];
+    for (const delta of [0, 96, 80]) {
+      internals.advanceEffects(delta);
+      const { graphics, operations } = createGraphicsRecorder();
+      internals.drawMutationActivationEffect(graphics, internals.mutationFlash!, layout);
+      const tails = operations.filter(op => op.kind === 'poly');
+      expect(tails).toHaveLength(5);
+      leadingY.push(tails[0]!.values[1]!);
+      for (const tail of tails) {
+        tail.values.forEach((v, i) => {
+          expect(v).toBeGreaterThan(i % 2 === 0 ? 10 : 300);
+          expect(v).toBeLessThan(i % 2 === 0 ? 30 : 415);
+        });
+      }
+    }
+    expect(leadingY[1]).toBeGreaterThan(leadingY[0]!);
+    expect(leadingY[2]).toBeGreaterThan(leadingY[1]!);
   });
 
   it('keeps Ice and Supergravity line-clear accents local to the consumed carrier cell', () => {
