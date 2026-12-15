@@ -12,6 +12,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   language and theme shortcuts share the existing preferences. During play subdue
   the scenery, keep Next unframed and leave the well as the strongest silhouette.
   Respect reduced motion, touch targets and the canonical piece colours.
+- Opening a play URL for the first time lets the player read its introduction
+  before the start countdown. Confirming it retains the active route and canvas,
+  including a specific Endgame puzzle. Home still opens the mode on confirmation.
 - Accepted site icon: ice-blue isometric cube, tilted 18 degrees, one lowest vertex;
   bright top, cobalt side, dark side, thin cold-white ridges. Dark Apple background;
   transparent SVG and 16/32/64 PNG favicons. Shared deterministic generator geometry.

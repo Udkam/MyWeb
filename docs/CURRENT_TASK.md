@@ -10,6 +10,9 @@ user changes and the accepted icon. No new dependencies. Validate both languages
 keyboard and touch, narrow and wide layouts, motion preferences, canvas lifecycle
 and release gates. Independent read-only QA reviews the candidate before publication.
 Use the workstream log for this task instead of the inherited dirty progress file.
+Local delivery only, with verified screenshots. No push or deployment.
+The first-visit direct game URL must keep its canvas and selected level while the
+rules are read. Cover slow confirmation and subsequent input with regression tests.
 
 Updated 2026-10-18. This is the sole current task entrypoint; archived instructions
 and old BLOCKED/ACTIVE labels do not authorize restarting work.
