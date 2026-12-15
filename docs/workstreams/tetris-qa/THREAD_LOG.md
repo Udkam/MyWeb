@@ -1,5 +1,42 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T41-QA-001 · Changes required for Survival shelf textures
+
+- Reviewed `988330f3a67d8ce1bef617b7c61b83f6a780e07c..bd505517e7f96726aff423954171e311df85ce76`
+  and direct evidence child `6ab9af121615fdd647320a59727d31af683def6a`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- **Required fix.** In `src/game/render/TetrisRenderer.ts:1693–1712`,
+  each shelf height change destroys the previous texture source while Pixi
+  can still hold its source and sampler in a cached BindGroup. Clearing the
+  drawing context does not release that group. Repeated rises and reliefs
+  allocate new resource IDs and leave stale bindings in the batch cache.
+  In an isolated Node probe using the installed Pixi GraphicsContextSystem,
+  a textured shelf and four three-layer cells produced 704 vertex coordinates
+  and a non-batchable context. After confirming the binding, clearing the
+  context and calling `destroy(true)` emitted both textureSource and
+  textureSampler warnings and left two null resources. This reproduces the
+  lifetime issue without a GPU. No frame corruption was established.
+- Verified the localized home labels and absent key legend, the near-white
+  baseline and the unchanged Classic fill through keyboard and pointer use
+  across three themes. Checked 70 home layouts, 195 sheet layouts and 28
+  retests, 68 ungridded 1:2 board layouts, four first-visit routes, 162 level
+  layouts, a saved four-move clear and 54 stacked Mutation status layouts.
+  Reviewed the distinct carrier emblems, frost, gravity, blast, chain, ×2 and
+  ×4 cues, rock warning, fall, impact and three-to-four-row rise. Reduced
+  motion was checked through renderer branches, tests and recorded settings.
+  No further material issue identified.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`,
+  `git cat-file --batch`, `rg`, `Get-Content -Encoding UTF8` and read-only
+  `node --input-type=commonjs -e` probes. Verified 16 ordered checkpoints,
+  all 150 PNG hashes, dimensions and album references, including 98 samples
+  in eight sequences. Inspected 43 images with `view_image`.
+- Coordinator reports typecheck and build passed with a bundle size warning,
+  805 tests passed and 17 skipped. Recorded smoke covers 12 scenes with zero
+  errors. QA reused these results and emulated layouts without a new browser,
+  suite or build. Next, reuse a bounded shelf texture source across row changes,
+  exercise repeated 3 → 4 → 3 transitions against actual Pixi bindings and
+  return the repaired source and matched evidence for independent review.
+
 ## 2026-12-16 — T40-QA-002 · R1 passes independent local review
 
 - Reviewed `bfd6f3651f3b4f3819e7ee9edd8879c30e7986a9..77191715fa146b88ea65383846a9a3b777ebfcf0`
