@@ -3158,7 +3158,7 @@ describe('T6 frontend mode binding', () => {
     expect(view.container.querySelector<HTMLButtonElement>('[data-level-id="t3r-shaft-01"]')?.dataset.bestPieces).toBe('7');
     expect(view.container.querySelectorAll('.endgame-gallery__completion-tick')).toHaveLength(5);
     expect(view.container.querySelectorAll('.endgame-gallery__node--complete .endgame-gallery__index')).toHaveLength(0);
-    expect(view.container.querySelector<HTMLButtonElement>('[data-level-id="t3r-shaft-01"]')?.textContent).toBe('');
+    expect(view.container.querySelector<HTMLButtonElement>('[data-level-id="t3r-shaft-01"]')?.textContent).toBe(CAMPAIGN_LEVELS[0]!.name);
     expect(view.container.textContent).not.toContain('√');
     expect(view.container.querySelector('.endgame-gallery__title')?.classList.contains('endgame-gallery__title--complete')).toBe(true);
 
@@ -3250,6 +3250,9 @@ describe('T6 frontend mode binding', () => {
     expect(levels.filter((button) => button.tabIndex === 0)).toEqual([levels[0]]);
     act(() => levels[0]!.focus());
     press(levels[0]!, 'ArrowDown');
+    expect(document.activeElement).toBe(levels[1]);
+    expect(onSelect).toHaveBeenLastCalledWith(CAMPAIGN_LEVELS[1]!.id);
+    press(levels[1]!, 'End');
     expect(document.activeElement).toBe(levels[4]);
     expect(onSelect).toHaveBeenLastCalledWith(CAMPAIGN_LEVELS[4]!.id);
 

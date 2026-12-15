@@ -1048,11 +1048,9 @@ export function EndgameLibrary({
 
   const moveLevelFocus = (event: ReactKeyboardEvent<HTMLButtonElement>, localIndex: number) => {
     const grid = event.currentTarget.closest<HTMLOListElement>('.endgame-gallery__grid');
-    const renderedColumns = grid
-      ? window.getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length
-      : 0;
-    const fallbackColumns = 5;
-    const columns = renderedColumns > 1 ? renderedColumns : fallbackColumns;
+    const layout = grid && window.getComputedStyle(grid).gridTemplateColumns;
+    const fallback = categoryId === 'intro' ? 1 : categoryId === 'hard' ? 4 : 5;
+    const columns = layout && layout !== 'none' ? layout.trim().split(/\s+/).length : fallback;
     let nextLocalIndex = localIndex;
     if (event.key === 'ArrowLeft') nextLocalIndex = Math.max(0, localIndex - 1);
     else if (event.key === 'ArrowRight') nextLocalIndex = Math.min(pageLevels.length - 1, localIndex + 1);
@@ -1189,55 +1187,58 @@ export function EndgameLibrary({
               </div>
             </section>
           )}
-          <ol
-            id={`endgame-page-panel-${categoryId}`}
-            role="tabpanel"
-            aria-labelledby={`endgame-page-tab-${categoryId}`}
-            aria-label={copy.phrasing.endgameCategory(
-              categoryId === 'intro' ? copy.labels.endgameIntro : categoryId === 'easy' ? copy.labels.endgameEasy : copy.labels.endgameHard,
-              pageLevels.length,
-            )}
-            data-endgame-category={categoryId}
-            data-endgame-category-motion={reducedMotion ? 'reduced' : 'full'}
-            data-endgame-category-epoch={categoryMotionEpoch}
-            className={`endgame-gallery__grid${categoryMotionEpoch > 0 ? ' endgame-gallery__grid--motion' : ''}`}
-            key={`${categoryId}:${categoryMotionEpoch}`}
-          >
-            {pageLevels.map((level, localIndex) => {
-              const complete = progress.completedLevelIds.includes(level.id);
-              const unlocked = isEndgameUnlocked(progress, level.id);
-              const gate = endgameMasteryGateStatus(progress, level.id);
-              const hasAnchor = getEndgameDefinition(level.id).anchorCells.length > 0;
-              const selectedLevel = rovingLevelId === level.id;
-              const bestPieces = endgameBestPieceCount(progress, level.id);
-              const levelName = endgameDisplayName(language, level.id, level.name);
-              return (
-                <li className={`endgame-gallery__node${selectedLevel ? ' endgame-gallery__node--selected' : ''}${complete ? ' endgame-gallery__node--complete' : ''}${unlocked ? '' : ' endgame-gallery__node--locked'}`} key={level.id}>
-                  <button
-                    type="button"
-                    data-testid="level-row"
-                    data-level-id={level.id}
-                    data-unlocked={String(unlocked)}
-                    data-anchor={hasAnchor || undefined}
-                    data-best-pieces={bestPieces ?? undefined}
-                    aria-pressed={selectedLevel}
-                    tabIndex={selectedLevel ? 0 : -1}
-                    ref={(node) => {
-                      if (node) levelButtonRefs.current.set(level.id, node);
-                      else levelButtonRefs.current.delete(level.id);
-                    }}
-                    aria-label={`${copy.phrasing.levelNode(String(level.index).padStart(2, '0'), levelName, getEndgameDefinition(level.id).targetRows, complete, unlocked, bestPieces)}${gate && !gate.unlocked ? ` — ${copy.phrasing.masteryThreshold(copy.phrasing.endgameLesson(gate.group.technique).title, endgameDisplayName(language, campaignLevel(gate.group.prerequisiteId).id, campaignLevel(gate.group.prerequisiteId).name), gate.requiredOperations, gate.bestOperations)}` : ''}`}
-                    onKeyDown={(event) => moveLevelFocus(event, localIndex)}
-                    onClick={() => selectLevel(level.id)}
-                  >
-                    {complete
-                      ? <CompletionTick />
-                      : <span className="endgame-gallery__index">{String(level.index).padStart(2, '0')}</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="endgame-gallery__levels">
+            <ol
+              id={`endgame-page-panel-${categoryId}`}
+              role="tabpanel"
+              aria-labelledby={`endgame-page-tab-${categoryId}`}
+              aria-label={copy.phrasing.endgameCategory(
+                categoryId === 'intro' ? copy.labels.endgameIntro : categoryId === 'easy' ? copy.labels.endgameEasy : copy.labels.endgameHard,
+                pageLevels.length,
+              )}
+              data-endgame-category={categoryId}
+              data-endgame-category-motion={reducedMotion ? 'reduced' : 'full'}
+              data-endgame-category-epoch={categoryMotionEpoch}
+              className={`endgame-gallery__grid${categoryMotionEpoch > 0 ? ' endgame-gallery__grid--motion' : ''}`}
+              key={`${categoryId}:${categoryMotionEpoch}`}
+            >
+              {pageLevels.map((level, localIndex) => {
+                const complete = progress.completedLevelIds.includes(level.id);
+                const unlocked = isEndgameUnlocked(progress, level.id);
+                const gate = endgameMasteryGateStatus(progress, level.id);
+                const hasAnchor = getEndgameDefinition(level.id).anchorCells.length > 0;
+                const selectedLevel = rovingLevelId === level.id;
+                const bestPieces = endgameBestPieceCount(progress, level.id);
+                const levelName = endgameDisplayName(language, level.id, level.name);
+                return (
+                  <li className={`endgame-gallery__node${selectedLevel ? ' endgame-gallery__node--selected' : ''}${complete ? ' endgame-gallery__node--complete' : ''}${unlocked ? '' : ' endgame-gallery__node--locked'}`} key={level.id}>
+                    <button
+                      type="button"
+                      data-testid="level-row"
+                      data-level-id={level.id}
+                      data-unlocked={String(unlocked)}
+                      data-anchor={hasAnchor || undefined}
+                      data-best-pieces={bestPieces ?? undefined}
+                      aria-pressed={selectedLevel}
+                      tabIndex={selectedLevel ? 0 : -1}
+                      ref={(node) => {
+                        if (node) levelButtonRefs.current.set(level.id, node);
+                        else levelButtonRefs.current.delete(level.id);
+                      }}
+                      aria-label={`${copy.phrasing.levelNode(String(level.index).padStart(2, '0'), levelName, getEndgameDefinition(level.id).targetRows, complete, unlocked, bestPieces)}${gate && !gate.unlocked ? ` — ${copy.phrasing.masteryThreshold(copy.phrasing.endgameLesson(gate.group.technique).title, endgameDisplayName(language, campaignLevel(gate.group.prerequisiteId).id, campaignLevel(gate.group.prerequisiteId).name), gate.requiredOperations, gate.bestOperations)}` : ''}`}
+                      onKeyDown={(event) => moveLevelFocus(event, localIndex)}
+                      onClick={() => selectLevel(level.id)}
+                    >
+                      {complete
+                        ? <CompletionTick />
+                        : <span className="endgame-gallery__index">{String(level.index).padStart(2, '0')}</span>}
+                      {categoryId === 'intro' && <span className="endgame-gallery__name">{levelName}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </nav>
       </section>
     </main>

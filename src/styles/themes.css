@@ -318,9 +318,16 @@
 }
 
 .app[data-theme] .endgame-gallery {
+  --catalog-accent: color-mix(in srgb, var(--endgame) 64%, var(--ink));
+  --catalog-ink: var(--action-ink);
   background: var(--surface);
   border-color: var(--edge);
   box-shadow: 0 22px 52px color-mix(in srgb, var(--well) 30%, transparent);
+}
+
+.app[data-theme="deep-tide"] .endgame-gallery {
+  --catalog-accent: var(--endgame);
+  --catalog-ink: var(--well);
 }
 
 .app[data-theme] .endgame-gallery__hero {
@@ -366,14 +373,14 @@
 }
 
 .app[data-theme] .endgame-gallery__page { color: var(--muted); }
-.app[data-theme] .endgame-gallery__page:is(:hover, :focus-visible) {
+.app[data-theme] .endgame-gallery__page:not(.endgame-gallery__page--active):is(:hover, :focus-visible) {
   color: var(--ink);
   background: color-mix(in srgb, var(--endgame) 13%, var(--raised));
 }
 .app[data-theme] .endgame-gallery__page--active {
-  color: var(--action-ink);
-  background: var(--endgame);
-  border-color: var(--endgame);
+  color: var(--catalog-ink);
+  background: var(--catalog-accent);
+  border-color: var(--catalog-accent);
 }
 
 .app[data-theme] .endgame-gallery__node > button {
@@ -383,7 +390,7 @@
   box-shadow: 0 4px 10px color-mix(in srgb, var(--well) 12%, transparent);
 }
 
-.app[data-theme] .endgame-gallery__node > button:hover {
+.app[data-theme] .endgame-gallery__node:not(.endgame-gallery__node--selected) > button:hover {
   color: var(--ink);
   background: color-mix(in srgb, var(--endgame) 14%, var(--raised));
   border-color: color-mix(in srgb, var(--endgame) 68%, var(--edge));
@@ -400,10 +407,10 @@
 }
 
 .app[data-theme] .endgame-gallery__node--selected > button {
-  color: var(--action-ink);
-  background: var(--endgame);
-  border-color: color-mix(in srgb, var(--endgame) 74%, var(--focus));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--endgame) 22%, transparent), 0 10px 20px color-mix(in srgb, var(--well) 26%, transparent);
+  color: var(--catalog-ink);
+  background: var(--catalog-accent);
+  border-color: var(--catalog-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--endgame) 18%, transparent), 0 6px 20px color-mix(in srgb, var(--well) 18%, transparent);
 }
 
 @media (max-width: 599px) {

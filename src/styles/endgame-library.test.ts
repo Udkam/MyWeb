@@ -35,15 +35,18 @@ describe('Phase 12 Endgame curriculum authority', () => {
     expect(app).not.toContain('endgameMatrixColumnCount');
   });
 
-  it('uses square cards with category-specific density and no gallery scrolling', () => {
+  it('uses a named Intro list and fits all numeric targets to the available pane', () => {
     expect(gallery).toMatch(/\.endgame-gallery\s*\{[\s\S]*align-self:\s*stretch;[\s\S]*height:\s*100%;[\s\S]*max-height:\s*740px;/);
     expect(gallery).toMatch(/\.library-shell--gallery\s*\{[^}]*grid-template-rows:\s*44px min\(740px,\s*calc\(100dvh - 80px\)\);[^}]*align-content:\s*center;[^}]*gap:\s*16px;/s);
-    expect(gallery).toMatch(/@media \(max-width:\s*719px\),\s*\(orientation:\s*portrait\)[\s\S]*\.library-shell--gallery\s*\{[^}]*calc\(100dvh - 66px\)[^}]*gap:\s*12px;/s);
-    expect(gallery).toMatch(/@media \(min-width:\s*720px\) and \(max-height:\s*520px\)[\s\S]*\.library-shell--gallery\s*\{[^}]*calc\(100dvh - 62px\)[^}]*gap:\s*12px;/s);
+    expect(gallery).toMatch(/@media \(max-width:\s*479px\),\s*\(orientation:\s*portrait\)[\s\S]*\.library-shell--gallery\s*\{[^}]*calc\(100dvh - 66px\)[^}]*gap:\s*8px;/s);
+    expect(gallery).toMatch(/@media [^{]*\(min-width:\s*480px\) and \(max-height:\s*620px\)[\s\S]*\.library-shell--gallery\s*\{[^}]*calc\(100dvh - 58px\)[^}]*gap:\s*4px;/s);
     expect(gallery).toMatch(/\.endgame-gallery__grid\s*\{[\s\S]*grid-template-columns:\s*repeat\(5,\s*minmax\(44px,\s*1fr\)\)/);
-    expect(gallery).toMatch(/\.endgame-gallery__grid\s*\{[\s\S]*align-content:\s*center;[\s\S]*justify-self:\s*center;[\s\S]*width:\s*min\(100%,\s*560px\)/);
-    expect(gallery).toMatch(/\.endgame-gallery__grid\[data-endgame-category="intro"\]\s*\{[^}]*repeat\(5,/s);
-    expect(gallery).toMatch(/\.endgame-gallery__grid\[data-endgame-category="easy"\]\s*\{[^}]*repeat\(5,/s);
+    expect(gallery).toMatch(/\.endgame-gallery__grid\s*\{[\s\S]*align-content:\s*center;[\s\S]*width:\s*min\(100cqw,\s*100cqh,\s*560px\)/);
+    expect(gallery).toContain('container: levels / size');
+    expect(gallery).toMatch(/\.endgame-gallery__grid\[data-endgame-category="intro"\]\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/s);
+    expect(app).toContain('className="endgame-gallery__name">{levelName}');
+    expect(gallery).toMatch(/\.endgame-gallery__grid\[data-endgame-category="hard"\]\s*\{[^}]*repeat\(4,/s);
+    expect(gallery).toMatch(/\.endgame-gallery__grid\[data-endgame-category="easy"\]\s*\{[^}]*repeat\(7,/s);
     expect(gallery).toMatch(/\.endgame-gallery__node\s*\{[\s\S]*aspect-ratio:\s*1;/);
     expect(gallery).toMatch(/\.endgame-gallery__node > button\s*\{[\s\S]*min-width:\s*44px;[\s\S]*min-height:\s*44px;/);
     expect(gallery).not.toMatch(/overflow-(?:x|y):\s*(?:auto|scroll)/);
@@ -55,8 +58,10 @@ describe('Phase 12 Endgame curriculum authority', () => {
     expect(gallery).toMatch(/\.endgame-gallery__lesson\s*\{[^}]*grid-template-columns:\s*max-content minmax\(0,\s*1fr\)/s);
     expect(gallery).toMatch(/\.endgame-gallery__mastery > div\s*\{[^}]*repeat\(3,/s);
     expect(gallery).toMatch(/\.endgame-gallery__node--locked > button\s*\{[^}]*border-style:\s*dashed;/s);
-    expect(gallery).toMatch(/@media \(max-width:\s*719px\),\s*\(orientation:\s*portrait\)[\s\S]*\.endgame-gallery\s*\{[\s\S]*grid-template-rows:/);
-    expect(gallery).toMatch(/@media \(min-width:\s*720px\) and \(max-height:\s*520px\)[\s\S]*\.endgame-gallery__grid\s*\{[\s\S]*grid-template-columns:\s*repeat\(5,/);
+    expect(gallery).toMatch(/@media \(max-width:\s*479px\),\s*\(orientation:\s*portrait\)[\s\S]*\.endgame-gallery\s*\{[\s\S]*grid-template-rows:/);
+    expect(gallery).toMatch(/@container levels \(height < 232px\)\s*\{\s*\.endgame-gallery__grid\[data-endgame-category="intro"\]\s*\{[^}]*repeat\(5,/s);
+    expect(gallery).toMatch(/@container levels \(height < 232px\) and \(width >= 320px\)\s*\{\s*\.endgame-gallery__grid\[data-endgame-category="easy"\]\s*\{[^}]*repeat\(7,/s);
+    expect(gallery).toMatch(/@container levels \(height < 185px\)[\s\S]*\.endgame-gallery__grid\[data-endgame-category="hard"\]\s*\{[^}]*repeat\(6,/s);
     expect(gallery).toMatch(/\.endgame-gallery__grid--motion\[data-endgame-category-motion="full"\]\s*\{[^}]*120ms[^}]*180ms[^}]*120ms/s);
     expect(gallery).toMatch(/\.endgame-gallery__hero--motion\[data-endgame-detail-motion="full"\]\s*\{[^}]*120ms/s);
     expect(gallery).toMatch(/\.endgame-gallery__grid--motion\[data-endgame-category-motion="reduced"\][\s\S]*32ms[\s\S]*transform:\s*none !important/s);

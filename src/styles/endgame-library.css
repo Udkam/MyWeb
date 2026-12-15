@@ -1,5 +1,5 @@
 /* Phase 12 Endgame curriculum authority.
-   One large canonical board and three named square-card pages replace the dense
+   One large canonical board and three named categories replace the dense
    46-board worksheet. The gallery owns no scroll container at any supported viewport. */
 
 .library-shell--gallery {
@@ -98,10 +98,13 @@
 }
 
 .endgame-gallery__board .endgame-silhouette {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   max-width: 424px;
   max-height: 380px;
+  margin: auto;
   filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .36));
 }
 
@@ -148,6 +151,7 @@
 .endgame-gallery__requirement {
   font-size: 14px;
   line-height: 1.55;
+  text-wrap: balance;
 }
 
 .endgame-gallery__lesson p {
@@ -249,7 +253,7 @@
 .endgame-gallery__catalog-header h1 {
   margin: 0;
   color: #142f48;
-  font-size: clamp(27px, 3vw, 40px);
+  font-size: clamp(24px, 2.5vw, 35px);
   font-weight: 760;
   letter-spacing: -.06em;
   line-height: 1;
@@ -259,11 +263,11 @@
   grid-column: 1 / -1;
   margin: -3px 0 0;
   padding: 7px 9px;
-  color: #68537e;
+  color: var(--ink);
   font-size: 11px;
   line-height: 1.35;
-  background: rgba(232, 239, 244, .76);
-  border-left: 3px solid #8a63b3;
+  background: var(--raised);
+  border-left: 3px solid var(--catalog-accent);
 }
 
 .endgame-gallery__pages {
@@ -278,7 +282,7 @@
 
 .endgame-gallery__page {
   min-width: 0;
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 10px;
   color: #5b7085;
   font-family: var(--font-ui);
@@ -322,14 +326,13 @@
   justify-content: space-between;
   min-width: 0;
   gap: 5px;
-  color: #6b5685;
-  font-size: 10px;
+  color: var(--ink);
+  font-size: 12px;
 }
 
 .endgame-gallery__mastery span b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
 }
 
 .endgame-gallery__mastery span i {
@@ -339,7 +342,7 @@
 }
 
 .endgame-gallery__mastery .endgame-gallery__mastery-key--met {
-  color: #26785d;
+  color: var(--success);
 }
 
 .endgame-gallery__page:hover,
@@ -355,30 +358,75 @@
   box-shadow: 0 5px 12px rgba(66, 39, 96, .2);
 }
 
+.endgame-gallery__levels {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  container: levels / size;
+}
+
 .endgame-gallery__grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(44px, 1fr));
-  grid-auto-rows: auto;
+  grid-auto-rows: minmax(44px, 1fr);
   align-content: center;
-  align-self: center;
-  justify-self: center;
-  width: min(100%, 560px);
-  gap: clamp(8px, 1vw, 12px);
+  width: min(100cqw, 100cqh, 560px);
+  aspect-ratio: 1;
+  gap: clamp(3px, calc(5cqmin - 9px), 12px);
   min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
   list-style: none;
 }
 
 .endgame-gallery__grid[data-endgame-category="intro"] {
-  grid-template-columns: repeat(5, minmax(44px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 560px);
+  height: min(100%, 490px);
+  aspect-ratio: auto;
 }
 
 .endgame-gallery__grid[data-endgame-category="easy"] {
   grid-template-columns: repeat(5, minmax(44px, 1fr));
+}
+
+.endgame-gallery__grid[data-endgame-category="hard"] {
+  grid-template-columns: repeat(4, minmax(44px, 1fr));
+  max-width: 456px;
+}
+
+.endgame-gallery__grid[data-endgame-category="intro"] .endgame-gallery__node {
+  aspect-ratio: auto;
+}
+
+.endgame-gallery__node > button:has(.endgame-gallery__name) {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: 12px;
+  padding: 0 clamp(12px, 4cqw, 24px);
+  border-radius: 14px;
+}
+
+.endgame-gallery__node > button:has(.endgame-gallery__name)::after {
+  width: 7px;
+  height: 7px;
+  content: '';
+  border-top: 2px solid;
+  border-right: 2px solid;
+  opacity: .7;
+  transform: rotate(45deg);
+}
+
+.endgame-gallery__name {
+  font-size: clamp(15px, 4cqw, 20px);
+  font-weight: 700;
+}
+
+.endgame-gallery__node:has(.endgame-gallery__name) .endgame-gallery__index {
+  font-size: clamp(14px, 3.3cqw, 17px);
+  opacity: .82;
 }
 
 @keyframes endgame-gallery-category-release {
@@ -485,8 +533,8 @@
 
 .endgame-gallery__node > button:focus-visible {
   z-index: 2;
-  outline: 3px solid rgba(36, 94, 156, .34);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
 }
 
 .endgame-gallery__node--complete > button {
@@ -518,7 +566,7 @@
 
 .endgame-gallery__index {
   font-family: var(--font-mono);
-  font-size: clamp(12px, 1.2vw, 15px);
+  font-size: clamp(13px, 3.5cqw, 18px);
   font-weight: 700;
   letter-spacing: -.02em;
 }
@@ -543,107 +591,58 @@
   stroke-linejoin: round;
 }
 
-@media (max-width: 719px), (orientation: portrait) {
+/* Stack on phones held upright. Short landscape screens keep both panes. */
+@media (max-width: 479px), (orientation: portrait) and (min-height: 621px) {
   .library-shell--gallery {
-    grid-template-rows: 40px min(740px, calc(100dvh - 66px));
-    gap: 12px;
+    grid-template-rows: 44px min(920px, calc(100dvh - 66px));
+    gap: 8px;
     padding: 7px;
-  }
-
-  .endgame-gallery__header {
-    min-height: 40px;
-  }
-
-  .endgame-gallery__header .library-back {
-    gap: 6px;
-    padding: 0 9px;
-  }
-
-  .endgame-gallery__header .library-back span {
-    font-size: 12px;
-    white-space: nowrap;
+    width: min(740px, 100%);
   }
 
   .endgame-gallery {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(250px, .82fr) minmax(310px, 1.18fr);
+    grid-template-rows: minmax(0, 1fr) max(304px, 52%);
+    max-height: 920px;
   }
 
   .endgame-gallery__hero {
     border-right: 0;
-    border-bottom: 1px solid rgba(141, 166, 184, .72);
+    border-bottom: 1px solid var(--edge);
   }
 
-  .endgame-gallery__board { inset: 10% 13%; }
+  .endgame-gallery__board { inset: 9% 12%; }
+  .endgame-gallery__meta { grid-template-columns: minmax(0, 1fr) 30%; }
+}
+
+@media (max-width: 900px), (max-height: 620px) {
+  .endgame-gallery__header .library-back {
+    gap: 6px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
 
   .endgame-gallery__meta {
-    grid-template-columns: minmax(0, 1fr) minmax(108px, 32%);
-    min-height: 66px;
+    min-height: 0;
     gap: 10px;
     padding: 10px 14px;
   }
 
-  .endgame-gallery__lesson {
-    display: block;
-  }
-
-  .endgame-gallery__lesson strong {
-    display: block;
-    margin-bottom: 2px;
-  }
-
-  .endgame-gallery__title-row {
-    display: grid;
-    gap: 3px;
-  }
-
-  .endgame-gallery__title {
-    font-size: clamp(24px, 7vw, 31px);
-  }
-
-  .endgame-gallery__best {
-    font-size: 10px;
-  }
-
-  .endgame-gallery__start {
-    min-height: 44px;
-  }
-
-  .endgame-gallery__catalog {
-    gap: 7px;
-    padding: 9px;
-  }
-
-  .endgame-gallery__catalog-header h1 {
-    font-size: 25px;
-  }
-
-  .endgame-gallery__pages {
-    grid-template-columns: repeat(3, minmax(58px, 1fr));
-    padding: 3px;
-  }
-
-  .endgame-gallery__page {
-    min-height: 34px;
-    padding: 5px 7px;
-    font-size: 11px;
-  }
-
-  .endgame-gallery__grid {
-    gap: 8px;
-  }
-
-  .endgame-gallery__grid[data-endgame-category="easy"] {
-    grid-template-columns: repeat(5, minmax(44px, 1fr));
-  }
-
-  .endgame-gallery__mastery {
-    padding: 6px 8px;
-  }
-
-  .endgame-gallery__mastery p {
-    display: none;
-  }
+  .endgame-gallery__lesson { display: block; }
+  .endgame-gallery__lesson strong { display: block; margin-bottom: 2px; }
+  .endgame-gallery__lesson p,
+  .endgame-gallery__requirement { font-size: 13px; line-height: 1.4; }
+  .endgame-gallery__title { font-size: clamp(23px, 4vw, 30px); }
+  .endgame-gallery__best { font-size: 11px; }
+  .endgame-gallery__start { min-height: 44px; }
+  .endgame-gallery__catalog { gap: 8px; padding: 12px; }
+  .endgame-gallery__catalog-header { gap: 6px; }
+  .endgame-gallery__catalog-header h1 { font-size: 22px; }
+  .endgame-gallery__pages { grid-template-columns: repeat(3, minmax(54px, 1fr)); padding: 2px; gap: 2px; }
+  .endgame-gallery__page { padding: 4px 6px; }
+  .endgame-gallery__mastery { padding: 6px 7px; }
+  .endgame-gallery__mastery p { display: none; }
+  .endgame-gallery__mastery span { display: grid; gap: 2px; font-size: 11px; }
 }
 
 @media (max-width: 405px) {
@@ -651,83 +650,122 @@
   .endgame-gallery__header .library-back span { display: none; }
 }
 
-@media (min-width: 720px) and (max-height: 520px) {
+@media (min-width: 480px) and (orientation: landscape) and (max-width: 900px),
+       (min-width: 480px) and (max-height: 620px) {
   .library-shell--gallery {
-    grid-template-rows: 38px min(740px, calc(100dvh - 62px));
-    gap: 12px;
-    padding: 6px 8px;
-  }
-
-  .endgame-gallery__header {
-    min-height: 38px;
+    grid-template-rows: 44px min(740px, calc(100dvh - 58px));
+    gap: 4px;
+    padding: 5px 7px;
   }
 
   .endgame-gallery {
-    grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr);
+    grid-template-columns: minmax(0, 1fr) max(288px, 50%);
     border-radius: 14px;
   }
 
-  .endgame-gallery__board { inset: 10% 13%; }
-
   .endgame-gallery__meta {
-    grid-template-columns: minmax(0, 1fr) 138px;
-    min-height: 68px;
-    padding: 9px 14px;
+    grid-template-columns: minmax(0, 1fr) 30%;
   }
 
-  .endgame-gallery__title {
-    font-size: clamp(25px, 3.8vw, 34px);
+  .endgame-gallery__board { inset: 10% 13%; }
+}
+
+@media (max-height: 700px), (max-width: 359px) {
+  .endgame-gallery__catalog { gap: 4px; padding: 7px 8px; }
+  .endgame-gallery__catalog-header h1 { font-size: 20px; }
+  .endgame-gallery__meta { padding: 6px 10px; gap: 7px; }
+  .endgame-gallery__title { font-size: 21px; }
+  .endgame-gallery__lesson,
+  .endgame-gallery__requirement { padding-top: 5px; }
+  .endgame-gallery__lesson p,
+  .endgame-gallery__requirement { font-size: 12px; line-height: 1.35; }
+  .endgame-gallery__mastery { padding: 3px; }
+  .endgame-gallery__mastery span { font-size: 11px; }
+  .endgame-gallery__mastery > div { gap: 3px; }
+}
+
+@media (min-width: 480px) and (max-width: 599px) {
+  .endgame-gallery__title { font-size: 18px; }
+  .endgame-gallery__meta { grid-template-columns: minmax(0, 1fr) 66px; }
+  .endgame-gallery__start { padding-inline: 4px; }
+}
+
+@media (min-width: 540px) and (max-height: 359px) {
+  .endgame-gallery { grid-template-columns: minmax(0, 1fr) max(338px, 52%); }
+}
+
+/* Keep the full controls on very small windows by sharing the preview corner. */
+@media (min-width: 480px) and (max-width: 539px) and (max-height: 359px),
+       (max-width: 479px) and (max-height: 550px) {
+  .library-shell--gallery {
+    position: relative;
+    grid-template-rows: minmax(0, 1fr);
+    padding: 4px;
   }
 
-  .endgame-gallery__best {
-    font-size: 10px;
+  .endgame-gallery__header {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    grid-template-columns: 44px;
   }
 
-  .endgame-gallery__start {
-    min-height: 44px;
+  .endgame-gallery__header .library-back {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    background: var(--surface);
   }
 
-  .endgame-gallery__catalog {
-    gap: 6px;
-    padding: 8px;
-  }
+  .endgame-gallery__header :is(.brand, .library-back span) { display: none; }
+  .endgame-gallery__board { inset: 8% 5% 8% 54px; }
+  .endgame-gallery__lesson :is(strong, p) { display: inline; }
+  .endgame-gallery__lesson strong { margin-right: .6em; }
+  .endgame-gallery__lesson { font-size: 12px; line-height: 1.3; }
+  .endgame-gallery__meta { padding-block: 4px; gap: 5px; }
+}
 
-  .endgame-gallery__catalog-header {
-    gap: 8px;
-  }
-
-  .endgame-gallery__catalog-header h1 {
-    font-size: 24px;
-  }
-
-  .endgame-gallery__pages {
-    padding: 2px;
-  }
-
-  .endgame-gallery__page {
-    min-height: 32px;
-    padding: 4px 7px;
-    font-size: 10px;
-  }
-
-  .endgame-gallery__grid {
+@container levels (height < 232px) {
+  .endgame-gallery__grid[data-endgame-category="intro"] {
     grid-template-columns: repeat(5, minmax(44px, 1fr));
-    width: min(100%, 254px);
-    gap: 6px;
+    height: auto;
   }
 
+  .endgame-gallery__grid[data-endgame-category="intro"] .endgame-gallery__node { aspect-ratio: 1; }
+
+  .endgame-gallery__node > button:has(.endgame-gallery__name) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0;
+  }
+
+  .endgame-gallery__name,
+  .endgame-gallery__node > button:has(.endgame-gallery__name)::after { display: none; }
+}
+
+@container levels (height < 232px) and (width >= 320px) {
   .endgame-gallery__grid[data-endgame-category="easy"] {
-    grid-template-columns: repeat(5, minmax(38px, 1fr));
+    width: min(100%, 420px);
+    height: 100%;
+    grid-template-columns: repeat(7, minmax(44px, 1fr));
+    gap: 2px;
+    aspect-ratio: auto;
   }
 
-  .endgame-gallery__mastery {
-    gap: 3px;
-    padding: 4px 7px;
+  .endgame-gallery__grid[data-endgame-category="easy"] .endgame-gallery__node { aspect-ratio: auto; }
+}
+
+@container levels (height < 185px) {
+  .endgame-gallery__grid[data-endgame-category="hard"] {
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    width: min(100%, 400px);
+    height: 100%;
+    gap: 2px;
+    aspect-ratio: auto;
   }
 
-  .endgame-gallery__mastery p {
-    display: none;
-  }
+  .endgame-gallery__grid[data-endgame-category="hard"] .endgame-gallery__node { aspect-ratio: auto; }
 }
 
 .app[data-reduced-motion="true"] .endgame-gallery__node > button,
