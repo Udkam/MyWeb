@@ -522,7 +522,7 @@ describe('Endgame undo presentation reset', () => {
     if (originalCanvasContext) Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', originalCanvasContext);
   });
 
-  it('keeps 10×20 well guides aligned and redraws only for geometry, theme or mutation changes', () => {
+  it('keeps the 10×20 well free of grid lines and redraws only for geometry, theme or mutation changes', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const { graphics, operations } = createGraphicsRecorder();
@@ -531,10 +531,8 @@ describe('Endgame undo presentation reset', () => {
     const layout = { x: 40, y: 24, width: 200, height: 400, cell: 20, compact: false };
     renderer.setOptions({ visualTheme: 'deep-tide' });
     internals.drawBoard(state, layout);
-    const guides = operations.filter(op => op.kind === 'segment');
-    expect(guides).toHaveLength(28);
-    expect(guides[0]!.values).toEqual([60, 26, 60, 422]);
-    expect(guides[27]!.values).toEqual([42, 404, 238, 404]);
+    expect(operations.map(op => op.kind)).toEqual(['roundRect', 'fill', 'stroke']);
+    expect(operations[0]?.values.slice(0, 4)).toEqual([40, 24, 200, 400]);
     operations.length = 0;
     internals.drawBoard({ ...state, status: 'paused' }, { ...layout });
     expect(operations).toHaveLength(0);
@@ -542,7 +540,32 @@ describe('Endgame undo presentation reset', () => {
     internals.drawBoard(state, layout);
     internals.drawBoard({ ...state, mode: 'sprint' }, layout);
     internals.drawBoard({ ...state, mode: 'sprint' }, { ...layout, x: 22 });
-    expect(operations.filter(op => op.kind === 'segment')).toHaveLength(84);
+    expect(operations.filter(op => op.kind === 'segment')).toHaveLength(0);
+    expect(operations.filter(op => op.kind === 'fill')).toHaveLength(3);
+    expect(operations.filter(op => op.kind === 'roundRect')).toHaveLength(5);
+  });
+
+  it('keeps each rounded key inside one cell with a raised face and a hollow landing silhouette', () => {
+    const internals = new TetrisRendererClass() as unknown as RendererInternals;
+    for (const unit of [8, 16, 27.25, 48]) {
+      const draw = (ghost: boolean, active: boolean) => {
+        const { graphics, operations } = createGraphicsRecorder();
+        internals.drawCellGroups(graphics, [{ x: 0, y: 0 }], 'S', 1, { originX: 0, originY: 0, unit, ghost, active });
+        return operations;
+      };
+      const keys = draw(false, true);
+      expect(keys.map(op => op.kind)).toEqual(['roundRect', 'fill', 'roundRect', 'fill', 'roundRect', 'fill']);
+      for (const { values: [x, y, w, h, r] } of keys.filter(op => op.kind === 'roundRect')) {
+        expect(x).toBeGreaterThan(0);
+        expect(y).toBeGreaterThan(0);
+        expect(x! + w!).toBeLessThan(unit);
+        expect(y! + h!).toBeLessThan(unit);
+        expect(r!).toBeGreaterThan(unit * .1);
+        expect(h!).toBeGreaterThan(unit * .67);
+      }
+      expect(keys[2]!.values[3]).toBeLessThan(draw(false, false)[2]!.values[3]!);
+      expect(draw(true, false).map(op => op.kind)).toEqual(['roundRect', 'stroke']);
+    }
   });
 
   it('synchronizes the Pixi screen before rendering restored responsive layouts', () => {
