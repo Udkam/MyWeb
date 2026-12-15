@@ -4,10 +4,10 @@
   color: var(--ink);
   background: var(--page);
 
-  --font-brand: "Playwrite NZ Basic", "Segoe UI", cursive;
+  --font-brand: "Noto Sans SC", system-ui, sans-serif;
   --font-ui-zh: "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
   --font-display-zh: "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
-  --font-ui-en: "Metal", "Segoe UI", serif;
+  --font-ui-en: "Noto Sans SC", "Segoe UI", sans-serif;
   --font-data: "Geist Mono", "Cascadia Mono", monospace;
   --font-body: var(--font-ui-zh);
   --font-ui: var(--font-ui-zh);
@@ -137,11 +137,7 @@ h3 {
 .brand strong,
 .brand h1 {
   font-family: var(--font-brand);
-  font-weight: 400;
+  font-weight: 900;
   font-synthesis: none;
-}
-
-.mode-chooser--workbench .mode-home-wordmark {
-  -webkit-text-stroke: .45px currentColor;
-  paint-order: stroke fill;
+  -webkit-text-stroke: 0;
 }

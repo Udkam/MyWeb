@@ -35,12 +35,12 @@ describe('TetraMorph Design System v1.0', () => {
   });
 
   it('freezes role-specific typography', () => {
-    expect(TYPOGRAPHY.fontFamily.brand).toContain('Playwrite NZ Basic');
+    expect(TYPOGRAPHY.fontFamily.brand).toContain('Noto Sans SC');
     expect(TYPOGRAPHY.fontFamily.chineseUi).toContain('Noto Sans SC');
     expect(TYPOGRAPHY.fontFamily.chineseDisplay).toContain('Noto Sans SC');
-    expect(TYPOGRAPHY.fontFamily.englishUi).toMatch(/^"Metal"/);
+    expect(TYPOGRAPHY.fontFamily.englishUi).toMatch(/^"Noto Sans SC"/);
     expect(TYPOGRAPHY.fontFamily.data).toContain('Geist Mono');
-    expect(TYPOGRAPHY.weight.brand).toBe(400);
+    expect(TYPOGRAPHY.weight.brand).toBe(900);
     expect(TYPOGRAPHY.scale).toEqual({
       display: { size: 28, weight: 700, lineHeight: 1.1 },
       heading: { size: 24, weight: 700, lineHeight: 1.16 },
@@ -91,25 +91,25 @@ describe('TetraMorph Design System v1.0', () => {
     }
     expect(tokenStyles).toContain('--font-ui-zh: "Noto Sans SC"');
     expect(tokenStyles).toContain('--font-display-zh: "Noto Sans SC"');
-    expect(tokenStyles).toContain('--font-ui-en: "Metal", "Segoe UI"');
+    expect(tokenStyles).toContain('--font-ui-en: "Noto Sans SC", "Segoe UI"');
     expect(tokenStyles).toContain('--font-data: "Geist Mono"');
     expect(tokenStyles).not.toMatch(/url\(["']?https?:/);
     expect(mainSource).toContain("import './styles/fonts.css';");
-    expect(fontStyles).toContain('metal-latin-400-normal.woff2');
-    expect(fontStyles).toContain('size-adjust: 120%');
-    expect(fontStyles.match(/font-family: "Metal"/g)).toHaveLength(1);
+    for (const weight of [500, 700, 900]) {
+      expect(fontStyles).toContain(`noto-sans-sc-latin-${weight}-normal.woff2`);
+    }
     expect(fontStyles).toContain('geist-mono-latin-400-normal.woff2');
     expect(fontStyles).toContain('geist-mono-latin-700-normal.woff2');
     expect(fontStyles).toContain('noto-sans-sc-chinese-simplified-400-normal.woff2');
     expect(fontStyles).toContain('noto-sans-sc-chinese-simplified-700-normal.woff2');
     expect(fontStyles).not.toMatch(/\.woff["')]/);
     expect(`${tokenStyles}\n${fontStyles}\n${mainSource}\n${bootSource}\n${packageSource}`).not.toMatch(/IBM Plex Mono|JetBrains Mono|TetraMorph UI Sans|Smiley Sans|Barlow Semi Condensed|Fira Code/);
-    expect(`${tokenStyles}\n${fontStyles}\n${mainSource}`).toMatch(/Metal/);
+    expect(`${tokenStyles}\n${fontStyles}\n${mainSource}`).not.toMatch(/Metal|Playwrite/);
     expect(`${tokenStyles}\n${fontStyles}\n${mainSource}\n${packageSource}`).not.toMatch(/Kavivanar|kavivanar/);
     expect(`${tokenStyles}\n${fontStyles}\n${mainSource}\n${packageSource}`).not.toMatch(/Space Grotesk|space-grotesk/);
     expect(`${tokenStyles}\n${fontStyles}\n${mainSource}`).toMatch(/Geist Mono|geist-mono/);
     expect(`${tokenStyles}\n${fontStyles}\n${mainSource}`).toMatch(/Noto Sans SC|noto-sans-sc/);
-    expect(tokenStyles).toMatch(/\.mode-chooser--workbench \.mode-home-wordmark,[\s\S]*font-weight:\s*400;/);
+    expect(tokenStyles).toMatch(/\.mode-chooser--workbench \.mode-home-wordmark,[\s\S]*font-weight:\s*900;/);
     expect(tokenStyles).toMatch(/:root:lang\(en\),[\s\S]*--font-ui:\s*var\(--font-ui-en\);/);
     expect(tokenStyles).toContain('font-synthesis: none;');
     expect(tokenStyles).not.toMatch(/\.app:lang\(en\)\s*\{[^}]*-webkit-text-stroke:/s);
