@@ -97,7 +97,7 @@ export const MUTATION_VFX_TOKENS: Record<MutationItem, MutationVfxToken> = {
   },
   bomb: {
     palette: { primary: 0xff6b35, highlight: 0xffe8a3, deep: 0x5a1a20, facet: 0xbd4b2d, glow: 0xffb347 },
-    particles: { burst: 72, drift: 18, lifeMs: 900, speed: 0.16, size: 0.34 },
+    particles: { burst: 42, drift: 18, lifeMs: 515, speed: 0.16, size: 0.245 },
     shader: { fieldAlpha: 0.26, edgeGlow: 0.96, distortion: 0.22 },
     animation: { enterMs: 120, pulseMs: 100, exitMs: 320, activationMs: 620 },
     audio: { activateHz: 74, accentHz: 111, waveform: 'triangle', gain: 0.16 },

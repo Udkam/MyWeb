@@ -653,7 +653,7 @@ describe('Endgame undo presentation reset', () => {
     expect(internals.mutationParticles.filter((particle) => particle.active && particle.item === 'bomb')).toHaveLength(0);
     internals.advanceEffects(1);
     expect(internals.mutationFlash).toMatchObject({ item: 'bomb', particlesEmitted: true });
-    expect(internals.mutationParticles.filter((particle) => particle.active && particle.item === 'bomb')).toHaveLength(72);
+    expect(internals.mutationParticles.filter((particle) => particle.active && particle.item === 'bomb')).toHaveLength(42);
     expect(internals.mutationParticles.some((particle) => particle.active && particle.item === 'bomb' && Math.abs(particle.rotationVelocity) > 0)).toBe(true);
     internals.advanceEffects(399);
     expect(internals.mutationFlash).toMatchObject({ item: 'bomb' });
@@ -1938,7 +1938,25 @@ describe('Endgame undo presentation reset', () => {
     }
   });
 
-  it('shows the Bomb range as separated ceramic planes instead of a flame wash', () => {
+  it('keeps the rotating fragments close to their origin and clears them after the impact', () => {
+    const internals = new TetrisRendererClass() as unknown as RendererInternals;
+    internals.consumeEvents([mutationEvent('bomb', [{ x: 4, y: 38 }])]);
+    internals.advanceEffects(220);
+    type Chip = { velocityU: number; velocityV: number; lifeMs: number };
+    const chips = internals.mutationParticles.filter(p => p.active) as unknown as Chip[];
+    expect(chips).toHaveLength(42);
+    for (const chip of chips) {
+      expect(Math.abs(chip.velocityU * chip.lifeMs * 10)).toBeLessThan(3.2);
+      expect(chip.velocityV).toBeLessThan(0);
+      const v = chip.velocityV * chip.lifeMs;
+      const peakCells = v ** 2 / (4 * .4) * 20;
+      expect(peakCells).toBeLessThan(3.6);
+    }
+    internals.advanceEffects(600);
+    expect(internals.mutationParticles.every(p => !p.active)).toBe(true);
+  });
+
+  it('marks the exact Bomb range with separated upper and lower edges', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
@@ -1982,6 +2000,7 @@ describe('Endgame undo presentation reset', () => {
     const hiddenShockwave = createGraphicsRecorder();
     hidden.drawMutationActivationEffect(hiddenShockwave.graphics, hidden.mutationFlash!, layout);
     expect(hiddenShockwave.operations).toEqual([]);
+    expect(hidden.mutationParticles.every(particle => !particle.active)).toBe(true);
 
     const reducedRenderer = new TetrisRendererClass();
     reducedRenderer.setOptions({ reducedMotion: true });

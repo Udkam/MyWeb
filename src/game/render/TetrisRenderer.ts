@@ -3359,23 +3359,27 @@ export class TetrisRenderer {
       const floorField = (run: { first: number; last: number }, alpha: number, lift: number, color: number): void => {
         const y = layout.y + (run.first - VISIBLE_START_ROW) * layout.cell;
         const fieldBottom = layout.y + (run.last - VISIBLE_START_ROW + 1) * layout.cell;
-        // Pressure travels through cell-sized ceramic planes, not a flame wash.
-        for (let column = 0; column < BOARD_WIDTH; column += 1) {
-          const x = layout.x + column * layout.cell;
-          graphics.rect(x + layout.cell * .12, y + layout.cell * .18,
-            layout.cell * .76, Math.max(1, fieldBottom - y - layout.cell * .36))
-            .fill({ color, alpha: alpha * .65 });
-          graphics.moveTo(x + layout.cell * .17, fieldBottom - layout.cell * .23)
-            .lineTo(x + layout.cell * .48, fieldBottom - layout.cell * (.48 + lift))
-            .lineTo(x + layout.cell * .81, fieldBottom - layout.cell * .3)
-            .stroke({ color, alpha, width: Math.max(1, layout.cell * .035) });
+        // Telegraph the real affected span as two broken edges. At impact
+        // the crests split away in opposite directions from the trigger.
+        const unit = layout.cell;
+        for (let column = 0; column < BOARD_WIDTH; column++) {
+          const x = layout.x + (column + .5) * unit;
+          const wave = Math.cos((x - anchorX) / unit * 1.33 + flash.elapsed * .021);
+          const width = unit * (.71 + wave * .16);
+          const offset = unit * (.078 + lift * (.63 + wave * .23));
+          graphics.rect(x - width / 2, y + offset, width, Math.max(1, unit * (.08 + lift * .4)))
+            .fill({ color, alpha });
+          graphics.moveTo(x - width * .46, fieldBottom - offset)
+            .lineTo(x, fieldBottom - offset - unit * .1)
+            .lineTo(x + width * .46, fieldBottom - offset)
+            .stroke({ color, alpha, width: Math.max(1, unit * .054) });
         }
       };
       if (warning.active) {
         const alpha = .55 + Math.sin(warning.progress * Math.PI * 3) * .28;
         for (const run of rowRuns) {
           const y = layout.y + (run.first - VISIBLE_START_ROW) * layout.cell;
-          floorField(run, .27 * alpha, 0, token.palette.deep);
+          floorField(run, alpha, 0, token.palette.primary);
           for (const [xFactor, yFactor, scale] of [[.08, .6, .4], [.24, .3, .32], [.48, .52, .46], [.69, .18, .3], [.9, .42, .38]] as const) {
             this.drawMutationDiamond(
               graphics,
@@ -3391,7 +3395,8 @@ export class TetrisRenderer {
       }
       if (pulse.active) {
         const alpha = Math.sin(pulse.progress * Math.PI);
-        const radius = Math.max(layout.cell * 1.1, layout.width * (.06 + pulse.value * .12));
+        const radius = layout.cell * (1.26 - pulse.progress * .74);
+        this.drawMutationStar(graphics, anchorX, anchorY, radius, radius * .31, token.palette.highlight, alpha);
         graphics
           .circle(anchorX, anchorY, radius)
           .fill({ color: token.palette.primary, alpha: .09 * alpha })
@@ -3401,13 +3406,33 @@ export class TetrisRenderer {
       if (impact.active) {
         const alpha = 1 - impact.progress;
         for (const run of rowRuns) {
-          floorField(run, .42 * alpha, .18, token.palette.primary);
-          floorField(run, .18 * alpha, .42, token.palette.highlight);
+          floorField(run, .86 * alpha, .17, token.palette.primary);
+          floorField(run, .59 * alpha, .38, token.palette.highlight);
         }
       }
-      if (shockwave.active) {
-        const alpha = 1 - shockwave.progress;
-        const radius = layout.cell * (1.1 + shockwave.value * 1.7);
+      if (impact.active || shockwave.active) {
+        const phase = impact.active ? .44 * impact.progress : .44 + shockwave.progress * .56;
+        const spread = easeOutCubic(phase);
+        const alpha = 1 - phase;
+        // The same angular silhouette as the carrier, opened into rotating
+        // two-tone rays. Keep the centre transparent as the wave expands.
+        for (let i = 0; i < 12; i++) {
+          const angle = Math.PI * i / 6 + .13 * spread;
+          const dx = Math.cos(angle) * layout.cell, dy = Math.sin(angle) * layout.cell;
+          const tip = .58 + (i % 2 ? 1.35 : 2.18) * spread;
+          const base = tip * (.09 + .9 * phase);
+          const half = (.15 + .08 * (i % 3)) * alpha;
+          const x = anchorX + dx * base, y = anchorY + dy * base;
+          graphics.moveTo(x - dy * half, y + dx * half)
+            .lineTo(anchorX + dx * tip, anchorY + dy * tip)
+            .lineTo(x + dy * half, y - dx * half)
+            .fill({ color: i % 2 ? token.palette.primary : token.palette.highlight, alpha });
+        }
+        if (impact.active) {
+          this.drawMutationStar(graphics, anchorX, anchorY, layout.cell * 1.02, layout.cell * .48,
+            0xfff6dc, 1 - impact.progress);
+        }
+        const radius = layout.cell * (.35 + spread * 1.72);
         graphics
           .circle(anchorX, anchorY, radius)
           .stroke({ color: token.palette.highlight, alpha: .65 * alpha, width: Math.max(1, layout.cell * .04) })
@@ -3650,6 +3675,7 @@ export class TetrisRenderer {
     flash.particlesEmitted = true;
     if (this.options.reducedMotion) return;
     if (flash.bombOutcome !== 'chain-clear') {
+      if (!flash.blastRows.some(row => row >= VISIBLE_START_ROW && row < BOARD_HEIGHT)) return;
       this.emitMutationParticles('bomb', flash.triggerCells, flash.particlePreviousBoard);
     }
     this.impact = Math.max(this.impact, 1.05);
@@ -3813,10 +3839,16 @@ export class TetrisRenderer {
       particle.velocityV = Math.sin(angle) * speed;
       if (item === 'freeze') particle.velocityV = -Math.abs(particle.velocityV) * .72 - speed * .18;
       if (item === 'collapse') particle.velocityV = Math.abs(particle.velocityV) * 1.26 + speed * .18;
-      if (item === 'bomb') particle.velocityV -= speed * .44;
       if (item === 'multiplier') particle.velocityV -= speed * .36;
       particle.elapsed = 0;
       particle.lifeMs = token.particles.lifeMs * (.72 + this.nextMutationRandom() * .38);
+      if (item === 'bomb') {
+        // Set range per lifetime in board units. A long-lived chip should land
+        // later, without crossing more rows just because it stays on screen.
+        const range = token.particles.speed * variance / particle.lifeMs;
+        particle.velocityU = Math.cos(angle) * range * 1.5;
+        particle.velocityV = -(1 + Math.abs(Math.sin(angle)) * 1.53) * range;
+      }
       particle.size = token.particles.size * (.72 + this.nextMutationRandom() * .62);
       particle.color = this.nextMutationRandom() > .43 ? token.palette.highlight : token.palette.primary;
       particle.rotation = this.nextMutationRandom() * Math.PI * 2;
@@ -3840,7 +3872,7 @@ export class TetrisRenderer {
       const alpha = Math.pow(1 - progress, particle.item === 'bomb' ? .58 : 1.16);
       if (alpha <= .01) continue;
       const x = layout.x + (particle.u + particle.velocityU * particle.elapsed) * layout.width;
-      const gravity = particle.item === 'collapse' ? progress * progress * .13 : particle.item === 'bomb' ? progress * progress * .08 : 0;
+      const gravity = particle.item === 'collapse' ? progress * progress * .13 : particle.item === 'bomb' ? progress * progress * .4 : 0;
       const y = layout.y + (particle.v + particle.velocityV * particle.elapsed + gravity) * layout.height;
       const size = Math.max(1.5, layout.cell * particle.size * (particle.item === 'bomb' ? 1 - progress * .32 : 1));
       if (particle.item === 'freeze') {
@@ -3893,8 +3925,8 @@ export class TetrisRenderer {
     graphics
       .moveTo(leftTopX, leftTopY)
       .lineTo(rightTopX, rightTopY)
-      .lineTo(rightBottomX, rightBottomY)
-      .lineTo(leftBottomX, leftBottomY)
+      .lineTo(rightBottomX - halfWidth * cosine * .6, rightBottomY - halfWidth * sine * .6)
+      .lineTo(leftBottomX + halfWidth * cosine * .45, leftBottomY + halfWidth * sine * .45)
       .lineTo(leftTopX, leftTopY)
       .fill({ color, alpha });
   }
@@ -4153,25 +4185,19 @@ export class TetrisRenderer {
         const centerX = layout.x + (column + .5) * layout.cell;
         const seed = (row * 17 + column * 11 + index * 7) % 19;
         const coreScale = 1 - localProgress * .22;
-        const coreHalfWidth = layout.cell * (.32 + (seed % 4) * .025) * coreScale;
-        const coreHalfHeight = layout.cell * (.22 + (seed % 3) * .02) * coreScale;
-        const ridgeLift = layout.cell * (.08 + (seed % 3) * .018);
-        graphics.poly([
-          centerX - coreHalfWidth, rowCenterY + coreHalfHeight * .66,
-          centerX - coreHalfWidth * .74, rowCenterY - coreHalfHeight * .36,
-          centerX - coreHalfWidth * .22, rowCenterY - coreHalfHeight - ridgeLift,
-          centerX + coreHalfWidth * .18, rowCenterY - coreHalfHeight * .55,
-          centerX + coreHalfWidth * .7, rowCenterY - coreHalfHeight * .82,
-          centerX + coreHalfWidth, rowCenterY + coreHalfHeight * .72,
-        ]).fill({
+        const radius = layout.cell * (.43 + (seed % 3) * .044 + localProgress * .17);
+        const burst = mutationEmblem('bomb', false)[0]!.map((position, i) => (
+          (i % 2 === 0 ? centerX : rowCenterY) + (position - 12) * radius / 12
+        ));
+        graphics.poly(burst).fill({
           color: distance === 0 ? token.palette.highlight : token.palette.primary,
-          alpha: (.46 + (distance === 0 ? .18 : 0)) * alpha,
+          alpha: (distance === 0 ? .95 : .8) * alpha,
         });
         graphics
-          .circle(centerX, rowCenterY, layout.cell * (.13 + (seed % 2) * .018) * coreScale)
-          .fill({ color: token.palette.glow, alpha: .78 * alpha });
+          .circle(centerX, rowCenterY, layout.cell * (.135 + (seed % 2) * .018) * coreScale)
+          .fill({ color: distance === 0 ? token.palette.primary : token.palette.highlight, alpha: .96 * alpha });
         if (this.options.reducedMotion) continue;
-        const ringRadius = layout.cell * (.34 + localProgress * .5 + (seed % 3) * .025);
+        const ringRadius = layout.cell * (.44 + localProgress * .47 + (seed % 3) * .025);
         graphics
           .circle(centerX, rowCenterY, ringRadius)
           .stroke({
