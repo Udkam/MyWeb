@@ -1723,6 +1723,17 @@ function RunStatValue({
   return <strong key={String(children)} className="run-stats__value" aria-label={ariaLabel}>{children}</strong>;
 }
 
+function SurvivalCounter({ label }: { label: string }) {
+  // Keep the localized spacing and the full accessible name, reserving the
+  // numeric font for the value. A pending rise has a text label only.
+  const parts = /^(\d+)(\D+)$/u.exec(label);
+  return (
+    <strong className="run-stats__value" aria-label={label}>
+      {parts?.[1]}<small className="run-stats__unit" aria-hidden="true">{parts?.[2] ?? label}</small>
+    </strong>
+  );
+}
+
 function FallCadenceValue({ state, language }: { state: GameState; language: AppLanguage }) {
   const cadence = fallCadenceParts(state, language);
   return (
@@ -1755,7 +1766,7 @@ export function RunStats({ state, language = DEFAULT_LANGUAGE }: { state: GameSt
           data-urgent={state.survivalRisePending || riseSeconds <= 5 || undefined}
         >
           <span>{aftershockNext ? copy.labels.aftershock : copy.phrasing.bedrockRise(state.survivalBedrockRows)}</span>
-          <RunStatValue>{survivalCountdownLabel(state, language)}</RunStatValue>
+          <SurvivalCounter label={survivalCountdownLabel(state, language)} />
         </article>
         <article
           data-stat-role="survival-stones"
@@ -1763,7 +1774,7 @@ export function RunStats({ state, language = DEFAULT_LANGUAGE }: { state: GameSt
           data-urgent={stonePieces <= 2 || undefined}
         >
           <span>{copy.labels.stonefall}</span>
-          <RunStatValue>{copy.phrasing.rockfallPieces(stonePieces)}</RunStatValue>
+          <SurvivalCounter label={copy.phrasing.rockfallPieces(stonePieces)} />
         </article>
       </section>
     );
@@ -1846,6 +1857,13 @@ export function MutationStatus({ state, language = DEFAULT_LANGUAGE }: { state: 
           const label = effect.item === 'collapse'
             ? copy.phrasing.mutationPieces(name, coveredPieces)
             : mutationEffectLabel(effect.item, effect.ticks, language, effect.multiplierFactor);
+          const displayLabel = effect.item !== 'collapse' ? name
+            : language === 'en' ? `${name} · ${coveredPieces}` : label;
+          const shortLabel = effect.item === 'collapse'
+            ? copy.phrasing.shortMutationPieces(coveredPieces)
+            : effect.item === 'multiplier' && effect.multiplierFactor === 4
+              ? `${copy.items.multiplier} ×4`
+              : name;
           const durationTicks = effect.item === 'collapse'
             ? MUTATION_SUPERGRAVITY_PIECES
             : MUTATION_EFFECT_TICKS;
@@ -1862,9 +1880,9 @@ export function MutationStatus({ state, language = DEFAULT_LANGUAGE }: { state: 
               data-active
               aria-label={label}
             >
-              <i className="mutation-status__signal" aria-hidden="true" />
-              <span className="mutation-status__effect-copy">
-                <b>{effect.item === 'collapse' ? label : name}</b>
+              <i className="mutation-status__signal" aria-hidden="true"><ItemKey item={effect.item} /></i>
+              <span className="mutation-status__effect-copy" data-short-label={shortLabel} aria-hidden="true">
+                <b>{displayLabel}</b>
               </span>
               <span className="mutation-status__meter" aria-hidden="true"><i style={{ width: `${meterPercent}%` }} /></span>
             </div>

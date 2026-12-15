@@ -227,6 +227,7 @@ type Translation = {
     eventSupergravityTriggered: (item: string, pieces: number) => string;
     mutationTimer: (item: string, seconds: number) => string;
     mutationPieces: (item: string, pieces: number) => string;
+    shortMutationPieces: (pieces: number) => string;
     mutationPreview: (piece: string, material: string, item: string) => string;
     endgameLesson: (technique: EndgameTechnique) => { title: string; body: string };
   };
@@ -411,6 +412,7 @@ const COPY: Record<AppLanguage, Translation> = {
       eventSupergravityTriggered: (item, pieces) => `${item}已触发，覆盖后续 ${pieces} 块。`,
       mutationTimer: (item, seconds) => `${item}：${seconds} 秒`,
       mutationPieces: (item, pieces) => `${item} · 剩余 ${pieces} 块`,
+      shortMutationPieces: pieces => `超重 · ${pieces} 块`,
       mutationPreview: (piece, material, item) => `${material}材质的 ${piece} 方块，触发${item}`,
       endgameLesson: (technique) => ({
         'complete-row': { title: '先完成一行', body: '先补最接近完整的目标行；消行腾出的空间会让后续更清楚。' },
@@ -555,7 +557,8 @@ const COPY: Record<AppLanguage, Translation> = {
       eventItemTriggered: (item, seconds) => `${item} activated for ${seconds} seconds.`,
       eventSupergravityTriggered: (item, pieces) => `${item} activated for the next ${pieces} pieces.`,
       mutationTimer: (item, seconds) => `${item}: ${seconds}s`,
-      mutationPieces: (item, pieces) => `${item} · ${pieces} pieces left`,
+      mutationPieces: (item, pieces) => `${item} · ${pieces} ${pieces === 1 ? 'piece' : 'pieces'} left`,
+      shortMutationPieces: pieces => `Gravity · ${pieces}`,
       mutationPreview: (piece, material, item) => `${piece} piece in ${material} material; triggers ${item}`,
       endgameLesson: (technique) => ({
         'complete-row': { title: 'Finish one row first', body: 'Close the nearest prepared row; the clear creates room for every choice after it.' },

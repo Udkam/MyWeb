@@ -1714,6 +1714,8 @@ describe('T6 frontend mode binding', () => {
     expect(stones?.dataset.warning).toBe('true');
     expect(stones?.dataset.urgent).toBe('true');
     expect(stones?.textContent).toBe('距离落石1块');
+    expect(stones?.querySelector('strong')?.getAttribute('aria-label')).toBe('1块');
+    expect(stones?.querySelector('small')?.textContent).toBe('块');
     view.unmount();
   });
 
@@ -2864,6 +2866,8 @@ describe('T6 frontend mode binding', () => {
     expect(view.container.querySelectorAll('.mutation-status__effect')).toHaveLength(2);
     expect(multiplier?.textContent).toBe('超级加倍 ×4');
     expect(multiplier?.dataset.mutationTier).toBe('4');
+    expect(multiplier?.querySelector('.item-key')?.getAttribute('data-item')).toBe('multiplier');
+    expect(multiplier?.querySelector('.mutation-status__effect-copy')?.getAttribute('data-short-label')).toBe('加倍 ×4');
     expect(multiplier?.querySelector<HTMLElement>('.mutation-status__meter > i')?.style.width).toBe('100%');
     expect(multiplier?.getAttribute('aria-label')).toBe('超级加倍 ×4：10 秒');
     expect(view.container.textContent).not.toContain('生效中');
@@ -2878,6 +2882,15 @@ describe('T6 frontend mode binding', () => {
     }));
     const collapse = supergravity.container.querySelector<HTMLElement>('[data-mutation-state="collapse"]');
     expect(collapse?.textContent).toBe('超重 · 剩余 5 块');
+    expect(collapse?.querySelector('.mutation-status__effect-copy')?.getAttribute('data-short-label')).toBe('超重 · 5 块');
+    const englishStatus = render(createElement(MutationStatus, {
+      state: { ...active, mutationCollapsePiecesRemaining: 5 }, language: 'en',
+    }));
+    const gravity = englishStatus.container.querySelector('[data-mutation-state="collapse"]')!;
+    expect(gravity.textContent).toBe('Supergravity · 5');
+    expect(gravity.getAttribute('aria-label')).toBe('Supergravity · 5 pieces left');
+    expect(gravity.querySelector('.mutation-status__effect-copy')?.getAttribute('data-short-label')).toBe('Gravity · 5');
+    englishStatus.unmount();
     expect(collapse?.getAttribute('aria-label')).toBe('超重 · 剩余 5 块');
     expect(collapse?.querySelector<HTMLElement>('.mutation-status__meter > i')?.style.width).toBe('100%');
     const latchedSupergravity = render(createElement(MutationStatus, {
