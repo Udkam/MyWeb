@@ -1296,6 +1296,37 @@ describe('T6 frontend mode binding', () => {
     view.unmount();
   });
 
+  it.each(['/play/classic', '/play/survival', '/play/mutation', '/play/endgame/t3r-shaft-01'])(
+    'keeps %s ready during a long first reading and starts the same canvas once',
+    async (path) => {
+      vi.useFakeTimers();
+      window.history.replaceState({}, '', path);
+      const view = render(createElement(App));
+      await act(async () => Promise.resolve());
+      const runtime = runtimeHarness.instances[0]!;
+      const canvas = view.container.querySelector('canvas');
+      expect(canvas).not.toBeNull();
+      expect(view.container.querySelector('[data-testid="entry-mode-rules"]')).not.toBeNull();
+      await advanceEntryCountdown();
+      await act(async () => vi.advanceTimersByTimeAsync(8000));
+      expect(runtime.start).not.toHaveBeenCalled();
+      expect(runtime.playEntryCountdown).not.toHaveBeenCalled();
+      expect(runtime.options.inputEnabled).toBe(false);
+      act(() => view.container.querySelector<HTMLButtonElement>('.action-sheet .primary-action')!.click());
+      expect(window.location.pathname).toBe(path);
+      if (!path.includes('endgame')) {
+        expect(runtime.playEntryCountdown).toHaveBeenCalledExactlyOnceWith(3);
+        await advanceEntryCountdown();
+      }
+      expect(runtimeHarness.instances).toHaveLength(1);
+      expect(runtime.start).toHaveBeenCalledTimes(1);
+      expect(runtime.setInputEnabled).toHaveBeenLastCalledWith(true);
+      expect(runtime.getState().status).toBe('playing');
+      expect(view.container.querySelector('canvas')).toBe(canvas);
+      view.unmount();
+    },
+  );
+
   it('keeps every first-entry briefing to Goal, Mechanic, and Challenge in both languages', () => {
     for (const language of ['zh-CN', 'en'] as const) {
       for (const mode of ['marathon', 'race', 'sprint', 'endgame'] as const) {

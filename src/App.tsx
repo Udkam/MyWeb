@@ -1896,6 +1896,7 @@ export function GameSession({
   onClassicGravityRangeChange = () => undefined,
   reducedMotion = browserPlatform.mediaQuery('(prefers-reduced-motion: reduce)').matches,
   onReducedMotionChange = () => undefined,
+  entryRulesOpen = false,
   routeEpoch = 0,
   onRouteReady = NOOP,
 }: {
@@ -1914,15 +1915,16 @@ export function GameSession({
   onClassicGravityRangeChange?: (range: ClassicGravityRange) => void;
   reducedMotion?: boolean;
   onReducedMotionChange?: (reducedMotion: boolean) => void;
+  entryRulesOpen?: boolean;
   routeEpoch?: number;
   onRouteReady?: (epoch: number, ready?: boolean) => void;
 }) {
   const copy = appCopy(language);
   const skipsEntryCountdown = mode === 'endgame';
+  const inputEnabledOnMount = useRef(skipsEntryCountdown && !entryRulesOpen);
   const hostRef = useRef<HTMLDivElement>(null);
   const boardGestureRef = useRef<{ id: number; x: number; y: number; at: number } | null>(null);
   const runtimeRef = useRef<GameRuntime | null>(null);
-  const countdownCompleteRef = useRef(skipsEntryCountdown);
   const countdownTimerDigitRef = useRef<EntryCountdownDigit | null>(null);
   const countdownTimerRemainingMsRef = useRef(ENTRY_COUNTDOWN_STEP_MS);
   const countdownTimerDeadlineRef = useRef<number | null>(null);
@@ -2043,12 +2045,11 @@ export function GameSession({
     const host = hostRef.current;
     if (!host) return;
     let disposed = false;
-    countdownCompleteRef.current = skipsEntryCountdown;
     const nextRuntime = new GameRuntime({
       seed: runSeed,
       mode,
       endgameId: mode === 'endgame' ? endgameId : undefined,
-      inputEnabled: skipsEntryCountdown,
+      inputEnabled: inputEnabledOnMount.current,
       reducedMotion: reducedMotionRef.current,
       visualTheme,
       survivalEntryBedrockRows: mode === 'race' ? 1 : null,
@@ -2106,13 +2107,6 @@ export function GameSession({
       canvas?.setAttribute('aria-label', appCopy(languageRef.current).phrasing.boardLabel);
       canvas?.setAttribute('aria-description', appCopy(languageRef.current).labels.touchGestureHint);
       onRouteReady(routeEpoch, true);
-      if (skipsEntryCountdown) {
-        nextRuntime.start();
-        setLiveMessage(appCopy(languageRef.current).labels.runStarted);
-        focusBoard();
-      } else if (countdownCompleteRef.current) {
-        focusBoard();
-      }
     }).catch(() => {
       if (disposed) return;
       nextRuntime.destroy();
@@ -2126,7 +2120,7 @@ export function GameSession({
       nextRuntime.destroy();
       if (runtimeRef.current === nextRuntime) runtimeRef.current = null;
     };
-  }, [focusBoard, mode, onCanonicalCompletion, onRouteReady, onRunFinished, endgameId, routeEpoch, runSeed, skipsEntryCountdown]);
+  }, [mode, onCanonicalCompletion, onRouteReady, onRunFinished, endgameId, routeEpoch, runSeed]);
 
   useEffect(() => {
     runtime?.setReducedMotion(reducedMotion);
@@ -2140,13 +2134,24 @@ export function GameSession({
     runtime?.setClassicGravityRange(classicGravityRange.startingTicks, classicGravityRange.floorTicks);
   }, [classicGravityRange.floorTicks, classicGravityRange.startingTicks, runtime]);
 
+  // A direct URL mounts the board behind the briefing. Do not start the puzzle
+  // or consume any countdown time or sounds while that sheet owns focus.
   useEffect(() => {
-    if (!runtime || countdownDigit === null) return;
-    runtime.playEntryCountdown(countdownDigit);
-  }, [countdownDigit, runtime]);
+    if (!skipsEntryCountdown || entryRulesOpen || !runtime || runtime !== runtimeRef.current) return;
+    if (runtime.getState().status !== 'ready') return;
+    runtime.setInputEnabled(true);
+    runtime.start();
+    setLiveMessage(appCopy(languageRef.current).labels.runStarted);
+    focusBoard();
+  }, [entryRulesOpen, focusBoard, runtime, skipsEntryCountdown]);
 
   useEffect(() => {
-    if (!runtime || countdownDigit === null || settingsOpen || restartConfirmOpen || exitOpen) return;
+    if (!runtime || entryRulesOpen || countdownDigit === null) return;
+    runtime.playEntryCountdown(countdownDigit);
+  }, [countdownDigit, entryRulesOpen, runtime]);
+
+  useEffect(() => {
+    if (!runtime || entryRulesOpen || countdownDigit === null || settingsOpen || restartConfirmOpen || exitOpen) return;
     if (countdownTimerDigitRef.current !== countdownDigit) {
       countdownTimerDigitRef.current = countdownDigit;
       countdownTimerRemainingMsRef.current = ENTRY_COUNTDOWN_STEP_MS;
@@ -2179,7 +2184,7 @@ export function GameSession({
         countdownTimerDeadlineRef.current = null;
       }
     };
-  }, [countdownDigit, exitOpen, restartConfirmOpen, runtime, settingsOpen]);
+  }, [countdownDigit, entryRulesOpen, exitOpen, restartConfirmOpen, runtime, settingsOpen]);
 
   useEffect(() => {
     if (!runtime || !entryCoverExiting || settingsOpen || restartConfirmOpen || exitOpen) return;
@@ -2190,7 +2195,6 @@ export function GameSession({
       completed = true;
       entryCoverDeadlineRef.current = null;
       entryCoverRemainingMsRef.current = ENTRY_COVER_EXIT_MS;
-      countdownCompleteRef.current = true;
       runtime.setInputEnabled(true);
       runtime.start();
       setEntryCoverExiting(false);
@@ -2366,7 +2370,6 @@ export function GameSession({
     setRestartConfirmOpen(false);
     settingsWasPlayingRef.current = false;
     restartWasPlayingRef.current = false;
-    countdownCompleteRef.current = skipsEntryCountdown;
     countdownTimerDigitRef.current = null;
     countdownTimerRemainingMsRef.current = ENTRY_COUNTDOWN_STEP_MS;
     countdownTimerDeadlineRef.current = null;
@@ -2718,7 +2721,7 @@ export function GameSession({
             onPointerUp={finishBoardGesture}
             onPointerCancel={cancelBoardGesture}
           >
-            {(countdownDigit !== null || entryCoverExiting) && (
+            {!entryRulesOpen && (countdownDigit !== null || entryCoverExiting) && (
               <div
                 className={`entry-countdown${entryCoverExiting ? ' entry-countdown--exit' : ''}`}
                 data-testid="entry-countdown"
@@ -3030,7 +3033,9 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState<Leaderboard>(leaderboardBootstrapRef.current.value);
   const leaderboardRef = useRef(leaderboard);
   const [introducedModes, setIntroducedModes] = useState<readonly GameMode[]>(introBootstrapRef.current.value);
-  const [ruleIntroMode, setRuleIntroMode] = useState<GameMode | null>(null);
+  const [ruleIntroMode, setRuleIntroMode] = useState<GameMode | null>(() =>
+    screen !== 'home' && !introducedModes.includes(mode) ? mode : null,
+  );
   const [reducedMotionOverride, setReducedMotionOverride] = useState<ReducedMotionOverride>(readReducedMotionOverride);
   const [systemReducedMotion, setSystemReducedMotion] = useState(
     () => browserPlatform.mediaQuery('(prefers-reduced-motion: reduce)').matches,
@@ -3268,7 +3273,7 @@ export default function App() {
   }, [navigate]);
 
   useEffect(() => {
-    if (screen !== 'home' && !introducedModes.includes(mode)) setRuleIntroMode(mode);
+    setRuleIntroMode(screen !== 'home' && !introducedModes.includes(mode) ? mode : null);
   }, [introducedModes, mode, screen]);
 
   const changeLanguage = useCallback((nextLanguage: AppLanguage) => {
@@ -3313,9 +3318,9 @@ export default function App() {
       )));
     setIntroducedModes(nextIntroduced);
     writeModeRuleIntros(nextIntroduced, introBootstrapRef.current?.canPersist ?? false);
-    openMode(ruleIntroMode);
+    if (screen === 'home') openMode(ruleIntroMode);
     setRuleIntroMode(null);
-  }, [introducedModes, openMode, ruleIntroMode]);
+  }, [introducedModes, openMode, ruleIntroMode, screen]);
 
   const startEndgame = useCallback(() => {
     navigate({ screen: 'game', mode: 'endgame', selectedEndgameId });
@@ -3400,6 +3405,7 @@ export default function App() {
             onClassicGravityRangeChange={changeClassicGravityRange}
             reducedMotion={reducedMotion}
             onReducedMotionChange={changeReducedMotion}
+            entryRulesOpen={ruleIntroMode === mode}
             routeEpoch={routeCommitEpoch}
             onRouteReady={notifyRouteReady}
           />
