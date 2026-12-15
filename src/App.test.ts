@@ -2379,11 +2379,9 @@ describe('T6 frontend mode binding', () => {
     expect(styles).not.toContain('.action-sheet::before');
     expect(styles).not.toContain('rotate(3deg)');
 
-    expect(sourceStyles).toContain('grid-template-columns: 56px minmax(0, 1fr) 42px');
-    expect(sourceStyles).toMatch(/\.mode-gates--workbench \.mode-gate__action \{[^}]*display: flex;[^}]*align-items: center;[^}]*justify-content: center;/s);
-    expect(sourceStyles).not.toMatch(/\.mode-gates--workbench \.mode-gate__action svg \{[^}]*transform:/s);
-    expect(sourceStyles).toContain('transform: translateX(-.38em)');
-    expect(sourceStyles).toContain('stroke: #ffffff');
+    expect(view.container.querySelector('[data-testid="mode-list"]')?.textContent).toBe('经典生存异变残局');
+    expect(view.container.querySelector('.mode-keys, kbd, small[lang="en"]')).toBeNull();
+    expect(sourceStyles).not.toMatch(/\.mode-gate(?:\b|--|__)/);
     expect(endgameLibraryStyles).toMatch(/data-endgame-category="easy"[^}]*repeat\(5,/s);
     expect(endgameLibraryStyles).toMatch(/\[lang="en"\] \.endgame-gallery__page\s*\{[^}]*font-family:\s*var\(--font-ui\)/s);
     const iconDocument = new DOMParser().parseFromString(sourceIndex, 'text/html');
@@ -2425,7 +2423,7 @@ describe('T6 frontend mode binding', () => {
     expect(onEnter).toHaveBeenCalledWith('race');
     view.unmount();
     const english = render(createElement(ModeHome, { onEnter, language: 'en' }));
-    expect(english.container.querySelector('.mode-home-tagline')).toBeNull();
+    expect(english.container.querySelector('.mode-home-tagline, .mode-keys, kbd')).toBeNull();
     expect(english.container.textContent).not.toContain('Transform the way blocks fall.');
     expect([...english.container.querySelectorAll('[data-testid^="enter-"] strong')].map((label) => label.textContent)).toEqual([
       'Classic', 'Survival', 'Mutation', 'Endgame',
@@ -2448,6 +2446,8 @@ describe('T6 frontend mode binding', () => {
     }
     expect(document.activeElement).toBe(buttons[3]);
     const tools = view.container.querySelectorAll<HTMLButtonElement>('.home-tools button');
+    expect(tools[1]?.textContent).toBe('');
+    expect(tools[1]?.getAttribute('aria-label')).toBe('切换到英语');
     act(() => tools[0]!.click());
     expect(onVisualThemeChange).toHaveBeenCalledWith('sunstone');
     act(() => tools[1]!.click());

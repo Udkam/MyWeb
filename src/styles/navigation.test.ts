@@ -34,7 +34,7 @@ describe('Phase 9 navigation authority', () => {
   });
 
   it('centres the wordmark with a shrink-to-ink box instead of a legacy full-width offset', () => {
-    expect(legacy).toMatch(/\.mode-chooser--workbench \.mode-home-wordmark\s*\{[^}]*width:\s*100%;[^}]*transform:\s*translateX/s);
+    expect(legacy).not.toContain('.mode-home-wordmark');
     expect(navigation).toMatch(/\.mode-chooser--workbench \.landing-intro\s*\{[^}]*place-content:\s*center;[^}]*place-items:\s*center;/s);
     expect(navigation).toMatch(
       /\.mode-chooser--workbench \.mode-home-wordmark\s*\{[^}]*justify-self:\s*center;[^}]*width:\s*max-content;[^}]*transform:\s*none;/s,
@@ -54,8 +54,9 @@ describe('Phase 9 navigation authority', () => {
   });
 
   it('resets inherited card and action placement at every responsive breakpoint', () => {
-    expect(legacy).toMatch(/\.mode-gate--marathon\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1;/);
-    expect(legacy).toMatch(/\.mode-gate__action\s*\{[^}]*grid-column:\s*1\s*\/\s*-1;/);
+    expect(legacy).not.toContain('.mode-gate');
+    expect(navigation).not.toContain('.mode-keys');
+    expect(navigation).not.toMatch(/:focus-visible\s*\{[^}]*background:\s*[^}]*#fff/);
     expect(legacy).toMatch(/\.console-route \.console-node > button\s*\{[^}]*min-height:\s*48px;/);
     expect(navigation).toMatch(
       /\.mode-gates--workbench \.mode-gate\s*\{[^}]*grid-column:\s*auto;[^}]*grid-row:\s*auto;[^}]*justify-self:\s*stretch;/,

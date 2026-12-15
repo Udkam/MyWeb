@@ -769,7 +769,6 @@ export function ModeHome({
                   <span className="mode-gate__glyph"><ModeCrystal mode={mode} /></span>
                   <span className="mode-gate__body">
                     <strong>{item.label}</strong>
-                    {language === 'zh-CN' && <small lang="en" aria-hidden="true">{modeCopy('en', mode).label}</small>}
                   </span>
                   <span className="mode-gate__action" aria-hidden="true">
                     <svg viewBox="0 0 28 24" focusable="false">
@@ -779,10 +778,6 @@ export function ModeHome({
                 </button>
               );
             })}
-          </div>
-          <div className="mode-keys" aria-hidden="true">
-            <kbd>←</kbd><kbd>→</kbd> {copy.labels.select}
-            <kbd>Enter</kbd> {copy.labels.confirm}
           </div>
         </section>
       </section>
@@ -798,9 +793,14 @@ export function ModeHome({
           </button>
         )}
         {onLanguageChange && (
-          <button type="button" aria-label={language === 'en' ? '切换到中文' : 'Switch to English'}
+          <button type="button" aria-label={language === 'en' ? 'Switch to Chinese' : '切换到英语'}
+            title={language === 'en' ? 'Switch to Chinese' : '切换到英语'}
             onClick={() => onLanguageChange(language === 'en' ? 'zh-CN' : 'en')}>
-            {language === 'en' ? '中' : 'EN'}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <ellipse cx="12" cy="12" rx="4.2" ry="9" />
+              <path d="M3 12h18" />
+            </svg>
           </button>
         )}
       </div>

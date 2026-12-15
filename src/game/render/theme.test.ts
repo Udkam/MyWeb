@@ -147,7 +147,6 @@ describe('T5 bright mineral matte material', () => {
     expect(styles).toContain('--shadow: 0 18px 44px rgba(31, 59, 86, .14);');
     const actionTextRules = [
       /\.skip-link\s*\{[^}]*color: var\(--action-ink\);[^}]*background: var\(--action\);/s,
-      /\.mode-gate:hover \.mode-gate__action b,[^}]*color: var\(--action-ink\);[^}]*background: var\(--action\);/s,
       /\.primary-action\s*\{[^}]*color: var\(--action-ink\);[^}]*background: var\(--action\);/s,
       /\.topbar-action:last-child\s*\{[^}]*color: var\(--action-ink\);[^}]*background: var\(--action\);/s,
       /\.touch-key:hover,[^}]*color: var\(--action-ink\);[^}]*background: var\(--action\);/s,
