@@ -70,6 +70,11 @@ describe('T27-R1 centered live stage', () => {
     expect(hudCss).toMatch(/\.next-slot__segment-label b\s*\{[^}]*font-family:\s*var\(--font-data\);[^}]*font-size:\s*14px;/s);
   });
 
+  it('keeps both numbers outside the measured Pixi rectangles even for the widest I piece', () => {
+    expect(hudCss).toMatch(/\.next-slot__segment\s*\{[^}]*--number-gutter:\s*18px;[^}]*margin-inline:\s*var\(--number-gutter\);/s);
+    expect(hudCss).toMatch(/\.preview-rail--endgame \.next-slot__segment-label\s*\{[^}]*left:\s*0;[^}]*width:\s*var\(--number-gutter\);[^}]*transform:\s*translate\(-100%, -50%\);/s);
+  });
+
   it('centers gameplay sheets over the board while preserving the live canvas', () => {
     expect(hudCss).toMatch(/\.sheet-backdrop--gameplay\s*\{[^}]*top:\s*var\(--play-topbar-height\);[^}]*justify-content:\s*center;/s);
     expect(hudCss).toMatch(/\.play-shell:has\(\.sheet-backdrop--gameplay\) \.canvas-host\s*\{[^}]*filter:\s*none;/s);

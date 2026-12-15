@@ -331,25 +331,31 @@
 }
 
 .next-slot__segment {
+  /* Pixi fits the piece to this box. Keep the number outside it and the
+     piece centred under NEXT, including a four-cell I on a narrow rail. */
+  --number-gutter: 18px;
+  margin-inline: var(--number-gutter);
   position: relative;
   min-width: 0;
   min-height: 0;
 }
 
-.next-slot__segment-label {
+.preview-rail--endgame .next-slot__segment-label {
   position: absolute;
   z-index: 4;
   top: 50%;
   left: 0;
   display: grid;
-  width: 18px;
+  width: var(--number-gutter);
   height: 18px;
   place-items: center;
   color: color-mix(in srgb, var(--endgame) 74%, var(--ink));
-  transform: translateY(-50%);
+  transform: translate(-100%, -50%);
 }
 
-.next-slot__segment-label b {
+.preview-rail--endgame .next-slot__segment-label b {
+  color: inherit;
+  text-shadow: none;
   font-family: var(--font-data);
   font-size: 14px;
   font-weight: 700;
