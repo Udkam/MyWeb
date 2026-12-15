@@ -1395,6 +1395,24 @@ export function RunResultSummary({
   );
 }
 
+const settingsGlyphs = {
+  settings: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+  controls: 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Zm2 4h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8',
+  rules: 'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14',
+  restart: 'M4 10a8.3 8.3 0 1 1 2 8M4 4v6h6',
+  play: 'M6 4.9Q6 3 7.6 4L20 11q1.6 1 0 2L7.6 20Q6 21 6 19Z',
+  check: 'M5 12l4 4L19 6',
+};
+
+function SettingsGlyph({ name }: { name: keyof typeof settingsGlyphs }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'}
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={settingsGlyphs[name]} />
+    </svg>
+  );
+}
+
 function AudioControls({
   enabled,
   volume,
@@ -1412,21 +1430,8 @@ function AudioControls({
   const percent = Math.round(volume * 100);
   return (
     <section className="audio-controls" aria-label={copy.labels.soundControls}>
-      <div className="audio-controls__switches">
-        <button
-          className="audio-toggle"
-          type="button"
-          data-testid="audio-toggle"
-          data-arrow-nav
-          data-arrow-row="2"
-          data-arrow-col="0"
-          aria-label={enabled ? copy.labels.turnSoundOff : copy.labels.turnSoundOn}
-          aria-pressed={enabled}
-          onClick={() => onEnabledChange(!enabled)}
-        >{enabled ? copy.labels.soundOn : copy.labels.soundOff}</button>
-      </div>
+      <strong>{copy.labels.soundControls}</strong>
       <label className="audio-volume">
-        <span>{copy.labels.volume}</span>
         <input
           type="range"
           data-testid="audio-volume"
@@ -1434,11 +1439,24 @@ function AudioControls({
           max="100"
           step="1"
           value={percent}
+          aria-valuetext={`${percent}%`}
           aria-label={copy.labels.volume}
           onChange={(event) => onVolumeChange(Number(event.currentTarget.value) / 100)}
         />
         <output>{percent}%</output>
       </label>
+      <button
+        className="audio-toggle"
+        type="button"
+        data-testid="audio-toggle"
+        data-arrow-nav
+        data-arrow-row="2"
+        data-arrow-col="0"
+        aria-label={copy.labels.soundControls}
+        title={enabled ? copy.labels.turnSoundOff : copy.labels.turnSoundOn}
+        aria-pressed={enabled}
+        onClick={() => onEnabledChange(!enabled)}
+      ><span className="settings-switch" aria-hidden="true" /></button>
     </section>
   );
 }
@@ -1527,15 +1545,16 @@ function VisualThemeControl({
             data-testid={`theme-${option}`}
             data-theme-option={option}
             data-arrow-nav
-            data-arrow-row="2"
+            data-arrow-row="4"
             data-arrow-col={index}
             aria-pressed={theme === option}
             onClick={() => onChange(option)}
           >
-            <span>{labels[option]}</span>
-            <span className="visual-theme-control__selection" aria-hidden="true">
-              {theme === option ? copy.labels.currentTheme : ''}
+            <span className="visual-theme-control__sample" aria-hidden="true">
+              <i /><i /><i />
+              {theme === option && <SettingsGlyph name="check" />}
             </span>
+            <span>{labels[option]}</span>
           </button>
         ))}
       </div>
@@ -1560,12 +1579,14 @@ function MotionControl({
       data-testid="reduced-motion-toggle"
       data-motion-mode={reducedMotion ? 'reduced' : 'full'}
       data-arrow-nav
-      data-arrow-row="1"
-      data-arrow-col="2"
-      aria-label={reducedMotion ? copy.labels.turnReducedMotionOff : copy.labels.turnReducedMotionOn}
+      data-arrow-row="3"
+      data-arrow-col="0"
+      title={reducedMotion ? copy.labels.turnReducedMotionOff : copy.labels.turnReducedMotionOn}
       aria-pressed={reducedMotion}
       onClick={() => onChange(!reducedMotion)}
-    >{reducedMotion ? copy.labels.reducedMotionOn : copy.labels.reducedMotionOff}</button>
+    >
+      {copy.labels.reducedMotionOn}<span className="settings-switch" aria-hidden="true" />
+    </button>
   );
 }
 
@@ -1604,17 +1625,13 @@ function ClassicGravityRangeControl({
     <div className="classic-speed-control" role="group" aria-label={copy.labels.classicSpeedRange}>
       <div className="classic-speed-control__heading">
         <span><b>{copy.labels.classicSpeedRange}</b><small>{copy.labels.appliesNextRun}</small></span>
-        <span className="classic-speed-control__meta">
-          <strong className="classic-speed-control__grade" data-grade={difficultyGrade} data-testid="classic-difficulty-grade">
-            {copy.labels.classicDifficulty} · {classicPaceLabel(language, difficultyGrade)}
-          </strong>
-          <em>{unit}</em>
-        </span>
+        <output className="classic-speed-control__summary" data-testid="classic-pace-summary" aria-live="polite">
+          {copy.labels.startingFallSpeed} {displaySeconds(range.startingTicks)} → {copy.labels.fastestFallSpeed} {displaySeconds(range.floorTicks)} {unit}
+        </output>
       </div>
       <div className="classic-speed-control__presets" role="radiogroup" aria-label={copy.labels.classicDifficulty} onKeyDown={movePaceFocus}>
         {CLASSIC_PACES.map((pace, index) => {
           const selected = pace.id === difficultyGrade;
-          const paceRange = `${displaySeconds(pace.startingTicks)}→${displaySeconds(pace.floorTicks)}`;
           return (
             <button
               key={pace.id}
@@ -1625,7 +1642,7 @@ function ClassicGravityRangeControl({
               data-classic-pace={pace.id}
               data-arrow-nav
               data-arrow-activate-on-focus="true"
-              data-arrow-row="3"
+              data-arrow-row="5"
               data-arrow-col={index}
               aria-label={`${classicPaceLabel(language, pace.id)} · ${displaySeconds(pace.startingTicks)} → ${displaySeconds(pace.floorTicks)} ${unit}`}
               aria-checked={selected}
@@ -1633,23 +1650,24 @@ function ClassicGravityRangeControl({
               onClick={() => selectPace(pace.id)}
             >
               <strong>{classicPaceLabel(language, pace.id)}</strong>
-              <span>{paceRange}</span>
             </button>
           );
         })}
       </div>
-      <output className="classic-speed-control__summary" data-testid="classic-pace-summary" aria-live="polite">
-        {copy.labels.startingFallSpeed} {displaySeconds(range.startingTicks)} → {copy.labels.fastestFallSpeed} {displaySeconds(range.floorTicks)} {unit}
-      </output>
     </div>
   );
+}
+
+function boardTouchDescription(language: AppLanguage) {
+  const { touchControls, touchGestureHint } = appCopy(language).labels;
+  return `${touchControls} · ${touchGestureHint}`;
 }
 
 function SettingsShortcutGuide({ mode, language }: { mode: GameMode; language: AppLanguage }) {
   const copy = appCopy(language);
   return (
     <section className={`settings-console__keyboard settings-console__keyboard--${mode}`} data-testid="settings-shortcuts" aria-label={copy.labels.keyboard}>
-      <strong>{copy.labels.keyboard}</strong>
+      <strong className="sr-only">{copy.labels.keyboard}</strong>
       <div className="settings-console__key-group settings-console__key-group--gameplay" data-testid="keyboard-gameplay">
         <span className="settings-console__key-group-label">{copy.labels.gameplayControls}</span>
         <span><kbd>← →</kbd> {copy.labels.move}</span>
@@ -2115,7 +2133,7 @@ export function GameSession({
       nextRuntime.setReducedMotion(reducedMotionRef.current);
       const canvas = host.querySelector('canvas');
       canvas?.setAttribute('aria-label', appCopy(languageRef.current).phrasing.boardLabel);
-      canvas?.setAttribute('aria-description', appCopy(languageRef.current).labels.touchGestureHint);
+      canvas?.setAttribute('aria-description', boardTouchDescription(languageRef.current));
       onRouteReady(routeEpoch, true);
     }).catch(() => {
       if (disposed) return;
@@ -2253,7 +2271,7 @@ export function GameSession({
     const canvas = hostRef.current?.querySelector('canvas');
     if (canvas) {
       canvas.setAttribute('aria-label', appCopy(language).phrasing.boardLabel);
-      canvas.setAttribute('aria-description', appCopy(language).labels.touchGestureHint);
+      canvas.setAttribute('aria-description', boardTouchDescription(language));
     }
   }, [language, runtime]);
 
@@ -2826,7 +2844,7 @@ export function GameSession({
                 aria-selected={settingsTab === tab}
                 tabIndex={settingsTab === tab ? 0 : -1}
                 onClick={() => dispatchSettingsTabPresence({ type: 'select', tab, reduced: reducedMotionRef.current })}
-              >{label}</button>
+              ><SettingsGlyph name={tab} />{label}</button>
             ))}
           </nav>
 
@@ -2845,7 +2863,6 @@ export function GameSession({
                   <LanguageControl language={language} onChange={onLanguageChange} />
                 </div>
                 <div className="settings-console__preference settings-console__preference--sound">
-                  <strong>{copy.labels.soundControls}</strong>
                   <AudioControls
                     enabled={audioEnabled}
                     volume={audioVolume}
@@ -2855,7 +2872,6 @@ export function GameSession({
                   />
                 </div>
                 <div className="settings-console__preference settings-console__preference--motion">
-                  <strong>{copy.labels.motion}</strong>
                   <MotionControl
                     reducedMotion={reducedMotion}
                     onChange={onReducedMotionChange}
@@ -2879,12 +2895,6 @@ export function GameSession({
                     />
                   </div>
                 )}
-                <div className="settings-console__actions">
-                  <button className="secondary-action" type="button" data-testid="settings-restart" data-arrow-nav data-arrow-row="4" data-arrow-col="0" data-sheet-close data-sheet-focus-owner="external" disabled={countdownDigit !== null || entryCoverExiting} onClick={restartRun}>{copy.labels.restart}</button>
-                  <button className="primary-action" type="button" data-arrow-nav data-arrow-row="4" data-arrow-col="1" data-sheet-close data-sheet-focus-owner="external" onClick={closeSettings}>
-                    {copy.labels.continue}
-                  </button>
-                </div>
               </section>
             </section>
           )}
@@ -2892,6 +2902,7 @@ export function GameSession({
           {settingsTab === 'controls' && (
             <section
               id="settings-panel-controls"
+              tabIndex={0}
               className="settings-console__panel settings-console__panel--controls"
               role="tabpanel"
               aria-labelledby="settings-tab-controls"
@@ -2905,6 +2916,7 @@ export function GameSession({
           {settingsTab === 'rules' && (
             <section
               id="settings-panel-rules"
+              tabIndex={0}
               className="settings-console__panel settings-console__panel--rules"
               role="tabpanel"
               aria-labelledby="settings-tab-rules"
@@ -2922,6 +2934,12 @@ export function GameSession({
               />
             </section>
           )}
+          <div className="settings-console__actions">
+            <button className="secondary-action" type="button" data-testid="settings-restart" data-arrow-nav data-arrow-row="6" data-arrow-col="0" data-sheet-close data-sheet-focus-owner="external" disabled={countdownDigit !== null || entryCoverExiting} onClick={restartRun}><SettingsGlyph name="restart" />{copy.labels.restart}</button>
+            <button className="primary-action" type="button" data-arrow-nav data-arrow-row="6" data-arrow-col="1" data-sheet-close data-sheet-focus-owner="external" onClick={closeSettings}>
+              <SettingsGlyph name="play" />{copy.labels.continue}
+            </button>
+          </div>
         </section>
       </ActionSheet>
 

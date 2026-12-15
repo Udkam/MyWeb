@@ -1175,30 +1175,16 @@ describe('entry countdown', () => {
   });
 });
 
-describe('T15 Phase 2 Settings layout contract', () => {
-  it('uses one authoritative connected console without undersized interface text', () => {
-    const startMarker = '/* T15 Phase 2 authoritative Settings console';
-    const endMarker = '/* End T15 Phase 2 authoritative Settings console */';
-    const start = sourceStyles.indexOf(startMarker);
-    const end = sourceStyles.indexOf(endMarker, start);
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(end).toBeGreaterThan(start);
-    expect(sourceStyles.indexOf(startMarker, start + startMarker.length)).toBe(-1);
-
-    const block = sourceStyles.slice(start, end);
-    const fontSizes = [...block.matchAll(/font-size:\s*([\d.]+)px/g)].map((match) => Number(match[1]));
-    expect(Math.min(...fontSizes)).toBeGreaterThanOrEqual(12);
-    expect(block).toMatch(/\.action-sheet--settings\s*\{[\s\S]*?box-sizing:\s*border-box[\s\S]*?width:\s*min\(800px,\s*100%\)/);
-    expect(block).toMatch(/\.settings-console\s*\{[\s\S]*?gap:\s*0\s*;/);
-    expect(block).toMatch(/padding:\s*12px 16px\s*;/);
-    expect(block).toMatch(/\.settings-console__controls[\s\S]*?grid-template-columns:\s*52px/);
-    expect(block).toMatch(/\.settings-console__keyboard[\s\S]*?grid-template-columns:\s*52px/);
-    expect(block).toMatch(/\.settings-console__controls \.language-control button\s*\{[\s\S]*?min-height:\s*44px/);
-    expect(block).toMatch(/\.settings-console__controls \.audio-toggle\s*\{[\s\S]*?min-height:\s*44px/);
-    expect(block).toMatch(/\.settings-console__actions\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-    expect(block).toMatch(/\.settings-console__actions > button\s*\{[\s\S]*?min-height:\s*44px/);
-    expect(block).not.toMatch(/\.action-sheet--settings\s*\{[^}]*width:[^;]*100vw/);
-    expect(block).not.toMatch(/align-content:\s*space-between|grid-auto-rows:\s*1fr/);
+describe('Settings layout contract', () => {
+  it('owns one connected, keyboard-sized console in the settings stylesheet', () => {
+    expect(sourceStyles).not.toContain('.settings-console');
+    expect(sourceStyles).not.toContain('.action-sheet--settings');
+    const sizes = [...sourceSettingsStyles.matchAll(/font-size:\s*([\d.]+)px/g)].map((match) => Number(match[1]));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
+    expect(sourceSettingsStyles).toMatch(/\.action-sheet--settings\s*\{[^}]*width:\s*min\(640px,\s*100%\)/);
+    expect(sourceSettingsStyles).toMatch(/\.settings-console button\s*\{[^}]*min-height:\s*44px/);
+    expect(sourceSettingsStyles).toMatch(/\.settings-console__actions > button\s*\{[^}]*min-height:\s*48px/);
+    expect(sourceSettingsStyles).not.toMatch(/\.action-sheet--settings\s*\{[^}]*width:[^;]*100vw/);
   });
 });
 
@@ -1827,7 +1813,8 @@ describe('T6 frontend mode binding', () => {
     expect(view.container.querySelector('[data-testid="settings-shortcuts"]')).toBeNull();
     expect(view.container.querySelector('[data-testid="settings-rules"]')).toBeNull();
     expect(view.container.querySelector('[data-testid="settings-leaderboard"]')).toBeNull();
-    expect(toggle.textContent).toBe('音效开');
+    expect(toggle.getAttribute('aria-label')).toBe('音效');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
     expect(motion.textContent).toBe('减少动效');
     expect(motion.getAttribute('aria-pressed')).toBe('true');
     expect(view.container.querySelector('[data-testid="music-toggle"]')).toBeNull();
@@ -1835,6 +1822,7 @@ describe('T6 frontend mode binding', () => {
     expect([...sheet.children].map((child) => child.getAttribute('data-testid') ?? child.className)).toEqual([
       'settings-console__tabs',
       'settings-console__panel settings-console__panel--settings',
+      'settings-console__actions',
     ]);
     expect(controls.textContent).toContain('语言');
 
@@ -1845,7 +1833,8 @@ describe('T6 frontend mode binding', () => {
     const shortcuts = view.container.querySelector<HTMLElement>('[data-testid="settings-shortcuts"]')!;
     const gameplay = view.container.querySelector<HTMLElement>('[data-testid="keyboard-gameplay"]')!;
     const shortcutKeys = view.container.querySelector<HTMLElement>('[data-testid="keyboard-shortcuts"]')!;
-    expect(shortcuts.textContent).toContain('键盘玩法操作← → 移动↑ 旋转↓ 快速下落Space 直接落底快捷键S 设置P 暂停R 重开确认Esc 返回← → 选择↑ ↓ 切换Enter 执行触控操作触控：轻点旋转；左右滑动移动；向下短滑加速，长滑直接落底。');
+    expect(sheet.querySelector('.settings-console__actions .primary-action')?.textContent).toBe('继续游戏');
+    expect(shortcuts.textContent).toContain('键盘玩法操作← → 移动↑ 旋转↓ 快速下落Space 直接落底快捷键S 设置P 暂停R 重开确认Esc 返回← → 选择↑ ↓ 切换Enter 执行触控操作轻点旋转，左右滑动平移。下滑加速，长滑落底。');
     expect(gameplay.textContent).toBe('玩法操作← → 移动↑ 旋转↓ 快速下落Space 直接落底');
     expect(shortcutKeys.textContent).toBe('快捷键S 设置P 暂停R 重开确认Esc 返回← → 选择↑ ↓ 切换Enter 执行');
     expect(gameplay.classList.contains('settings-console__key-group--gameplay')).toBe(true);
@@ -1857,6 +1846,7 @@ describe('T6 frontend mode binding', () => {
     expect(view.container.querySelector('[data-testid="settings-shortcuts"]')).toBeNull();
     const settingsLeaderboard = view.container.querySelector<HTMLElement>('[data-testid="settings-leaderboard"]')!;
     const rules = view.container.querySelector<HTMLElement>('[data-testid="settings-rules"]')!;
+    expect(sheet.querySelector('.settings-console__actions .primary-action')?.textContent).toBe('继续游戏');
     expect(settingsLeaderboard.querySelector('header')?.textContent).toBe('本模式排行前 5');
     expect(settingsLeaderboard.querySelector('li')?.textContent).toContain('0112 行44 方块2026.07.24');
     expect(rules.textContent).toContain('填满一整行即可消除并得分。');
@@ -1891,13 +1881,13 @@ describe('T6 frontend mode binding', () => {
     const routes: readonly [HTMLElement, string, HTMLElement][] = [
       [settingsTab, 'ArrowDown', chinese],
       [chinese, 'ArrowRight', english],
-      [english, 'ArrowRight', motion],
-      [motion, 'ArrowLeft', english],
+      [english, 'ArrowRight', chinese],
+      [toggle, 'ArrowDown', motion],
       [chinese, 'ArrowUp', settingsTab],
-      [english, 'ArrowDown', deepTide],
-      [motion, 'ArrowDown', sunstone],
+      [english, 'ArrowDown', toggle],
+      [motion, 'ArrowDown', mineralMist],
       [toggle, 'ArrowUp', chinese],
-      [toggle, 'ArrowDown', calmPace],
+      [mineralMist, 'ArrowDown', calmPace],
       [mineralMist, 'ArrowRight', deepTide],
       [deepTide, 'ArrowRight', sunstone],
       [deepTide, 'ArrowDown', relaxedPace],
@@ -1919,7 +1909,8 @@ describe('T6 frontend mode binding', () => {
 
     act(() => toggle.focus());
     act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
-    expect(toggle.textContent).toBe('音效关');
+    expect(toggle.getAttribute('aria-label')).toBe('音效');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(volume, '56');
     act(() => volume.dispatchEvent(new Event('input', { bubbles: true })));
     expect(view.container.textContent).toContain('56%');
@@ -2521,7 +2512,8 @@ describe('T6 frontend mode binding', () => {
     expect(document.documentElement.lang).toBe('en');
     expect(localStorage.getItem('tetramorph:language:v1')).toBe('en');
     expect(sheet.textContent).toContain('Settings');
-    expect(view.container.querySelector<HTMLButtonElement>('[data-testid="reduced-motion-toggle"]')?.textContent).toBe('Full motion');
+    expect(motion.textContent).toBe('Reduce motion');
+    expect(motion.getAttribute('aria-pressed')).toBe('false');
     act(() => view.container.querySelector<HTMLButtonElement>('[data-testid="settings-tab-controls"]')?.click());
     expect(sheet.textContent).toMatch(/Keyboard.*Move.*Hard drop/s);
     expect(sheet.textContent).not.toMatch(/[\u4E00-\u9FFF]/);
@@ -2615,8 +2607,9 @@ describe('T6 frontend mode binding', () => {
     expect(view.container.querySelector('[data-testid="classic-pace-swift"]')?.getAttribute('aria-checked')).toBe('true');
     expect(runtime.getState().classicStartingGravityTicks).toBe(48);
     expect(runtime.getState().classicGravityFloorTicks).toBe(12);
-    expect(view.container.querySelector('.classic-speed-control__heading em')?.textContent).toBe('秒/格');
-    expect(view.container.querySelector('[data-testid="classic-difficulty-grade"]')?.textContent).toBe('节奏预设 · 迅捷');
+    expect(view.container.querySelector('[data-testid="classic-pace-summary"]')?.textContent).toBe('开局速度 0.4 → 最快速度 0.08 秒/格');
+    expect(presetButtons.map((button) => button.textContent)).toEqual(['平缓', '轻松', '标准', '迅捷', '专家']);
+    expect(standardPace.getAttribute('aria-label')).toContain('0.6 → 0.08 秒/格');
     expect(sourceSettingsStyles).toMatch(/\.classic-speed-control__presets\s*\{[^}]*repeat\(5,\s*minmax\(44px,\s*1fr\)\)/s);
     expect(sourceSettingsStyles).toMatch(/\.classic-speed-control__preset\s*\{[^}]*min-height:\s*52px/s);
     expect(sourceSettingsStyles).toMatch(/\.classic-speed-control__preset\[aria-checked="true"\]\s*\{[^}]*background:/s);

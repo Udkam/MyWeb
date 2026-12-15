@@ -362,6 +362,7 @@ export function ActionSheet({
         }
 
         next.focus({ preventScroll: true });
+        next.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         syncArrowSelection(next);
         if (next.dataset.arrowActivateOnFocus === 'true') next.click();
         return;
