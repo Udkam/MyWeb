@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#061328" />
+    <meta name="theme-color" content="#151922" />
     <meta name="description" content="TetraMorph——一款简洁、确定性的方块堆叠游戏。" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
@@ -19,7 +19,7 @@
         display: grid;
         place-items: center;
         color: #f2f9ff;
-        background: radial-gradient(ellipse at 50% 65%, #123955, #061328 72%);
+        background: #151922;
         transition: opacity 220ms ease, visibility 220ms ease;
       }
 
@@ -45,10 +45,9 @@
       .boot-piece i {
         width: 17px;
         height: 17px;
-        background: linear-gradient(145deg, #94ffed, #30adcc);
-        border: 1px solid #acfffa;
+        background: linear-gradient(#8ae2ce, #6bd3bf);
         border-radius: 3px;
-        box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .28);
+        box-shadow: inset 0 -2px #317c72, inset 0 1px #c9fff1;
       }
 
       .boot-piece i:first-child { grid-column: 2; }
@@ -104,7 +103,7 @@
       <div class="boot-lockup">
         <span class="boot-piece" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <p class="boot-title">TetraMorph</p>
-        <span class="boot-status">LOADING</span>
+        <span class="boot-status" aria-hidden="true"></span>
       </div>
     </div>
     <div id="root"></div>

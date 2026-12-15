@@ -13,9 +13,9 @@ export type CanvasThemePalette = Readonly<{
 }>;
 
 export const CANVAS_THEME_PALETTES: Readonly<Record<VisualThemeId, CanvasThemePalette>> = Object.freeze({
-  'mineral-mist': Object.freeze({ well: 0x071522, edge: 0x9fb4c4, mutationEdge: 0x8f71b8 }),
-  'deep-tide': Object.freeze({ well: 0x04111d, edge: 0x5f8190, mutationEdge: 0x9278ba }),
-  sunstone: Object.freeze({ well: 0x191510, edge: 0xa88964, mutationEdge: 0x8a6b9a }),
+  'mineral-mist': Object.freeze({ well: 0x142234, edge: 0x9fb4c4, mutationEdge: 0x8f71b8 }),
+  'deep-tide': Object.freeze({ well: 0x0b0f18, edge: 0x535f78, mutationEdge: 0x987fd6 }),
+  sunstone: Object.freeze({ well: 0x241e20, edge: 0xa88964, mutationEdge: 0x8a6b9a }),
 });
 
 export function parseVisualTheme(value: unknown): VisualThemeId {

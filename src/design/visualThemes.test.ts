@@ -32,11 +32,8 @@ describe('visual theme contract', () => {
       const start = themeCss.indexOf(`.app[data-theme="${theme}"] {`);
       expect(start, theme).toBeGreaterThanOrEqual(0);
       const block = themeCss.slice(start, themeCss.indexOf('\n}', start));
-      expect(block).toContain(`--landscape: url("../assets/lake/${theme}.webp")`);
-      const image = readFileSync(`src/assets/lake/${theme}.webp`);
-      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
-      expect(image.length).toBeLessThan(200_000);
-      for (const token of ['--page:', '--surface:', '--well:', '--ink:', '--line:', '--action:', '--wordmark-field:', '--theme-page-wash:']) {
+      expect(block).toContain(`--well: #${canvasThemePalette(theme).well.toString(16).padStart(6, '0')};`);
+      for (const token of ['--page:', '--surface:', '--well:', '--ink:', '--line:', '--action:', '--wordmark-field:']) {
         expect(block, `${theme} ${token}`).toContain(token);
       }
     }
@@ -49,9 +46,13 @@ describe('visual theme contract', () => {
     expect(themeCss).toContain('.app:not([data-reduced-motion="true"])');
   });
 
-  it('composes a full landscape at home and a quiet veil for play with visible focus', () => {
-    expect(themeCss).toMatch(/\.app-route-viewport\s*\{[^}]*var\(--landscape\)/);
-    expect(themeCss).toMatch(/:has\(\.landing-shell\)\s*\{[^}]*--veil:\s*transparent/);
+  it('keeps all route backgrounds plain and free of landscape images and grids', () => {
+    expect(themeCss).toMatch(/\.app-route-viewport\s*\{\s*background: var\(--page\);\s*\}/);
+    expect(themeCss).not.toMatch(/--landscape|url\(|repeating-.*gradient/);
+    expect(themeCss).toMatch(/\.endgame-gallery__stage\s*\{\s*background: var\(--well\);\s*\}/);
+  });
+
+  it('keeps the focus treatment visible for keyboard navigation', () => {
     expect(themeCss).toMatch(/\.mode-gate:focus-visible[^}]*outline:[^}]*var\(--gate-accent\)/);
     expect(themeCss).toMatch(/data-input-modality="pointer"\] \.mode-gate:focus:not\(:hover\)/);
   });

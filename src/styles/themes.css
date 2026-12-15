@@ -1,14 +1,12 @@
-/* T27-R1 — three complete presentation environments. Piece identity colors stay
- * canonical; page hierarchy, interaction color, and the Pixi well move together. */
+/* Flat backgrounds keep the playfield quiet. Each theme owns its UI and well colours. */
 
 .app[data-theme="mineral-mist"] {
-  --landscape: url("../assets/lake/mineral-mist.webp");
   color-scheme: light;
-  --page: #dce7f1;
+  --page: #e6eeef;
   --surface: #f8fafc;
   --raised: #edf3f7;
   --selected: #e4eff1;
-  --well: #071522;
+  --well: #142234;
   --ink: #102a43;
   --muted: #52677f;
   --line: #c4d4df;
@@ -27,46 +25,42 @@
   --danger: #a64e61;
   --muted-soft: #627d98;
   --wordmark-field: #17324a;
-  --theme-page-wash: radial-gradient(circle at 50% 28%, #edf4f8 0, #dce7f1 62%, #d1deea 100%);
 }
 
 .app[data-theme="deep-tide"] {
-  --landscape: url("../assets/lake/deep-tide.webp");
   color-scheme: dark;
-  --page: #061328;
-  --surface: #0e213d;
-  --raised: #152e4c;
-  --selected: #1e4061;
-  --well: #04111d;
-  --ink: #f2f9ff;
-  --muted: #b4cde4;
-  --line: #2e4a68;
-  --edge: #52779b;
-  --classic: #59f2d8;
-  --race: #68afff;
-  --sprint: #ffac57;
-  --endgame: #c59aff;
+  --page: #151922;
+  --surface: #202633;
+  --raised: #2a3241;
+  --selected: #38465a;
+  --well: #0b0f18;
+  --ink: #f8f7f2;
+  --muted: #bcc5d6;
+  --line: #414b5c;
+  --edge: #5a687d;
+  --classic: #75dfc5;
+  --race: #ffbf72;
+  --sprint: #c2a4ff;
+  --endgame: #98bcff;
   --selection: #cc7e91;
   --target: #dbc27d;
-  --action: #146690;
-  --hover: #14759d;
-  --focus: #82e6ff;
+  --action: #23675e;
+  --hover: #287369;
+  --focus: #85ead4;
   --action-ink: #f7fbfb;
   --success: #66dec4;
   --danger: #ff92a0;
-  --muted-soft: #9cb7d3;
+  --muted-soft: #a1adbf;
   --wordmark-field: #17364a;
-  --theme-page-wash: radial-gradient(circle at 50% 24%, #172a36 0, #0c1721 66%, #08111a 100%);
 }
 
 .app[data-theme="sunstone"] {
-  --landscape: url("../assets/lake/sunstone.webp");
   color-scheme: light;
-  --page: #e9e0d2;
+  --page: #f5ebda;
   --surface: #faf5eb;
   --raised: #f0e7d8;
   --selected: #e7dcc8;
-  --well: #191510;
+  --well: #241e20;
   --ink: #332b24;
   --muted: #6d6257;
   --line: #cdbda5;
@@ -85,12 +79,11 @@
   --danger: #a84f55;
   --muted-soft: #7c6f62;
   --wordmark-field: #3b3128;
-  --theme-page-wash: radial-gradient(circle at 50% 25%, #f3ecdf 0, #e9e0d2 65%, #ded1bd 100%);
 }
 
 .app[data-theme] {
   color: var(--ink);
-  background: var(--theme-page-wash);
+  background: var(--page);
 }
 
 .app[data-theme] :is(.landing-shell, .library-shell, .play-shell) {
@@ -98,27 +91,8 @@
   background: transparent;
 }
 
-/* Keep the same horizon on route changes. No filters on the gameplay canvas. */
 .app[data-theme] .app-route-viewport {
-  --veil: color-mix(in srgb, var(--page) 81%, transparent);
-  background: linear-gradient(var(--veil), var(--veil)), var(--landscape) center / 100% 100% no-repeat var(--page);
-}
-
-.app[data-theme] .app-route-viewport:has(.landing-shell) {
-  --veil: transparent;
-}
-
-@media (max-aspect-ratio: 1/1) {
-  .app[data-theme] .app-route-viewport {
-    background-size: 100% 100%, max(100%, 108dvh) 100%;
-  }
-}
-
-@media (min-aspect-ratio: 21/9) {
-  .app[data-theme] .app-route-viewport {
-    background-size: 100% 100%, cover;
-    background-position: center 76%;
-  }
+  background: var(--page);
 }
 
 .app[data-theme] :is(
@@ -279,10 +253,6 @@
   color: var(--muted);
 }
 
-.app[data-theme="deep-tide"] .mode-home-wordmark {
-  text-shadow: 0 2px 28px #46d3ff40;
-}
-
 .app[data-theme] .mode-gates--workbench .mode-gate:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--gate-accent) 72%, var(--focus));
   outline-offset: 4px;
@@ -339,9 +309,7 @@
 }
 
 .app[data-theme] .endgame-gallery__stage {
-  background:
-    radial-gradient(ellipse at 50% 45%, #03112794, #06142b40 78%),
-    var(--landscape) center / cover no-repeat var(--well);
+  background: var(--well);
 }
 
 .app[data-theme] .endgame-gallery__meta {
