@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { buildBedrockTexturePixels } from './basalt';
 import {
   ANCHOR_CELL,
   BEDROCK_CELL,
@@ -38,7 +39,6 @@ import {
 } from './theme';
 
 let TetrisRendererClass: (typeof import('./TetrisRenderer'))['TetrisRenderer'];
-let buildBedrockTexturePixels: (width: number, height: number) => Uint8ClampedArray;
 let originalCanvasContext: PropertyDescriptor | undefined;
 
 type DrawOperation = {
@@ -515,7 +515,7 @@ describe('Endgame undo presentation reset', () => {
       configurable: true,
       value: () => null,
     });
-    ({ TetrisRenderer: TetrisRendererClass, buildBedrockTexturePixels } = await import('./TetrisRenderer'));
+    ({ TetrisRenderer: TetrisRendererClass } = await import('./TetrisRenderer'));
   });
 
   afterAll(() => {
@@ -806,47 +806,27 @@ describe('Endgame undo presentation reset', () => {
     expect(internals.survivalStoneCues).toHaveLength(0);
   });
 
-  it('builds a deterministic stylized cold-slate wall without photographic microtexture', () => {
-    const first = buildBedrockTexturePixels(64, 32);
-    const second = buildBedrockTexturePixels(64, 32);
-    expect(first).toEqual(second);
-    expect(first).toHaveLength(64 * 32 * 4);
-    const luminance: number[] = [];
-    const colors = new Set<string>();
-    let adjacentDelta = 0;
-    let adjacentPairs = 0;
-    let sharpEdges = 0;
-    let longestFlatRun = 0;
-    for (let y = 0; y < 32; y += 1) {
-      let flatRun = 1;
-      for (let x = 0; x < 64; x += 1) {
-        const index = (y * 64 + x) * 4;
-        const red = first[index]!;
-        const green = first[index + 1]!;
-        const blue = first[index + 2]!;
-        const value = (first[index]! * 0.2126) + (first[index + 1]! * 0.7152) + (first[index + 2]! * 0.0722);
-        luminance.push(value);
-        colors.add(`${red},${green},${blue}`);
-        expect(green).toBeGreaterThan(red);
-        expect(blue).toBeGreaterThan(green);
-        expect(first[index + 3]).toBe(255);
-        if (x > 0) {
-          const delta = Math.abs(value - luminance[luminance.length - 2]!);
-          adjacentDelta += delta;
-          if (delta > 18) sharpEdges += 1;
-          if (delta < 0.01) flatRun += 1;
-          else flatRun = 1;
-          longestFlatRun = Math.max(longestFlatRun, flatRun);
-          adjacentPairs += 1;
-        }
-      }
+  it('reveals deterministic new strata without stretching the existing shelf or repeating a cell tile', () => {
+    const first = buildBedrockTexturePixels(240, 72);
+    const raised = buildBedrockTexturePixels(240, 96);
+    expect(first).toHaveLength(240 * 72 * 4);
+    expect(first.findIndex((v, i) => v !== raised[i])).toBe(-1);
+    expect(raised.slice(first.length)).not.toEqual(first.slice(0, 240 * 24 * 4));
+    const colors = new Set<number>();
+    let mineral = 0, transparent = 0, repeats = 0;
+    for (let i = 0; i < first.length; i += 4) {
+      const r = first[i]!, g = first[i + 1]!, b = first[i + 2]!;
+      colors.add(r * 65536 + g * 256 + b);
+      if (r > b) mineral++;
+      if (first[i + 3] !== 255) transparent++;
+      if (r === first[i + 24 * 4]) repeats++;
     }
-    expect(Math.max(...luminance) - Math.min(...luminance)).toBeGreaterThan(30);
-    expect(colors.size).toBeGreaterThanOrEqual(9);
-    expect(colors.size).toBeLessThanOrEqual(128);
-    expect(adjacentDelta / adjacentPairs).toBeLessThan(8);
-    expect(sharpEdges / adjacentPairs).toBeLessThan(0.04);
-    expect(longestFlatRun).toBeLessThan(18);
+    expect(transparent).toBe(0);
+    expect(colors.size).toBeGreaterThan(16);
+    expect(colors.size).toBeLessThan(40);
+    expect(mineral).toBeGreaterThan(0);
+    expect(mineral).toBeLessThan(240 * 72 * .03);
+    expect(repeats).toBeLessThan(240 * 72 * .4);
   });
 
   it('draws a flat-contact continuous cavern wall and complete square falling stones without decals', () => {
@@ -925,7 +905,23 @@ describe('Endgame undo presentation reset', () => {
     expect(fallingRects[1]?.values).toEqual([82, 44, 24, 24]);
     expect((fallingRects[0]?.values[1] ?? 0) + (fallingRects[0]?.values[3] ?? 0))
       .toBe(fallingRects[1]?.values[1]);
-    expect(fallingPolygons).toHaveLength(6);
+    expect(fallingPolygons).toHaveLength(16);
+    expect(fallingPolygons[5]?.values[0]).not.toEqual(fallingPolygons[13]?.values[0]);
+    const shifted = createGraphicsRecorder();
+    internals.drawStoneBodies(shifted.graphics, pair.map(p => ({
+      ...p, cell: { ...p.cell, y: p.cell.y + 1 }, y: p.y + 24,
+    })), 24, SURVIVAL_STONE_MATERIAL, 1);
+    const shiftedFaces = shifted.operations.filter(op => op.kind === 'poly');
+    for (const [i, polygon] of shiftedFaces.entries()) {
+      polygon.values.forEach((v, j) => expect(v).toBeCloseTo(fallingPolygons[i]!.values[j]! + (j % 2) * 24));
+    }
+    for (const [i, polygon] of fallingPolygons.entries()) {
+      const rowTop = i < 8 ? 20 : 44;
+      polygon.values.forEach((value, index) => {
+        expect(value).toBeGreaterThanOrEqual(index % 2 === 0 ? 82 : rowTop);
+        expect(value).toBeLessThanOrEqual(index % 2 === 0 ? 106 : rowTop + 24);
+      });
+    }
     expect(falling.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
     expect(falling.operations.filter((operation) => operation.kind === 'circle')).toHaveLength(0);
     expect(falling.operations.filter((operation) => operation.kind === 'segment')).toHaveLength(0);

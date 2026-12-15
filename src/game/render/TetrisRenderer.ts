@@ -10,6 +10,7 @@ import {
   Texture,
   type Ticker,
 } from 'pixi.js';
+import { buildBedrockTexturePixels } from './basalt';
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -431,112 +432,6 @@ function halton(index: number, base: number): number {
     fraction /= base;
   }
   return result;
-}
-
-function rockHash(x: number, y: number, seed: number): number {
-  let value = Math.imul(x, 0x1f123bb5) ^ Math.imul(y, 0x5f356495) ^ seed;
-  value = Math.imul(value ^ (value >>> 15), 0x2c1b3c6d);
-  value = Math.imul(value ^ (value >>> 12), 0x297a2d39);
-  return ((value ^ (value >>> 15)) >>> 0) / 0xffffffff;
-}
-
-function rockNoise(x: number, y: number, seed: number): number {
-  const x0 = Math.floor(x);
-  const y0 = Math.floor(y);
-  const tx = x - x0;
-  const ty = y - y0;
-  const fadeX = tx * tx * (3 - 2 * tx);
-  const fadeY = ty * ty * (3 - 2 * ty);
-  const top = rockHash(x0, y0, seed) * (1 - fadeX) + rockHash(x0 + 1, y0, seed) * fadeX;
-  const bottom = rockHash(x0, y0 + 1, seed) * (1 - fadeX) + rockHash(x0 + 1, y0 + 1, seed) * fadeX;
-  return top * (1 - fadeY) + bottom * fadeY;
-}
-
-function rockFbm(x: number, y: number, seed: number, octaves: number): number {
-  let value = 0;
-  let amplitude = 0.5;
-  let amplitudeTotal = 0;
-  let frequency = 1;
-  for (let octave = 0; octave < octaves; octave += 1) {
-    value += rockNoise(x * frequency, y * frequency, seed + octave * 0x9e37) * amplitude;
-    amplitudeTotal += amplitude;
-    amplitude *= 0.5;
-    frequency *= 2.03;
-  }
-  return amplitudeTotal > 0 ? value / amplitudeTotal : 0;
-}
-
-/**
- * A deliberately small game-native mineral ramp. Keeping the generated wall inside
- * these seven related slate tones prevents the procedural surface from drifting into
- * photographic greyscale noise beside the enamel tetrominoes.
- */
-const BEDROCK_MINERAL_RAMP = [
-  [52, 73, 85],
-  [59, 80, 92],
-  [66, 88, 102],
-  [74, 96, 110],
-  [82, 104, 118],
-  [91, 113, 128],
-  [101, 123, 137],
-] as const;
-
-/** Deterministic local height-field texture; exported only for renderer contract tests. */
-export function buildBedrockTexturePixels(requestedWidth: number, requestedHeight: number): Uint8ClampedArray {
-  const width = Math.max(2, Math.floor(requestedWidth));
-  const height = Math.max(2, Math.floor(requestedHeight));
-  const aspect = width / height;
-  // A continuous warped height field replaces the rejected Voronoi planes. Three
-  // deliberately low-frequency layers create connected mineral folds without a
-  // photographic grain, a giant fan facet, or any logical row/column cadence.
-  const heights = new Float32Array(width * height);
-  for (let y = 0; y < height; y += 1) {
-    const v = y / (height - 1);
-    for (let x = 0; x < width; x += 1) {
-      const u = x / (width - 1);
-      const physicalX = u * aspect;
-      const warpX = (rockFbm(physicalX * 0.92 + 1.7, v * 1.08 + 3.1, 0x4d31, 3) - 0.5) * 0.3;
-      const warpY = (rockFbm(physicalX * 1.04 + 5.2, v * 0.88 + 1.9, 0x72a5, 3) - 0.5) * 0.24;
-      const warpedX = physicalX + warpX;
-      const warpedY = v + warpY;
-      const mass = rockFbm(warpedX * 1.72 + 0.8, warpedY * 1.82 + 2.4, 0x31b7, 4);
-      const foldedSource = rockFbm(warpedX * 3.05 + 4.6, warpedY * 2.72 + 0.7, 0x5a19, 3);
-      const fold = 1 - Math.abs(foldedSource * 2 - 1);
-      const strataPhase = warpedY * 3.35 + warpedX * 0.42
-        + rockFbm(warpedX * 1.18 + 6.1, warpedY * 1.32 + 4.4, 0x23d1, 3) * 1.35;
-      const strata = 0.5 + 0.5 * Math.sin(strataPhase * Math.PI * 2);
-      heights[y * width + x] = Math.max(0, Math.min(1, mass * 0.64 + fold * 0.23 + strata * 0.13));
-    }
-  }
-
-  const pixels = new Uint8ClampedArray(width * height * 4);
-  for (let y = 0; y < height; y += 1) {
-    const v = y / (height - 1);
-    for (let x = 0; x < width; x += 1) {
-      const left = heights[y * width + Math.max(0, x - 1)]!;
-      const right = heights[y * width + Math.min(width - 1, x + 1)]!;
-      const above = heights[Math.max(0, y - 1) * width + x]!;
-      const below = heights[Math.min(height - 1, y + 1) * width + x]!;
-      const heightValue = heights[y * width + x]!;
-      const reliefLight = Math.max(-0.16, Math.min(0.16, (left - right) * 1.4 + (below - above) * 1.05));
-      const tone = Math.max(0, Math.min(1, 0.08 + heightValue * 0.78 + reliefLight + (1 - v) * 0.08));
-      // Fourteen soft graphic steps retain natural connected relief while avoiding
-      // both high-frequency photographic texture and oversized flat polygons.
-      const quantizedTone = Math.round(tone * 14) / 14;
-      const rampPosition = quantizedTone * (BEDROCK_MINERAL_RAMP.length - 1);
-      const lowerBand = Math.max(0, Math.min(BEDROCK_MINERAL_RAMP.length - 1, Math.floor(rampPosition)));
-      const upperBand = Math.min(BEDROCK_MINERAL_RAMP.length - 1, lowerBand + 1);
-      const blend = rampPosition - lowerBand;
-      const lowerColor = BEDROCK_MINERAL_RAMP[lowerBand]!;
-      const upperColor = BEDROCK_MINERAL_RAMP[upperBand]!;
-      const index = (y * width + x) * 4;
-      pixels[index] = Math.round(lowerColor[0] * (1 - blend) + upperColor[0] * blend);
-      pixels[index + 1] = Math.round(lowerColor[1] * (1 - blend) + upperColor[1] * blend);
-      pixels[index + 2] = Math.round(lowerColor[2] * (1 - blend) + upperColor[2] * blend);
-      pixels[index + 3] = 255;
-    }
-  }
-  return pixels;
 }
 
 function buildRockLip(
@@ -1873,7 +1768,7 @@ export class TetrisRenderer {
     const centerX = options.originX + ((minX + maxX + 1) * options.unit) / 2;
     const centerY = options.originY + ((minY + maxY + 1) * options.unit) / 2;
     const scaledUnit = options.unit * scale;
-    const gap = type === SURVIVAL_STONE_CELL
+    const gap = type === SURVIVAL_STONE_CELL || type === BEDROCK_CELL
       ? 0
       : Math.max(CELL_STYLE.gapFloor, Math.min(CELL_STYLE.gapMax, options.unit * CELL_STYLE.gapRatio)) * scale;
     const size = scaledUnit - gap * 2;
@@ -1915,12 +1810,14 @@ export class TetrisRenderer {
     graphics.fill({ fill: this.gradientFor(type, options.material), alpha });
   }
 
-  private textureForBedrock(): Texture | null {
-    if (this.bedrockTexture) return this.bedrockTexture;
+  private textureForBedrock(rows: number): Texture | null {
+    const resolution = 56;
+    const height = resolution * rows;
+    if (this.bedrockTexture?.height === height) return this.bedrockTexture;
     if (this.bedrockTextureUnavailable || typeof document === 'undefined') return null;
     const canvas = document.createElement('canvas');
-    canvas.width = 320;
-    canvas.height = 128;
+    canvas.width = resolution * BOARD_WIDTH;
+    canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) {
       this.bedrockTextureUnavailable = true;
@@ -1930,7 +1827,8 @@ export class TetrisRenderer {
     image.data.set(buildBedrockTexturePixels(canvas.width, canvas.height));
     context.putImageData(image, 0, 0);
     const texture = Texture.from(canvas, true);
-    texture.label = 'procedural-bedrock-wall';
+    texture.label = 'basalt-shelf';
+    this.bedrockTexture?.destroy(true);
     this.bedrockTexture = texture;
     return texture;
   }
@@ -1964,7 +1862,7 @@ export class TetrisRenderer {
     const bottom = Math.max(...ordered.map(({ y }) => y + size));
     const width = right - left;
     const height = bottom - top;
-    const bedrockTexture = this.textureForBedrock();
+    const bedrockTexture = this.textureForBedrock(maxCellY - minCellY + 1);
     graphics
       .rect(left, top, width, height)
       .fill(bedrockTexture
@@ -1996,49 +1894,48 @@ export class TetrisRenderer {
     const ordered = [...cells].sort((first, second) => (
       first.cell.y - second.cell.y || first.cell.x - second.cell.x
     ));
+    const bottom = ordered.at(-1)?.cell.y ?? 0;
     for (const entry of ordered) {
-      const left = entry.x;
-      const top = entry.y;
-      const bodySize = size;
-      const right = left + bodySize;
-      const bottom = top + bodySize;
-      const bevel = Math.max(1.25, bodySize * 0.13);
-      const gradientType = compacted ? BEDROCK_CELL : SURVIVAL_STONE_CELL;
-      graphics
-        .rect(left, top, bodySize, bodySize)
-        .fill({ fill: this.gradientFor(gradientType), alpha })
-        .stroke({
-          color: material.edge,
-          alpha: Math.min(compacted ? 0.86 : 0.96, alpha),
-          width: Math.max(1, size * 0.045),
-        });
-
-      graphics
-        .poly([
-          left, top,
-          right, top,
-          right - bevel, top + bevel,
-          left + bevel, top + bevel,
-        ])
-        .fill({ color: material.innerEdge, alpha: Math.min(compacted ? 0.16 : 0.28, alpha * 0.3) });
-      graphics
-        .poly([
-          left, top,
-          left + bevel, top + bevel,
-          left + bevel, bottom - bevel,
-          left, bottom,
-        ])
-        .fill({ color: material.innerEdge, alpha: Math.min(compacted ? 0.1 : 0.16, alpha * 0.18) });
-      graphics
-        .poly([
-          right - bevel, top + bevel,
-          right, top,
-          right, bottom,
-          left, bottom,
-          left + bevel, bottom - bevel,
-          right - bevel, bottom - bevel,
-        ])
-        .fill({ color: material.edge, alpha: Math.min(compacted ? 0.19 : 0.25, alpha * 0.28) });
+      const { x, y } = entry;
+      // The lower stone enters first. Select the face relative to that stone,
+      // never from the absolute board row, which changes on every descent.
+      const upper = (bottom - entry.cell.y) % 2 === 1;
+      const flip = (entry.cell.x + Number(upper)) % 2;
+      const skew = (entry.cell.x % 3) * .057;
+      const plane = (color: number, strength: number, ...points: number[]) => {
+        for (let i = 0; i < points.length; i += 2) {
+          points[i] = x + (flip ? 1 - points[i]! : points[i]!) * size;
+          points[i + 1] = y + points[i + 1]! * size;
+        }
+        graphics.poly(points).fill({ color, alpha: alpha * strength });
+      };
+      // Keep a complete contact shadow in each occupied cell. The broken face
+      // above it has a chipped crown and a narrower underside than a normal key.
+      graphics.rect(x, y, size, size).fill({ color: 0x1c263d, alpha });
+      plane(material.fillEnd, 1, 0, .26, .16, .05, .72, .01, .96, .18, 1, .63,
+        .8, .94, .27, .97, .04, .81);
+      plane(0x405371, .95, .05, .66, .38, .76, .84, .58, .94, .21, 1, .63,
+        .8, .94, .27, .97, .04, .81);
+      plane(material.fillStart, 1, .02, .26, .18, .06, .72, .02, .86, .24,
+        .72, .59, .29, .73, .13, .62);
+      plane(material.innerEdge, .88, .02, .26, .18, .06, .72, .02, .83, .13,
+        .33, .18, .16, .36, .13, .62);
+      plane(0x607493, .86, .32, .61, .5, .42, .82, .28, .72, .59, .29, .73, .13, .62);
+      if (upper) {
+        plane(material.edge, .93, .82, .23, .63, .44, .41, .51,
+          .34 - skew, .81, .35, .5, .62, .38);
+        if (!compacted) {
+          plane(0xf9a963, 1, .71, .33, .58, .43, .4, .5, .44, .45);
+          plane(0xffdaa1, 1, .37, .54, .41, .51, .34, .67);
+        }
+      } else {
+        plane(material.edge, .92, .38 + skew, .05, .48 + skew, .05,
+          .34, .33, .41, .47, .12, .61, .32, .44, .26, .32);
+        if (!compacted) {
+          plane(0xe89f61, .96, .39 + skew, .11, .43 + skew, .1, .32, .29, .3, .31);
+          plane(0xffdda0, 1, .55, .55, .64, .42, .77, .39, .68, .49);
+        }
+      }
     }
   }
 
