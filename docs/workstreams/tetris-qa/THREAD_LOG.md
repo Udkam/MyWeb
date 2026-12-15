@@ -1,5 +1,31 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T40-QA-002 · R1 passes independent local review
+
+- Reviewed `bfd6f3651f3b4f3819e7ee9edd8879c30e7986a9..77191715fa146b88ea65383846a9a3b777ebfcf0`
+  and direct evidence child `274bc994168e67128695a69b81e94d16ee8c96d0`.
+  Reused QA-001 for unchanged code. After `3937739a`, the contract update
+  `d5b52f7a` precedes the repair in `src/App.tsx` and `src/App.test.ts`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- QA-001 is closed. The game is inert during the briefing. Both settings and
+  exit actions and their window listeners respect the same guard. The four
+  direct-entry tests check one startup and the original canvas. The recorded
+  S probes retain one rules dialog and focus on confirmation. After confirmation
+  each mode opens and dismisses settings, preserves its route and accepts play.
+  Separate Classic S then Escape evidence advances from countdown 3 to 76 points.
+  The retiring rules briefly remain in the DOM, inert and without a dialog role.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`, `rg`,
+  `Get-Content -Encoding UTF8` and read-only `node --input-type=commonjs -e`
+  assertions to check ancestry, declared paths, modal states, layout measurements,
+  album links, dimensions and SHA-256 hashes. Inspected all 21 PNGs with
+  `view_image`. The 68 board samples retain 1:2 geometry, the minimum level
+  target is 44.2 px and the four-move result survives reload.
+- Coordinator reports 92 targeted passes, clean typecheck, 800 full passes with
+  17 optional skips and a successful build with the existing size warning.
+  Stored smoke evidence shows 12 scenes and zero errors. QA ran no suite, build
+  or browser. Mobile checks used emulation. No open blocker.
+- Next action is coordinator sign-off and local album delivery. No push or deployment.
+
 ## 2026-12-16 — T40-QA-001 · Changes required for first-entry keyboard handling
 
 - Reviewed `bfd6f3651f3b4f3819e7ee9edd8879c30e7986a9..f18c2dbc50db629b8e2b9f58634d5444ab533350`.
