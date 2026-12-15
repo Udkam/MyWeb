@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 — Update the shared MyWeb directory
+
+- Link 断钟长夜 · Embernight to its renamed source branch and live game at
+  [foreseer.site/embernight/](https://foreseer.site/embernight/).
+
 ## 2026-11-19 — Repair npm installation and release audit
 
 - Registry URLs for all 163 locked packages now use npm's official registry.

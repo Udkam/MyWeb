@@ -7,12 +7,12 @@
 | 本地目录 | Udkam/MyWeb 分支 | 正式入口 |
 | --- | --- | --- |
 | `E:\Proj\Active\MyWeb\TetraMorph` | `codex/tetramorph`（仓库默认） | https://tetramorph.vercel.app/ |
-| `E:\Proj\Active\MyWeb\cinder-below` | `codex/cinder-below` | https://foreseer.site/cinder-below/ |
+| `E:\Proj\Active\Personal\MyWeb\embernight` | `codex/embernight` | [断钟长夜 · Embernight](https://foreseer.site/embernight/) |
 | `E:\Proj\Active\MyWeb\spritelab` | `codex/spritelab` | https://foreseer.site/spritelab/ |
 
 三个检出的 `origin` 均为 `https://github.com/Udkam/MyWeb.git`，分别跟踪同名远端分支。只在对应网站的分支工作，不把不同网站的产品树合并，也不重新建立目录专用的 `main`。TetraMorph 的 `legacy` 是已归档的旧独立仓库，不是当前发布目标。
 
-个人门户独立位于 `E:\Proj\Active\personal-web`，使用 `Udkam/personal-web` 的 `main`。TetraMorph 使用独立 Vercel 项目；Cinder Below 和 SpriteLab 通过个人门户的导入脚本按精确源提交发布静态快照。只推送后两者的源码分支不会自动更新门户。
+个人门户独立位于 `E:\Proj\Active\personal-web`，使用 `Udkam/personal-web` 的 `main`。TetraMorph 使用独立 Vercel 项目；《断钟长夜》Embernight 和 SpriteLab 通过个人门户的导入脚本按精确源提交发布静态快照。只推送后两者的源码分支不会自动更新门户。
 
 ## 已停止的制作
 
