@@ -3188,6 +3188,12 @@ describe('T6 frontend mode binding', () => {
       expect(canonical.queue[0]).toBeTruthy();
       expect(visibleMaterials.size).toBeGreaterThan(0);
       expect(endgameSilhouettePaths(level.id).size).toBe(visibleMaterials.size);
+      const preview = view.container.querySelector<SVGSVGElement>('.endgame-gallery__board svg')!;
+      const previewCells = [...preview.querySelectorAll('path[data-piece-type]')]
+        .reduce((count, path) => count + (path.getAttribute('d')?.match(/M/g)?.length ?? 0), 0);
+      expect(previewCells).toBe(canonical.board.slice(-12).flat().filter(Boolean).length);
+      expect(preview.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
+      expect(preview.querySelectorAll('pattern')).toHaveLength(1);
       expect([...endgameSilhouettePaths(level.id).values()].every((path) => path.includes('h3.8v3.8'))).toBe(true);
       expect(Boolean(endgameAnchorSilhouettePath(level.id))).toBe(definition.anchorCells.length > 0);
       expect(view.container.querySelectorAll('.endgame-gallery__hero .endgame-silhouette [data-piece-type="anchor"]')).toHaveLength(

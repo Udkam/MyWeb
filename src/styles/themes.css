@@ -331,14 +331,14 @@
   border-color: var(--edge);
 }
 
-.app[data-theme] .endgame-gallery__stage::before,
-.app[data-theme] .endgame-gallery__board {
-  background: color-mix(in srgb, var(--well) 86%, transparent);
-  border-color: color-mix(in srgb, var(--edge) 52%, transparent);
+.app[data-theme] .endgame-gallery__stage {
+  background:
+    radial-gradient(ellipse at 50% 45%, #03112794, #06142b40 78%),
+    var(--landscape) center / cover no-repeat var(--well);
 }
 
 .app[data-theme] .endgame-gallery__meta {
-  background: color-mix(in srgb, var(--raised) 50%, var(--well));
+  background: color-mix(in srgb, var(--raised) 14%, var(--well));
   border-color: color-mix(in srgb, var(--edge) 42%, transparent);
 }
 
@@ -346,8 +346,8 @@
 .app[data-theme] .endgame-gallery__title--complete { color: color-mix(in srgb, var(--success) 62%, var(--action-ink)); }
 .app[data-theme] .endgame-gallery__best,
 .app[data-theme] .endgame-gallery__lesson,
-.app[data-theme] .endgame-gallery__requirement { color: color-mix(in srgb, var(--muted) 42%, var(--action-ink)); }
-.app[data-theme] .endgame-gallery__lesson strong { color: color-mix(in srgb, var(--classic) 72%, var(--action-ink)); }
+.app[data-theme] .endgame-gallery__requirement { color: color-mix(in srgb, var(--muted) 20%, var(--action-ink)); }
+.app[data-theme] .endgame-gallery__lesson strong { color: color-mix(in srgb, var(--classic) 55%, var(--action-ink)); }
 
 .app[data-theme] .endgame-gallery__catalog {
   color: var(--ink);

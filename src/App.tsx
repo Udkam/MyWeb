@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -12,13 +13,14 @@ import {
 import { flushSync } from 'react-dom';
 import {
   ANCHOR_CELL,
+  BEDROCK_CELL,
   CLASSIC_GRAVITY_FLOOR_DEFAULT_TICKS,
   CLASSIC_STARTING_GRAVITY_DEFAULT_TICKS,
   MUTATION_EFFECT_TICKS,
   MUTATION_FREEZE_GRAVITY_TICKS,
   MUTATION_SUPERGRAVITY_PIECES,
-  PIECE_TYPES,
   SURVIVAL_RISES_PER_AFTERSHOCK,
+  SURVIVAL_STONE_CELL,
   TICKS_PER_SECOND,
   type GameEvent,
   type GameMode,
@@ -810,48 +812,53 @@ function cssHex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
 }
 
-export function endgameSilhouettePaths(id: EndgameId): ReadonlyMap<PieceType, string> {
+/** Project each visible square exactly once, sharing geometry between the fills and facets. */
+function buildEndgamePreview(id: EndgameId) {
   const board = createInitialState(APP_SEED, 'endgame', id).board.slice(-12);
   const unit = 4;
   const face = 3.8;
   const paths = new Map<PieceType, string>();
-  for (const type of PIECE_TYPES) {
-    const path = board.flatMap((row, y) => row.map((cell, x) => (
-      cell === type ? `M${x * unit + .1} ${y * unit + .1}h${face}v${face}h-${face}z` : ''
-    ))).join('');
-    if (path) paths.set(type, path);
-  }
-  return paths;
+  let anchorPath = '';
+  let top = board.length - 1;
+  board.forEach((row, y) => row.forEach((cell, x) => {
+    if (!cell || cell === BEDROCK_CELL || cell === SURVIVAL_STONE_CELL) return;
+    top = Math.min(top, y);
+    const square = `M${x * unit + .1} ${y * unit + .1}h${face}v${face}h-${face}z`;
+    if (cell === ANCHOR_CELL) anchorPath += square;
+    else paths.set(cell, (paths.get(cell) ?? '') + square);
+  }));
+  const viewBox = `0 ${top * unit} 40 ${(board.length - top) * unit}`;
+  return { paths, anchorPath, viewBox };
 }
 
-/** One canonical preview keeps immutable anchors legible without adding list thumbnails. */
+export function endgameSilhouettePaths(id: EndgameId): ReadonlyMap<PieceType, string> {
+  return buildEndgamePreview(id).paths;
+}
+
 export function endgameAnchorSilhouettePath(id: EndgameId): string {
-  const board = createInitialState(APP_SEED, 'endgame', id).board.slice(-12);
-  const unit = 4;
-  const face = 3.8;
-  return board.flatMap((row, y) => row.map((cell, x) => (
-    cell === ANCHOR_CELL ? `M${x * unit + .1} ${y * unit + .1}h${face}v${face}h-${face}z` : ''
-  ))).join('');
-}
-
-function endgameSilhouetteViewBox(id: EndgameId): string {
-  const board = createInitialState(APP_SEED, 'endgame', id).board.slice(-12);
-  const firstOccupiedRow = board.findIndex((row) => row.some((cell) => cell !== null));
-  const startRow = Math.max(0, (firstOccupiedRow < 0 ? 0 : firstOccupiedRow) - 2);
-  return `0 ${startRow * 4} 40 ${(12 - startRow) * 4}`;
+  return buildEndgamePreview(id).anchorPath;
 }
 
 function EndgameSilhouette({ id, label }: { id: EndgameId; label: string }) {
-  const anchorPath = endgameAnchorSilhouettePath(id);
+  const facets = useId();
+  const { paths, anchorPath, viewBox } = useMemo(() => buildEndgamePreview(id), [id]);
   return (
     <svg
       className="endgame-silhouette"
-      viewBox={endgameSilhouetteViewBox(id)}
+      viewBox={viewBox}
       preserveAspectRatio="xMidYMid meet"
       role="img"
       aria-label={label}
     >
-      {[...endgameSilhouettePaths(id)].map(([type, path]) => {
+      <defs>
+        <pattern id={facets} width="4" height="4" patternUnits="userSpaceOnUse">
+          <path fill="#fff" opacity=".38" d="M.1.1h3.8l-.6.6H.7z" />
+          <path fill="#fff" opacity=".17" d="M.1.1l.6.6v2.6l-.6.6zM.7.7h2.6L.7 2.6z" />
+          <path fill="#061528" opacity=".19" d="M3.9.1v3.8H.1l.6-.6h2.6V.7z" />
+          <path fill="#061528" opacity=".12" d="M.1 3.9l.6-.6h2.6l.6.6z" />
+        </pattern>
+      </defs>
+      {[...paths].map(([type, path]) => {
         const material = PIECE_MATERIALS[type];
         return (
           <path
@@ -863,6 +870,7 @@ function EndgameSilhouette({ id, label }: { id: EndgameId; label: string }) {
           />
         );
       })}
+      <path d={[...paths.values()].join('')} fill={`url(#${facets})`} />
       {anchorPath && (
         <path
           className="endgame-silhouette__anchor"
