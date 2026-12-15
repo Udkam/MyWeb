@@ -19,17 +19,17 @@ describe('Phase 9 navigation authority', () => {
     expect(navigationIndex).toBeGreaterThan(main.indexOf("./styles/hud.css"));
   });
 
-  it('defines a stable two-by-two home with mode-owned CTA hues', () => {
-    expect(navigation).toContain('T16 Phase 9 navigation authority');
+  it('keeps four modes in a row on wide screens and two per row on compact screens', () => {
+    expect(navigation).toMatch(/\.mode-gates--workbench\s*\{[^}]*grid-template-columns:\s*repeat\(4,/);
     expect(navigation).toMatch(/\.mode-gates--workbench\s*\{[\s\S]*grid-template-columns:\s*repeat\(2,/);
     expect(navigation).toMatch(/\.mode-gates--workbench\s*\{[\s\S]*grid-template-rows:\s*repeat\(2,/);
-    expect(navigation).toMatch(/\.mode-gates--workbench \.mode-gate__action b,[\s\S]*background:\s*var\(--gate-accent\)/);
+    expect(navigation).toMatch(/\.mode-gate__action\s*\{[^}]*var\(--gate-accent\)/);
     expect(navigation).not.toContain('font-weight 170ms');
     expect(navigation).toMatch(
       /\.mode-gates--workbench \.mode-gate__body strong\s*\{[^}]*min-block-size:\s*1\.16em;[^}]*overflow:\s*visible;[^}]*line-height:\s*1\.16;[^}]*text-overflow:\s*clip;/s,
     );
     expect(navigation).toMatch(
-      /\.mode-gates--workbench \.mode-gate__body strong\s*\{[^}]*font-family:\s*var\(--font-ui-en\);/s,
+      /\.mode-gates--workbench \.mode-gate__body strong\s*\{[^}]*font-family:\s*var\(--font-ui\);/s,
     );
   });
 
@@ -48,8 +48,8 @@ describe('Phase 9 navigation authority', () => {
     expect(app).toContain('data-input-modality={inputModality}');
     expect(navigation).not.toContain('.mode-gate--active');
     expect(navigation).toMatch(/\.mode-gates--workbench \.mode-gate:hover,[\s\S]*data-input-modality="keyboard"/);
-    expect(navigation).toContain('.mode-gate::before { display: none; }');
-    expect(navigation).toContain('data-input-modality="pointer"');
+    expect(navigation).toMatch(/\.mode-gate::before,[^}]*display: none/);
+    expect(navigation).toMatch(/data-reduced-motion="false"[^}]*crystal-drift/);
     expect(navigation).toMatch(/\.mode-gates--workbench \.mode-gate:first-child[\s\S]*border-top:\s*1px solid/);
   });
 
@@ -58,10 +58,10 @@ describe('Phase 9 navigation authority', () => {
     expect(legacy).toMatch(/\.mode-gate__action\s*\{[^}]*grid-column:\s*1\s*\/\s*-1;/);
     expect(legacy).toMatch(/\.console-route \.console-node > button\s*\{[^}]*min-height:\s*48px;/);
     expect(navigation).toMatch(
-      /\.mode-gates--workbench \.mode-gate,[\s\S]*?\.mode-gates--workbench \.mode-gate--endgame\s*\{[^}]*grid-column:\s*auto;[^}]*grid-row:\s*auto;[^}]*justify-self:\s*stretch;/,
+      /\.mode-gates--workbench \.mode-gate\s*\{[^}]*grid-column:\s*auto;[^}]*grid-row:\s*auto;[^}]*justify-self:\s*stretch;/,
     );
     expect(navigation).toMatch(
-      /\.mode-gates--workbench \.mode-gate__action\s*\{[^}]*grid-column:\s*3;[^}]*grid-row:\s*1;[^}]*justify-self:\s*end;/,
+      /\.mode-gates--workbench \.mode-gate__action\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*2;[^}]*justify-self:\s*end;/,
     );
   });
 

@@ -49,14 +49,10 @@ describe('visual theme contract', () => {
     expect(themeCss).toContain('.app:not([data-reduced-motion="true"])');
   });
 
-  it('uses a solid themed wordmark field with restrained glow and theme-owned mode focus', () => {
-    expect(themeCss).toMatch(/\.mode-chooser--workbench \.landing-intro\s*\{[^}]*background:\s*var\(--wordmark-field\);/s);
-    const introStart = themeCss.indexOf('.app[data-theme] .mode-chooser--workbench .landing-intro');
-    const introEnd = themeCss.indexOf('\n}', introStart);
-    const intro = themeCss.slice(introStart, introEnd);
-    expect(intro).not.toMatch(/gradient\(/);
-    expect(themeCss).toMatch(/\.mode-home-wordmark[\s\S]*text-shadow:[\s\S]*var\(--classic\)/);
-    expect(themeCss).toMatch(/\.mode-gate:is\(:hover, :focus-visible\)[\s\S]*var\(--gate-accent\)/);
+  it('composes a full landscape at home and a quiet veil for play with visible focus', () => {
+    expect(themeCss).toMatch(/\.app-route-viewport\s*\{[^}]*var\(--landscape\)/);
+    expect(themeCss).toMatch(/:has\(\.landing-shell\)\s*\{[^}]*--veil:\s*transparent/);
+    expect(themeCss).toMatch(/\.mode-gate:focus-visible[^}]*outline:[^}]*var\(--gate-accent\)/);
     expect(themeCss).toMatch(/data-input-modality="pointer"\] \.mode-gate:focus:not\(:hover\)/);
   });
 

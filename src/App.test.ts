@@ -2370,6 +2370,29 @@ describe('T6 frontend mode binding', () => {
     english.unmount();
   });
 
+  it('moves across a four-column home and shares language and theme shortcuts', () => {
+    const onLanguageChange = vi.fn();
+    const onVisualThemeChange = vi.fn();
+    const onEnter = vi.fn();
+    const view = render(createElement(ModeHome, { language: 'zh-CN', onEnter, onLanguageChange, onVisualThemeChange }));
+    const grid = view.container.querySelector<HTMLElement>('[data-testid="mode-list"]')!;
+    grid.style.gridTemplateColumns = '180px 180px 180px 180px';
+    const buttons = grid.querySelectorAll('button');
+    act(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+    expect(document.activeElement).toBe(buttons[0]);
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowDown']) {
+      act(() => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+    }
+    expect(document.activeElement).toBe(buttons[3]);
+    const tools = view.container.querySelectorAll<HTMLButtonElement>('.home-tools button');
+    act(() => tools[0]!.click());
+    expect(onVisualThemeChange).toHaveBeenCalledWith('sunstone');
+    act(() => tools[1]!.click());
+    expect(onLanguageChange).toHaveBeenCalledWith('en');
+    expect(onEnter).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
   it('keeps pause as a board curtain while Back, Settings, Enter, and Escape remain routed', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));

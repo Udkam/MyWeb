@@ -38,6 +38,7 @@ import { GameRuntime, randomRunSeed } from './game/runtime/GameRuntime';
 import { browserPlatform, type PlatformFrame, type PlatformTimeout } from './platform/browserPlatform';
 import { readLeaderboardStorage } from './leaderboardStorage';
 import { AppRecovery } from './ui/AppRecovery';
+import { ModeCrystal } from './ui/ModeCrystal';
 import {
   DEFAULT_APP_NAVIGATION,
   appHistoryStateFor,
@@ -656,27 +657,6 @@ function EndgameCelebrationPanel({ celebration, language }: { celebration: Endga
   );
 }
 
-function ModeGlyph({ mode }: { mode: GameMode }) {
-  const cell = { width: 9, height: 9, rx: 1.15 };
-  if (mode === 'marathon') {
-    return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="15.5" {...cell} /><rect x="11.3" y="15.5" {...cell} /><rect x="21.1" y="15.5" {...cell} /><rect x="30.9" y="15.5" {...cell} /></svg>;
-  }
-  if (mode === 'race') {
-    return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10.7" y="10.7" {...cell} /><rect x="20.3" y="10.7" {...cell} /><rect x="10.7" y="20.3" {...cell} /><rect x="20.3" y="20.3" {...cell} /></svg>;
-  }
-  if (mode === 'sprint') {
-    return <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10.7" y="5.9" {...cell} /><rect x="10.7" y="15.5" {...cell} /><rect x="10.7" y="25.1" {...cell} /><rect x="20.3" y="25.1" {...cell} /></svg>;
-  }
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true">
-      <rect x="15.5" y="5.9" {...cell} />
-      <rect x="5.9" y="15.5" {...cell} />
-      <rect x="15.5" y="15.5" {...cell} />
-      <rect x="25.1" y="15.5" {...cell} />
-    </svg>
-  );
-}
-
 function ModeRuleSummary({
   mode,
   language,
@@ -707,20 +687,43 @@ function ModeRuleSummary({
 export function ModeHome({
   onEnter,
   language = DEFAULT_LANGUAGE,
+  visualTheme = DEFAULT_VISUAL_THEME,
+  onVisualThemeChange,
+  onLanguageChange,
 }: {
   onEnter: (mode: GameMode) => void;
   language?: AppLanguage;
+  visualTheme?: VisualThemeId;
+  onVisualThemeChange?: (theme: VisualThemeId) => void;
+  onLanguageChange?: (language: AppLanguage) => void;
 }) {
   const [focusMode, setFocusMode] = useState<GameMode>('marathon');
   const [inputModality, setInputModality] = useState<'keyboard' | 'pointer'>('keyboard');
   const modeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const copy = appCopy(language);
+  const nextTheme = VISUAL_THEMES[(VISUAL_THEMES.indexOf(visualTheme) + 1) % VISUAL_THEMES.length]!;
+  const nextThemeLabel = `${copy.labels.theme} · ${themeNames(language)[nextTheme]}`;
+  useEffect(() => browserPlatform.listenWindow('keydown', (event) => {
+    if (!(event instanceof KeyboardEvent)) return;
+    const doc = browserPlatform.documentTarget();
+    if (!doc || event.target !== doc.body || doc.querySelector('[role="dialog"]')
+      || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (event.key !== 'Enter' && !event.key.startsWith('Arrow')) return;
+    event.preventDefault();
+    setInputModality('keyboard');
+    const target = modeButtonRefs.current[MODE_ORDER.indexOf(focusMode)];
+    target?.focus({ preventScroll: true });
+    if (event.key === 'Enter') target?.click();
+  }), [focusMode]);
   const moveModeFocus = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (!event.key.startsWith('Arrow')) return;
+    const row = event.currentTarget.parentElement;
+    const columns = row && getComputedStyle(row).gridTemplateColumns.split(/\s+/).length === 4 ? 4 : 2;
     const keyOffset: Partial<Record<string, number>> = {
-      ArrowLeft: index % 2 === 0 ? 0 : -1,
-      ArrowRight: index % 2 === 1 ? 0 : 1,
-      ArrowUp: index < 2 ? 0 : -2,
-      ArrowDown: index >= 2 ? 0 : 2,
+      ArrowLeft: index % columns === 0 ? 0 : -1,
+      ArrowRight: index % columns === columns - 1 ? 0 : 1,
+      ArrowUp: index < columns ? 0 : -columns,
+      ArrowDown: index + columns >= MODE_ORDER.length ? 0 : columns,
     };
     const offset = keyOffset[event.key];
     if (offset === undefined) return;
@@ -761,9 +764,10 @@ export function ModeHome({
                   onKeyDown={(event) => moveModeFocus(event, index)}
                   onClick={() => onEnter(mode)}
                 >
-                  <span className="mode-gate__glyph"><ModeGlyph mode={mode} /></span>
+                  <span className="mode-gate__glyph"><ModeCrystal mode={mode} /></span>
                   <span className="mode-gate__body">
                     <strong>{item.label}</strong>
+                    {language === 'zh-CN' && <small lang="en" aria-hidden="true">{modeCopy('en', mode).label}</small>}
                   </span>
                   <span className="mode-gate__action" aria-hidden="true">
                     <svg viewBox="0 0 28 24" focusable="false">
@@ -774,8 +778,30 @@ export function ModeHome({
               );
             })}
           </div>
+          <div className="mode-keys" aria-hidden="true">
+            <kbd>←</kbd><kbd>→</kbd> {copy.labels.select}
+            <kbd>Enter</kbd> {copy.labels.confirm}
+          </div>
         </section>
       </section>
+      <div className="home-tools">
+        {onVisualThemeChange && (
+          <button type="button" aria-label={nextThemeLabel} title={nextThemeLabel}
+            onClick={() => onVisualThemeChange(nextTheme)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {visualTheme === 'deep-tide'
+                ? <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11ZM17 3v6m-3-3h6" />
+                : <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></>}
+            </svg>
+          </button>
+        )}
+        {onLanguageChange && (
+          <button type="button" aria-label={language === 'en' ? '切换到中文' : 'Switch to English'}
+            onClick={() => onLanguageChange(language === 'en' ? 'zh-CN' : 'en')}>
+            {language === 'en' ? '中' : 'EN'}
+          </button>
+        )}
+      </div>
     </main>
   );
 }
@@ -1464,6 +1490,11 @@ function LanguageControl({
   );
 }
 
+function themeNames(language: AppLanguage): Record<VisualThemeId, string> {
+  const { labels } = appCopy(language);
+  return { 'mineral-mist': labels.mineralMist, 'deep-tide': labels.deepTide, sunstone: labels.sunstone };
+}
+
 function VisualThemeControl({
   theme,
   language,
@@ -1474,11 +1505,7 @@ function VisualThemeControl({
   onChange: (theme: VisualThemeId) => void;
 }) {
   const copy = appCopy(language);
-  const labels: Record<VisualThemeId, string> = {
-    'mineral-mist': copy.labels.mineralMist,
-    'deep-tide': copy.labels.deepTide,
-    sunstone: copy.labels.sunstone,
-  };
+  const labels = themeNames(language);
   return (
     <section className="visual-theme-control" aria-label={copy.labels.theme}>
       <div role="group" aria-label={copy.labels.theme}>
@@ -3330,7 +3357,10 @@ export default function App() {
           : '本地存档不可用，新纪录可能仅在本次会话保留；已有存档不会被覆盖。'}
       </aside>}
       <div className="app-route-viewport" data-testid="route-viewport" key={appPathFor(navigation)}>
-        {screen === 'home' && <ModeHome onEnter={enterMode} language={language} />}
+        {screen === 'home' && (
+          <ModeHome onEnter={enterMode} language={language} visualTheme={visualTheme}
+            onVisualThemeChange={changeVisualTheme} onLanguageChange={changeLanguage} />
+        )}
         {screen === 'endgame-library' && (
           <EndgameLibrary
             progress={progress}
