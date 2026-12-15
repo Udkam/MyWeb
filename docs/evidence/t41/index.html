@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TetraMorph · 本地实机相册</title>
+<style>
+:root{color-scheme:dark;--fg:#f9f7ef;--muted:#b6c1d0;--mint:#7fe2c0;--sky:#94c2ff;--paper:#151922;--line:#3a4252;--ink:#10192c;--surface:#202633}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 28px 40px;max-width:1160px;background:var(--paper);color:var(--fg);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--mint)}
+button,input{font:inherit;cursor:pointer}
+button{background:#2a3345;border:1px solid #3b485d;color:var(--fg);border-radius:12px;font-size:15px;font-weight:700;min-height:46px}
+button:hover{border-color:var(--mint)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+img{display:block;width:100%;height:auto;border-radius:12px}
+nav,footer,.line,.lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+nav{padding:17px 0;border-bottom:1px solid var(--line)}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:15px}
+nav a:first-child{margin-right:auto;font-size:22px;font-weight:850;letter-spacing:-.6px}
+.mark{display:flex;gap:4px;margin-right:10px}
+.mark i{height:14px;width:14px;border-radius:4px;background:var(--mint);box-shadow:0 3px #389884}
+.mark i:nth-child(2){background:#ffb771;box-shadow:0 3px #bd7233}
+.mark i:last-child{background:#bda2f7;box-shadow:0 3px #7765b4}
+.lead{margin:32px 0 20px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-size:clamp(25px,3vw,38px);font-weight:780;line-height:1.28;letter-spacing:-.6px}
+h3{font-size:21px}
+p,small,footer,.line{color:var(--muted)}
+p{margin-top:8px}
+small,output{font:14px/1.6 Consolas,monospace;font-variant-numeric:tabular-nums}
+section{margin-top:54px;border-top:1px solid var(--line);padding-top:36px;scroll-margin-top:16px}
+.cover{display:grid;grid-template-columns:minmax(0,3.46fr) minmax(0,1fr);gap:20px}
+.cover a{display:block;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cover a:hover,.thumb:hover img,.still:hover img{border-color:var(--mint)}
+.player{display:grid;grid-template-columns:minmax(0, .69fr) minmax(0, 1.3fr);align-items:center;gap:clamp(20px,4vw,46px);margin-top:25px}
+.still{display:flex;justify-content:center;align-items:center}
+.still img{width:min(100%,318px);border:1px solid var(--line)}
+.controls{min-width:0;--accent:#ffb771}
+.switches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 24px}
+.switches [aria-pressed=true],#play{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.controls p{font-size:15px;min-height:3.1em}
+#caption{color:var(--accent)}
+.crop{display:block;aspect-ratio:2;overflow:hidden;border-radius:14px;background:#0b1019;margin-top:16px}
+.crop img{width:100%;height:100%;object-fit:cover;object-position:center 80%}
+.line{padding-top:12px;font-size:14px;font-weight:650}
+input{display:block;accent-color:var(--accent);width:100%;height:44px;margin:0}
+.steps{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:9px}
+.marks{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:32px 0 0}
+.marks img{border:1px solid var(--line)}
+.marks a:hover img{border-color:var(--mint)}
+.marks figcaption{font-weight:bold;padding-top:9px;text-align:center}
+.group{display:flex;gap:24px 14px;flex-wrap:wrap;margin-top:22px}
+.thumb{width:calc((100% - 28px) / 3);display:flex;flex-direction:column}
+.thumb.narrow{width:calc((100% - 58px) / 6)}
+.thumb img{aspect-ratio:1.57;object-fit:contain;background:#0d121c;border:1px solid var(--line)}
+.thumb.narrow img{aspect-ratio:.745}
+.thumb strong{font-size:15px;margin:10px 0 0}
+.thumb small{color:var(--muted);font-size:13px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;font-size:14px}
+footer a{color:var(--mint);padding:10px 0}
+@media(max-width:890px){
+ .player{grid-template-columns:minmax(0,.66fr) minmax(0,1.3fr);gap:20px}
+ .switches{gap:5px}.switches button{padding:4px;font-size:14px}
+ .thumb{width:calc((100% - 14px) / 2)}.thumb.narrow{width:calc((100% - 42px) / 4)}.thumb.narrow img{aspect-ratio:.77}
+}
+@media(max-width:710px){
+ body{padding:0 16px 32px}nav{gap:0 16px;padding:10px 0}nav a{font-size:14px}nav a:first-child{width:100%}
+ .cover{gap:8px}.cover a{border-radius:10px}.lead{margin-top:24px;gap:4px}
+ .player{display:flex;flex-direction:column-reverse;align-items:stretch;gap:20px}.still img{max-height:58vh;object-fit:contain;width:auto;max-width:100%}
+ section{margin-top:34px;padding-top:24px}p{font-size:15px}.switches{margin-bottom:16px}.marks{grid-template-columns:repeat(2,1fr)}.line{gap:3px}
+ .thumb{width:100%}.thumb.narrow{width:calc((100% - 14px) / 2)}.thumb.narrow img{aspect-ratio:.67}
+}
+@media(max-width:374px){
+ .switches{grid-template-columns:repeat(2,1fr)}.steps button{font-size:14px}
+ nav{gap:0 12px}.line output{font-size:13px}
+}
+</style>
+</head>
+<body>
+<nav id="top" aria-label="相册目录">
+<a href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TetraMorph</a>
+<a href="#effects">特效慢放</a><a href="#g0">首页</a><a href="#g1">生存与异变</a><a href="#g2">设置</a><a href="#g3">经典与残局</a>
+</nav>
+<main>
+<div class="lead"><h1>实机相册</h1><small>2026.12.16　/　52 张截图　·　8 组特效</small></div>
+<div class="cover">
+<a href="home.png"><img src="home.png" width="1440" height="900" alt="中文首页"></a>
+<a href="home-phone.png"><img src="home-phone.png" width="390" height="844" alt="竖屏首页"></a>
+</div>
+<section id="effects">
+<h2>特效慢放</h2>
+<p>选择一组，拖动滑块或逐帧查看。点击图片可打开原始棋盘截图。</p>
+<div class="player">
+<a class="still" id="file" href="qa-rock-12.png"><img id="full" src="qa-rock-12.png" alt="落石触地的完整棋盘"></a>
+<div id="controls" class="controls">
+<div class="switches" role="group" aria-label="选择特效">
+<button type="button">双石下坠</button>
+<button type="button">基岩抬升</button>
+<button type="button">冰冻</button>
+<button type="button">超重</button>
+<button type="button">炸弹</button>
+<button type="button">连锁清场</button>
+<button type="button">加倍 ×2</button>
+<button type="button">加倍 ×4</button>
+</div>
+<h3 id="caption">双石下坠</h3>
+<p id="notes"></p>
+<a class="crop" id="detail" href="qa-rock-12.png"><img id="zoom" src="qa-rock-12.png" alt="落石触地的局部放大图"></a>
+<div class="line"><span>局部放大</span><output id="progress" aria-live="off" for="scrub"></output></div>
+<input id="scrub" aria-label="选择画面" type="range" min="0" step="1" value="0">
+<div class="steps"><button id="prev">上一帧</button><button id="play">慢速播放</button><button id="next">下一帧</button></div>
+</div>
+</div>
+<div class="marks">
+<a href="item-freeze.png"><figure><img src="item-freeze.png" width="329" height="659" alt="冰冻方块"><figcaption>冰冻</figcaption></figure></a>
+<a href="item-collapse.png"><figure><img src="item-collapse.png" width="329" height="659" alt="超重方块"><figcaption>超重</figcaption></figure></a>
+<a href="item-bomb.png"><figure><img src="item-bomb.png" width="329" height="659" alt="炸弹方块"><figcaption>炸弹</figcaption></figure></a>
+<a href="item-multiplier.png"><figure><img src="item-multiplier.png" width="329" height="659" alt="加倍方块"><figcaption>加倍</figcaption></figure></a>
+</div>
+</section>
+<section id="g0"><h2>首页</h2><p>深潮夜航、雾昼矿物和暖砂日晷三套配色。焦点截图保留键盘操作时的轮廓。</p>
+<div class="group">
+<a class="thumb" href="home-mist.png"><img src="home-mist.png" width="1280" height="800" alt="雾昼矿物"><strong>雾昼矿物</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="home-sand.png"><img src="home-sand.png" width="1440" height="900" alt="暖砂日晷"><strong>暖砂日晷</strong><small>1440 × 900 · 构建版</small></a>
+<a class="thumb" href="home-wide.png"><img src="home-wide.png" width="844" height="390" alt="中文横屏"><strong>中文横屏</strong><small>844 × 390 · 构建版</small></a>
+<a class="thumb" href="home-key.png"><img src="home-key.png" width="1440" height="900" alt="键盘焦点"><strong>键盘焦点</strong><small>1440 × 900 · 构建版</small></a>
+<a class="thumb" href="home-en.png"><img src="home-en.png" width="1280" height="800" alt="英文界面"><strong>英文界面</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb narrow" href="home-en-small.png"><img src="home-en-small.png" width="320" height="568" alt="英文小屏"><strong>英文小屏</strong><small>320 × 568 · 构建版</small></a>
+</div></section>
+<section id="g1"><h2>生存与异变</h2><p>落石的预警、坠落和三种状态并存的画面取自定种对局。</p>
+<div class="group">
+<a class="thumb" href="qa-rock-field.png"><img src="qa-rock-field.png" width="1440" height="900" alt="双石下坠"><strong>双石下坠</strong><small>1440 × 900 · 定种对局</small></a>
+<a class="thumb" href="survival.png"><img src="survival.png" width="1440" height="900" alt="基岩与普通方块"><strong>基岩与普通方块</strong><small>1440 × 900 · 构建版</small></a>
+<a class="thumb" href="mutation-stack.png"><img src="mutation-stack.png" width="1366" height="820" alt="三种状态并存"><strong>三种状态并存</strong><small>1366 × 820 · 定种对局</small></a>
+<a class="thumb" href="mutation-x4.png"><img src="mutation-x4.png" width="1440" height="900" alt="四倍得分生效"><strong>四倍得分生效</strong><small>1440 × 900 · 定种对局</small></a>
+<a class="thumb" href="mutation-en-tiny.png"><img src="mutation-en-tiny.png" width="568" height="320" alt="英文短横屏"><strong>英文短横屏</strong><small>568 × 320 · 定种对局</small></a>
+<a class="thumb" href="mutation.png"><img src="mutation.png" width="1440" height="900" alt="异变开局"><strong>异变开局</strong><small>1440 × 900 · 构建版</small></a>
+<a class="thumb" href="survival-rules.png"><img src="survival-rules.png" width="1280" height="800" alt="首次进入生存"><strong>首次进入生存</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb narrow" href="survival-phone.png"><img src="survival-phone.png" width="390" height="844" alt="生存竖屏"><strong>生存竖屏</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="mutation-small.png"><img src="mutation-small.png" width="390" height="844" alt="异变竖屏"><strong>异变竖屏</strong><small>390 × 844 · 定种对局</small></a>
+<a class="thumb narrow" href="mutation-phone.png"><img src="mutation-phone.png" width="390" height="844" alt="异变开局竖屏"><strong>异变开局竖屏</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="qa-rock-warning.png"><img src="qa-rock-warning.png" width="347" height="694" alt="预警列"><strong>预警列</strong><small>347 × 694 · 定种对局</small></a>
+</div></section>
+<section id="g2"><h2>设置与规则</h2><p>设置、控制、规则共用底部操作区。窄屏可以在面板内滚动。</p>
+<div class="group">
+<a class="thumb" href="settings.png"><img src="settings.png" width="1280" height="800" alt="设置总览"><strong>设置总览</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="settings-mist.png"><img src="settings-mist.png" width="1366" height="768" alt="浅色主题"><strong>浅色主题</strong><small>1366 × 768 · 构建版</small></a>
+<a class="thumb" href="settings-sand.png"><img src="settings-sand.png" width="1366" height="768" alt="暖色主题"><strong>暖色主题</strong><small>1366 × 768 · 构建版</small></a>
+<a class="thumb" href="keys.png"><img src="keys.png" width="1280" height="800" alt="键盘控制"><strong>键盘控制</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="guide-mutation.png"><img src="guide-mutation.png" width="1280" height="800" alt="道具图例"><strong>道具图例</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="guide-survival.png"><img src="guide-survival.png" width="1280" height="800" alt="生存规则"><strong>生存规则</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="rules-classic.png"><img src="rules-classic.png" width="1280" height="800" alt="经典规则"><strong>经典规则</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="guide-endgame.png"><img src="guide-endgame.png" width="1280" height="800" alt="残局规则"><strong>残局规则</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb narrow" href="settings-phone.png"><img src="settings-phone.png" width="390" height="844" alt="手机设置"><strong>手机设置</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="settings-tiny.png"><img src="settings-tiny.png" width="320" height="568" alt="极窄屏设置"><strong>极窄屏设置</strong><small>320 × 568 · 构建版</small></a>
+<a class="thumb narrow" href="keys-mobile.png"><img src="keys-mobile.png" width="390" height="844" alt="手机控制"><strong>手机控制</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="guide-mutation-phone.png"><img src="guide-mutation-phone.png" width="390" height="844" alt="手机道具图例"><strong>手机道具图例</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="guide-survival-phone.png"><img src="guide-survival-phone.png" width="390" height="844" alt="手机生存规则"><strong>手机生存规则</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="guide-endgame-phone.png"><img src="guide-endgame-phone.png" width="390" height="844" alt="手机残局规则"><strong>手机残局规则</strong><small>390 × 844 · 构建版</small></a>
+</div></section>
+<section id="g3"><h2>经典与残局</h2><p>实机走完经典模式结算和残局「补行」通关，再回到选关页检查记录。</p>
+<div class="group">
+<a class="thumb" href="classic.png"><img src="classic.png" width="1440" height="900" alt="经典模式"><strong>经典模式</strong><small>1440 × 900 · 构建版</small></a>
+<a class="thumb" href="classic-mist.png"><img src="classic-mist.png" width="1366" height="768" alt="浅色棋盘"><strong>浅色棋盘</strong><small>1366 × 768 · 构建版</small></a>
+<a class="thumb" href="result.png"><img src="result.png" width="1280" height="800" alt="经典结算"><strong>经典结算</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="levels.png"><img src="levels.png" width="1366" height="768" alt="入门选关"><strong>入门选关</strong><small>1366 × 768 · 构建版</small></a>
+<a class="thumb" href="levels-easy.png"><img src="levels-easy.png" width="1366" height="768" alt="简单选关"><strong>简单选关</strong><small>1366 × 768 · 构建版</small></a>
+<a class="thumb" href="levels-hard.png"><img src="levels-hard.png" width="1440" height="900" alt="困难选关"><strong>困难选关</strong><small>1440 × 900 · 构建版</small></a>
+<a class="thumb" href="endgame.png"><img src="endgame.png" width="1440" height="900" alt="补行开局"><strong>补行开局</strong><small>1440 × 900 · 构建版</small></a>
+<a class="thumb" href="endgame-wide.png"><img src="endgame-wide.png" width="844" height="390" alt="横屏预览"><strong>横屏预览</strong><small>844 × 390 · 构建版</small></a>
+<a class="thumb" href="win.png"><img src="win.png" width="1280" height="800" alt="四步通关"><strong>四步通关</strong><small>1280 × 800 · 构建版</small></a>
+<a class="thumb" href="gallery-completed.png"><img src="gallery-completed.png" width="1366" height="768" alt="通关记录"><strong>通关记录</strong><small>1366 × 768 · 构建版</small></a>
+<a class="thumb narrow" href="classic-phone.png"><img src="classic-phone.png" width="390" height="844" alt="经典竖屏"><strong>经典竖屏</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="result-phone.png"><img src="result-phone.png" width="390" height="844" alt="手机结算"><strong>手机结算</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="levels-phone.png"><img src="levels-phone.png" width="390" height="844" alt="手机选关"><strong>手机选关</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="endgame-phone.png"><img src="endgame-phone.png" width="390" height="844" alt="补行竖屏"><strong>补行竖屏</strong><small>390 × 844 · 构建版</small></a>
+<a class="thumb narrow" href="win-mobile.png"><img src="win-mobile.png" width="390" height="844" alt="手机通关"><strong>手机通关</strong><small>390 × 844 · 构建版</small></a>
+</div></section>
+</main>
+<footer>
+<span>本地构建版与定种对局 · 98 个采样时刻 · 源码 bd505517</span><a href="verification.json">查看测试记录</a><a href="#top">回到顶部 ↑</a>
+</footer>
+<script>
+const sequences = [{"id":"rock","name":"双石下坠","description":"两块落石沿预警列下坠，接触堆叠时迸出碎石和尘土。","poster":11,"frames":[["qa-rock-01.png",0],["qa-rock-02.png",100],["qa-rock-03.png",200],["qa-rock-04.png",300],["qa-rock-05.png",400],["qa-rock-06.png",500],["qa-rock-07.png",600],["qa-rock-08.png",700],["qa-rock-09.png",800],["qa-rock-10.png",840],["qa-rock-11.png",865],["qa-rock-12.png",899],["qa-rock-13.png",932],["qa-rock-14.png",965],["qa-rock-15.png",998],["qa-rock-16.png",1032],["qa-rock-17.png",1090],["qa-rock-18.png",1149],["qa-rock-19.png",1233]]},{"id":"shelf","name":"基岩抬升","description":"锁定方块后，底部基岩从三层升到四层。留意岩面和方块之间的边缘。","poster":5,"frames":[["qa-shelf-01.png",-1],["qa-shelf-02.png",13],["qa-shelf-03.png",44],["qa-shelf-04.png",68],["qa-shelf-05.png",100],["qa-shelf-06.png",134],["qa-shelf-07.png",158],["qa-shelf-08.png",202],["qa-shelf-09.png",302],["qa-shelf-10.png",467]]},{"id":"freeze","name":"冰冻","description":"冰晶从触发格向外展开，短暂的冷色光晕留在棋盘边缘。","poster":3,"frames":[["fx-freeze-01.png",58],["fx-freeze-02.png",75],["fx-freeze-03.png",117],["fx-freeze-04.png",150],["fx-freeze-05.png",183],["fx-freeze-06.png",217],["fx-freeze-07.png",250],["fx-freeze-08.png",292]]},{"id":"collapse","name":"超重","description":"紫色双箭头沿触发列向下落，后续五个方块按列独立下沉。","poster":2,"frames":[["fx-collapse-01.png",33],["fx-collapse-02.png",75],["fx-collapse-03.png",117],["fx-collapse-04.png",150],["fx-collapse-05.png",183]]},{"id":"bomb","name":"炸弹","description":"从起爆格开始，冲击覆盖触发行和相邻行，碎片逐渐散去。","poster":5,"frames":[["fx-bomb-01.png",25],["fx-bomb-02.png",42],["fx-bomb-03.png",83],["fx-bomb-04.png",117],["fx-bomb-05.png",159],["fx-bomb-06.png",200],["fx-bomb-07.png",233],["fx-bomb-08.png",275],["fx-bomb-09.png",317],["fx-bomb-10.png",350],["fx-bomb-11.png",392],["fx-bomb-12.png",433],["fx-bomb-13.png",467],["fx-bomb-14.png",509],["fx-bomb-15.png",550],["fx-bomb-16.png",583]]},{"id":"chain","name":"连锁清场","description":"第二枚炸弹被引爆，连锁冲击向上逐行扩散。","poster":7,"frames":[["fx-chain-01.png",25],["fx-chain-02.png",67],["fx-chain-03.png",133],["fx-chain-04.png",200],["fx-chain-05.png",267],["fx-chain-06.png",333],["fx-chain-07.png",400],["fx-chain-08.png",467],["fx-chain-09.png",533],["fx-chain-10.png",600],["fx-chain-11.png",658],["fx-chain-12.png",725],["fx-chain-13.png",792],["fx-chain-14.png",858],["fx-chain-15.png",925],["fx-chain-16.png",992],["fx-chain-17.png",1058],["fx-chain-18.png",1125],["fx-chain-19.png",1192],["fx-chain-20.png",1258],["fx-chain-21.png",1317],["fx-chain-22.png",1383]]},{"id":"double","name":"加倍 ×2","description":"金色标记显示新的消行得分倍率，落点下方有短促的亮光。","poster":3,"frames":[["fx-multiplier-01.png",25],["fx-multiplier-02.png",42],["fx-multiplier-03.png",75],["fx-multiplier-04.png",108],["fx-multiplier-05.png",150],["fx-multiplier-06.png",183],["fx-multiplier-07.png",217],["fx-multiplier-08.png",250],["fx-multiplier-09.png",292]]},{"id":"quad","name":"加倍 ×4","description":"加倍生效期间再次触发。这里的标记紧贴左侧，仍能完整显示。","poster":3,"frames":[["fx-x4-01.png",25],["fx-x4-02.png",58],["fx-x4-03.png",75],["fx-x4-04.png",108],["fx-x4-05.png",150],["fx-x4-06.png",183],["fx-x4-07.png",217],["fx-x4-08.png",250],["fx-x4-09.png",292]]}];
+const colors = ['#ffb771','#afc9ee','#73e6ff','#c6a6ff','#ff9387','#ff9387','#ffda72','#ffda72'];
+const byId = id => document.getElementById(id);
+const play = byId('play'), range = byId('scrub');
+const buttons = [...document.querySelectorAll('.switches button')];
+let sequence, index, timer = 0, preview = true, preload = [];
+function show(i) {
+  preview = false;
+  index = i;
+  const [file, ms] = sequence.frames[i];
+  const name = sequence.name + ' · 第 ' + (i + 1) + ' 帧';
+  byId('full').src = byId('zoom').src = file;
+  byId('full').alt = name + '完整棋盘';
+  byId('zoom').alt = name + '局部放大';
+  byId('file').href = byId('detail').href = file;
+  let center = 0.89;
+  if (sequence.id === 'rock') center = Math.min(0.742, 0.25 + i * 0.05);
+  if (sequence.id === 'chain') center = 0.86 - Math.max(0, i - 6) * 0.057;
+  const offset = Math.min(1, Math.max(0, (center - 0.125) / 0.75));
+  byId('zoom').style.objectPosition = 'center ' + offset * 100 + '%';
+  range.value = i;
+  const progress = (i + 1) + ' / ' + sequence.frames.length + ' · ' + (ms < 0 ? '锁定前' : ms + ' ms');
+  range.setAttribute('aria-valuetext', progress);
+  byId('progress').textContent = progress;
+}
+function stop() {
+  clearTimeout(timer);
+  timer = 0;
+  play.textContent = '慢速播放';
+}
+function select(n) {
+  stop();
+  sequence = sequences[n];
+  buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === n)));
+  byId('caption').textContent = sequence.name;
+  byId('notes').textContent = sequence.description;
+  byId('controls').style.setProperty('--accent', colors[n]);
+  range.max = sequence.frames.length - 1;
+  preload = sequence.frames.map(([file]) => { const img = new Image(); img.src = file; return img; });
+  show(sequence.poster);
+  preview = true;
+}
+function advance() {
+  const now = sequence.frames[index][1], next = sequence.frames[index + 1];
+  const delay = next ? Math.max(115, (next[1] - now) * 4) : 660;
+  timer = setTimeout(() => { show((index + 1) % sequence.frames.length); advance(); }, delay);
+}
+buttons.forEach((btn, i) => btn.addEventListener('click', () => select(i)));
+play.addEventListener('click', () => {
+  if (timer) return stop();
+  if (preview || index === sequence.frames.length - 1) show(0);
+  play.textContent = '暂停';
+  advance();
+});
+for (const [id, step] of [['prev', -1], ['next', 1]]) {
+  byId(id).addEventListener('click', () => {
+    stop();
+    const length = sequence.frames.length;
+    show((index + step + length) % length);
+  });
+}
+range.addEventListener('input', () => { stop(); show(Number(range.value)); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) stop();
+  }).observe(byId('controls'));
+}
+select(0);
+</script>
+</body>
+</html>
