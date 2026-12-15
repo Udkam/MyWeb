@@ -202,7 +202,7 @@ describe('T5 bright mineral matte material', () => {
     }
   });
 
-  it('freezes the matte plate, signal edge, zero-fill ghost, and lock response', () => {
+  it('freezes the glass bevel, signal edge, zero-fill ghost, and lock response', () => {
     expect(CELL_STYLE).toEqual({
       gapFloor: 0.7,
       gapMin: 1.25,
@@ -223,8 +223,8 @@ describe('T5 bright mineral matte material', () => {
       faceBevelWidthRatio: 0.052,
       faceSignalAlpha: 0.24,
       faceDarkAlpha: 0.46,
-      facetLightAlpha: 0.09,
-      facetDarkAlpha: 0.07,
+      facetLightAlpha: 0.42,
+      facetDarkAlpha: 0.28,
       seamGrooveWidthMin: 0.6,
       seamGrooveWidthMax: 1.2,
       seamGrooveWidthRatio: 0.038,
@@ -237,7 +237,7 @@ describe('T5 bright mineral matte material', () => {
       ghostInsetMin: 0.75,
       ghostInsetRatio: 0.045,
       ghostStrokeWidth: 1,
-      ghostStrokeAlpha: 0.45,
+      ghostStrokeAlpha: 0.72,
       ghostSeamWidth: 0.75,
       ghostSeamAlpha: 0.28,
       landingImprintFillAlpha: 0.12,

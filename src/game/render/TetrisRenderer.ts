@@ -618,6 +618,8 @@ export class TetrisRenderer {
   private app: Application | null = null;
   private host: HTMLElement | null = null;
   private readonly world = new Container();
+  private readonly wellGraphics = new Graphics();
+  private wellCache: (BoardLayout & { theme: VisualThemeId; mutation: boolean }) | null = null;
   private readonly boardGraphics = new Graphics();
   private readonly pieceGraphics = new Graphics();
   /** Board-mouth clip for spatial spawn entry; active rows above the well stay hidden. */
@@ -764,6 +766,7 @@ export class TetrisRenderer {
     this.mutationGraphics.mask = this.mutationMaskGraphics;
     this.survivalEntryGraphics.mask = this.survivalEntryMaskGraphics;
     this.world.addChild(
+      this.wellGraphics,
       this.boardGraphics,
       this.pieceGraphics,
       this.survivalEntryGraphics,
@@ -1039,12 +1042,16 @@ export class TetrisRenderer {
     };
   }
 
-  private drawBoard(state: GameState, layout: BoardLayout): void {
-    const graphics = this.boardGraphics;
+  // The board never changes between ticks at a fixed size. Keep its paths out
+  // of the per-frame scrim, preview and particle work.
+  private drawWell(layout: BoardLayout, mutationWell: boolean, radius: number): void {
+    const cache = this.wellCache;
+    if (cache && cache.x === layout.x && cache.y === layout.y &&
+      cache.width === layout.width && cache.height === layout.height && cache.cell === layout.cell &&
+      cache.theme === this.options.visualTheme && cache.mutation === mutationWell) return;
+    const graphics = this.wellGraphics;
     graphics.clear();
-    const radius = Math.max(8, Math.min(12, layout.cell * 0.38));
     const palette = canvasThemePalette(this.options.visualTheme);
-    const mutationWell = state.mode === 'sprint';
     graphics
       .roundRect(layout.x, layout.y, layout.width, layout.height, radius)
       .fill({ color: palette.well, alpha: 1 })
@@ -1065,6 +1072,24 @@ export class TetrisRenderer {
         )
         .stroke({ color: palette.mutationEdge, alpha: 0.28, width: Math.max(1, layout.cell * 0.026) });
     }
+    const pad = Math.max(2, layout.cell * .09);
+    for (let col = 1; col < BOARD_WIDTH; col++) {
+      const x = layout.x + col * layout.cell;
+      graphics.moveTo(x, layout.y + pad).lineTo(x, layout.y + layout.height - pad);
+    }
+    for (let row = 1; row < VISIBLE_HEIGHT; row++) {
+      const y = layout.y + row * layout.cell;
+      graphics.moveTo(layout.x + pad, y).lineTo(layout.x + layout.width - pad, y);
+    }
+    graphics.stroke({ color: palette.edge, width: 1, alpha: .14 });
+    this.wellCache = { ...layout, theme: this.options.visualTheme, mutation: mutationWell };
+  }
+
+  private drawBoard(state: GameState, layout: BoardLayout): void {
+    const graphics = this.boardGraphics;
+    graphics.clear();
+    const radius = Math.max(8, Math.min(12, layout.cell * 0.38));
+    this.drawWell(layout, state.mode === 'sprint', radius);
     this.scrimBounds = null;
     if (state.status === 'paused' || state.status === 'game-over' || state.status === 'finished' || this.options.modeSwitch) {
       const alpha = state.status === 'paused' ? 0.22 : this.options.modeSwitch ? 0.38 : 0.16;
@@ -1961,22 +1986,25 @@ export class TetrisRenderer {
       // One quiet facet language keeps ordinary and Mutation bodies related without
       // turning the seven-colour baseline into another effects layer.
       for (const entry of ('facet' in material ? [] : geometry)) {
-        const inset = Math.max(1, size * .14);
+        const inset = Math.max(1, size * .08);
         const left = entry.x + inset;
         const top = entry.y + inset;
         const right = entry.x + size - inset;
         const bottom = entry.y + size - inset;
-        const nodeX = entry.x + size * .54;
-        const nodeY = entry.y + size * .46;
+        const cut = size * .19;
         graphics
           .moveTo(left, top)
           .lineTo(right, top)
-          .lineTo(nodeX, nodeY)
+          .lineTo(right - cut, top + cut)
+          .lineTo(left + cut, top + cut)
+          .lineTo(left, bottom)
           .lineTo(left, top)
           .fill({ color: material.innerEdge, alpha: Math.min(CELL_STYLE.facetLightAlpha, alpha) })
           .moveTo(right, bottom)
           .lineTo(left, bottom)
-          .lineTo(nodeX, nodeY)
+          .lineTo(left + cut, bottom - cut)
+          .lineTo(right - cut, bottom - cut)
+          .lineTo(right, top)
           .lineTo(right, bottom)
           .fill({ color: material.edge, alpha: Math.min(CELL_STYLE.facetDarkAlpha, alpha) });
       }

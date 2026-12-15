@@ -173,6 +173,8 @@ function chainClearEvent(
 }
 
 type RendererInternals = {
+  wellGraphics: RecorderGraphics;
+  drawBoard: (state: GameState, layout: { x: number; y: number; width: number; height: number; cell: number; compact: boolean }) => void;
   host: HTMLElement | null;
   previewGraphics: unknown;
   pieceGraphics: unknown;
@@ -518,6 +520,29 @@ describe('Endgame undo presentation reset', () => {
 
   afterAll(() => {
     if (originalCanvasContext) Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', originalCanvasContext);
+  });
+
+  it('keeps 10×20 well guides aligned and redraws only for geometry, theme or mutation changes', () => {
+    const renderer = new TetrisRendererClass();
+    const internals = renderer as unknown as RendererInternals;
+    const { graphics, operations } = createGraphicsRecorder();
+    internals.wellGraphics = graphics;
+    const state = createInitialState(42, 'marathon');
+    const layout = { x: 40, y: 24, width: 200, height: 400, cell: 20, compact: false };
+    renderer.setOptions({ visualTheme: 'deep-tide' });
+    internals.drawBoard(state, layout);
+    const guides = operations.filter(op => op.kind === 'segment');
+    expect(guides).toHaveLength(28);
+    expect(guides[0]!.values).toEqual([60, 26, 60, 422]);
+    expect(guides[27]!.values).toEqual([42, 404, 238, 404]);
+    operations.length = 0;
+    internals.drawBoard({ ...state, status: 'paused' }, { ...layout });
+    expect(operations).toHaveLength(0);
+    renderer.setOptions({ visualTheme: 'sunstone' });
+    internals.drawBoard(state, layout);
+    internals.drawBoard({ ...state, mode: 'sprint' }, layout);
+    internals.drawBoard({ ...state, mode: 'sprint' }, { ...layout, x: 22 });
+    expect(operations.filter(op => op.kind === 'segment')).toHaveLength(84);
   });
 
   it('synchronizes the Pixi screen before rendering restored responsive layouts', () => {
