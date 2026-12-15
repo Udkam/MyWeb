@@ -1,5 +1,21 @@
 # Current status — TetraMorph
 
+## T41 · Arcade artwork and readability · 2026-12-16
+
+The coordinator owns implementation on `codex/tetramorph` from `988330f3`.
+Replace the previous scenic backgrounds, home composition and block finish.
+Keep mode labels in the selected language only, omit the home key legend and
+fix the near-white tile after keyboard focus followed by pointer movement.
+Prioritize Survival floor, falling rocks and impacts, and the four Mutation
+materials and their activation sequences. Remove the playfield grid. Refine
+settings across themes, languages and small screens. Preserve the name, icon,
+rules, keys, touch controls, audio, saves, reduced motion and single canvas.
+No additional dependencies. Verify the focus regression from computed styles,
+rendered gameplay in motion, responsive layouts and existing release gates.
+Record source-bound captures in docs/evidence/t41 and use the T41 coordinator
+log in place of inherited progress.md. Independent QA reviews the candidate.
+Local delivery only. No push, deployment or changes to the inherited work.
+
 ## T40 · Alpine lake visual refresh · 2026-12-16
 
 Coordinator is the sole implementation writer on `codex/tetramorph`, base

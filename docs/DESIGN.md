@@ -6,12 +6,16 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
 ## Identity and visual direction
 
 - Public name: plain-text TetraMorph; original visual system, no commercial trade dress.
-- Alpine lake setting in three times of day. Home shows four cut-glass I, O, L and T
-  pieces, one per mode. Wide screens use a row, compact screens a two-by-two layout.
-  Keep navigation spatial, the title readable and first-entry rules separate. Home
-  language and theme shortcuts share the existing preferences. During play subdue
-  the scenery, keep Next unframed and leave the well as the strongest silhouette.
-  Respect reduced motion, touch targets and the canonical piece colours.
+- Three quiet colour grounds, with original graphic illustrations for the four
+  game modes. Keep the plain title and spatial navigation. Each entry uses only
+  the selected language, without a keyboard legend. Show the focus ring without
+  bleaching the artwork when a pointer moves. Keep first-entry rules separate.
+  Home shortcuts and settings share preferences. Use clear grouped controls,
+  labelled theme samples, and keyboard and touch targets across screen sizes.
+- The unruled playfield is the strongest silhouette. Give pieces soft corners,
+  solid faces and a low edge. Keep the canonical colours and open Next area.
+  Survival shows a continuous stratified floor, distinct falling and settled
+  stones, and pressure, impact and relief cues separate from playable blocks.
 - Opening a play URL for the first time lets the player read its introduction
   before the start countdown. Confirming it retains the active route and canvas,
   including a specific Endgame puzzle. Home still opens the mode on confirmation.
@@ -26,9 +30,10 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   bright top, cobalt side, dark side, thin cold-white ridges. Dark Apple background;
   transparent SVG and 16/32/64 PNG favicons. Shared deterministic generator geometry.
 - Single gameplay canvas: React owns composition/lifecycle; PixiJS owns board rendering.
-- Mutation items use frost, ceramic, satin gold and amethyst materials with causal,
-  restrained activation cues. Bomb uses synthetic damped block fracture, not realistic
-  explosive noise. Respect reduced-motion settings and keyboard/touch controls.
+- Mutation carriers use colour and distinct emblems at board and preview sizes.
+  Each activation originates in its actual event, with separate cues for frost,
+  accelerating gravity, fracture and multiplier. Keep synthetic damped fracture
+  audio and reduced-motion endpoints. Presentation never changes simulation time.
 
 ## Product scope
 
