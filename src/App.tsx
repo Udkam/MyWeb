@@ -2648,7 +2648,10 @@ export function GameSession({
           }}
           aria-label={state.mode === 'endgame' ? copy.labels.leaveEndgame : copy.labels.leaveRun}
           aria-keyshortcuts="Escape"
-        >← {copy.labels.back}</button>
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+          {copy.labels.back}
+        </button>
         <div className="play-identity">
           <Brand compact />
           <h1 data-testid="current-mode">{modeLabel}</h1>
@@ -2664,7 +2667,13 @@ export function GameSession({
             aria-expanded={settingsOpen}
             disabled={state.status !== 'ready' && state.status !== 'playing' && state.status !== 'paused'}
             onClick={openSettings}
-          >{copy.labels.settings}</button>
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7h4m6 0h8M3 17h9m6 0h3" />
+              <circle cx="10" cy="7" r="3" /><circle cx="15" cy="17" r="3" />
+            </svg>
+            {copy.labels.settings}
+          </button>
         </div>
       </header>
 

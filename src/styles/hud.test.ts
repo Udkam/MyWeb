@@ -18,7 +18,8 @@ describe('T27-R1 centered live stage', () => {
   });
 
   it('centers the only framed interaction surface between equal instrument rails', () => {
-    expect(hudCss).toMatch(/\.game-arena,[\s\S]*grid-template-columns:\s*minmax\(218px, 1fr\) auto minmax\(218px, 1fr\)/);
+    expect(hudCss).toMatch(/\.game-arena,[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
+    expect(hudCss).toContain('height: min(calc(100% - 12px), 88vw, 920px)');
     expect(hudCss).toMatch(/\.board-frame\s*\{[^}]*grid-column:\s*2;[^}]*justify-self:\s*center;[^}]*aspect-ratio:\s*1 \/ 2;/s);
     expect(hudCss).toMatch(/\.board-frame\s*\{[^}]*pointer-events:\s*auto;[^}]*touch-action:\s*none;/s);
     expect(hudCss).toMatch(/\.canvas-host\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*pointer-events:\s*none;/s);
@@ -101,7 +102,8 @@ describe('T27-R1 centered live stage', () => {
 
   it('adapts the instrument rails above the centered board on narrow screens', () => {
     const compact = hudCss.slice(hudCss.indexOf('@media (max-width: 760px)'));
-    expect(compact).toMatch(/\.game-arena,[\s\S]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(compact).toMatch(/\.game-arena,[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1.8fr\)/);
+    expect(compact).toContain('@media (min-width: 540px) and (max-height: 560px)');
     expect(compact).toMatch(/\.board-frame\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*grid-row:\s*2;/s);
     expect(compact).toMatch(/\.game-left-rail\s*\{[^}]*grid-column:\s*1;/s);
     expect(compact).toMatch(/\.game-right-rail\s*\{[^}]*grid-column:\s*2;/s);

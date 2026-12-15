@@ -236,15 +236,15 @@
 /* Shared chrome follows the active environment. Back and Settings intentionally
  * use one treatment so navigation hierarchy does not change between themes. */
 .app[data-theme] :is(.topbar-action--back, .topbar-action--settings) {
-  color: var(--action-ink);
-  background: var(--action);
-  border-color: color-mix(in srgb, var(--action) 72%, var(--edge));
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
+  border-color: color-mix(in srgb, var(--edge) 65%, transparent);
 }
 
 .app[data-theme] :is(.topbar-action--back, .topbar-action--settings):is(:hover, :focus-visible) {
-  color: var(--action-ink);
-  background: var(--hover);
-  border-color: color-mix(in srgb, var(--hover) 72%, var(--focus));
+  color: var(--ink);
+  background: var(--selected);
+  border-color: var(--focus);
 }
 
 /* Only the live values are promoted on the right rail. Labels remain quiet and
