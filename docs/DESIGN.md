@@ -15,6 +15,8 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
 - Opening a play URL for the first time lets the player read its introduction
   before the start countdown. Confirming it retains the active route and canvas,
   including a specific Endgame puzzle. Home still opens the mode on confirmation.
+  The briefing owns keyboard focus until dismissed. The underlying game's
+  settings and exit actions cannot replace it or strand the ready board.
 - Endgame keeps one canonical preview, with level names in a five-row Intro list.
   Easy and Hard fit their numbered grids to the remaining space. Very short
   landscape views may compact the list to a numbered row. Arrow keys follow the

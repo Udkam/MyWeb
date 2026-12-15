@@ -16,6 +16,12 @@ rules are read. Cover slow confirmation and subsequent input with regression tes
 Endgame acceptance includes visible Intro names, keyboard movement matching the
 rendered columns, all 5 / 25 / 16 levels in view and 44 px targets on small screens.
 
+T40-R1 follows independent review 3937739a. The coordinator owns a bounded
+repair to first-visit modal input in src/App.tsx and src/App.test.ts.
+Pressing S while reading must leave the rules available. After confirming, the
+same game must start once and accept both play and settings. Repeat final
+verification and replace the review evidence from the corrected source.
+
 Updated 2026-10-18. This is the sole current task entrypoint; archived instructions
 and old BLOCKED/ACTIVE labels do not authorize restarting work.
 
