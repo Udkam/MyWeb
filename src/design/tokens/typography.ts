@@ -2,9 +2,9 @@
 export const TYPOGRAPHY = {
   fontFamily: {
     brand: '"Noto Sans SC", system-ui, sans-serif',
-    chineseUi: '"Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif',
-    chineseDisplay: '"Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif',
-    englishUi: '"Noto Sans SC", "Segoe UI", sans-serif',
+    chineseUi: '"Noto Sans SC", "Noto Sans SC Full", "Microsoft YaHei UI", "PingFang SC", sans-serif',
+    chineseDisplay: '"Noto Sans SC", "Noto Sans SC Full", "Microsoft YaHei UI", "PingFang SC", sans-serif',
+    englishUi: '"Noto Sans SC", "Noto Sans SC Full", "Segoe UI", sans-serif',
     data: '"Geist Mono", "Cascadia Mono", monospace',
   },
   weight: {

@@ -91,7 +91,8 @@ describe('TetraMorph Design System v1.0', () => {
     }
     expect(tokenStyles).toContain('--font-ui-zh: "Noto Sans SC"');
     expect(tokenStyles).toContain('--font-display-zh: "Noto Sans SC"');
-    expect(tokenStyles).toContain('--font-ui-en: "Noto Sans SC", "Segoe UI"');
+    expect(tokenStyles).toContain('--font-ui-en: "Noto Sans SC", "Noto Sans SC Full", "Segoe UI"');
+    expect(tokenStyles).toContain(TYPOGRAPHY.fontFamily.englishUi);
     expect(tokenStyles).toContain('--font-data: "Geist Mono"');
     expect(tokenStyles).not.toMatch(/url\(["']?https?:/);
     expect(mainSource).toContain("import './styles/fonts.css';");
@@ -114,6 +115,25 @@ describe('TetraMorph Design System v1.0', () => {
     expect(tokenStyles).toContain('font-synthesis: none;');
     expect(tokenStyles).not.toMatch(/\.app:lang\(en\)\s*\{[^}]*-webkit-text-stroke:/s);
     expect(tokenStyles).not.toMatch(/(^|\n)\s*(display|grid-template|flex|position|width|height):/);
+  });
+
+  it('keeps compact UI glyphs and full local coverage separate for every interface weight', () => {
+    for (const weight of [400, 500, 600, 700]) {
+      const file = `ui-sc-${weight}.woff2`;
+      const bytes = readFileSync(new URL(`../../assets/fonts/${file}`, import.meta.url));
+      expect(bytes.toString('ascii', 0, 4)).toBe('wOF2');
+      expect(bytes.readUInt32BE(8)).toBe(bytes.length);
+      expect(bytes.length).toBeLessThan(100 * 1024);
+      expect(fontStyles).toContain(file);
+      expect(fontStyles).toContain(`noto-sans-sc-latin-${weight}-normal.woff2`);
+      expect(fontStyles).toContain(`noto-sans-sc-chinese-simplified-${weight}-normal.woff2`);
+    }
+    expect(TYPOGRAPHY.fontFamily.chineseUi).toContain('"Noto Sans SC", "Noto Sans SC Full"');
+    expect(tokenStyles).toContain(TYPOGRAPHY.fontFamily.chineseUi);
+    const notices = readFileSync(new URL('../../../public/font-licenses.txt', import.meta.url), 'utf8');
+    expect(notices).toContain('SIL OPEN FONT LICENSE Version 1.1');
+    expect(notices).toContain('Noto Sans SC');
+    expect(notices).toContain('Geist Mono');
   });
 
   it('packages the selected semantic families locally with redistribution notices', () => {
