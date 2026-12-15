@@ -21,7 +21,10 @@ describe('T27 run-result scorecard authority', () => {
     expect(result).toMatch(/\.action-sheet--run-result-race\s*\{\s*--result-accent:\s*var\(--race\)/);
     expect(result).toMatch(/\.action-sheet--run-result-sprint\s*\{\s*--result-accent:\s*var\(--sprint\)/);
     expect(result).toMatch(/li\[data-current-record="true"\][\s\S]*box-shadow:\s*inset 0 0 0 1px color-mix\(in srgb, var\(--result-accent\)/);
-    expect(result).toMatch(/\.action-sheet--run-result > \.action-sheet__actions > \.primary-action\s*\{[\s\S]*background:\s*var\(--result-accent\)/);
+    expect(result).toMatch(/\.action-sheet--run-result > \.action-sheet__actions > \.primary-action\s*\{[^}]*color:\s*var\(--result-button-ink\);[^}]*background:\s*var\(--result-button\)/s);
+    expect(result).toMatch(/--result-button: color-mix\(in srgb, var\(--result-accent\)/);
+    expect(result).toMatch(/\[data-theme="deep-tide"\][^{]+\{[^}]*--result-button: var\(--result-accent\);[^}]*--result-button-ink: var\(--well\)/s);
+    expect(result).toContain('[lang="en"] .result-leaderboard__grades button:nth-last-child(-n+2)');
   });
 
   it('keeps one unboxed achievement and one supporting row in a narrow portrait scorecard', () => {
@@ -30,9 +33,9 @@ describe('T27 run-result scorecard authority', () => {
     expect(result).toMatch(/\.run-result__hero strong\s*\{[\s\S]*overflow:\s*visible;[\s\S]*font-weight:\s*700;[\s\S]*line-height:\s*1\.08;[\s\S]*text-overflow:\s*clip;/);
     expect(result).toMatch(/\.run-result__support\s*\{[\s\S]*justify-content:\s*space-between/);
     expect(result).not.toContain('.run-result__metric');
-    expect(result).toMatch(/@media \(min-width:\s*700px\) and \(max-height:\s*520px\)/);
-    expect(result).toMatch(/@media \(min-width:\s*700px\) and \(max-height:\s*520px\)[\s\S]*width:\s*min\(31rem, calc\(100vw - 20px\)\)/);
-    expect(result).toMatch(/@media \(min-width:\s*700px\) and \(max-height:\s*520px\)[\s\S]*overflow:\s*auto;/);
+    expect(result).toMatch(/@media \(min-width:\s*540px\) and \(max-height:\s*520px\)/);
+    expect(result).toMatch(/@media \(min-width:\s*540px\) and \(max-height:\s*520px\)[\s\S]*width:\s*min\(31rem, calc\(100vw - 20px\)\)/);
+    expect(result).toMatch(/@media \(min-width:\s*540px\) and \(max-height:\s*520px\)[\s\S]*overflow:\s*auto;/);
     expect(result).not.toContain('"summary leaderboard"');
     expect(result).not.toMatch(/grid-area:\s*(?:summary|leaderboard)/);
     expect(result).toMatch(/@media \(max-width:\s*560px\)/);
