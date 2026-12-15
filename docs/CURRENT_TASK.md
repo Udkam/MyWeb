@@ -1,5 +1,16 @@
 # Current status — TetraMorph
 
+## T40 · Alpine lake visual refresh · 2026-12-16
+
+Coordinator is the sole implementation writer on `codex/tetramorph`, base
+`bfd6f365`. Scope covers home composition and navigation, bundled landscapes,
+typography and three themes, gameplay presentation, library, sheets, startup and
+direct tests. Preserve deterministic rules, input bindings, records, audio, existing
+user changes and the accepted icon. No new dependencies. Validate both languages,
+keyboard and touch, narrow and wide layouts, motion preferences, canvas lifecycle
+and release gates. Independent read-only QA reviews the candidate before publication.
+Use the workstream log for this task instead of the inherited dirty progress file.
+
 Updated 2026-10-18. This is the sole current task entrypoint; archived instructions
 and old BLOCKED/ACTIVE labels do not authorize restarting work.
 
