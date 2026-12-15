@@ -818,7 +818,8 @@ describe('Endgame undo presentation reset', () => {
       internals.advanceEffects(reducedMotion ? 40 : 135);
       internals.drawSurvivalPressureEffects(recorder.graphics, state, layout);
       const chips = recorder.operations.filter(op => op.kind === 'poly');
-      expect(chips).toHaveLength(reducedMotion ? 0 : 4);
+      expect(chips.filter(op => op.values.length === 8)).toHaveLength(reducedMotion ? 0 : 4);
+      expect(chips.filter(op => op.values.length === 14)).toHaveLength(reducedMotion ? 0 : 1);
       expect(recorder.operations.filter(op => op.kind === 'circle')).toHaveLength(reducedMotion ? 0 : 1);
       for (const chip of chips) {
         chip.values.forEach((v, i) => {
@@ -852,7 +853,7 @@ describe('Endgame undo presentation reset', () => {
     expect(repeats).toBeLessThan(240 * 72 * .4);
   });
 
-  it('draws a flat-contact continuous cavern wall and complete square falling stones without decals', () => {
+  it('draws a flat-contact continuous cavern wall and full-size chipped rock silhouettes without square mattes', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const shelf = Array.from({ length: 30 }, (_, index) => {
@@ -918,18 +919,15 @@ describe('Endgame undo presentation reset', () => {
     expect(bedrock.operations.filter((operation) => operation.kind === 'stroke')).toHaveLength(1);
     expect(bedrock.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
     expect(bedrock.operations.filter((operation) => operation.kind === 'circle')).toHaveLength(0);
-    expect(fallingRects).toHaveLength(2);
-    for (const body of fallingRects) {
-      expect(body.values[2]).toBeCloseTo(body.values[3] ?? 0, 6);
-      expect(body.values[2]).toBe(24);
-    }
-    expect(fallingRects[0]?.values[0]).toBeCloseTo(fallingRects[1]?.values[0] ?? 0, 6);
-    expect(fallingRects[0]?.values).toEqual([82, 20, 24, 24]);
-    expect(fallingRects[1]?.values).toEqual([82, 44, 24, 24]);
-    expect((fallingRects[0]?.values[1] ?? 0) + (fallingRects[0]?.values[3] ?? 0))
-      .toBe(fallingRects[1]?.values[1]);
-    expect(fallingPolygons).toHaveLength(16);
-    expect(fallingPolygons[5]?.values[0]).not.toEqual(fallingPolygons[13]?.values[0]);
+    expect(fallingRects).toHaveLength(0);
+    const bounds = (points: readonly number[]) => {
+      const xs = points.filter((_, i) => i % 2 === 0), ys = points.filter((_, i) => i % 2 === 1);
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    };
+    expect(fallingPolygons).toHaveLength(18);
+    expect(bounds(fallingPolygons[0]!.values)).toEqual([82, 20, 106, 44]);
+    expect(bounds(fallingPolygons[9]!.values)).toEqual([82, 44, 106, 68]);
+    expect(fallingPolygons[6]?.values[0]).not.toEqual(fallingPolygons[15]?.values[0]);
     const shifted = createGraphicsRecorder();
     internals.drawStoneBodies(shifted.graphics, pair.map(p => ({
       ...p, cell: { ...p.cell, y: p.cell.y + 1 }, y: p.y + 24,
@@ -939,7 +937,7 @@ describe('Endgame undo presentation reset', () => {
       polygon.values.forEach((v, j) => expect(v).toBeCloseTo(fallingPolygons[i]!.values[j]! + (j % 2) * 24));
     }
     for (const [i, polygon] of fallingPolygons.entries()) {
-      const rowTop = i < 8 ? 20 : 44;
+      const rowTop = i < 9 ? 20 : 44;
       polygon.values.forEach((value, index) => {
         expect(value).toBeGreaterThanOrEqual(index % 2 === 0 ? 82 : rowTop);
         expect(value).toBeLessThanOrEqual(index % 2 === 0 ? 106 : rowTop + 24);
@@ -958,11 +956,9 @@ describe('Endgame undo presentation reset', () => {
       1,
       { originX: 10, originY: 20, unit: 24 },
     );
-    const cellBodies = cellSized.operations.filter((operation) => operation.kind === 'rect');
-    expect(cellBodies.slice(0, 2).map((operation) => operation.values)).toEqual([
-      [82, 404, 24, 24],
-      [82, 428, 24, 24],
-    ]);
+    const cellBodies = cellSized.operations.filter(op => op.kind === 'poly');
+    expect(bounds(cellBodies[0]!.values)).toEqual([82, 404, 106, 428]);
+    expect(bounds(cellBodies[9]!.values)).toEqual([82, 428, 106, 452]);
   });
 
   it('reveals and raises exactly one canonical bedrock row per Survival countdown digit', () => {

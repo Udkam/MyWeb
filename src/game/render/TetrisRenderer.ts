@@ -1789,17 +1789,18 @@ export class TetrisRenderer {
         }
         graphics.poly(points).fill({ color, alpha: alpha * strength });
       };
-      // Keep a complete contact shadow in each occupied cell. The broken face
-      // above it has a chipped crown and a narrower underside than a normal key.
-      graphics.rect(x, y, size, size).fill({ color: 0x1c263d, alpha });
-      plane(material.fillEnd, 1, 0, .26, .16, .05, .72, .01, .96, .18, 1, .63,
+      // The profile touches all four walls without a square matte around the
+      // chipped corners. Top and bottom share a contact span on a double fall.
+      plane(0x1c263d, 1, 0, .21, .15, 0, .74, 0, 1, .16,
+        1, .71, .81, 1, .23, 1, 0, .83);
+      plane(material.fillEnd, 1, .025, .26, .16, .05, .72, .02, .96, .18, .98, .63,
         .8, .94, .27, .97, .04, .81);
       plane(0x405371, .95, .05, .66, .38, .76, .84, .58, .94, .21, 1, .63,
         .8, .94, .27, .97, .04, .81);
       plane(material.fillStart, 1, .02, .26, .18, .06, .72, .02, .86, .24,
         .72, .59, .29, .73, .13, .62);
-      plane(material.innerEdge, .88, .02, .26, .18, .06, .72, .02, .83, .13,
-        .33, .18, .16, .36, .13, .62);
+      plane(material.innerEdge, .94, .02, .26, .18, .06, .72, .02, .83, .13,
+        .33 + skew, .16, .16, .36, .13, .62);
       plane(0x607493, .86, .32, .61, .5, .42, .82, .28, .72, .59, .29, .73, .13, .62);
       if (upper) {
         plane(material.edge, .93, .82, .23, .63, .44, .41, .51,
@@ -1899,13 +1900,28 @@ export class TetrisRenderer {
           // Chips leave the outside corners, arc under gravity, and disappear
           // at contact. Skip any chip that would leave the playfield.
           for (const side of [-1, 1]) {
+            // A short fork of amber light appears between the stone and the
+            // first flying chips. It recedes into the contact edge by 150 ms.
+            const flash = Math.max(0, 1 - progress / .44);
+            const base = centerX + side * layout.cell * .24;
+            const reachX = side * layout.cell * (.52 + .24 * eased);
+            const reachY = layout.cell * flash * (side > 0 ? .76 : .62);
+            const tip = base + reachX;
+            if (flash > 0 && tip >= layout.x && tip <= layout.x + layout.width && contactY - reachY >= layout.y) {
+              graphics.poly([
+                base, contactY, base + reachX * .27, contactY - reachY,
+                base + reachX * .47, contactY - reachY * .41, tip, contactY - reachY * .71,
+                base + reachX * .73, contactY - reachY * .23,
+                tip, contactY - reachY * .11, base + reachX * .64, contactY,
+              ]).fill({ color: 0xffda8c, alpha: flash });
+            }
             for (let i = 0; i < 4; i++) {
               const t = Math.min(1, progress * (1 + i * .13));
               const reach = .42 + (.52 + i * .22) * t;
               const lift = [.94, .53, .69, .26][i]! * 4 * t * (1 - t);
               const x = centerX + side * layout.cell * reach;
               const y = contactY - layout.cell * (.09 + lift);
-              const r = layout.cell * (.11 - i * .014) * (1 - t * .65);
+              const r = layout.cell * (.135 - i * .016) * (1 - t * .66);
               if (x - r < layout.x || x + r > layout.x + layout.width || y - r < layout.y || t >= 1) continue;
               graphics.poly([x - r, y, x - r * .35, y - r, x + r, y - .3 * r, x + r * .52, y + r * .67])
                 .fill({ color: i === 1 ? 0xffb966 : i % 2 === 0 ? 0xa2b7c8 : 0x6e7e99, alpha: 1 - t * t });
