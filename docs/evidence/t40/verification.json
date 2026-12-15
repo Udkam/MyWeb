@@ -1,6 +1,46 @@
 {
   "base": "bfd6f3651f3b4f3819e7ee9edd8879c30e7986a9",
-  "source": "f18c2dbc50db629b8e2b9f58634d5444ab533350",
+  "source": "77191715fa146b88ea65383846a9a3b777ebfcf0",
+  "escape": {
+    "briefing": {
+      "path": "/play/classic",
+      "theme": "deep-tide",
+      "language": "zh-CN",
+      "elapsedMs": 563,
+      "canvasCount": 1,
+      "ruleVisible": true,
+      "countdown": null,
+      "stats": "分数\n0\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+    },
+    "shortcut": {
+      "count": 1,
+      "rules": true,
+      "settings": false,
+      "gameInert": true,
+      "focus": "好的",
+      "canvas": 1
+    },
+    "afterEsc": {
+      "path": "/play/classic",
+      "theme": "deep-tide",
+      "language": "zh-CN",
+      "elapsedMs": 705,
+      "canvasCount": 1,
+      "ruleVisible": true,
+      "countdown": "3",
+      "stats": "分数\n0\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+    },
+    "playing": {
+      "path": "/play/classic",
+      "theme": "deep-tide",
+      "language": "zh-CN",
+      "elapsedMs": 2700,
+      "canvasCount": 1,
+      "ruleVisible": false,
+      "countdown": null,
+      "stats": "分数\n76\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+    }
+  },
   "platform": "Windows, local Vite preview, Ego Lite and repository Chromium smoke harness. Viewport emulation, no physical handset.",
   "summary": {
     "home": 108,
@@ -23,80 +63,80 @@
       "caption": "深潮夜航 · 首页",
       "width": 1440,
       "height": 900,
-      "bytes": 1003001,
-      "sha256": "0395a25ac4c5b518bfa29374509645f06d8ae200545e2d3ca4586074a9f30e7a"
+      "bytes": 1002457,
+      "sha256": "b3f90d936786ec00208ebf88787e65c356e6a672412b53b37e9c928fa7eea515"
     },
     {
       "path": "home-mist.png",
       "caption": "雾昼矿物 · 中文",
       "width": 1280,
       "height": 800,
-      "bytes": 946238,
-      "sha256": "179a5cdc90dfb8d6e964df4320c841b98a1e1b363c761f4d1dde08609f650fd0"
+      "bytes": 946301,
+      "sha256": "d69951f018bd65bb00cebb0b89380c1110c90780ac76af6bdf6914e0e94d7e37"
     },
     {
       "path": "home-sun.png",
       "caption": "暖砂日晷 · 英文",
       "width": 1440,
       "height": 900,
-      "bytes": 1139020,
-      "sha256": "6129dc0fbf83d4f96e2178eff85b22594ac1f7790f64cf4e371e5a8c88075ac9"
+      "bytes": 1139585,
+      "sha256": "478685a55dfbdacc3dac81f46c085833548f181c54860303fcb39242b3a82886"
     },
     {
       "path": "classic.png",
       "caption": "经典 · 落点与分数",
       "width": 1440,
       "height": 900,
-      "bytes": 554494,
-      "sha256": "7db6eb4eb6feb0a2dca23072c4d7334076d9c6541dd1fdab879d7c78cb017380"
+      "bytes": 553601,
+      "sha256": "95b2b95e192ef731aba4aa39dadad9314ec1a708e855bbc862e462170798af79"
     },
     {
       "path": "mist-clears.png",
       "caption": "雾昼矿物 · 消行后",
       "width": 1280,
       "height": 720,
-      "bytes": 453282,
-      "sha256": "8cd91a57a96b73c1a7e3b75783883c8a69cfcda84b685eb5d9dceb2b16212748"
+      "bytes": 448606,
+      "sha256": "3e61615f3766255b98894ecf507457b20305498010454738f57da34967e59fdb"
     },
     {
       "path": "sun-classic.png",
       "caption": "暖砂日晷 · 经典模式",
       "width": 1366,
       "height": 768,
-      "bytes": 531197,
-      "sha256": "5bcc83a9f7423dfd8460e1dd4c35fa4040f8b11f6c0484815d96ea978809cfaa"
+      "bytes": 530811,
+      "sha256": "6042443461dd1ca75e65832f6d3f090e517637c8b3fcef052b3c787c6a032e00"
     },
     {
       "path": "home-mobile.png",
       "caption": "手机首页",
       "width": 390,
       "height": 844,
-      "bytes": 242922,
-      "sha256": "afa2a89a97881f917f5f9d92e95343f3921688c79cba57b0ff9e635a382b22d7"
+      "bytes": 242514,
+      "sha256": "d622876957cc99ae55e76dcccf6da7eea61ebb0ea8b361858a475a3af116cda2"
     },
     {
       "path": "survival.png",
       "caption": "生存 · 基岩",
       "width": 390,
       "height": 844,
-      "bytes": 86733,
-      "sha256": "f080d411eb8968012fb85e816692634e1677da650381ccdfd53c6733632613de"
+      "bytes": 85579,
+      "sha256": "37bf4ee2d09b2a7f60597d707c46f0ee24089fa69a3340be7ab66bc189402ff9"
     },
     {
       "path": "mutation-small.png",
       "caption": "异变 · 特殊方块",
       "width": 390,
       "height": 844,
-      "bytes": 93855,
-      "sha256": "f8dbab445058548cfcc73dcaab95a99e19181ef0d62312554898b0c720fb16be"
+      "bytes": 93457,
+      "sha256": "8afc5bec54ed89c78d26fc70fb3e9eccabeb29d45db1e12935d4d79561aff20f"
     },
     {
       "path": "endgame-mobile.png",
       "caption": "残局 · 双预览",
       "width": 390,
       "height": 844,
-      "bytes": 90029,
-      "sha256": "aebeb0a9091868b6649b64f3ad378f7d806b8934607a0c327743e922cccc35e7"
+      "bytes": 89165,
+      "sha256": "ea81e960723b00e439f4798ed1bdfa0e4c9fe2a73fd44191f976c352ef98d1a6"
     },
     {
       "path": "gallery-completed.png",
@@ -119,16 +159,16 @@
       "caption": "序号与长条分列 · 640 × 360",
       "width": 640,
       "height": 360,
-      "bytes": 147915,
-      "sha256": "58e05e05bc4d55c2b4a9e242249e4fe2b1d354b407d6f7c94132a6f411e06d27"
+      "bytes": 147824,
+      "sha256": "8a77ab6be6f6efbefa8b746d0230ba61ad9df54a76a866070225c3761d805250"
     },
     {
       "path": "home-keys.png",
       "caption": "键盘焦点",
       "width": 390,
       "height": 844,
-      "bytes": 244678,
-      "sha256": "6de8cb5f8040f50d83edceb14290818752756912e7153ff5dda7a712ffb4ba8a"
+      "bytes": 244666,
+      "sha256": "5f17e9c4e62365ba8384b0f9d80f626ac538d449813fbefe778b9be6c63dd33b"
     },
     {
       "path": "gallery-hard.png",
@@ -136,7 +176,7 @@
       "width": 390,
       "height": 844,
       "bytes": 154030,
-      "sha256": "28aa36af0e619411365c85f8a0173b3cae63c19d86f81d23c6ce5f1043857c22"
+      "sha256": "cb2644505869d2bd640f664587b8417797b9a95105d82277ba4d7b9effd88959"
     },
     {
       "path": "win-mobile.png",
@@ -151,8 +191,8 @@
       "caption": "经典 · 结算与排行",
       "width": 390,
       "height": 844,
-      "bytes": 96620,
-      "sha256": "2f1dbabc1353a99c2e1d5dc04709cb4c0c037c77446b5eb5d00e699414362114"
+      "bytes": 94802,
+      "sha256": "977693c5fd4f1a7a96767096dd4cbe51245b94b121bcd42fead4ef053826e945"
     },
     {
       "path": "rules.png",
@@ -167,24 +207,24 @@
       "caption": "设置 · 桌面",
       "width": 1280,
       "height": 800,
-      "bytes": 300234,
-      "sha256": "817060cf9abafffabce2abe0264aa6032f094100291bfb506ee5ced356d5eb24"
+      "bytes": 300277,
+      "sha256": "83d1023fb5894485a71ccaf9831ac4ddd22b3e2b20550035bca9de2effc68da4"
     },
     {
       "path": "settings.png",
       "caption": "设置 · 中文",
       "width": 390,
       "height": 844,
-      "bytes": 93024,
-      "sha256": "0e8d7a8836f7c97ef5e239ab5e64d6c24f66cba9bd2f42ee0bde96a0684fca7a"
+      "bytes": 93021,
+      "sha256": "452fb4ba4a8c513c0020fe92524e500452b3f485ad743f39e67584edc39606df"
     },
     {
       "path": "sun-settings.png",
       "caption": "设置 · 英文",
       "width": 390,
       "height": 844,
-      "bytes": 89604,
-      "sha256": "2baa15b762e50ca1c0d2672fbc652ac91f064251dfe5f65e78bb114fad9c1c4a"
+      "bytes": 89600,
+      "sha256": "395a2df884b61ec26517ea71953f56b5b972ce02d0851d9141bfbe63de5d630b"
     }
   ],
   "release": {
@@ -5313,31 +5353,55 @@
         "path": "/play/classic",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 10021,
+        "elapsedMs": 6240,
         "canvasCount": 1,
         "ruleVisible": true,
         "countdown": null,
         "stats": "分数\n0\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
       },
+      "shortcut": {
+        "count": 1,
+        "rules": true,
+        "settings": false,
+        "gameInert": true,
+        "focus": "好的",
+        "canvas": 1
+      },
       "ready": {
         "path": "/play/classic",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 10205,
+        "elapsedMs": 6451,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": "3",
         "stats": "分数\n0\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
       },
+      "during": {
+        "count": 1,
+        "rules": false,
+        "settings": true,
+        "gameInert": false,
+        "focus": "设置",
+        "canvas": 1
+      },
+      "dismissed": {
+        "count": 0,
+        "rules": false,
+        "settings": false,
+        "gameInert": false,
+        "focus": "",
+        "canvas": 1
+      },
       "played": {
         "path": "/play/classic",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 12548,
+        "elapsedMs": 9267,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
-        "stats": "分数\n296\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+        "stats": "分数\n284\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
       },
       "results": [
         {
@@ -5959,31 +6023,55 @@
         "path": "/play/mutation",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 13594,
+        "elapsedMs": 6316,
         "canvasCount": 1,
         "ruleVisible": true,
         "countdown": null,
         "stats": "分数\n0\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+      },
+      "shortcut": {
+        "count": 1,
+        "rules": true,
+        "settings": false,
+        "gameInert": true,
+        "focus": "好的",
+        "canvas": 1
       },
       "ready": {
         "path": "/play/mutation",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 13764,
+        "elapsedMs": 6528,
         "canvasCount": 1,
-        "ruleVisible": true,
+        "ruleVisible": false,
         "countdown": "3",
         "stats": "分数\n0\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+      },
+      "during": {
+        "count": 1,
+        "rules": false,
+        "settings": true,
+        "gameInert": false,
+        "focus": "设置",
+        "canvas": 1
+      },
+      "dismissed": {
+        "count": 0,
+        "rules": false,
+        "settings": false,
+        "gameInert": false,
+        "focus": "",
+        "canvas": 1
       },
       "played": {
         "path": "/play/mutation",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 15845,
+        "elapsedMs": 9076,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
-        "stats": "分数\n216\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+        "stats": "分数\n204\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
       },
       "results": [
         {
@@ -6605,31 +6693,55 @@
         "path": "/play/survival",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 11318,
+        "elapsedMs": 6637,
         "canvasCount": 1,
         "ruleVisible": true,
         "countdown": null,
         "stats": "生存时间\n0:00\n消行\n0\n上升\n13 秒\n距离落石\n8块"
+      },
+      "shortcut": {
+        "count": 1,
+        "rules": true,
+        "settings": false,
+        "gameInert": true,
+        "focus": "好的",
+        "canvas": 1
       },
       "ready": {
         "path": "/play/survival",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 11485,
+        "elapsedMs": 6834,
         "canvasCount": 1,
-        "ruleVisible": true,
+        "ruleVisible": false,
         "countdown": "3",
         "stats": "生存时间\n0:00\n消行\n0\n上升\n13 秒\n距离落石\n8块"
+      },
+      "during": {
+        "count": 1,
+        "rules": false,
+        "settings": true,
+        "gameInert": false,
+        "focus": "设置",
+        "canvas": 1
+      },
+      "dismissed": {
+        "count": 0,
+        "rules": false,
+        "settings": false,
+        "gameInert": false,
+        "focus": "",
+        "canvas": 1
       },
       "played": {
         "path": "/play/survival",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 13288,
+        "elapsedMs": 9007,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
-        "stats": "生存时间\n0:00\n消行\n0\n上升\n13 秒\n距离落石\n6块"
+        "stats": "生存时间\n0:00\n消行\n0\n上升\n13 秒\n距离落石\n5块"
       },
       "results": [
         {
@@ -7251,27 +7363,51 @@
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 16302,
+        "elapsedMs": 20399,
         "canvasCount": 1,
         "ruleVisible": true,
         "countdown": null,
         "stats": "原有方块\n24/24\n操作数\n0"
       },
+      "shortcut": {
+        "count": 1,
+        "rules": true,
+        "settings": false,
+        "gameInert": true,
+        "focus": "好的",
+        "canvas": 1
+      },
       "ready": {
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 16503,
+        "elapsedMs": 20624,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
         "stats": "原有方块\n24/24\n操作数\n0"
       },
+      "during": {
+        "count": 1,
+        "rules": false,
+        "settings": true,
+        "gameInert": false,
+        "focus": "设置",
+        "canvas": 1
+      },
+      "dismissed": {
+        "count": 0,
+        "rules": false,
+        "settings": false,
+        "gameInert": false,
+        "focus": "",
+        "canvas": 1
+      },
       "played": {
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 16592,
+        "elapsedMs": 21083,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
@@ -8672,7 +8808,7 @@
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 24504,
+        "elapsedMs": 6848,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
@@ -8682,7 +8818,7 @@
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 24821,
+        "elapsedMs": 7121,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
@@ -8692,7 +8828,7 @@
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 25154,
+        "elapsedMs": 7437,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
@@ -8702,7 +8838,7 @@
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 25403,
+        "elapsedMs": 7687,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
@@ -8712,7 +8848,7 @@
         "path": "/play/endgame/t3r-shaft-01",
         "theme": "deep-tide",
         "language": "zh-CN",
-        "elapsedMs": 25688,
+        "elapsedMs": 7963,
         "canvasCount": 1,
         "ruleVisible": false,
         "countdown": null,
@@ -8739,49 +8875,49 @@
     "path": "/play/classic",
     "theme": "deep-tide",
     "language": "zh-CN",
-    "elapsedMs": 68119,
+    "elapsedMs": 49535,
     "canvasCount": 1,
     "ruleVisible": false,
     "countdown": "暂停回车继续",
-    "stats": "分数\n296\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+    "stats": "分数\n284\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
   },
   "continued": {
     "path": "/play/classic",
     "theme": "deep-tide",
     "language": "zh-CN",
-    "elapsedMs": 68362,
+    "elapsedMs": 49676,
     "canvasCount": 1,
     "ruleVisible": false,
     "countdown": null,
-    "stats": "分数\n296\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
+    "stats": "分数\n284\n消行\n0\n连消\n0\n下落速度\n0.6\n秒/格"
   },
   "classic": {
     "paused": {
       "path": "/play/classic",
       "theme": "mineral-mist",
       "language": "en",
-      "elapsedMs": 105544,
+      "elapsedMs": 46515,
       "canvasCount": 1,
       "ruleVisible": false,
       "countdown": "PausedPress Enter to continue",
-      "stats": "Score\n464\nLines\n2\nCombo\n0\nFall speed\n0.6\ns/cell"
+      "stats": "Score\n536\nLines\n3\nCombo\n1\nFall speed\n0.6\ns/cell"
     },
-    "summary": "Lines\n2\nPieces used\n20\nLeaderboard\nTop 5\nCalm\nRelaxed\nStandard\nSwift\nExpert\n01\n2 lines\n20 pieces\nThis run\n2026-12-15\n02\n0 lines\n17 pieces\n2026-12-15\nPlay again\nBack to home",
+    "summary": "Lines\n3\nPieces used\n21\nLeaderboard\nTop 5\nCalm\nRelaxed\nStandard\nSwift\nExpert\n01\n3 lines\n21 pieces\nThis run\n2026-12-15\n02\n0 lines\n16 pieces\n2026-12-15\nPlay again\nBack to home",
     "gameOver": {
       "path": "/play/classic",
       "theme": "mineral-mist",
       "language": "en",
-      "elapsedMs": 107051,
+      "elapsedMs": 48116,
       "canvasCount": 1,
       "ruleVisible": false,
       "countdown": null,
-      "stats": "Score\n576\nLines\n2\nCombo\n0\nFall speed\n0.6\ns/cell"
+      "stats": "Score\n682\nLines\n3\nCombo\n0\nFall speed\n0.6\ns/cell"
     },
     "restart": {
       "path": "/play/classic",
       "theme": "mineral-mist",
       "language": "en",
-      "elapsedMs": 108709,
+      "elapsedMs": 49865,
       "canvasCount": 1,
       "ruleVisible": false,
       "countdown": null,

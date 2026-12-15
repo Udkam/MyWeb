@@ -1,6 +1,79 @@
 # T40 · Alpine lake presentation
 
-## 2026-12-16 · T40-COORDINATOR-001 · Candidate for independent review
+## 2026-12-16 · T40-R1 · First-entry keyboard review
+
+Independent review and the coordinator's localhost reproduction found that S
+could displace the rules while leaving startup on hold. The previous source and
+screenshots are retained in Git at their original checkpoints only. This round
+is restricted to briefing ownership and its direct regression tests.
+
+- Original evidence `da0137e40eae80aab540e0337b8f6bce23d132eb` changed
+  the exact paths in the evidence section below.
+- Review `3937739a968a1cee72082ddb99cab4d7007a0f83` changed only
+  `docs/workstreams/tetris-qa/THREAD_LOG.md`. Changes required.
+- Repair scope `d5b52f7aa465694416e27fb59d50d5e040dd94f0` changed only
+  `docs/CURRENT_TASK.md` and `docs/DESIGN.md`, leaving the inherited path edit
+  out of the index.
+- Revised source `77191715fa146b88ea65383846a9a3b777ebfcf0` changed
+  `src/App.tsx` and `src/App.test.ts`. The game surface is inert while the
+  briefing owns focus. Settings and exit handlers respect that boundary.
+- `npm.cmd run test -- src/App.test.ts -t "long first reading"` first reproduced
+  all four failures. After the repair, typecheck and
+  `npm.cmd run test -- src/App.test.ts src/game/input/InputController.test.ts`
+  passed 92 tests, including confirmation and the S then Escape path.
+- Ran `git diff --check bfd6f365 HEAD`, `npm.cmd run typecheck`,
+  `npm.cmd run test`, `npm.cmd run build` against the revised source.
+  800 passed, 17 opt-in skips. Vite built 781 modules with its existing
+  size warning on `index-C3CuyBtf.js` (645.54 kB, gzip 194.24 kB).
+  `npm.cmd run test:release` on 4289 passed all 12 cases, zero errors.
+- Started `npm.cmd run preview -- --port 4291 --strictPort` on loopback.
+  Used the same Ego Lite task for a fresh run. All four direct visits held
+  a single rules dialog after S and retained focus on the confirmation button.
+  Waits from navigation to the first probe ranged from 6.24 to 20.4 seconds.
+  After confirming, S opened settings, Escape closed them and the same mode
+  accepted a drop. The separate S then Escape case on a fresh Classic origin
+  started its countdown at 3 and scored 76 points after two drops.
+- Fresh production captures and measurements replace the earlier album in the
+  current tree. The new release output was confined to `work/t40-release-77191715/`.
+  No application state or test hooks were injected in the Ego Lite checks.
+- Repeated 108 home layouts, 324 category layouts, 46 keyboard selections in
+  two orientations, nine vertical moves, 68 active board layouts and 54 dialog
+  layouts. Smallest measured level control was 44.2 px. Confirmed the four-move
+  clear again. The new English Classic run cleared three lines in 21 pieces,
+  showed 682 points at game over, then restarted at zero with one canvas.
+- All 21 PNGs were recaptured after the revised build and checked against the
+  [current data](../../evidence/t40/verification.json). Four had identical
+  hashes to the previous images. The [local album](../../evidence/t40/index.html)
+  resolved all 21 links and image dimensions at 320, 390, 760, 900 and 1440 px.
+  Opening a linked image displayed its original 1280 × 720 size.
+- No outstanding repair blocker. Next action is independent review of
+  `bfd6f365..77191715`, particularly `3937739a..77191715` and the new evidence.
+  Same inherited dirty paths as listed below. Delivery remains local.
+
+### T40-R1 evidence paths with content changes
+
+- `docs/evidence/t40/classic.png`
+- `docs/evidence/t40/endgame-landscape.png`
+- `docs/evidence/t40/endgame-mobile.png`
+- `docs/evidence/t40/gallery-hard.png`
+- `docs/evidence/t40/home-keys.png`
+- `docs/evidence/t40/home-mist.png`
+- `docs/evidence/t40/home-mobile.png`
+- `docs/evidence/t40/home-night.png`
+- `docs/evidence/t40/home-sun.png`
+- `docs/evidence/t40/index.html`
+- `docs/evidence/t40/mist-clears.png`
+- `docs/evidence/t40/mist-result-mobile.png`
+- `docs/evidence/t40/mutation-small.png`
+- `docs/evidence/t40/settings-desktop.png`
+- `docs/evidence/t40/settings.png`
+- `docs/evidence/t40/sun-classic.png`
+- `docs/evidence/t40/sun-settings.png`
+- `docs/evidence/t40/survival.png`
+- `docs/evidence/t40/verification.json`
+- `docs/workstreams/tetris-t40-coordinator/THREAD_LOG.md`
+
+## 2026-12-16 · T40-COORDINATOR-001 · Earlier candidate, superseded by T40-R1
 
 - Coordinator is the only implementation writer on `codex/tetramorph`.
 - Base `bfd6f3651f3b4f3819e7ee9edd8879c30e7986a9` already includes the local
