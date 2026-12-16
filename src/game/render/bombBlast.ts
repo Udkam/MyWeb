@@ -1,7 +1,8 @@
 import { FillGradient, type Graphics } from 'pixi.js';
 import type { MutationTimeline } from '../../animation/mutationTimeline';
 import { MUTATION_VFX_TOKENS } from '../../design/mutationTokens';
-import { VISIBLE_START_ROW, type Cell } from '../core';
+import type { PieceMaterial } from './theme';
+import { BOARD_HEIGHT, BOARD_WIDTH, VISIBLE_START_ROW, type Cell } from '../core';
 
 const palette = MUTATION_VFX_TOKENS.bomb.palette;
 const hot = 0xfff9dc;
@@ -20,31 +21,57 @@ export function light(g: Graphics, x: number, y: number, rx: number, ry: number,
   g.rect(x - rx, y - ry, rx * 2, ry * 2).fill({ fill: glow, alpha });
 }
 
-/** Sorted board rows form separate bands. Never bridge a surviving row. */
-export function drawBombBlast(
-  g: Graphics, well: { x: number; y: number; cell: number; width: number },
-  rows: readonly number[], cells: readonly Cell[], timeline: MutationTimeline,
-): void {
-  const u = well.cell;
-  const warning = timeline.sample('warning');
-  const pulse = timeline.sample('pulse');
-  const impact = timeline.sample('impact');
-  const tail = timeline.sample('shockwave');
-  const winding = warning.active || pulse.active;
-  const charge = warning.active ? warning.progress * .38 : .38 + .62 * pulse.progress;
-  const t = impact.active ? impact.progress * .35 : .35 + tail.progress * .65;
+const { enterMs, pulseMs } = MUTATION_VFX_TOKENS.bomb.animation;
+export const BOMB_IMPACT_MS = enterMs + pulseMs;
 
+interface BlastBand {
+  first: number;
+  last: number;
+  x: number;
+  y: number;
+}
+
+/** Each contiguous band has its own ignition point in board coordinates. */
+export function blastBands(blastRows: readonly number[], cells: readonly Cell[]): BlastBand[] {
+  const rows = [...new Set(blastRows.filter(y => y >= VISIBLE_START_ROW && y < BOARD_HEIGHT))]
+    .sort((a, b) => a - b);
+  const bands: BlastBand[] = [];
   for (let i = 0; i < rows.length; i++) {
     const first = rows[i]!;
     while (rows[i + 1] === rows[i]! + 1) i++;
     const last = rows[i]!;
-    const top = well.y + (first - VISIBLE_START_ROW) * u;
-    const bottom = well.y + (last + 1 - VISIBLE_START_ROW) * u;
     const hits = cells.filter(c => c.y >= first && c.y <= last);
-    const x = hits.length ? well.x + u * hits.reduce((sum, c) => sum + c.x + .5, 0) / hits.length
-      : well.x + well.width / 2;
-    const y = hits.length ? well.y + u * hits.reduce((sum, c) => sum + c.y - VISIBLE_START_ROW + .5, 0) / hits.length
-      : (top + bottom) / 2;
+    const x = hits.length ? hits.reduce((sum, c) => sum + c.x, 0) / hits.length : (BOARD_WIDTH - 1) / 2;
+    const y = hits.length ? hits.reduce((sum, c) => sum + c.y, 0) / hits.length : (first + last) / 2;
+    bands.push({ first, last, x, y });
+  }
+  return bands;
+}
+
+/** One shared break time for the intact face, its split and the flying chip. */
+export function blastSource(cell: Cell, band: BlastBand, material: PieceMaterial) {
+  const dx = cell.x - band.x;
+  const distance = Math.hypot(dx, cell.y + VISIBLE_START_ROW - band.y);
+  const seed = (cell.x * 37 + cell.y * 23) % 17;
+  const delay = Math.max(0, distance - .85) * (15 + seed * .16);
+  return { cell, material, dx, delay, seed };
+}
+
+export function drawBombBlast(
+  g: Graphics, well: { x: number; y: number; cell: number; width: number },
+  bands: readonly BlastBand[], timeline: MutationTimeline,
+): void {
+  const u = well.cell;
+  const warning = timeline.sample('warning');
+  const pulse = timeline.sample('pulse');
+  const winding = warning.active || pulse.active;
+  const charge = warning.active ? warning.progress * .38 : .38 + .62 * pulse.progress;
+  const age = timeline.elapsed - BOMB_IMPACT_MS;
+  for (const band of bands) {
+    const top = well.y + (band.first - VISIBLE_START_ROW) * u;
+    const bottom = well.y + (band.last + 1 - VISIBLE_START_ROW) * u;
+    const x = well.x + u * (band.x + .5);
+    const y = well.y + u * (band.y - VISIBLE_START_ROW + .5);
 
     if (winding) {
       // Warm the two actual cut edges and draw the light back into the carrier.
@@ -65,57 +92,67 @@ export function drawBombBlast(
       continue;
     }
 
-    // A white-hot centre breaks into overlapping lobes. Two curved fronts
-    // travel along the removed band while its chips continue on their own.
-    const fade = 1 - t;
-    const burst = 1 - fade ** 5;
-    const heat = Math.max(0, 1 - t * 1.9);
-    if (heat > 0) {
-      light(g, x, y, u * (2.5 + burst), u * 2.5, heat);
-      for (let n = 0; n < 7; n++) {
-        const a = 2.4 * n, r = u * (.32 + (n * 17 % 5) * .18) * burst;
-        const size = u * (.91 + .25 * Math.sin(n)) * heat;
-        light(g, x + Math.cos(a) * r, y + Math.sin(a) * r - u * t, size, size * .92, heat);
-      }
-      const w = u * (1.7 + 4 * burst), h = .18 * u * heat ** 2;
-      g.poly([x - w, y, x, y - h, x + w, y, x, y + h]).fill({ color: hot, alpha: heat ** 2 });
+    // One short, irregular flash. Only the material moves across the board.
+    if (age >= 225) continue;
+    const heat = (1 - age / 225) ** 1.65;
+    const burst = 1 - (1 - age / 225) ** 4;
+    light(g, x, y, u * (2.35 + burst), u * (2 + burst), heat);
+    for (let n = 0; n < 17; n++) {
+      const a = n * 2.4 + .17, dx = Math.cos(a), dy = Math.sin(a);
+      const r = u * (.38 + (n * 7 % 13) * .23) * (.28 + .72 * burst);
+      const w = u * (.04 + n % 4 * .033) * heat;
+      const back = r * (1 - .93 * heat);
+      const sx = x + dx * back, sy = y + dy * back;
+      g.poly([x + dx * r, y + dy * r, sx + dy * w, sy - dx * w, sx - dy * w, sy + dx * w])
+        .fill({ color: n % 3 ? palette.glow : hot, alpha: Math.min(1, heat * 1.8) });
     }
-    for (const direction of [-1, 1]) {
-      const front = x + direction * u * (.28 + 11 * (1 - fade ** 2));
-      if (front < well.x - u || front > well.x + well.width + u) continue;
-      const depth = direction * u * (.16 + .84 * burst);
-      light(g, front, y, u * 1.04, (bottom - top) * .72, .9 * fade);
-      for (const s of [-1, 1]) {
-        const offset = (s < 0 ? top - y : bottom - y) * .54;
-        const start = front - depth * .29;
-        g.poly([start, y + offset, start - direction * u * 1.6 * fade, y + offset * .87,
-          start - direction * u * .23, y + offset * .88]).fill({ color: palette.glow, alpha: fade * .72 });
-      }
-      for (const edge of [top, bottom]) {
-        let prevX = front, prevY = y;
-        for (let j = 1; j <= 6; j++) {
-          const f = j / 6;
-          const px = front - depth * f * f;
-          const py = y + (edge - y) * f;
-          g.moveTo(prevX, prevY).lineTo(px, py)
-            .stroke({ color: palette.primary, width: u * .17 * (1.1 - f), alpha: fade });
-          g.moveTo(prevX, prevY).lineTo(px, py)
-            .stroke({ color: hot, width: Math.max(1, u * .08 * (1.1 - f)), alpha: fade });
-          prevX = px;
-          prevY = py;
+    const fire = Math.max(0, 1 - age / 142);
+    if (fire > 0) {
+      const radius = u * fire * (.64 + .9 * burst);
+      light(g, x, y, radius * 2.7, radius * 2.45, fire);
+      for (const layer of [1, .62]) {
+        const flash: number[] = [];
+        for (let n = 0; n < 18; n++) {
+          const a = (n + layer) * Math.PI / 9;
+          const r = radius * layer * (n % 2 ? .72 : 1.24 + .62 * Math.sin(n * 7 + layer));
+          flash.push(x + Math.cos(a) * r, y + Math.sin(a) * r);
         }
+        g.poly(flash).fill({ color: layer === 1 ? palette.glow : hot, alpha: Math.min(1, fire * 1.6) });
       }
-    }
-    for (let n = 0; n < 15; n++) {
-      const a = n * 2.4 + .36;
-      const length = u * (.62 + (n * 7 % 13) * .22) * burst;
-      const dx = Math.cos(a), dy = .84 * Math.sin(a);
-      const toX = x + dx * length, toY = y + dy * length;
-      const back = length * fade ** 3 * .85;
-      const width = u * .054 * fade;
-      g.poly([toX, toY, toX - dx * back + dy * width, toY - dy * back - dx * width,
-        toX - dx * back - dy * width, toY - dy * back + dx * width])
-        .fill({ color: n % 3 ? palette.glow : hot, alpha: fade * fade });
+      light(g, x, y, radius * 1.7, radius * 1.45, .46 * fire);
     }
   }
+}
+
+/** Split a tile around an off-centre fracture. Its three pieces spin independently. */
+export function drawTileBreak(g: Graphics, well: { x: number; y: number; cell: number },
+  tile: ReturnType<typeof blastSource>, age: number): void {
+  const { cell, material, dx, seed } = tile;
+  const u = well.cell;
+  const t = age / 78;
+  if (t < 0 || t >= 1) return;
+  const fly = 1 - (1 - t) ** 2;
+  const x = well.x + u * (cell.x + .5 + Math.tanh(dx) * .45 * fly);
+  const y = well.y + u * (cell.y + .5);
+  const hx = Math.sin(seed * 5) * .22, hy = Math.cos(seed * 3) * .21;
+  const k = u * .49 * (1 - t) ** 1.24;
+  // Three cuts to the corners. Group two neighbouring edges to
+  // leave a larger piece with one of the original square corners intact.
+  for (let n = 0; n < 3; n++) {
+    const a = (seed + n) * Math.PI * .5;
+    const spin = fly * Math.sin(seed * .8 + 2 * n) * 1.4;
+    const c = Math.cos(a + spin) * k, s = Math.sin(a + spin) * k;
+    const angle = n === 2 ? a + Math.PI * .25 : a;
+    const cx = x + Math.cos(angle) * u * fly * (.28 + .16 * Math.cos(seed + n));
+    const cy = y + Math.sin(angle) * u * fly * (.28 + .16 * Math.sin(seed + n));
+    const tipX = cx + k * hx, tipY = cy + k * hy;
+    const ax = cx + c + s, ay = cy + s - c;
+    const bx = cx + c - s, by = cy + s + c;
+    const polygon = [tipX, tipY, ax, ay, bx, by];
+    if (n === 2) polygon.push(cx - c - s, cy - s + c);
+    g.poly(polygon).fill({ color: n === 1 ? material.fillEnd : material.fillStart, alpha: 1 - t ** 2 });
+    g.poly([tipX, tipY, ax, ay, ax + (bx - ax) * .32, ay + (by - ay) * .32])
+      .fill({ color: hot, alpha: .88 * (1 - t) });
+  }
+  light(g, x + hx * k, y + hy * k, u * .94, u * .82, (1 - t) ** 1.7);
 }

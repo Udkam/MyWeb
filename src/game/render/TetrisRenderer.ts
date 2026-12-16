@@ -13,7 +13,7 @@ import {
 } from 'pixi.js';
 import { itemMatrices, loadTileTextures, pieceMatrices, stoneMatrices, type TileTextures } from './tileTextures';
 import { captureChainSurface, chainDelay, drawChainCuts, drawChainLight, type ChainCut } from './chainClear';
-import { drawBombBlast } from './bombBlast';
+import { blastBands, blastSource, BOMB_IMPACT_MS, drawBombBlast, drawTileBreak } from './bombBlast';
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -210,6 +210,13 @@ interface ClassicFeedbackCue {
   tier: number;
 }
 
+interface OrdinaryBlast {
+  bands: ReturnType<typeof blastBands>;
+  tiles: Array<ReturnType<typeof blastSource> & {
+    group: ReturnType<typeof captureChainSurface>['groups'][number];
+  }>;
+}
+
 interface MutationFlash {
   item: MutationItem;
   elapsed: number;
@@ -226,6 +233,7 @@ interface MutationFlash {
   /** Immutable board used by the ordinary Bomb's deferred fragments. */
   particlePreviousBoard: GameState['board'] | null;
   blastHold?: { after: GameState['board']; carriers: GameState['mutationCarriers'] };
+  blast?: OrdinaryBlast;
   chainSurface: ReturnType<typeof captureChainSurface> | null;
   chainPlan: ReturnType<typeof mutationChainPresentationPlan> | null;
   /** Stable board columns touched by the carrier that activated this item. */
@@ -239,6 +247,7 @@ interface MutationFlash {
 /** Renderer-only request retained until every same-tick item receives its own burst. */
 interface MutationFlashRequest {
   item: MutationItem;
+  blast?: OrdinaryBlast;
   triggerCells: readonly Cell[];
   multiplierFactor: 2 | 4;
   score: number;
@@ -1202,6 +1211,24 @@ export class TetrisRenderer {
     }
     this.drawEndgameTargetMarkers(graphics, state, layout, boardShiftOffsetY);
     this.drawMutationCarrierMaterials(graphics, locked, layout, boardShiftOffsetY);
+    const flash = this.mutationFlash;
+    if (flash?.blastHold?.after === state.board && flash.blast && flash.particlesEmitted && !this.options.reducedMotion) {
+      // Only the breaking faces linger. A new lock supersedes this presentation.
+      const age = flash.elapsed - BOMB_IMPACT_MS;
+      for (const tile of flash.blast.tiles) {
+        if (age >= tile.delay) {
+          drawTileBreak(graphics, layout, tile, age - tile.delay);
+          continue;
+        }
+        const { group, cell } = tile;
+        const options = { originX: layout.x, originY: layout.y, unit: layout.cell, faces: group.faces };
+        if (group.item) {
+          this.drawMutationPieceMaterial(graphics, [cell], group.type, group.item, 1, 'settled', options);
+        } else {
+          this.drawCellGroups(graphics, [cell], group.type, 1, options);
+        }
+      }
+    }
 
     if (this.trail && !this.options.reducedMotion) {
       const progress = Math.min(1, this.trail.elapsed / this.trail.duration);
@@ -3235,14 +3262,16 @@ export class TetrisRenderer {
     const cells = flash.triggerCells
       .filter((cell) => cell.y >= VISIBLE_START_ROW && cell.y < VISIBLE_START_ROW + VISIBLE_HEIGHT)
       .map((cell) => ({ x: cell.x, y: cell.y - VISIBLE_START_ROW }));
-    const visibleBombBlastRows = flash.item === 'bomb' && flash.bombOutcome === 'blast'
-      ? [...new Set(flash.blastRows
-        .filter((row) => row >= VISIBLE_START_ROW && row < BOARD_HEIGHT))]
-        .sort((left, right) => left - right)
-      : [];
-    if (flash.item === 'bomb' && flash.bombOutcome === 'blast' && visibleBombBlastRows.length === 0) {
-      return;
+    if (flash.blast) {
+      if (!flash.blast.bands.length) return;
+      if (!this.options.reducedMotion) {
+        drawBombBlast(graphics, layout, flash.blast.bands, flash.timeline);
+        return;
+      }
     }
+    const visibleBombBlastRows = flash.blast
+      ? [...new Set(flash.blastRows.filter(row => row >= VISIBLE_START_ROW && row < BOARD_HEIGHT))]
+      : [];
     const bombBlastFallbackRow = visibleBombBlastRows.length > 0
       ? visibleBombBlastRows.reduce((sum, row) => sum + row - VISIBLE_START_ROW, 0) / visibleBombBlastRows.length
       : VISIBLE_HEIGHT * 0.42;
@@ -3400,11 +3429,7 @@ export class TetrisRenderer {
       return;
     }
 
-    if (flash.item === 'bomb') {
-      drawBombBlast(graphics, layout, visibleBombBlastRows, flash.triggerCells, flash.timeline);
-      return;
-    }
-
+    if (flash.item === 'bomb') return;
     const scorePop = flash.timeline.sample('score-pop');
     const sparkTail = flash.timeline.sample('spark-tail');
     if (!scorePop.active && !sparkTail.active) return;
@@ -3600,6 +3625,7 @@ export class TetrisRenderer {
       score: request.score,
       particlesEmitted: this.options.reducedMotion || request.item !== 'bomb',
       particlePreviousBoard: request.previousBoard,
+      blast: request.blast,
       chainSurface: request.chainSurface,
       chainPlan,
       triggerColumns: this.mutationColumnsFor(request.triggerCells),
@@ -3612,7 +3638,7 @@ export class TetrisRenderer {
     // until the impact phase begins. Only the multiplier keeps a local sparkle
     // burst; Ice and Supergravity activation geometry remains carrier-bound.
     if (request.item === 'multiplier' && !this.options.reducedMotion) {
-      this.emitMutationParticles(request.item, request.triggerCells, request.previousBoard);
+      this.emitMutationParticles(request.item, request.triggerCells);
     }
     this.impact = request.item === 'bomb' && !this.options.reducedMotion
       ? 0
@@ -3642,8 +3668,8 @@ export class TetrisRenderer {
     flash.particlesEmitted = true;
     if (this.options.reducedMotion) return;
     if (flash.bombOutcome !== 'chain-clear') {
-      if (!flash.blastRows.some(row => row >= VISIBLE_START_ROW && row < BOARD_HEIGHT)) return;
-      this.emitMutationParticles('bomb', flash.triggerCells, flash.particlePreviousBoard);
+      if (!flash.blast?.bands.length) return;
+      this.emitMutationParticles('bomb', flash.triggerCells, flash);
     }
     this.impact = Math.max(this.impact, 1.05);
   }
@@ -3769,28 +3795,34 @@ export class TetrisRenderer {
     return this.particleSeed / 0x1_0000_0000;
   }
 
-  private emitMutationParticles(
-    item: MutationItem,
-    triggerCells: readonly Cell[],
-    previousBoard: GameState['board'] | null,
-  ): void {
-    if (this.options.reducedMotion) return;
-    const token = MUTATION_VFX_TOKENS[item];
-    const sources: Cell[] = [];
-    if (item === 'bomb' && previousBoard) {
-      const rows = this.mutationFlash?.blastRows ?? [];
-      for (const y of rows) {
-        if (y < VISIBLE_START_ROW || y >= BOARD_HEIGHT) continue;
-        for (let x = 0; x < BOARD_WIDTH; x += 1) {
-          if (previousBoard[y]?.[x]) sources.push({ x, y });
+  private captureBlast(rows: readonly number[], triggers: readonly Cell[], board: GameState['board'] | null): OrdinaryBlast {
+    const bands = blastBands(rows, triggers);
+    const tiles: OrdinaryBlast['tiles'] = [];
+    if (board && bands.length && !this.options.reducedMotion) {
+      const { groups } = captureChainSurface(board, this.previousCarriers, this.carrierFaces, triggers, rows);
+      for (const group of groups) {
+        const material = group.item ? this.mutationMaterial(group.item) : this.materialFor(group.type);
+        for (const cell of group.cells) {
+          const y = cell.y + VISIBLE_START_ROW;
+          const band = bands.find(b => y >= b.first && y <= b.last);
+          if (band) tiles.push({ ...blastSource(cell, band, material), group });
         }
       }
     }
-    if (sources.length === 0) sources.push(...triggerCells);
-    const center = triggerCells.length
-      ? triggerCells.reduce((sum, cell) => sum + cell.x, 0) / triggerCells.length
-      : (BOARD_WIDTH - 1) / 2;
-    if (sources.length === 0) sources.push({ x: Math.floor(BOARD_WIDTH / 2), y: VISIBLE_START_ROW + Math.floor(VISIBLE_HEIGHT * .43) });
+    return { bands, tiles };
+  }
+
+  private emitMutationParticles(
+    item: MutationItem,
+    triggerCells: readonly Cell[],
+    flash?: MutationFlash,
+  ): void {
+    if (this.options.reducedMotion) return;
+    const token = MUTATION_VFX_TOKENS[item];
+    const tiles = flash?.blast?.tiles;
+    const sources = tiles?.length ? tiles.map(t => t.cell)
+      : triggerCells.map(c => ({ x: c.x, y: c.y - VISIBLE_START_ROW }));
+    if (sources.length === 0) sources.push({ x: Math.floor(BOARD_WIDTH / 2), y: Math.floor(VISIBLE_HEIGHT * .43) });
     const count = Math.min(MUTATION_PARTICLE_LIMIT, token.particles.burst);
     for (let index = 0; index < count; index += 1) {
       const source = sources[index % sources.length]!;
@@ -3802,7 +3834,7 @@ export class TetrisRenderer {
       particle.active = true;
       particle.item = item;
       particle.u = (source.x + .5) / BOARD_WIDTH;
-      particle.v = (source.y - VISIBLE_START_ROW + .5) / VISIBLE_HEIGHT;
+      particle.v = (source.y + .5) / VISIBLE_HEIGHT;
       particle.velocityU = Math.cos(angle) * speed;
       particle.velocityV = Math.sin(angle) * speed;
       if (item === 'freeze') particle.velocityV = -Math.abs(particle.velocityV) * .72 - speed * .18;
@@ -3810,20 +3842,23 @@ export class TetrisRenderer {
       if (item === 'multiplier') particle.velocityV -= speed * .36;
       particle.elapsed = 0;
       particle.lifeMs = token.particles.lifeMs * (.72 + this.nextMutationRandom() * .38);
-      if (item === 'bomb') {
-        // Set range per lifetime in board units. A long-lived chip should land
-        // later, without crossing more rows just because it stays on screen.
-        const range = token.particles.speed * variance / particle.lifeMs;
-        const outward = Math.tanh(source.x - center);
-        particle.velocityU = (Math.cos(angle) * .82 + outward * .66) * range;
-        particle.velocityV = -(.78 + Math.abs(Math.sin(angle)) * 1.55) * range;
-      }
       particle.size = token.particles.size * (.72 + this.nextMutationRandom() * .62);
       particle.color = this.nextMutationRandom() > .43 ? token.palette.highlight : token.palette.primary;
-      if (item === 'bomb') {
-        const sourceType = previousBoard?.[source.y]?.[source.x];
-        if (sourceType && index % 3 === 0) particle.color = this.materialFor(sourceType).fillStart;
-        particle.size *= index % 3 === 0 ? .95 : .52;
+      if (item === 'bomb' && flash) {
+        const tile = tiles?.[index % sources.length];
+        const chip = tile && index < sources.length;
+        const delay = tile?.delay ?? 0;
+        // Negative ages reserve pool slots until the corresponding face opens.
+        particle.elapsed = flash.elapsed - BOMB_IMPACT_MS - delay;
+        particle.lifeMs = Math.min(570 - delay, particle.lifeMs * (chip ? .94 : .8));
+        const range = token.particles.speed / particle.lifeMs;
+        const outward = Math.tanh(tile?.dx ?? 0);
+        particle.velocityU = (Math.cos(angle) * .92 + outward * .95) * range;
+        particle.velocityV = -(.52 + variance * 1.4 + .67 * Math.sin(angle)) * range;
+        particle.u += Math.cos(angle) * .2 / BOARD_WIDTH;
+        particle.v += Math.sin(angle) * .2 / VISIBLE_HEIGHT;
+        if (chip) particle.color = tile.material.fillStart;
+        particle.size *= chip ? 1.05 : .49;
       }
       particle.rotation = this.nextMutationRandom() * Math.PI * 2;
       particle.rotationVelocity = (this.nextMutationRandom() - .5) * .009;
@@ -3841,9 +3876,9 @@ export class TetrisRenderer {
   private drawMutationParticles(graphics: Graphics, layout: BoardLayout): void {
     if (this.options.reducedMotion) return;
     for (const particle of this.mutationParticles) {
-      if (!particle.active) continue;
+      if (!particle.active || particle.elapsed < 0) continue;
       const progress = Math.min(1, particle.elapsed / particle.lifeMs);
-      const alpha = Math.pow(1 - progress, particle.item === 'bomb' ? .58 : 1.16);
+      const alpha = particle.item === 'bomb' ? 1 - progress ** 1.65 : Math.pow(1 - progress, 1.16);
       if (alpha <= .01) continue;
       const x = layout.x + (particle.u + particle.velocityU * particle.elapsed) * layout.width;
       const gravity = particle.item === 'collapse' ? progress * progress * .13 : particle.item === 'bomb' ? progress * progress * .4 : 0;
@@ -3861,10 +3896,11 @@ export class TetrisRenderer {
           x,
           y,
           size * 1.44,
-          size * .76,
+          size * .95,
           particle.rotation + particle.rotationVelocity * particle.elapsed,
+          Math.sin(particle.rotation),
           particle.color,
-          .86 * alpha,
+          alpha,
         );
       } else {
         const radius = size * (.68 + .32 * Math.sin(particle.rotation + progress * Math.PI * 3));
@@ -3881,6 +3917,7 @@ export class TetrisRenderer {
     width: number,
     height: number,
     rotation: number,
+    shape: number,
     color: number,
     alpha: number,
   ): void {
@@ -3896,13 +3933,17 @@ export class TetrisRenderer {
     const rightBottomY = centerY + halfWidth * sine + halfHeight * cosine;
     const leftBottomX = centerX - halfWidth * cosine - halfHeight * sine;
     const leftBottomY = centerY - halfWidth * sine + halfHeight * cosine;
-    graphics
-      .moveTo(leftTopX, leftTopY)
-      .lineTo(rightTopX, rightTopY)
-      .lineTo(rightBottomX - halfWidth * cosine * .6, rightBottomY - halfWidth * sine * .6)
-      .lineTo(leftBottomX + halfWidth * cosine * .45, leftBottomY + halfWidth * sine * .45)
-      .lineTo(leftTopX, leftTopY)
+    const cut = .46 + .42 * shape;
+    const pointX = rightBottomX - halfWidth * cosine * cut;
+    const pointY = rightBottomY - halfWidth * sine * cut;
+    const heelX = leftBottomX + halfHeight * sine * (1 - shape * .54);
+    const heelY = leftBottomY - halfHeight * cosine * (1 - shape * .54);
+    graphics.poly([leftTopX, leftTopY, rightTopX, rightTopY, pointX, pointY, heelX, heelY])
       .fill({ color, alpha });
+    graphics.poly([leftTopX, leftTopY, rightTopX, rightTopY, centerX, centerY])
+      .fill({ color: 0xfff8e2, alpha: .82 * alpha });
+    graphics.poly([heelX, heelY, centerX, centerY, pointX, pointY])
+      .fill({ color: 0x452449, alpha: .38 * alpha });
   }
 
   private applyMutationCameraShake(layout: BoardLayout): void {
@@ -4097,6 +4138,7 @@ export class TetrisRenderer {
         && event.blastRows.some(row => row >= VISIBLE_START_ROW && row < BOARD_HEIGHT);
       this.enqueueMutationFlash({
         item: event.item,
+        blast: event.bombOutcome === 'blast' ? this.captureBlast(event.blastRows, event.triggerCells ?? [], previousBoard) : undefined,
         triggerCells: event.triggerCells ?? [],
         multiplierFactor: event.multiplierFactor ?? 2,
         score: event.score,

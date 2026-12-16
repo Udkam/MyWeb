@@ -34,6 +34,7 @@ import {
   BEDROCK_MATERIAL,
   COLORS,
   MUTATION_MATERIALS,
+  PIECE_MATERIALS,
   SURVIVAL_STONE_MATERIAL,
   type MutationMaterialRole,
   type PieceMaterial,
@@ -455,6 +456,10 @@ type RendererInternals = {
   drawMutationActivationEffect: (
     graphics: unknown,
     flash: NonNullable<RendererInternals['mutationFlash']>,
+    layout: { x: number; y: number; width: number; height: number; cell: number; compact: boolean },
+  ) => void;
+  drawMutationParticles: (
+    graphics: unknown,
     layout: { x: number; y: number; width: number; height: number; cell: number; compact: boolean },
   ) => void;
   drawActiveMutationAtmosphere: (
@@ -2004,7 +2009,7 @@ describe('Endgame undo presentation reset', () => {
     expect(internals.lockedPresentation(current)).toBe(current);
   });
 
-  it('lights the two real boundaries and opens out from the carrier without target rings', () => {
+  it('keeps the two warning edges and confines the flash to the carrier without travelling arcs', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
@@ -2021,10 +2026,55 @@ describe('Endgame undo presentation reset', () => {
     const core = impact.operations.find(op => op.kind === 'rect')!.values;
     expect(core[0]! + core[2]! / 2).toBe(150);
     expect(core[1]! + core[3]! / 2).toBe(370);
-    const fronts = impact.operations.filter(op => op.kind === 'segment');
-    expect(fronts.some(op => op.values[0]! < 150)).toBe(true);
-    expect(fronts.some(op => op.values[0]! > 150)).toBe(true);
-    expect(impact.operations.some(op => op.kind === 'circle')).toBe(false);
+    for (const step of [0, 35, 75, 118]) {
+      internals.advanceEffects(step);
+      const frame = createGraphicsRecorder();
+      internals.drawMutationActivationEffect(frame.graphics, internals.mutationFlash!, layout);
+      expect(frame.operations.some(op => ['circle', 'stroke', 'segment'].includes(op.kind))).toBe(false);
+      expect(hasBroadHorizontalGeometry(frame.operations, layout.width)).toBe(false);
+      if (step === 118) expect(frame.operations).toHaveLength(0);
+      else expect(frame.operations.some(op => op.kind === 'poly')).toBe(true);
+    }
+  });
+
+  it('releases chips at each local impact, preserving item colours and skipping untouched rows', () => {
+    const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
+    const current = { ...createInitialState(8, 'sprint'), status: 'playing' } as GameState;
+    const before = createBoard();
+    before[29]![0] = 'T';
+    before[29]![9] = 'J';
+    before[34]![4] = 'L';
+    before[38]![0] = 'Z';
+    before[38]![9] = 'I';
+    const cells = [{ x: 0, y: 29 }, { x: 9, y: 38 }];
+    const event = mutationEvent('bomb', cells) as Extract<GameEvent, { type: 'mutation-activated'; item: 'bomb' }>;
+    const setup = (reducedMotion = false) => {
+      const renderer = new TetrisRendererClass();
+      renderer.setOptions({ reducedMotion });
+      const fx = renderer as unknown as RendererInternals;
+      fx.previousCarriers = [{ id: 4, item: 'bomb', cells }];
+      fx.consumeEvents([{ ...event, blastRows: [38, 29, 29] }], current, before);
+      return fx;
+    };
+    const sample = (fx: RendererInternals, step: number) => {
+      fx.advanceEffects(step);
+      const frame = createGraphicsRecorder();
+      fx.drawMutationParticles(frame.graphics, layout);
+      return frame.operations.filter(op => op.kind === 'fill').map(op => (op.options as { color: number }).color);
+    };
+    const fx = setup();
+    expect(sample(fx, 219)).toEqual([]);
+    const first = sample(fx, 1);
+    expect(first.filter(c => c === MUTATION_MATERIALS.bomb.fillStart)).toHaveLength(2);
+    expect(first).not.toContain(PIECE_MATERIALS.J.fillStart);
+    expect(first).not.toContain(PIECE_MATERIALS.Z.fillStart);
+    const spread = sample(fx, 160);
+    expect(spread).toContain(PIECE_MATERIALS.J.fillStart);
+    expect(spread).toContain(PIECE_MATERIALS.Z.fillStart);
+    expect(spread).not.toContain(PIECE_MATERIALS.L.fillStart);
+    expect(spread).toEqual(sample(setup(), 380));
+    expect(sample(fx, 440)).toEqual([]);
+    expect(sample(setup(true), 380)).toEqual([]);
   });
 
   it('renders only real visible Bomb row runs and no hidden-only fallback explosion', () => {
