@@ -80,7 +80,10 @@ import {
   ORDINARY_LINE_CLEAR_TAIL_LIMIT,
   classicLineClearCellSample,
   ordinaryLineClearRewardTailSample,
+  exposedCellEdges,
+  internalCellSeams,
   orthogonalCellComponents,
+  type CellEdge,
   projectedLandingCells,
   survivalDebrisCells,
   type ClassicLineClearCellSample,
@@ -1604,7 +1607,7 @@ export class TetrisRenderer {
     const gradient = new FillGradient({
       type: 'linear',
       start: { x: 0, y: 0 },
-      end: { x: 0, y: 1 },
+      end: { x: 1, y: 1 },
       textureSpace: 'local',
       colorStops: [
         { offset: 0, color: material.fillStart },
@@ -1633,46 +1636,205 @@ export class TetrisRenderer {
     const centerX = options.originX + ((minX + maxX + 1) * options.unit) / 2;
     const centerY = options.originY + ((minY + maxY + 1) * options.unit) / 2;
     const scaledUnit = options.unit * scale;
-    const gap = type === SURVIVAL_STONE_CELL || type === BEDROCK_CELL
+    const baseGap = Math.max(CELL_STYLE.gapFloor, Math.min(CELL_STYLE.gapMin, options.unit * CELL_STYLE.gapRatio));
+    const ghostInset = options.ghost
+      ? Math.max(CELL_STYLE.ghostInsetMin, options.unit * CELL_STYLE.ghostInsetRatio)
+      : 0;
+    // Falling stones own the complete logical cell footprint. This keeps one stone
+    // the same size as one board cell and makes a vertical pair meet edge-to-edge.
+    const gap = (type === SURVIVAL_STONE_CELL || type === BEDROCK_CELL) && !options.ghost
       ? 0
-      : Math.max(CELL_STYLE.gapFloor, Math.min(CELL_STYLE.gapMax, options.unit * CELL_STYLE.gapRatio)) * scale;
+      : (baseGap + ghostInset) * scale;
     const size = scaledUnit - gap * 2;
     const material = options.material ?? this.materialFor(type);
-    const geometry = cells.map((cell) => ({
-      cell,
-      x: centerX + (options.originX + cell.x * options.unit - centerX) * scale + offsetX + gap,
-      y: centerY + (options.originY + cell.y * options.unit - centerY) * scale + offsetY + gap,
-    }));
+    const radius = Math.max(CELL_STYLE.radiusMin, Math.min(CELL_STYLE.radiusMax, size * CELL_STYLE.radiusRatio));
+    const borderWidth = Math.max(
+      CELL_STYLE.edgeWidthMin,
+      Math.min(CELL_STYLE.edgeWidthMax, size * CELL_STYLE.edgeWidthRatio),
+    );
+    const faceInset = Math.max(
+      CELL_STYLE.faceInsetMin,
+      Math.min(CELL_STYLE.faceInsetMax, size * CELL_STYLE.faceInsetRatio),
+    );
+    const faceBevelWidth = Math.max(
+      CELL_STYLE.faceBevelWidthMin,
+      Math.min(CELL_STYLE.faceBevelWidthMax, size * CELL_STYLE.faceBevelWidthRatio),
+    );
+    const seamGrooveWidth = Math.max(
+      CELL_STYLE.seamGrooveWidthMin,
+      Math.min(CELL_STYLE.seamGrooveWidthMax, size * CELL_STYLE.seamGrooveWidthRatio),
+    );
+    const seamLipWidth = Math.max(
+      CELL_STYLE.seamLipWidthMin,
+      Math.min(CELL_STYLE.seamLipWidthMax, size * CELL_STYLE.seamLipWidthRatio),
+    );
+    const geology = type === BEDROCK_CELL || type === SURVIVAL_STONE_CELL;
+    const occupied = new Set(cells.map((cell) => `${cell.x},${cell.y}`));
+    const geometry = exposedCellEdges(cells).map(({ cell, exposed }) => {
+      const baseX = options.originX + cell.x * options.unit;
+      const baseY = options.originY + cell.y * options.unit;
+      return {
+        cell,
+        exposed,
+        x: centerX + (baseX - centerX) * scale + offsetX + gap,
+        y: centerY + (baseY - centerY) * scale + offsetY + gap,
+      };
+    });
 
-    if (type === BEDROCK_CELL) return this.drawBedrockBody(graphics, geometry, size, material, alpha);
-    if (type === SURVIVAL_STONE_CELL) return this.drawStoneBodies(graphics, geometry, size, material, alpha);
-
-    // Round each key separately. The gap stays inside the logical footprint even
-    // at fractional zoom, so a stack keeps the same rhythm as the moving piece.
-    const radius = Math.min(CELL_STYLE.radiusMax, size * CELL_STYLE.radiusRatio);
-    if (options.ghost) {
-      const inset = Math.min(size * .1, CELL_STYLE.ghostInset);
-      for (const { x, y } of geometry) {
-        graphics.roundRect(x + inset, y + inset, size - inset * 2, size - inset * 2, radius);
+    if (geology) {
+      if (type === BEDROCK_CELL) {
+        this.drawBedrockBody(graphics, geometry, size, material, alpha);
+      } else {
+        this.drawStoneBodies(graphics, geometry, size, material, alpha);
       }
-      graphics.stroke({
-        color: material.innerEdge,
-        alpha: Math.min(CELL_STYLE.ghostStrokeAlpha, alpha),
-        width: Math.min(size * .1, CELL_STYLE.ghostStrokeWidth),
-      });
       return;
     }
 
-    // The base, raised rim and unbroken face use one path per layer. A small
-    // difference in height separates a falling key from one resting in the stack.
-    const foot = size * (options.active ? CELL_STYLE.activeDepth : CELL_STYLE.depth);
-    const lip = Math.min(CELL_STYLE.lipMax, size * CELL_STYLE.lipRatio);
-    for (const { x, y } of geometry) graphics.roundRect(x, y, size, size, radius);
-    graphics.fill({ color: material.edge, alpha });
-    for (const { x, y } of geometry) graphics.roundRect(x, y, size, size - foot, radius);
-    graphics.fill({ color: material.innerEdge, alpha });
-    for (const { x, y } of geometry) graphics.roundRect(x, y + lip, size, size - foot - lip, radius);
-    graphics.fill({ fill: this.gradientFor(material), alpha });
+    if (!options.ghost) {
+      for (const entry of geometry) {
+        graphics.roundRect(entry.x, entry.y, size, size, radius);
+      }
+      for (const entry of geometry) {
+        if (!entry.exposed.right) graphics.rect(entry.x + size, entry.y, gap * 2, size);
+        if (!entry.exposed.bottom) graphics.rect(entry.x, entry.y + size, size, gap * 2);
+        if (
+          !entry.exposed.right
+          && !entry.exposed.bottom
+          && occupied.has(`${entry.cell.x + 1},${entry.cell.y + 1}`)
+        ) {
+          graphics.rect(entry.x + size, entry.y + size, gap * 2, gap * 2);
+        }
+      }
+      graphics.fill({ fill: this.gradientFor(material), alpha });
+
+      const faceSignalSegments: Array<[number, number, number, number]> = [];
+      const faceDarkSegments: Array<[number, number, number, number]> = [];
+      for (const entry of geometry) {
+        const left = entry.x + faceInset;
+        const top = entry.y + faceInset;
+        const right = entry.x + size - faceInset;
+        const bottom = entry.y + size - faceInset;
+        faceSignalSegments.push([left, top, right, top], [left, bottom, left, top]);
+        faceDarkSegments.push([right, top, right, bottom], [right, bottom, left, bottom]);
+      }
+      this.strokeSegments(
+        graphics,
+        faceSignalSegments,
+        material.innerEdge,
+        Math.min(CELL_STYLE.faceSignalAlpha, alpha),
+        faceBevelWidth,
+      );
+      this.strokeSegments(
+        graphics,
+        faceDarkSegments,
+        material.edge,
+        Math.min(CELL_STYLE.faceDarkAlpha, alpha),
+        faceBevelWidth,
+      );
+      for (const entry of options.material ? [] : geometry) {
+        const inset = Math.max(1, size * .14);
+        const left = entry.x + inset;
+        const top = entry.y + inset;
+        const right = entry.x + size - inset;
+        const bottom = entry.y + size - inset;
+        const nodeX = entry.x + size * .54;
+        const nodeY = entry.y + size * .46;
+        graphics
+          .moveTo(left, top)
+          .lineTo(right, top)
+          .lineTo(nodeX, nodeY)
+          .lineTo(left, top)
+          .fill({ color: material.innerEdge, alpha: Math.min(CELL_STYLE.facetLightAlpha, alpha) })
+          .moveTo(right, bottom)
+          .lineTo(left, bottom)
+          .lineTo(nodeX, nodeY)
+          .lineTo(right, bottom)
+          .fill({ color: material.edge, alpha: Math.min(CELL_STYLE.facetDarkAlpha, alpha) });
+      }
+    }
+
+    const componentX = (x: number): number => (
+      centerX + (options.originX + x * options.unit - centerX) * scale + offsetX
+    );
+    const componentY = (y: number): number => (
+      centerY + (options.originY + y * options.unit - centerY) * scale + offsetY
+    );
+    const seamSegments = internalCellSeams(cells).map((seam) => {
+      const startX = componentX(seam.start.x);
+      const startY = componentY(seam.start.y);
+      const endX = componentX(seam.end.x);
+      const endY = componentY(seam.end.y);
+      return seam.orientation === 'vertical'
+        ? [startX, startY + gap, endX, endY - gap] as const
+        : [startX + gap, startY, endX - gap, endY] as const;
+    });
+    const seamLipOffset = seamGrooveWidth * CELL_STYLE.seamLipOffsetRatio;
+
+    const segments = new Map<CellEdge, Array<[number, number, number, number]>>([
+      ['top', []], ['right', []], ['bottom', []], ['left', []],
+    ]);
+    for (const entry of geometry) {
+      const left = entry.x;
+      const top = entry.y;
+      const right = entry.x + size;
+      const bottom = entry.y + size;
+      const corner = options.ghost ? 0 : radius * 0.55;
+      if (entry.exposed.top) segments.get('top')!.push([
+        left + (entry.exposed.left ? corner : -gap), top,
+        right + (entry.exposed.right ? -corner : gap), top,
+      ]);
+      if (entry.exposed.right) segments.get('right')!.push([
+        right, top + (entry.exposed.top ? corner : -gap),
+        right, bottom + (entry.exposed.bottom ? -corner : gap),
+      ]);
+      if (entry.exposed.bottom) segments.get('bottom')!.push([
+        right + (entry.exposed.right ? -corner : gap), bottom,
+        left + (entry.exposed.left ? corner : -gap), bottom,
+      ]);
+      if (entry.exposed.left) segments.get('left')!.push([
+        left, bottom + (entry.exposed.bottom ? -corner : gap),
+        left, top + (entry.exposed.top ? corner : -gap),
+      ]);
+    }
+
+    if (options.ghost) {
+      this.strokeSegments(graphics, [...segments.values()].flat(), material.innerEdge,
+        Math.min(CELL_STYLE.ghostStrokeAlpha, alpha), CELL_STYLE.ghostStrokeWidth);
+      this.strokeSegments(
+        graphics,
+        seamSegments,
+        material.innerEdge,
+        Math.min(CELL_STYLE.ghostSeamAlpha, alpha),
+        CELL_STYLE.ghostSeamWidth,
+      );
+    } else {
+      this.strokeSegments(
+        graphics,
+        seamSegments,
+        material.edge,
+        Math.min(CELL_STYLE.seamGrooveAlpha, alpha),
+        seamGrooveWidth,
+      );
+      this.strokeSegments(
+        graphics,
+        seamSegments.map(([startX, startY, endX, endY]) => (
+          startX === endX
+            ? [startX + seamLipOffset, startY, endX + seamLipOffset, endY] as const
+            : [startX, startY + seamLipOffset, endX, endY + seamLipOffset] as const
+        )),
+        material.innerEdge,
+        Math.min(CELL_STYLE.seamLipAlpha, alpha),
+        seamLipWidth,
+      );
+      if (options.active) {
+        this.strokeSegments(graphics, [...segments.values()].flat(), material.innerEdge, Math.min(1, alpha), borderWidth);
+        return;
+      }
+      this.strokeSegments(graphics, [...segments.get('top')!, ...segments.get('left')!], material.innerEdge,
+        Math.min(CELL_STYLE.reliefSignalAlpha, alpha), borderWidth);
+      this.strokeSegments(graphics, [...segments.get('bottom')!, ...segments.get('right')!], material.edge,
+        Math.min(CELL_STYLE.reliefDarkAlpha, alpha), borderWidth);
+    }
   }
 
   private textureForBedrock(): Texture | null {

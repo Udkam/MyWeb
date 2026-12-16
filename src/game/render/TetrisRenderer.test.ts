@@ -546,26 +546,32 @@ describe('Endgame undo presentation reset', () => {
     expect(operations.filter(op => op.kind === 'roundRect')).toHaveLength(5);
   });
 
-  it('keeps each rounded key inside one cell with a raised face and a hollow landing silhouette', () => {
-    const internals = new TetrisRendererClass() as unknown as RendererInternals;
+  it('keeps the original facets and joined seams, lighting only the exposed active perimeter', () => {
+    const renderer = new TetrisRendererClass() as unknown as RendererInternals;
     for (const unit of [8, 16, 27.25, 48]) {
       const draw = (ghost: boolean, active: boolean) => {
         const { graphics, operations } = createGraphicsRecorder();
-        internals.drawCellGroups(graphics, [{ x: 0, y: 0 }], 'S', 1, { originX: 0, originY: 0, unit, ghost, active });
+        renderer.drawCellGroups(graphics, [{ x: 0, y: 0 }, { x: 1, y: 0 }], 'S', 1,
+          { originX: 0, originY: 0, unit, ghost, active });
         return operations;
       };
-      const keys = draw(false, true);
-      expect(keys.map(op => op.kind)).toEqual(['roundRect', 'fill', 'roundRect', 'fill', 'roundRect', 'fill']);
-      for (const { values: [x, y, w, h, r] } of keys.filter(op => op.kind === 'roundRect')) {
-        expect(x).toBeGreaterThan(0);
-        expect(y).toBeGreaterThan(0);
-        expect(x! + w!).toBeLessThan(unit);
-        expect(y! + h!).toBeLessThan(unit);
-        expect(r!).toBeGreaterThan(unit * .1);
-        expect(h!).toBeGreaterThan(unit * .67);
-      }
-      expect(keys[2]!.values[3]).toBeLessThan(draw(false, false)[2]!.values[3]!);
-      expect(draw(true, false).map(op => op.kind)).toEqual(['roundRect', 'stroke']);
+      const face = draw(false, true);
+      const gap = Math.max(.7, Math.min(1.25, unit * .055));
+      const side = unit - 2 * gap;
+      expect(face[0]?.values).toEqual([gap, gap, side, side, Math.max(1.25, Math.min(1.75, side * .065))]);
+      expect(face[2]?.kind).toBe('rect');
+      expect(face[2]?.values[2]).toBeCloseTo(2 * gap);
+      const coats = face.filter(op => op.kind === 'fill');
+      expect(coats.map(op => (op.options as { alpha: number }).alpha)).toEqual([1, .09, .07, .09, .07]);
+      expect((coats[0]?.options as { fill: unknown }).fill).toMatchObject({ end: { x: 1, y: 1 } });
+      const strokes = (ops: DrawOperation[]) => ops.filter(op => op.kind === 'stroke')
+        .map(op => (op.options as { alpha: number }).alpha);
+      expect(strokes(face)).toEqual([.24, .46, .72, .3, 1]);
+      expect(strokes(draw(false, false))).toEqual([.24, .46, .72, .3, .38, .92]);
+      const ghost = draw(true, false);
+      expect(strokes(ghost)).toEqual([.45, .28]);
+      expect(ghost.filter(op => op.kind === 'segment')).toHaveLength(7);
+      expect(ghost.some(op => op.kind === 'fill')).toBe(false);
     }
   });
 
@@ -906,7 +912,7 @@ describe('Endgame undo presentation reset', () => {
       };
       const { graphics, operations } = createGraphicsRecorder();
       internals.drawCellGroups(graphics, [{ x: 4, y: 1 }], 'I', 1, { originX: 0, originY: 0, unit: 24 });
-      const face = operations.at(-1)?.options as { fill: { colorStops: readonly unknown[] } };
+      const face = operations.find(op => op.kind === 'fill')?.options as { fill: { colorStops: readonly unknown[] } };
       return [face.fill, internals.freezeAtmosphereFill()] as const;
     };
     const first = new TetrisRendererClass();
