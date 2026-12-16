@@ -77,8 +77,8 @@ import {
   parseVisualTheme,
   type VisualThemeId,
 } from './design/visualThemes';
-import { ANCHOR_MATERIAL, MUTATION_MATERIALS, PIECE_MATERIALS } from './game/render/theme';
-import { mutationEmblem } from './design/mutationEmblems';
+import { ANCHOR_MATERIAL, PIECE_MATERIALS } from './game/render/theme';
+import { cssHex, TileFace } from './ui/TileFace';
 import { nextPreviewPieces, survivalDebrisCells } from './game/render/presentation';
 import { ActionSheet, ActionSheetFamily } from './ui/ActionSheet';
 import {
@@ -660,21 +660,6 @@ function EndgameCelebrationPanel({ celebration, language }: { celebration: Endga
   );
 }
 
-function ItemKey({ item }: { item: MutationItem }) {
-  const material = MUTATION_MATERIALS[item];
-  return (
-    <svg className="item-key" data-item={item} viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
-      <rect width="36" height="36" rx="8" fill={cssHex(material.edge)} />
-      <rect width="36" height="32" rx="8" fill={cssHex(material.fillStart)} />
-      <path d="M6 8q0-4 4-4h9" stroke={cssHex(material.innerEdge)} strokeWidth="2" strokeLinecap="round" fill="none" />
-      <g transform="translate(6 4)" fill={cssHex(material.ink)}>
-        {mutationEmblem(item, false).map((path, index) => <polygon key={index} points={path.join(' ')} />)}
-        {item === 'bomb' && <path d="M12 7l1.2 3.8L17 12l-3.8 1.2L12 17l-1.2-3.8L7 12l3.8-1.2Z" fill="#fff4ba" />}
-      </g>
-    </svg>
-  );
-}
-
 function ModeRuleSummary({
   mode,
   language,
@@ -697,7 +682,7 @@ function ModeRuleSummary({
           const item = id === 'freeze' || id === 'collapse' || id === 'bomb' || id === 'multiplier' ? id : null;
           return (
             <li key={id} data-rule-id={id}>
-              <b>{item && <ItemKey item={item} />}{label}</b>
+              <b>{item && <TileFace item={item} />}{label}</b>
               <span>{value}</span>
             </li>
           );
@@ -828,10 +813,6 @@ export function ModeHome({
       </div>
     </main>
   );
-}
-
-function cssHex(color: number): string {
-  return `#${color.toString(16).padStart(6, '0')}`;
 }
 
 /** Scale the original piece bevel to the four-unit SVG tile. */
@@ -1887,7 +1868,7 @@ export function MutationStatus({ state, language = DEFAULT_LANGUAGE }: { state: 
               data-active
               aria-label={label}
             >
-              <i className="mutation-status__signal" aria-hidden="true"><ItemKey item={effect.item} /></i>
+              <i className="mutation-status__signal" aria-hidden="true"><TileFace item={effect.item} /></i>
               <span className="mutation-status__effect-copy" data-short-label={shortLabel} aria-hidden="true">
                 <b>{displayLabel}</b>
               </span>

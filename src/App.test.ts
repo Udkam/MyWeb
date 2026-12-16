@@ -1263,7 +1263,7 @@ describe('T6 frontend mode binding', () => {
       'mechanic',
       'challenge',
     ]);
-    expect(rules.textContent).toContain('消除任意一个带图案的格子，整件方块的道具就会触发一次');
+    expect(rules.textContent).toContain('异变方块有四格，消除其中任意一格就能触发道具。每组只触发一次');
     expect(rules.textContent).not.toMatch(/核心|携带/);
     expect(rules.textContent).not.toContain('计时效果再次触发会刷新为 10 秒');
     expect(view.container.querySelector('[data-testid="mode-home"]')).not.toBeNull();
@@ -2004,7 +2004,8 @@ describe('T6 frontend mode binding', () => {
     expect([...itemKeys].map((key) => key.dataset.item)).toEqual(['freeze', 'collapse', 'bomb', 'multiplier']);
     for (const key of itemKeys) {
       expect(key.closest('li')?.dataset.ruleId).toBe(key.dataset.item);
-      expect(key.querySelector('polygon')).not.toBeNull();
+      expect(key.querySelector('image')?.getAttribute('href')).toContain('mutation.webp');
+      expect(key.querySelector('text,polygon')).toBeNull();
     }
     act(() => mutation.container.querySelector<HTMLButtonElement>('.settings-console__actions .primary-action')!.click());
     const mutationRuntime = runtimeHarness.instances.at(-1)!;
@@ -2380,6 +2381,14 @@ describe('T6 frontend mode binding', () => {
       expect(scene?.getAttribute('aria-hidden')).toBe('true');
       expect(scene?.querySelectorAll('path').length).toBeGreaterThan(3);
     }
+    const faces = Array.from(view.container.querySelectorAll('.mode-art[data-scene="sprint"] .item-key'));
+    expect(faces.map(face => face.getAttribute('data-item')).sort()).toEqual(['bomb', 'collapse', 'freeze', 'multiplier']);
+    expect(new Set(faces.map(face => face.querySelector('svg')?.getAttribute('viewBox'))).size).toBe(4);
+    for (const face of faces) {
+      expect(face.querySelector('image')?.getAttribute('href')).toContain('mutation.webp');
+      expect(face.querySelector('text,polygon')).toBeNull();
+    }
+    expect(view.container.querySelectorAll('.mode-art[data-scene="race"] image[href*="slate.webp"]')).toHaveLength(2);
     expect(styles).not.toContain('.phase-seam');
     expect(styles).not.toContain('.action-sheet::before');
     expect(styles).not.toContain('rotate(3deg)');

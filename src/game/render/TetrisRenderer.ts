@@ -11,7 +11,6 @@ import {
   Texture,
   type Ticker,
 } from 'pixi.js';
-import { mutationEmblem } from '../../design/mutationEmblems';
 import { faceOrder, itemMatrices, loadTileTextures, stoneMatrices, type TileTextures } from './tileTextures';
 import {
   BOARD_HEIGHT,
@@ -400,6 +399,10 @@ export interface RendererBoardCapture {
 }
 
 const easeOutCubic = (value: number): number => 1 - Math.pow(1 - value, 3);
+const BLAST_OUTLINE = [
+  12, 0, 15, 7, 22, 3, 18, 11, 24, 14, 17, 16,
+  19, 23, 12, 19, 5, 23, 7, 16, 0, 14, 6, 11, 2, 3, 9, 7,
+];
 const CLASSIC_FEEDBACK_LIMIT = 6;
 const SURVIVAL_ENTRY_RISE_MS = 680;
 const SURVIVAL_ENTRY_SETTLE_MS = 140;
@@ -4279,7 +4282,7 @@ export class TetrisRenderer {
         const seed = (row * 17 + column * 11 + index * 7) % 19;
         const coreScale = 1 - localProgress * .22;
         const radius = layout.cell * (.43 + (seed % 3) * .044 + localProgress * .17);
-        const burst = mutationEmblem('bomb', false)[0]!.map((position, i) => (
+        const burst = BLAST_OUTLINE.map((position, i) => (
           (i % 2 === 0 ? centerX : rowCenterY) + (position - 12) * radius / 12
         ));
         graphics.poly(burst).fill({

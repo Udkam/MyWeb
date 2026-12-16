@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { mutationEmblem } from '../design/mutationEmblems';
-import type { GameMode, MutationItem } from '../game/core';
+import { TileFace } from './TileFace';
+import type { GameMode } from '../game/core';
 
 const ink = '#192335';
 const keys = {
@@ -10,22 +10,18 @@ const keys = {
   iris: ['#c7a5ff', '#9165dc'],
   sky: ['#87ceff', '#4687de'],
   foam: ['#fff8de', '#dfccad'],
-  frost: ['#69edff', '#2caccf'],
 } as const;
 
 type Hue = keyof typeof keys;
 
-function Key({ x, y, hue, mark }: { x: number; y: number; hue: Hue; mark?: MutationItem }) {
+function Key({ x, y, hue }: { x: number; y: number; hue: Hue }) {
   const [lit, shade] = keys[hue];
   return (
     <g transform={`translate(${x} ${y})`} stroke={ink} strokeWidth="3.25">
-      <rect y="2" width="46" height="50" rx="10" fill={shade} />
-      <rect width="46" height="44" rx="10" fill={lit} />
-      <path d="M7 15v-3a5 5 0 0 1 5-5h12" stroke="white" opacity=".58" strokeWidth="3" fill="none" />
-      {mark && <g transform="translate(7 6) scale(1.33)" fill={ink} stroke="none">
-        {mutationEmblem(mark, false).map((m, i) => <polygon key={i} points={m.join(' ')} />)}
-        {mark === 'bomb' && <path d="M12 7l1.2 3.8L17 12l-3.8 1.2L12 17l-1.2-3.8L7 12l3.8-1.2Z" fill="#fff4ba" />}
-      </g>}
+      <rect width="46" height="46" rx="4" fill={lit} />
+      <path d="M3 43H43V3L38 8V38H8Z" fill={shade} stroke="none" />
+      <path d="M3 43V3H43L38 8H8V38Z" fill="white" opacity=".46" stroke="none" />
+      <path d="M8 8H38L8 38Z" fill="white" opacity=".12" stroke="none" />
     </g>
   );
 }
@@ -60,15 +56,7 @@ function Classic() {
 function Rock({ x, y, tilt }: { x: number; y: number; tilt: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${tilt} 35 34)`}>
-      <path d="M2 19 14 3 52 1 68 15 70 45 56 65 17 68 2 55Z" fill="#52607c" stroke={ink} strokeWidth="4" />
-      <path d="M4 20 15 5 51 3 62 19 47 47 18 51 4 42Z" fill="#93a8bf" />
-      <path d="M4 20 15 5 51 3 57 9 25 14 11 34Z" fill="#dbe7ed" />
-      <path d="m14 47 18-15 23-8-8 23-29 4Z" fill="#70839e" />
-      <path d="M24 65 46 54 63 32l-5 22-6 8Z" fill="#374461" />
-      <path d={tilt > 0 ? 'M41 3 24 24l4 10-23 8' : 'M66 30 33 43l-8 23'}
-        stroke={ink} fill="none" strokeWidth="6" />
-      <path d={tilt > 0 ? 'm40 3-16 21 4 10-10 3' : 'M66 30 33 43l-2 8'}
-        stroke="#ffbf63" fill="none" strokeWidth="2.75" />
+      <TileFace size={68} item={tilt > 0 ? 0 : 1} />
     </g>
   );
 }
@@ -100,8 +88,8 @@ function Mutation() {
       </g>
       <g className="mode-art__subject">
         <g transform="translate(51 46) rotate(12 67 67) scale(1.4)">
-          <Key x={0} y={47} hue="coral" mark="bomb" /><Key x={47} y={47} hue="lemon" mark="multiplier" />
-          <Key x={0} y={0} hue="frost" mark="freeze" /><Key x={47} y={0} hue="iris" mark="collapse" />
+          <TileFace size={46} x={0} y={47} item="bomb" /><TileFace size={46} x={47} y={47} item="multiplier" />
+          <TileFace size={46} x={0} y={0} item="freeze" /><TileFace size={46} x={47} y={0} item="collapse" />
         </g>
       </g>
       <path d="M19 155c13 38 151-29 193-82" fill="none" stroke={ink} strokeWidth="3.5" />
