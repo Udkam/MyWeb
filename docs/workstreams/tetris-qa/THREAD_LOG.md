@@ -1,5 +1,25 @@
 # Tetris Independent QA Log
 
+## 2026-12-17 — T55-QA-001 · Bomb impact and level pass local review
+
+- Reviewed `e5527dbd60b80b013943a675f3911f4fb78ad073..58b9e79fe78e15734568e849c790ac611c5bd3d4`
+  and direct evidence child `7bf5061b746b8769e64255e97d0db443e46454ce`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Listened to both comparisons, the seven cues and gameplay. The T54
+  bank hash is unchanged. At fixed game volume the first 100 ms RMS
+  rose 5.71 dB for blast and 5.24 dB for chain. After the 70 ms burst,
+  both phrases match T54 at about 1.5× amplitude. Gameplay PCM outside
+  both windows is identical. The separate cue comparison has one sample
+  before the hits differing by one PCM16 unit.
+- All 16 recorded cases respect the single-source limit and 0.32 raw
+  ceiling. Main hits remain at 220 and 88 ms. Fallback uses the same burst.
+  Reduced, half-volume, mute and cancel agree with the playback controls.
+  The 576-frame clip aligns with its WAV.
+- Used `git log`, `git diff`, `git diff --check`, `git show`, `ffprobe`,
+  `ffmpeg` and read-only Node and Python checks. Reused Ego evidence,
+  typecheck, 53 targeted and 830 full passes, 17 skips and build with
+  size warning. No blocker. Keep local for player feedback. No publication.
+
 ## 2026-12-17 — T54-QA-001 · Shared Bomb instruments pass local review
 
 - Reviewed `f3d060f30bbe4408f09f9b06b3a43c62f7909a89..edd279cccbbf620c42d40b566ff0ff5343ad62f5`
