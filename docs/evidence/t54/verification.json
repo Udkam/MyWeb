@@ -1,0 +1,514 @@
+{
+  "task": "T54",
+  "scope": "Local only",
+  "base": "f3d060f30bbe4408f09f9b06b3a43c62f7909a89",
+  "source": "edd279cccbbf620c42d40b566ff0ff5343ad62f5",
+  "contract": "21bf789f3d5a27d1cb9aa91a79f7f656ab766280",
+  "checks": {
+    "targeted": "npm.cmd run typecheck; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run test -- src/game/audio/AudioEngine.test.ts src/game/audio/bombBlockPlayback.test.ts src/animation/mutationChainTimeline.test.ts src/game/audio/audioAssetCatalog.test.ts",
+    "passedTargeted": 53,
+    "final": "git diff --check f3d060f3 HEAD; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run typecheck; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run test; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run build",
+    "exit": 0,
+    "fullPassed": 830,
+    "skipped": 17,
+    "buildWarning": "657.19 kB main JS (199.65 kB gzip) exceeds Vite's default threshold."
+  },
+  "assets": "licenses/audio/t54-bomb.json",
+  "sha256": {
+    "docs/evidence/t54/TetraMorph-in-play.mp4": "17ca238496f1ea936dabcc54184b76e2b4124b1b8a53f0c41683cbe337c13c65",
+    "docs/evidence/t54/TetraMorph-in-play.wav": "a438750d04c652fbcf652a3991113250c5353ee7fda3e3e9168b4a5a50dbf45a",
+    "docs/evidence/t54/before-after.wav": "f71a6e0e290c17983f7a45ed2349bb042c64b1a4d3a1dd3bfba42506390afb9b",
+    "docs/evidence/t54/TetraMorph-tones.wav": "ee9aa8fcdb72d062b30d106fe2db9a3466de4efa2b4669917197a0b5fd291b76",
+    "src/assets/audio/t54/bomb-blast.wav": "e54ad19eb84ea842a770f9d6ad17ef93c6d498c206614a8173ccc81f18995be5",
+    "dist/assets/bomb-blast-BzBX549b.wav": "e54ad19eb84ea842a770f9d6ad17ef93c6d498c206614a8173ccc81f18995be5",
+    "src/assets/audio/t37/studio-progress-step.ogg": "f3f02d93d22fc0d1d046674510cfff98235f4df8cc839b13c6da23bf6ea97b0c"
+  },
+  "browser": {
+    "tool": "Ego Lite, Vite /play/mutation and local audio harness. OfflineAudioContext via AudioEngine and real T44 legal inputs, decoded with the local asset loader. Full movement, rotation and drop inputs, no changes to per-clip levels.",
+    "app": {
+      "source": "edd279cccbbf620c42d40b566ff0ff5343ad62f5",
+      "recorded": "2026-12-16T16:03:35.999Z",
+      "app": {
+        "mode": "sprint",
+        "route": "/play/mutation",
+        "seed": 1026872602,
+        "status": "playing",
+        "pieces": 1,
+        "canvas": 1,
+        "requests": [
+          [
+            "http://127.0.0.1:4333/src/assets/audio/t54/bomb-blast.wav?import&url",
+            "script",
+            444
+          ],
+          [
+            "http://127.0.0.1:4333/src/assets/audio/t54/bomb-blast.wav",
+            "fetch",
+            85676
+          ]
+        ],
+        "overflow": 0
+      },
+      "exit": [
+        "/",
+        0
+      ],
+      "issues": []
+    },
+    "recorded": "2026-12-16T16:02:59.778Z",
+    "issues": [],
+    "scenes": [
+      {
+        "key": "line",
+        "label": "普通消行",
+        "startMs": 0,
+        "onsetMs": 466.667,
+        "frames": 108,
+        "audioSha256": "35dc42cb3ea792a845767387cb1b1c2ac2821a35015c423feb9305890180dab4",
+        "shiftSamples": 0,
+        "similarity": 0.99989,
+        "boardPixelError": 1.015,
+        "seed": 174306826,
+        "inputs": {
+          "12": "t",
+          "20": "r",
+          "28": "d",
+          "62": "t",
+          "72": "t",
+          "82": "t"
+        },
+        "trigger": {
+          "f": 40,
+          "item": "line",
+          "score": 524,
+          "lines": 3
+        },
+        "outcome": [
+          "playing",
+          524,
+          3
+        ],
+        "peak": 0.33915090560913086,
+        "audioPaths": [
+          "/src/assets/audio/t54/bomb-blast.wav"
+        ]
+      },
+      {
+        "key": "blast",
+        "label": "普通爆炸",
+        "startMs": 1800,
+        "onsetMs": 3220,
+        "frames": 234,
+        "audioSha256": "e60edef894ed09befae00975b7b1cf5696c42aabf6ac691bbe28c78907dadd9d",
+        "bombMatchesPrototype": true,
+        "allSampleMaxErrorLSB": 0,
+        "shiftSamples": 0,
+        "similarity": 0.999981,
+        "boardPixelError": 2.73,
+        "seed": 174541854,
+        "inputs": {
+          "8": "t",
+          "12": "l",
+          "16": "l",
+          "20": "l",
+          "24": "l",
+          "28": "l",
+          "32": "d",
+          "40": "t",
+          "44": "r",
+          "48": "r",
+          "52": "r",
+          "56": "r",
+          "60": "d",
+          "181": "t",
+          "190": "l",
+          "197": "l",
+          "208": "d"
+        },
+        "trigger": {
+          "f": 72,
+          "item": "bomb",
+          "score": 1106,
+          "lines": 3,
+          "same": true
+        },
+        "outcome": [
+          "playing",
+          1118,
+          3
+        ],
+        "peak": 0.42669427394866943,
+        "audioPaths": [
+          "/src/assets/audio/t54/bomb-blast.wav"
+        ]
+      },
+      {
+        "key": "chain",
+        "label": "连锁清屏",
+        "startMs": 5700,
+        "onsetMs": 6988,
+        "frames": 234,
+        "audioSha256": "3ebc437bc74b95578384b837457c16245d0df74f8e670e4513f62daea65d3ae4",
+        "bombMatchesPrototype": true,
+        "allSampleMaxErrorLSB": 1,
+        "shiftSamples": 0,
+        "similarity": 0.999982,
+        "boardPixelError": 2.412,
+        "seed": 174600611,
+        "inputs": {
+          "8": "t",
+          "12": "l",
+          "16": "l",
+          "20": "l",
+          "24": "l",
+          "28": "d",
+          "40": "t",
+          "44": "r",
+          "48": "r",
+          "52": "r",
+          "56": "r",
+          "60": "d",
+          "181": "t",
+          "190": "l",
+          "197": "l",
+          "208": "d"
+        },
+        "trigger": {
+          "f": 72,
+          "item": "bomb",
+          "score": 3162,
+          "lines": 20,
+          "same": true
+        },
+        "outcome": [
+          "playing",
+          3192,
+          20
+        ],
+        "peak": 0.42669427394866943,
+        "audioPaths": [
+          "/src/assets/audio/t54/bomb-blast.wav"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "key": "blast",
+        "mode": "main",
+        "hz": 44100,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 220,
+        "before": 0,
+        "rawPeak": 0.1699965000152588,
+        "frames48k": 28800,
+        "out": 0.25325265526771545
+      },
+      {
+        "key": "chain",
+        "mode": "main",
+        "hz": 44100,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 88,
+        "before": 0,
+        "rawPeak": 0.1560623198747635,
+        "frames48k": 27984,
+        "out": 0.226582869887352
+      },
+      {
+        "key": "blast",
+        "mode": "main",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 220,
+        "before": 0,
+        "rawPeak": 0.17010651528835297,
+        "frames48k": 28800,
+        "out": 0.25347423553466797
+      },
+      {
+        "key": "chain",
+        "mode": "main",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 88,
+        "before": 0,
+        "rawPeak": 0.15687121450901031,
+        "frames48k": 27984,
+        "out": 0.22840778529644012
+      },
+      {
+        "key": "chain",
+        "mode": "reduced",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 50,
+        "before": 0,
+        "rawPeak": 0.12096093595027924,
+        "frames48k": 17280,
+        "out": 0.15175896883010864
+      },
+      {
+        "key": "chain",
+        "mode": "half",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 88,
+        "before": 0,
+        "rawPeak": 0.15687121450901031,
+        "frames48k": 27984,
+        "out": 0.11422417312860489
+      },
+      {
+        "key": "chain",
+        "mode": "mute",
+        "hz": 48000,
+        "sources": 0,
+        "fetches": 1,
+        "out": 0
+      },
+      {
+        "key": "chain",
+        "mode": "cancel",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 88,
+        "before": 0,
+        "rawPeak": 0.15687121450901031,
+        "frames48k": 27984,
+        "out": 0
+      },
+      {
+        "key": "chain",
+        "mode": "missing",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 88,
+        "before": 0,
+        "rawPeak": 0.15000000596046448,
+        "frames48k": 27984,
+        "out": 0.2189343273639679
+      },
+      {
+        "key": "blast",
+        "mode": "reduced",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 220,
+        "before": 0,
+        "rawPeak": 0.12096463143825531,
+        "frames48k": 14880,
+        "out": 0.18024834990501404
+      },
+      {
+        "key": "blast",
+        "mode": "half",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 220,
+        "before": 0,
+        "rawPeak": 0.17010651528835297,
+        "frames48k": 28800,
+        "out": 0.12673711776733398
+      },
+      {
+        "key": "blast",
+        "mode": "mute",
+        "hz": 48000,
+        "sources": 0,
+        "fetches": 1,
+        "out": 0
+      },
+      {
+        "key": "blast",
+        "mode": "cancel",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 220,
+        "before": 0,
+        "rawPeak": 0.17010651528835297,
+        "frames48k": 28800,
+        "out": 0
+      },
+      {
+        "key": "blast",
+        "mode": "missing",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 220,
+        "before": 0,
+        "rawPeak": 0.10499999672174454,
+        "frames48k": 22848,
+        "out": 0.15645958483219147
+      },
+      {
+        "key": "low",
+        "mode": "geometry",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 88,
+        "before": 0,
+        "rawPeak": 0.15687121450901031,
+        "frames48k": 28704,
+        "out": 0.22840778529644012
+      },
+      {
+        "key": "edge",
+        "mode": "geometry",
+        "hz": 48000,
+        "sources": 1,
+        "fetches": 1,
+        "hitMs": 220,
+        "before": 0,
+        "rawPeak": 0.175689235329628,
+        "frames48k": 28800,
+        "out": 0.26179301738739014
+      }
+    ]
+  },
+  "clips": {
+    "inPlay": "9.6 s, 60 Hz, 540 x 1080, 576 H.264 frames with AAC. The companion 48 kHz mono WAV is the original in-game mix. Timings are event times. The existing output compressor adds about 6 ms to action and Bomb playback.",
+    "palette": "TetraMorph-tones.wav, 196800 frames. Seven individual game events taken from the same three seeded runs and played through AudioEngine. Event spacing chosen for comparison. No changes to the volume or sound design between cues. Onsets are approximate expected times in ms before compressor latency.",
+    "paletteEvents": [
+      [
+        9,
+        "piece-moved",
+        "S",
+        null
+      ],
+      [
+        27,
+        "piece-rotated",
+        "S",
+        null
+      ],
+      [
+        46,
+        "hard-dropped",
+        "S",
+        null
+      ],
+      [
+        75,
+        "lines-cleared",
+        null,
+        null
+      ],
+      [
+        111,
+        "mutation-activated",
+        "multiplier",
+        4
+      ],
+      [
+        138,
+        "mutation-activated",
+        "bomb",
+        "blast"
+      ],
+      [
+        189,
+        "mutation-activated",
+        "bomb",
+        "chain-clear"
+      ]
+    ],
+    "palettePeaks": {
+      "move": {
+        "onsetMs": 152,
+        "windowMs": 180,
+        "peak": 0.08713
+      },
+      "rotate": {
+        "onsetMs": 451,
+        "windowMs": 170,
+        "peak": 0.20395
+      },
+      "hard-drop": {
+        "onsetMs": 818,
+        "windowMs": 180,
+        "peak": 0.21985
+      },
+      "clear": {
+        "onsetMs": 1251,
+        "windowMs": 450,
+        "peak": 0.33914
+      },
+      "multiplier": {
+        "onsetMs": 1851,
+        "windowMs": 395,
+        "peak": 0.33978
+      },
+      "blast": {
+        "onsetMs": 2521,
+        "windowMs": 380,
+        "peak": 0.25348,
+        "mainVsFallbackCorrelation80ms": 0.98225
+      },
+      "chain": {
+        "onsetMs": 3240,
+        "windowMs": 512,
+        "peak": 0.23373,
+        "mainVsFallbackCorrelation80ms": 0.97226
+      }
+    },
+    "comparison": "before-after.wav, four 2.1 s sections at 0, 2.1, 4.2 and 6.3 s. Ordinary before/after, chain before/after. Each contains 400–2320 ms of its respective event replay plus 180 ms of silence. The earlier audio is from docs/evidence/t53/TetraMorph-in-play.wav. Recapturing the original matched it exactly apart from one sample differing by a single PCM16 unit in the chain section.",
+    "method": "Compare the original and changed WAV files at identical game volume. Energy is the sum of squared full-scale samples over the 380 or 512 ms after onset. Outside these windows with 8 ms latency allowance, all PCM16 values match, including the entire line-clear scene. The attack band is the 900 to 5000 Hz fraction of squared FFT magnitudes in the first 20 ms of the hit starting 6 ms after each scheduled beat. Correlation compares the first 80 ms of each loaded and fallback hit from the isolated 48 kHz browser runs, with the same output latency allowance. These checks describe the recorded waveforms. Listener preference is unverified.",
+    "compare": {
+      "blast": {
+        "firstChangeOverOneLsbMs": 1426.021,
+        "lastChangeOverOneLsbMs": 1671.812,
+        "outsideBombMismatchedSamples": 0,
+        "outsideBombMaxErrorLsb": 0,
+        "old": {
+          "attack900to5000HzPct": 18.97,
+          "peak": 0.24808,
+          "tailPctAfter100ms": 1.316,
+          "energyAbove900HzPct": 16.801,
+          "energy": 16.41446
+        },
+        "new": {
+          "attack900to5000HzPct": 2.5,
+          "peak": 0.25348,
+          "tailPctAfter100ms": 1.612,
+          "energyAbove900HzPct": 1.825,
+          "energy": 17.39623
+        },
+        "energyDeltaDb": 0.25
+      },
+      "chain": {
+        "firstChangeOverOneLsbMs": 1294.042,
+        "lastChangeOverOneLsbMs": 1774.646,
+        "outsideBombMismatchedSamples": 0,
+        "outsideBombMaxErrorLsb": 0,
+        "old": {
+          "attack900to5000HzPct": 18.82,
+          "peak": 0.23746,
+          "tailPctAfter100ms": 12.206,
+          "energyAbove900HzPct": 15.699,
+          "energy": 22.49444
+        },
+        "new": {
+          "attack900to5000HzPct": 1.72,
+          "peak": 0.23373,
+          "tailPctAfter100ms": 23.69,
+          "energyAbove900HzPct": 1.368,
+          "energy": 22.97513
+        },
+        "energyDeltaDb": 0.09
+      }
+    }
+  }
+}
