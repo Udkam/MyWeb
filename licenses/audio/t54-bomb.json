@@ -1,0 +1,55 @@
+{
+  "title": "TetraMorph · 落键与木琴",
+  "runtimePath": "src/assets/audio/t54/bomb-blast.wav",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "sha256": "e54ad19eb84ea842a770f9d6ad17ef93c6d498c206614a8173ccc81f18995be5",
+  "format": "PCM16 WAV, mono, 48000 Hz",
+  "frames": 42816,
+  "sources": [
+    {
+      "author": "UI SFX",
+      "title": "Studio progress step",
+      "license": "CC0-1.0",
+      "pageUrl": "https://github.com/romainsimon/uisfx",
+      "sourceCommit": "2001f3dac2d1cf86ad99cbad5cef222c3a8b9082",
+      "path": "sounds/studio/progress-step.ogg",
+      "runtimePath": "src/assets/audio/t37/studio-progress-step.ogg",
+      "sha256": "f3f02d93d22fc0d1d046674510cfff98235f4df8cc839b13c6da23bf6ea97b0c"
+    }
+  ],
+  "takes": [
+    {
+      "id": "blast",
+      "auditionSha256": "908f7708a0344e127008d6a02d15eb4bf265caceeeabfdc4350921a27dfa5180",
+      "sourceStartMs": 220,
+      "bankOffsetMs": 0,
+      "frames": 18240,
+      "marimbaHz": [
+        783.99,
+        523.25,
+        349.23,
+        261.63
+      ]
+    },
+    {
+      "id": "chain",
+      "auditionSha256": "b028bbe614a37aff7ec9285a96e013fc7917616754e478b191c49bf6d00156c5",
+      "sourceStartMs": 88,
+      "bankOffsetMs": 380,
+      "frames": 24576,
+      "marimbaHz": [
+        523.25,
+        392,
+        261.63,
+        349.23
+      ]
+    }
+  ],
+  "edits": [
+    "Render the existing hard-drop and Multiplier voices with scheduleToneRecipe at 48 kHz mono. Transpose the first Multiplier note as a pair, retaining its triangle, 2.01x sine and both envelopes. Use the Bomb fallback score in src/game/audio/bombBlockPlayback.ts for offsets and levels.",
+    "Render Studio progress step via scheduleStudioSample with the one-line clear settings (1.18x, 200 ms maximum, 0.5 target). This is the only external recording. Mix at 1 ms with weight 0.21 for blast and 0 ms with weight 0.26 for chain.",
+    "Use unit-peak voices, sum linearly and set the peak of each take to 0.945. Pack blast before chain without the silent leads. No additional noise, pitch sweep, saturation or reverb."
+  ]
+}

@@ -1,7 +1,8 @@
 import { BOARD_HEIGHT, BOARD_WIDTH, VISIBLE_START_ROW } from '../core/constants';
 import type { Cell } from '../core';
 import type { GestureVoice } from './audioGesture';
-import type { AcceptedVoiceHooks } from './acceptedPlayback';
+import { ACTION_A_CONTRACT, type AcceptedActionTone, type AcceptedVoiceHooks } from './acceptedPlayback';
+import { audioCue } from './audioPalette';
 
 export const BOMB_BLOCK_SAMPLE_RATE = 48_000;
 
@@ -42,74 +43,71 @@ const TAU = 2 * Math.PI;
 const RATE = BOMB_BLOCK_SAMPLE_RATE;
 const FRAMES_PER_MS = RATE / 1000;
 
-/** Keep the snap audible even if a hit lands before the bank has decoded. */
-function strike(output: Float32Array, start: number, reduced: boolean, chain: boolean): void {
-  const { fullTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
-  const length = Math.min(output.length - start, (reduced ? reducedTailMs : fullTailMs) * FRAMES_PER_MS);
-  const bodyHz = chain ? 110 : 130.81;
-  let seed = 0x473d21;
-  let low = 0, mid = 0, high = 0, phase = 0;
-  for (let i = 0; i < length; i++) {
-    const t = i / RATE;
-    const fade = 1 - i / (length - 1);
-    const attack = Math.min(1, t / .0036) ** 2 * fade;
-    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
-    const white = seed / 2147483648;
-    high += .54 * (white - high);
-    mid += .108 * (white - mid);
-    low += .014 * (white - low);
-    phase += TAU / RATE * (bodyHz + (382 - bodyHz) * Math.exp(-t / .0058));
-    const punch = .091 * Math.sin(phase) * Math.exp(-t / (chain ? .029 : .025));
-    const drop = .049 * Math.sin(TAU * 174.61 * t) + .039 * Math.sin(TAU * 349.23 * t);
-    // The upper partials peak before the body and die away within the first chip.
-    const edge = .036 * Math.sin(TAU * 1046.5 * t) + .028 * Math.sin(TAU * 1568 * t);
-    const crack = (edge + .146 * (high - mid)) * Math.exp(-t / .0058) + .084 * (mid - low) * Math.exp(-t / .013);
-    output[start + i]! += attack * (punch + drop * Math.exp(-t * 72))
-      + Math.min(1, t / .0006) * fade * crack;
+// Until the bank decodes, render the same two instruments into the single
+// event buffer. Both recipes use fixed pitches and exponential gain ramps.
+function note(tones: readonly AcceptedActionTone[], pitch = tones[0]!.frequency): Float32Array {
+  const length = Math.max(...tones.map(t => (t.delay ?? 0) + t.duration));
+  const samples = new Float32Array(Math.ceil(length * RATE));
+  const ratio = pitch / tones[0]!.frequency;
+  for (const tone of tones) {
+    const start = Math.round((tone.delay ?? 0) * RATE);
+    const peak = Math.min(ACTION_A_CONTRACT.voiceGainCeiling, tone.gain * ACTION_A_CONTRACT.voiceGainBoost);
+    const attack = Math.min(tone.attack, tone.duration * .25);
+    const step = TAU * tone.frequency * ratio / RATE;
+    const frames = Math.round(tone.duration * RATE);
+    for (let i = 0; i < frames; i++) {
+      const t = i / RATE;
+      const ramp = t < attack ? 1 - t / attack : (t - attack) / (tone.duration - attack);
+      const sine = Math.sin(i * step);
+      const wave = tone.waveform === 'triangle' ? 2 / Math.PI * Math.asin(sine) : sine;
+      samples[start + i]! += wave * peak * (.0001 / peak) ** ramp;
+    }
   }
+  const peak = samples.reduce((max, s) => Math.max(max, Math.abs(s)), 0);
+  if (peak > 0) {
+    for (let i = 0; i < samples.length; i++) samples[i]! /= peak;
+  }
+  return samples;
 }
 
-/** Short, differently tuned impacts keep tightly spaced rows from
- * stacking identical oscillators into a continuous buzz. */
-function chip(output: Float32Array, start: number, index: number, rise: number, gain: number): void {
-  const variation = (index * 37 + 9) % 23 / 23;
-  const pitch = (392 + variation * 267.25) * (1 + rise * .32);
-  const length = Math.min(output.length - start, Math.round((34 + 37 * variation) * FRAMES_PER_MS));
-  let seed = 0x7ac32 + index * 941, tone = 0;
-  for (let i = 0; i < length; i++) {
-    const t = i / RATE;
-    const env = Math.min(1, i / 48) * (1 - i / (length - 1)) ** 3;
-    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
-    tone += .32 * (seed / 2147483648 - tone);
-    const phase = TAU * t * pitch * (1 - t * 2.9);
-    const ring = Math.sin(phase) + .44 * Math.sin(phase * 1.64);
-    output[start + i]! += env * gain * (.83 * ring + tone * .53);
-  }
-}
+// The bank adds a quiet line-clear sample to this score. Keep the same
+// contour if the audio files are unavailable, without waiting for a fetch.
+function playScore(output: Float32Array, hit: number, chain: boolean): void {
+  const drop = note(ACTION_A_CONTRACT.recipes['hard-drop']);
+  const marimba = audioCue('multiplier-4').tones.slice(0, 2);
+  const c4 = note(marimba, 261.63);
+  const f4 = note(marimba, 349.23);
+  const c5 = note(marimba);
+  const g5 = note(marimba, 783.99);
+  const play = (ms: number, voice: Float32Array, level: number) => {
+    const start = hit + ms * FRAMES_PER_MS;
+    const count = Math.min(voice.length, output.length - start);
+    for (let i = 0; i < count; i++) output[start + i]! += level * voice[i]!;
+  };
 
-/** A pitched rush connects the lighter row impacts. End the gesture
- * with a brief resonant release on the last beat. */
-function sweep(output: Float32Array, starts: readonly number[]): void {
-  const begin = starts[0]!, end = starts.at(-1)!;
-  const span = end - begin;
-  let phase = 0;
-  let seed = 0x35b872;
-  let air = 0, low = 0;
-  for (let i = begin; i < output.length; i++) {
-    const p = Math.min(1, (i - begin) / span);
-    const tail = i < end ? 1 : (output.length - 1 - i) / (output.length - 1 - end);
-    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
-    air += (.055 + .22 * p) * (seed / 2147483648 - air);
-    low += .024 * (air - low);
-    phase += TAU / RATE * (152 + 187 * p * p + air * 86);
-    const wash = .009 * Math.sin(phase) + .004 * Math.sin(1.51 * phase + air);
-    const close = i > end ? .034 * Math.sin((i - end) * TAU * 127 / RATE) : 0;
-    output[i]! += (wash + (air - low) * .023 + close) * Math.min(1, p * 6) * tail ** 2;
+  if (!chain) {
+    play(0, g5, .82);
+    play(7, drop, .72);
+    play(15, c5, .84);
+    play(36, drop, .52);
+    play(40, f4, .66);
+    play(72, c4, .42);
+    play(142, c5, .125);
+    return;
   }
-  for (let k = 1; k < starts.length; k++) {
-    const rise = (starts[k]! - begin) / span;
-    chip(output, starts[k]!, k, rise, k === starts.length - 1 ? .042 : .013 + (k % 3) * .006);
-  }
+  play(0, drop, .8);
+  play(4, c5, .7);
+  play(21, note(marimba, 392), .72);
+  play(28, drop, .56);
+  play(42, c4, .55);
+  play(80, f4, .34);
+  play(120, c5, .32);
+  play(155, f4, .28);
+  play(198, c4, .3);
+  play(236, g5, .35);
+  play(279, c5, .35);
+  play(325, f4, .33);
+  play(325, drop, .31);
 }
 
 // Match drawBombBlast's visible, contiguous bands. A carrier can also
@@ -197,7 +195,7 @@ export function composeBombBlockEventSamples(
   // An early trigger or unavailable local audio must never play a late second hit.
   const output = options.blast
     ? sampledBlast(options.blast, starts, options)
-    : synthesizeFallback(starts, options.reducedMotion);
+    : synthesizeFallback(starts, options);
   for (const sample of output) {
     if (!Number.isFinite(sample) || Math.abs(sample) > BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling) {
       throw new Error('Bomb block-break mix exceeded its finite quiet range.');
@@ -206,30 +204,25 @@ export function composeBombBlockEventSamples(
   return output;
 }
 
-function synthesizeFallback(starts: readonly number[], reducedMotion: boolean): Float32Array {
+function synthesizeFallback(starts: readonly number[], options: ComposeBombBlockEventOptions): Float32Array {
+  const { reducedMotion } = options;
   const chain = starts.length > 1;
   const { fullTailMs, chainTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
   const tailMs = reducedMotion ? reducedTailMs : chain ? chainTailMs : fullTailMs;
   const output = new Float32Array(starts.at(-1)! + tailMs * FRAMES_PER_MS);
   const hit = starts[0]!;
-  strike(output, hit, reducedMotion, chain);
-  if (chain) {
-    sweep(output, starts);
-  } else {
-    for (const [i, delay] of [0, 13, 39, 67, 114, 161].entries()) {
-      if (delay >= tailMs) break;
-      chip(output, hit + delay * FRAMES_PER_MS, i, 0, .035 * .78 ** i);
-    }
-  }
-
-  // Reserve headroom for the mix. Round off isolated transients on the
-  // ordinary hit to keep its former .11 peak limit without losing the tail.
-  const peak = output.reduce((maximum, sample) => Math.max(maximum, Math.abs(sample)), 0);
-  const scale = Math.min(1, .16 / Math.max(.16, peak));
+  playScore(output, hit, chain);
+  const accents = new Float32Array(output.length);
+  frontAccents(accents, starts, options);
+  let peak = 0;
   for (let i = hit; i < output.length; i++) {
-    const v = output[i]! * scale;
-    output[i] = chain ? v : .108 * Math.tanh(v / .108);
+    const fade = Math.min(1, (output.length - 1 - i) / (5 * FRAMES_PER_MS));
+    output[i]! *= (1 + accents[i]!) * fade;
+    peak = Math.max(peak, Math.abs(output[i]!));
   }
+  const scale = (chain ? .15 : .105) / Math.max(peak, .0001);
+  for (let i = hit; i < output.length; i++) output[i]! *= scale;
+  output[output.length - 1] = 0;
   return output;
 }
 

@@ -35,12 +35,12 @@ const energy = (samples: Float32Array): number => samples.reduce(
   0,
 );
 
-describe('Bomb impact and sweep', () => {
+describe('Bomb impact and chain', () => {
   // A flat recording makes the timing and strength of gain accents
   // measurable independently of the source material's transients.
   const flat = { sampleRate: 48_000, getChannelData: () => new Float32Array(42_816).fill(.3) };
   it('keeps the edited sample aligned and bounded for ordinary, chain and reduced playback', () => {
-    const bytes = readFileSync('src/assets/audio/t53/bomb-blast.wav');
+    const bytes = readFileSync('src/assets/audio/t54/bomb-blast.wav');
     const pcm = Float32Array.from({ length: 42_816 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32768);
     const blast = { sampleRate: 48_000, getChannelData: () => pcm };
     for (const reducedMotion of [false, true]) {
@@ -51,18 +51,22 @@ describe('Bomb impact and sweep', () => {
         const samples = composeBombBlockEventSamples({ blast, beatStartsMs, reducedMotion });
         expect(energy(samples.subarray(0, hit))).toBe(0);
         expect(energy(samples.subarray(hit, hit + 960))).toBeGreaterThan(1);
-        // In the first 20 ms a bass-only thud can reach the same peak as
-        // a snap. Measure rapid changes relative to energy, independent of gain.
-        const attack = samples.subarray(hit, hit + 960);
-        const changes = attack.subarray(1).map((v, i) => v - attack[i]!);
-        const ratio = energy(changes) / energy(attack);
-        expect(ratio).toBeGreaterThan(.02);
-        expect(ratio).toBeLessThan(.12);
+        // Compare the actual waveform with the drop + Multiplier score.
+        // Allow for the quiet Studio clear layer and different output gains.
+        const synth = composeBombBlockEventSamples({ beatStartsMs, reducedMotion });
+        const attack = samples.subarray(hit, hit + 80 * 48);
+        const reference = synth.subarray(hit, hit + attack.length);
+        const dot = attack.reduce((sum, v, i) => sum + v * reference[i]!, 0);
+        expect(dot / Math.sqrt(energy(attack) * energy(reference))).toBeGreaterThan(.9);
+        // A separate noise click must not dominate the first 20 ms.
+        const onset = attack.subarray(0, 960);
+        const changes = onset.subarray(1).map((v, i) => v - onset[i]!);
+        expect(energy(changes) / energy(onset)).toBeLessThan(.012);
         expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
         expect(samples.length).toBeLessThanOrEqual((rows.length ? plan.durationMs : 620) * 48);
         expect(samples.at(-1)).toBe(0);
         if (!reducedMotion && !rows.length) {
-          // The ordinary hit should have faded to quiet chips by the next item.
+          // Only a quiet marimba response remains by the next item.
           const body = energy(samples.subarray(hit, hit + 100 * 48));
           expect(energy(samples.subarray(hit + 100 * 48))).toBeLessThan(body * .02);
           const tail = energy(samples.subarray(hit + 120 * 48, hit + 250 * 48));
@@ -111,7 +115,7 @@ describe('Bomb impact and sweep', () => {
     expect(both.every((v, i) => Math.abs(v - (first[i]! + last[i]!) / 2) < 1e-6)).toBe(true);
   });
 
-  it('keeps the moving wash continuous but places each chip on its actual row beat', () => {
+  it('keeps the phrase continuous but places each accent on its actual row beat', () => {
     const render = (middle: number) => composeBombBlockEventSamples({
       beatStartsMs: [88, middle, 148], reducedMotion: false,
       blast: flat,
