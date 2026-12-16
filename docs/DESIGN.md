@@ -6,8 +6,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
 ## Identity and visual direction
 
 - Public name: TetraMorph. Keep the name as a single text heading.
-  Use original geometric lettering on the home screen. The initial T
-  fits four cells together in the style of the mode illustrations.
+  Use original geometric lettering on the home screen. Echo the game's
+  interlocking shapes within the letters. Leave the tilted yellow
+  piece in the Classic cover alone.
   Keep the title static and readable in all themes and forced colours.
   Avoid commercial trade dress.
 - Present the main score or survival time without an accent bar below
@@ -58,8 +59,11 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   the shared audio clock. Keep every visible piece and item face until
   the wave reaches it. A hot edge cuts through occupied cells, releasing
   fragments in their original colours. Empty rows carry only a glint at
-  each wall. Reduced motion fades cells in place. The ordinary Bomb keeps
-  its existing local blast.
+  each wall. Use a quick ignition and sweep, with reduced motion fading
+  cells in place. An ordinary Bomb briefly lights its affected rows and
+  breaks outward from the carrier. Its sound combines a short impact
+  with a textured decay. Let a chain carry that strike through a rising
+  sequence of lighter fractures. Keep peaks and playback voices bounded.
 
 ## Product scope
 

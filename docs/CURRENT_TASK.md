@@ -5,11 +5,17 @@
 The Tetris coordinator owns two local UI changes from 3e60b0c9.
 Remove the small accent bar directly under the final score or time
 in all layouts. Preserve the metric, supporting rule and ranking.
-Give the home heading original, game-specific lettering with a T
-piece. Retain the real TetraMorph heading, language choices, cover
+Give the home heading original, game-specific lettering. Integrate
+the initial into the type without repeating the Classic cover. Retain
+the real TetraMorph heading, language choices, cover
 geometry, input, motion preferences and all scoring behaviour.
-Scope is the result and navigation styles, home heading and its
-artwork, plus direct tests. Check light and dark themes, short and
+The player also requested a refined ordinary Bomb effect, a faster
+full-board clear and improved sounds for both. Preserve trigger and
+scoring rules, the reduced-motion option, and one shared beat plan.
+Scope is result and navigation styles, home heading and artwork,
+Bomb rendering, shared timing, audio synthesis and direct tests.
+Check actual single and chain activations and their sound buffers.
+Check light and dark themes, short and
 narrow screens and the transition from play to results and home.
 Capture static browser evidence under docs/evidence/t44 and record
 the T44 coordinator log. Run final gates and independent QA.
