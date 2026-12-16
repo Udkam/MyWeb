@@ -48,6 +48,12 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   accelerating gravity, fracture and multiplier. Keep synthetic damped fracture
   audio and reduced-motion endpoints. Cancel pending audio work on departure.
   Presentation never changes simulation time.
+- A full-board Bomb chain follows the trigger rows in both directions on
+  the shared audio clock. Keep every visible piece and item face until
+  the wave reaches it. A hot edge cuts through occupied cells, releasing
+  fragments in their original colours. Empty rows carry only a glint at
+  each wall. Reduced motion fades cells in place. The ordinary Bomb keeps
+  its existing local blast.
 
 ## Product scope
 

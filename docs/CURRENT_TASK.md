@@ -1,5 +1,20 @@
 # Current status — TetraMorph
 
+## T43 · Bomb chain clear · 2026-12-16
+
+The Tetris coordinator owns the local renderer change from 9ae9c705.
+Redesign only the full-board Mutation chain. Keep the normal blast,
+block art, simulation, input, scoring, queue and shared audio timing.
+Show the original materials until the front reaches each occupied cell.
+Start at the real trigger rows, break the surfaces outward in both
+directions and let the remaining light travel at the sides of the well.
+Preserve a stationary reduced-motion alternative. Exercise a sparse
+board, two-way propagation, motion changes and the handoff to play.
+Scope is src/game/render/TetrisRenderer.ts, the chain drawing helper
+and their direct tests. Use the T43 coordinator log and source-bound
+static PNGs in docs/evidence/t43. Run final gates and independent QA.
+Leave the build and stills local. No push or deployment.
+
 ## T42 · Original piece finish and object art · 2026-12-16
 
 Local QA passed for source `5a728c78` and static evidence `f50c5886`.
