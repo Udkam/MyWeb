@@ -289,6 +289,7 @@ interface GroupDrawOptions {
   material?: PieceMaterial;
   faces?: ReadonlyMap<Cell, Matrix>;
   artStrength?: number;
+  gravity?: MutationMaterialRole;
 }
 
 export interface RendererSnapshot {
@@ -1467,6 +1468,7 @@ export class TetrisRenderer {
       material,
       faces: options.faces ?? new Map(cells.map((cell, index) => [cell, itemMatrices[item][index]!])),
       artStrength: MUTATION_MATERIAL_STRENGTH[role],
+      gravity: item === 'collapse' ? role : undefined,
     });
   }
 
@@ -1486,6 +1488,31 @@ export class TetrisRenderer {
       .lineTo(centerX - radiusX, centerY)
       .lineTo(centerX, centerY - radiusY)
       .fill({ color, alpha });
+  }
+
+  /** The four beds slope differently. Each grain accelerates into its own
+   * surface, then spreads horizontally on contact. All coordinates are local. */
+  private drawGravityGrains(
+    graphics: Graphics, x: number, y: number, size: number, face: number, alpha: number,
+  ): void {
+    for (let i = 0; i < 3; i++) {
+      const u = .2 + .29 * i + .055 * ((face + i) % 3 - 1);
+      const bed = face === 0 ? .87 - .09 * u : face === 1 ? .71 + .21 * u
+        : face === 2 ? .85 - .05 * u : .85 - .18 * u;
+      const phase = (this.mutationClockMs / (830 + i * 116) + face * .239 + i * .367) % 1;
+      const t = Math.min(phase / .81, 1);
+      const impact = Math.max(0, (phase - .81) / .19);
+      const cx = x + size * u;
+      const cy = y + size * (.17 + (bed - .17) * t * t);
+      const opacity = alpha * Math.min(1, phase * 6) * (1 - impact);
+      const radius = Math.max(.66, size * (i === 1 ? .039 : .029));
+      if (t < 1) {
+        graphics.moveTo(cx, cy - t * size * .19).lineTo(cx, cy)
+          .stroke({ color: 0xf5bcff, width: radius, alpha: opacity * t * .6 });
+      }
+      this.drawMutationDiamond(graphics, cx, cy, radius * (1 + impact * 3),
+        radius * (1.32 - impact), i === 1 ? 0xffffff : 0xffc7fc, opacity);
+    }
   }
 
   private drawMutationStar(
@@ -1690,6 +1717,16 @@ export class TetrisRenderer {
           graphics.roundRect(entry.x, entry.y, size, size, radius)
             .fill({ texture: atlas, textureSpace: 'local', matrix,
               alpha: alpha * options.artStrength });
+          if (!options.gravity || this.options.reducedMotion || size < 12) continue;
+          if (options.gravity === 'active') {
+            this.drawGravityGrains(graphics, entry.x, entry.y, size, itemMatrices.collapse.indexOf(matrix), alpha);
+          } else if (options.gravity === 'settled' && this.lockPulse?.cells.some(c =>
+            c.x === entry.cell.x && c.y === entry.cell.y + VISIBLE_START_ROW)) {
+            const pulse = this.lockPulse;
+            const fade = (1 - pulse.elapsed / pulse.duration) * pulse.strength;
+            this.drawMutationDiamond(graphics, entry.x + size * .5, entry.y + size * .81,
+              size * .42, size * .068, 0xffddff, alpha * fade);
+          }
         }
       }
       const faceSignalSegments: Array<[number, number, number, number]> = [];
