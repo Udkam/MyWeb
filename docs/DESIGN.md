@@ -45,13 +45,15 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   transparent SVG and 16/32/64 PNG favicons. Shared deterministic generator geometry.
 - Single gameplay canvas: React owns composition/lifecycle; PixiJS owns board rendering.
 - Mutation cells have square, translucent science-fiction surfaces. Represent
-  freeze with fractured ice, supergravity with clear violet crystal
-  and a few suspended glints, blast
+  freeze with fractured ice, supergravity with cut amethyst and broad
+  refracting facets across each face, blast
   with a radial rupture and doubling with split light. Each piece uses four
   related faces on the ordinary bevel, outline and seam geometry. Keep their
   identity through rotation, landing and clear. Use the same art in Next
   and the interface. Keep text and pictograms off the tiles. The gravity
-  material remains still with a clear base in every pose. Show earned
+  material remains still with a clear base in every pose. During
+  supergravity draw one falling piece with its column landing guide.
+  Keep the space behind it free of afterimages. Show earned
   factors in score feedback. Use four cool stone faces with solid planes
   and natural edges, without drawn cracks. Keep the rock wall beneath them.
   Each activation originates in its actual event, with separate cues for frost,

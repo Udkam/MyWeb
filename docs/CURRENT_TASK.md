@@ -1,5 +1,18 @@
 # Current status — TetraMorph
 
+## T49 · Cut amethyst and clear falling pieces · 2026-12-16
+
+From b105ddc9, the coordinator owns the gravity tile and the
+post-activation trail. Replace only the four purple faces in
+`src/assets/tiles/mutation.webp`. Keep the atlas layout and all
+other pixels. Remove the two airborne copies in TetrisRenderer and
+update its direct tests. Preserve landing guides, lock, activation,
+column settling, the five-piece limit and the other materials.
+Verify the four cuts in Next, play and the stack. Check the fall
+under gravity at normal and reduced motion. Run gates and independent
+QA with local stills in docs/evidence/t49 and a T49 coordinator log.
+The requested lower Bomb options are a separate audition. Stay local.
+
 ## T48 · New Bomb timbres · 2026-12-16
 
 Local QA passed for source `364ca9a1` and evidence `c4fc08a5`.
