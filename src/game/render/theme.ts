@@ -15,11 +15,6 @@ export interface MutationMaterial extends PieceMaterial {
 
 export type MutationMaterialRole = 'active' | 'next' | 'ghost' | 'settled' | 'clear';
 
-export interface MutationMaterialStrength {
-  underprint: number;
-  motif: number;
-}
-
 export const CELL_STYLE = {
   gapFloor: 0.7,
   gapMin: 1.25,
@@ -115,12 +110,9 @@ export const MUTATION_MATERIALS: Record<MutationItem, MutationMaterial> = {
   },
 };
 
-export const MUTATION_MATERIAL_STRENGTH: Record<MutationMaterialRole, MutationMaterialStrength> = {
-  active: { underprint: .85, motif: 1 },
-  next: { underprint: .78, motif: 1 },
-  ghost: { underprint: 0, motif: .52 },
-  settled: { underprint: .5, motif: .87 },
-  clear: { underprint: .67, motif: .94 },
+// Keep enough of the base gradient visible to match the seven ordinary pieces.
+export const MUTATION_MATERIAL_STRENGTH: Record<MutationMaterialRole, number> = {
+  active: .77, next: .8, settled: .71, clear: .74, ghost: 0,
 };
 
 export const BEDROCK_MATERIAL: PieceMaterial = {

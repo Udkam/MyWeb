@@ -82,11 +82,11 @@ describe('T5 bright mineral matte material', () => {
   });
 
   it('uses one material grammar with quieter settled and silhouette-safe Ghost roles', () => {
-    expect(MUTATION_MATERIAL_STRENGTH.active.motif).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
-    expect(MUTATION_MATERIAL_STRENGTH.next.motif).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
-    expect(MUTATION_MATERIAL_STRENGTH.ghost.underprint).toBe(0);
-    expect(MUTATION_MATERIAL_STRENGTH.ghost.motif).toBeLessThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
-    expect(MUTATION_MATERIAL_STRENGTH.clear.motif).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled.motif);
+    expect(MUTATION_MATERIAL_STRENGTH.active).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled);
+    expect(MUTATION_MATERIAL_STRENGTH.next).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled);
+    expect(MUTATION_MATERIAL_STRENGTH.ghost).toBe(0);
+    expect(MUTATION_MATERIAL_STRENGTH.ghost).toBeLessThan(MUTATION_MATERIAL_STRENGTH.settled);
+    expect(MUTATION_MATERIAL_STRENGTH.clear).toBeGreaterThan(MUTATION_MATERIAL_STRENGTH.settled);
   });
 
   it('bridges the complete renderer shell palette from Design System tokens', () => {

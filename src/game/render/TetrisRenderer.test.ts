@@ -354,14 +354,6 @@ type RendererInternals = {
       material?: PieceMaterial;
     },
   ) => void;
-  drawMutationMaterialDetails: (
-    graphics: unknown,
-    cells: readonly Cell[],
-    item: MutationItem,
-    alpha: number,
-    role: MutationMaterialRole,
-    options: { originX: number; originY: number; unit: number; offsetX?: number; offsetY?: number; scale?: number },
-  ) => void;
   drawMutationCarrierMaterials: (
     graphics: unknown,
     state: GameState,
@@ -1674,31 +1666,31 @@ describe('Endgame undo presentation reset', () => {
     expect(geometrySignature(two.operations)).not.toBe(geometrySignature(four.operations));
   });
 
-  it('prints four distinct silhouettes without a central carrier plate', () => {
-    const renderer = new TetrisRendererClass();
-    const internals = renderer as unknown as RendererInternals;
-    const cells = [{ x: 2, y: 4 }, { x: 3, y: 4 }, { x: 2, y: 5 }, { x: 3, y: 5 }];
-    const signatures = new Set<string>();
+  it('uses four distinct UV regions without stamped symbols in every drawn material', async () => {
+    const { Texture } = await import('pixi.js');
+    const { itemMatrices } = await import('./tileTextures');
+    const renderer = new TetrisRendererClass() as unknown as RendererInternals;
+    Object.assign(renderer, { tiles: { mutation: Texture.WHITE } });
+    const cells = [{ x: 2, y: 3 }, { x: 4, y: 3 }, { x: 2, y: 5 }, { x: 3, y: 5 }];
+    const frames = new Set<unknown>();
     for (const item of MUTATION_ITEMS) {
-      const recorder = createGraphicsRecorder();
-      internals.drawMutationMaterialDetails(
-        recorder.graphics,
-        cells,
-        item,
-        1,
-        'active',
-        { originX: 0, originY: 0, unit: 20 },
-      );
-      signatures.add(geometrySignature(recorder.operations));
-      expect(recorder.operations.some((operation) => operation.kind === 'roundRect'), item).toBe(false);
-      const symbols = recorder.operations.filter(op => op.kind === 'poly');
-      expect(symbols.length).toBeGreaterThanOrEqual(4);
-      for (const shape of symbols) {
-        for (const value of shape.values) expect(value % 20).toBeGreaterThanOrEqual(1);
+      for (const unit of [7, 20, 34]) {
+        const recorder = createGraphicsRecorder();
+        renderer.drawMutationPieceMaterial(recorder.graphics, cells, 'T', item, 1, 'active',
+          { originX: 0, originY: 0, unit, active: true });
+        const layers = recorder.operations.map(op => op.options as { texture?: unknown; matrix?: unknown })
+          .filter(style => style?.texture);
+        expect(layers).toHaveLength(4);
+        expect(new Set(layers.map(style => style.matrix))).toEqual(new Set(itemMatrices[item]));
+        for (const layer of layers) frames.add(layer.matrix);
+        expect(recorder.operations.some(op => op.kind === 'poly')).toBe(false);
+        const ghost = createGraphicsRecorder();
+        renderer.drawMutationPieceMaterial(ghost.graphics, cells, 'T', item, 1, 'ghost',
+          { originX: 0, originY: 0, unit, ghost: true });
+        expect(ghost.operations.some(op => op.kind === 'fill')).toBe(false);
       }
-      expect(recorder.operations.some((operation) => operation.kind === 'circle'), item).toBe(false);
     }
-    expect(signatures.size).toBe(4);
+    expect(frames.size).toBe(16);
   });
 
   it('replaces the complete body material in every presentation role', () => {
@@ -1714,7 +1706,6 @@ describe('Endgame undo presentation reset', () => {
         material: (options as { material?: PieceMaterial }).material,
       });
     };
-    internals.drawMutationMaterialDetails = () => undefined;
 
     for (const item of MUTATION_ITEMS) {
       for (const role of ['active', 'next', 'ghost', 'settled', 'clear'] as const) {
@@ -2547,30 +2538,17 @@ describe('Endgame undo presentation reset', () => {
     ))).toBe(false);
   });
 
-  it('prints each snowflake twice on the board and simplifies it at Next size', () => {
-    const renderer = new TetrisRendererClass();
-    const internals = renderer as unknown as RendererInternals;
-    const recorder = createGraphicsRecorder();
-
-    internals.drawMutationMaterialDetails(
-      recorder.graphics,
-      [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 6 }, { x: 4, y: 6 }],
-      'freeze',
-      1,
-      'active',
-      { originX: 0, originY: 0, unit: 20 },
-    );
-
-    expect(recorder.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
-    const compact = recorder.operations.filter(op => op.kind === 'poly');
-    expect(compact).toHaveLength(4);
-    const board = createGraphicsRecorder();
-    internals.drawMutationMaterialDetails(board.graphics, [{ x: 3, y: 5 }], 'freeze', 1, 'active',
-      { originX: 0, originY: 0, unit: 34 });
-    const detailed = board.operations.filter(op => op.kind === 'poly');
-    expect(detailed).toHaveLength(2);
-    expect(detailed[1]!.values.length).toBeGreaterThan(compact[0]!.values.length);
-    expect(detailed[0]!.values[1]! - detailed[1]!.values[1]!).toBeCloseTo(1.25);
+  it('follows a face around all four orientations and keeps the square stationary', async () => {
+    const { faceOrder } = await import('./tileTextures');
+    for (const type of ['S', 'Z', 'I', 'T', 'L', 'J', 'O'] as const) {
+      for (const rotation of [0, 1, 2, 3] as const) {
+        expect([...faceOrder(type, rotation)].sort()).toEqual([0, 1, 2, 3]);
+      }
+    }
+    expect(faceOrder('O', 1)).toEqual([0, 1, 2, 3]);
+    expect(faceOrder('I', 2)).toEqual([3, 2, 1, 0]);
+    expect(faceOrder('T', 1)).toEqual([1, 2, 0, 3]);
+    expect(faceOrder('T', 3)).toEqual([3, 0, 2, 1]);
   });
 
   it('keeps Ice and Multiplier visible while reduced motion omits Supergravity trails', () => {

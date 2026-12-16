@@ -12,6 +12,7 @@ import {
   type Ticker,
 } from 'pixi.js';
 import { mutationEmblem } from '../../design/mutationEmblems';
+import { faceOrder, itemMatrices, loadTileTextures, type TileTextures } from './tileTextures';
 import { buildBedrockTexturePixels } from './basalt';
 import {
   BOARD_HEIGHT,
@@ -156,6 +157,7 @@ interface OrdinaryMultiLineClearCueCell {
   material: BoardMaterial;
   rowOrder: number;
   mutationItem: MutationItem | null;
+  face: number;
   endgameTarget: boolean;
 }
 
@@ -287,6 +289,8 @@ interface GroupDrawOptions {
   active?: boolean;
   ghost?: boolean;
   material?: PieceMaterial;
+  faces?: ReadonlyMap<Cell, number>;
+  art?: { item: MutationItem; strength: number };
 }
 
 export interface RendererSnapshot {
@@ -586,6 +590,8 @@ export class TetrisRenderer {
   );
   private particleCursor = 0;
   private particleSeed = 0x4d555441;
+  private tiles: TileTextures | null = null;
+  private readonly carrierFaces = new Map<number, readonly number[]>();
   private mutationClockMs = 0;
   private previousBoard: GameState['board'] | null = null;
   private options: RenderOptions = {
@@ -649,6 +655,7 @@ export class TetrisRenderer {
   async init(host: HTMLElement): Promise<void> {
     this.host = host;
     const app = new Application();
+    const tiles = loadTileTextures();
     await app.init({
       resizeTo: host,
       backgroundAlpha: 0,
@@ -657,6 +664,7 @@ export class TetrisRenderer {
       resolution: Math.min(window.devicePixelRatio || 1, 2),
       preference: 'webgl',
     });
+    this.tiles = await tiles;
     app.canvas.dataset.testid = 'game-canvas';
     app.canvas.setAttribute('aria-label', 'TetraMorph 10 × 20 游戏棋盘');
     app.canvas.setAttribute('role', 'img');
@@ -1270,6 +1278,11 @@ export class TetrisRenderer {
         scale: rotationScale,
       };
       if (activeMutationItem) {
+        const order = faceOrder(drawableActive.type, drawableActive.rotation);
+        activeOptions.faces = new Map(visibleActiveCells.map(cell => {
+          const index = activeCells.findIndex(c => c.x === cell.x && c.y === cell.y + VISIBLE_START_ROW);
+          return [cell, order[index] ?? index];
+        }));
         this.drawMutationPieceMaterial(
           graphics,
           visibleActiveCells,
@@ -1342,6 +1355,9 @@ export class TetrisRenderer {
     const carrierId = state.mode === 'sprint' && state.active && state.mutationActiveCarrier
       ? state.mutationActiveCarrier.id
       : null;
+    if (carrierId !== null && state.active) {
+      this.carrierFaces.set(carrierId, faceOrder(state.active.type, state.active.rotation));
+    }
     if (carrierId === this.activeMutationCarrierId) return;
     this.activeMutationCarrierId = carrierId;
     this.mutationArrival = carrierId === null || this.options.reducedMotion
@@ -1356,7 +1372,14 @@ export class TetrisRenderer {
     offsetY: number,
   ): void {
     if (state.mode !== 'sprint') return;
+    for (const id of this.carrierFaces.keys()) {
+      if (id !== this.activeMutationCarrierId && !state.mutationCarriers.some(c => c.id === id)) {
+        this.carrierFaces.delete(id);
+      }
+    }
     for (const carrier of state.mutationCarriers) {
+      const order = this.carrierFaces.get(carrier.id);
+      const faces = new Map<Cell, number>();
       const stableByMaterial = new Map<BoardMaterial, Cell[]>();
       const transitioningCells: Array<{
         cell: Cell;
@@ -1364,7 +1387,7 @@ export class TetrisRenderer {
         alpha: number;
         scale: number;
       }> = [];
-      for (const cell of carrier.cells) {
+      for (const [index, cell] of carrier.cells.entries()) {
         if (cell.y < VISIBLE_START_ROW || cell.y >= VISIBLE_START_ROW + VISIBLE_HEIGHT) continue;
         const boardMaterial = state.board[cell.y]?.[cell.x];
         if (!boardMaterial) continue;
@@ -1376,6 +1399,7 @@ export class TetrisRenderer {
         );
         if (sample?.complete) continue;
         const visibleCell = { x: cell.x, y: cell.y - VISIBLE_START_ROW };
+        faces.set(visibleCell, order?.[index] ?? index);
         if (sample?.active) {
           transitioningCells.push({
             cell: visibleCell,
@@ -1401,6 +1425,7 @@ export class TetrisRenderer {
             originX: layout.x,
             originY: layout.y,
             unit: layout.cell,
+            faces,
             offsetY,
           },
         );
@@ -1417,6 +1442,7 @@ export class TetrisRenderer {
             originX: layout.x,
             originY: layout.y,
             unit: layout.cell,
+            faces,
             offsetY,
             scale: transition.scale,
           },
@@ -1437,64 +1463,12 @@ export class TetrisRenderer {
   ): void {
     if (cells.length === 0 || alpha <= 0) return;
     const material = this.mutationMaterial(item);
-    this.drawCellGroups(graphics, cells, type, alpha, { ...options, material });
-    this.drawMutationMaterialDetails(graphics, cells, item, alpha, role, options);
-  }
-
-  /** Every surviving cell keeps its mark when a line splits the carrier. */
-  private drawMutationMaterialDetails(
-    graphics: Graphics,
-    cells: readonly Cell[],
-    item: MutationItem,
-    alpha: number,
-    role: MutationMaterialRole,
-    options: GroupDrawOptions,
-  ): void {
-    if (cells.length === 0 || alpha <= 0) return;
-    const material = this.mutationMaterial(item);
-    const strength = MUTATION_MATERIAL_STRENGTH[role];
-    const token = MUTATION_VFX_TOKENS[item];
-    const pulse = role === 'active' && !this.options.reducedMotion
-      ? .96 + Math.sin(this.mutationClockMs / token.animation.pulseMs * Math.PI * 2) * .04
-      : 1;
-    const scale = options.scale ?? 1;
-    const offsetX = options.offsetX ?? 0;
-    const offsetY = options.offsetY ?? 0;
-    const size = options.unit * scale;
-    if (size < 5) return;
-    const ghost = role === 'ghost';
-    const compact = size < 24 || ghost;
-    const marks = mutationEmblem(item, compact);
-    const unit = size * (ghost ? .56 : compact ? .72 : .69) / 24;
-    for (const component of orthogonalCellComponents(cells)) {
-      const minX = Math.min(...component.map((cell) => cell.x));
-      const maxX = Math.max(...component.map((cell) => cell.x));
-      const minY = Math.min(...component.map((cell) => cell.y));
-      const maxY = Math.max(...component.map((cell) => cell.y));
-      const componentCenterX = options.originX + ((minX + maxX + 1) * options.unit) / 2;
-      const componentCenterY = options.originY + ((minY + maxY + 1) * options.unit) / 2;
-      for (const cell of component) {
-        const x = options.originX + (cell.x + .5) * options.unit;
-        const y = options.originY + (cell.y + .5) * options.unit;
-        const centerX = componentCenterX + (x - componentCenterX) * scale + offsetX;
-        const centerY = componentCenterY + (y - componentCenterY) * scale + offsetY;
-        const baseline = centerY - (ghost ? 0 : size * .044);
-        const print = (dy: number, color: number, intensity: number) => {
-          for (const mark of marks) {
-            const points = mark.map((v, i) => (i % 2 ? baseline + dy : centerX) + (v - 12) * unit);
-            graphics.poly(points);
-          }
-          graphics.fill({ color, alpha: intensity * alpha });
-        };
-        // Offset underprint reads as a shallow impression at board scale. At
-        // small Next and ghost sizes a single ink silhouette stays legible.
-        if (!compact) print(1.25, material.innerEdge, strength.underprint);
-        print(0, ghost ? material.glow : material.ink, strength.motif * pulse);
-        if (!ghost && item === 'bomb') {
-          this.drawMutationStar(graphics, centerX, baseline, unit * 5.1, unit * 2.1, material.glow, alpha);
-        }
-      }
-    }
+    this.drawCellGroups(graphics, cells, type, alpha, {
+      ...options,
+      material,
+      faces: options.faces ?? new Map(cells.map((cell, index) => [cell, index])),
+      art: { item, strength: MUTATION_MATERIAL_STRENGTH[role] },
+    });
   }
 
   private drawMutationDiamond(
@@ -1707,6 +1681,18 @@ export class TetrisRenderer {
       }
       graphics.fill({ fill: this.gradientFor(material), alpha });
 
+      // Use the same body, bridge fill and perimeter as the original pieces.
+      // Clip only the optical texture to each face, below its bevel and seams.
+      const atlas = this.tiles?.mutation;
+      if (atlas && options.art) {
+        const { item, strength } = options.art;
+        for (const entry of geometry) {
+          const variant = options.faces?.get(entry.cell) ?? 0;
+          graphics.roundRect(entry.x, entry.y, size, size, radius)
+            .fill({ texture: atlas, textureSpace: 'local', matrix: itemMatrices[item][variant],
+              alpha: alpha * strength });
+        }
+      }
       const faceSignalSegments: Array<[number, number, number, number]> = [];
       const faceDarkSegments: Array<[number, number, number, number]> = [];
       for (const entry of geometry) {
@@ -1731,7 +1717,7 @@ export class TetrisRenderer {
         Math.min(CELL_STYLE.faceDarkAlpha, alpha),
         faceBevelWidth,
       );
-      for (const entry of options.material ? [] : geometry) {
+      for (const entry of geometry) {
         const inset = Math.max(1, size * .14);
         const left = entry.x + inset;
         const top = entry.y + inset;
@@ -2496,7 +2482,7 @@ export class TetrisRenderer {
   ): void {
     for (const cue of this.ordinaryMultiLineClearCues) {
       if (!cue.committed) continue;
-      for (const { cell, material, rowOrder, mutationItem } of cue.cells) {
+      for (const { cell, material, rowOrder, mutationItem, face } of cue.cells) {
         if (cell.y < VISIBLE_START_ROW || cell.y >= VISIBLE_START_ROW + VISIBLE_HEIGHT) continue;
         const sample = classicLineClearCellSample(
           cue.elapsed,
@@ -2515,6 +2501,7 @@ export class TetrisRenderer {
           scale: sample.scale,
         };
         if (mutationItem) {
+          drawOptions.faces = new Map([[visibleCell, face]]);
           this.drawMutationPieceMaterial(
             graphics,
             [visibleCell],
@@ -2686,10 +2673,11 @@ export class TetrisRenderer {
     ));
     if (duplicate) return;
 
-    const mutationItemByCell = new Map<string, MutationItem>();
+    const mutationItemByCell = new Map<string, { item: MutationItem; face: number }>();
     for (const carrier of state.mutationCarriers ?? []) {
-      for (const cell of carrier.cells) {
-        mutationItemByCell.set(`${cell.x},${cell.y}`, carrier.item);
+      const order = this.carrierFaces.get(carrier.id);
+      for (const [index, cell] of carrier.cells.entries()) {
+        mutationItemByCell.set(`${cell.x},${cell.y}`, { item: carrier.item, face: order?.[index] ?? index });
       }
     }
     const endgameTargetCells = new Set(
@@ -2701,11 +2689,13 @@ export class TetrisRenderer {
       for (let x = 0; x < BOARD_WIDTH; x += 1) {
         const material = state.board[row]?.[x];
         if (!material || material === ANCHOR_CELL || material === BEDROCK_CELL) continue;
+        const mutation = mutationItemByCell.get(`${x},${row}`);
         cells.push({
           cell: { x, y: row },
           material,
           rowOrder,
-          mutationItem: mutationItemByCell.get(`${x},${row}`) ?? null,
+          mutationItem: mutation?.item ?? null,
+          face: mutation?.face ?? 0,
           endgameTarget: endgameTargetCells.has(`${x},${row}`),
         });
       }
@@ -3739,6 +3729,7 @@ export class TetrisRenderer {
   }
 
   private clearMutationVisualState(): void {
+    this.carrierFaces.clear();
     this.mutationFields.clear();
     this.mutationFlashQueue.length = 0;
     this.pendingBombClearOutcome = null;
