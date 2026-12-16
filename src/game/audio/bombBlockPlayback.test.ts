@@ -58,10 +58,26 @@ describe('Bomb impact and chain', () => {
         const reference = synth.subarray(hit, hit + attack.length);
         const dot = attack.reduce((sum, v, i) => sum + v * reference[i]!, 0);
         expect(dot / Math.sqrt(energy(attack) * energy(reference))).toBeGreaterThan(.9);
-        // A separate noise click must not dominate the first 20 ms.
+        // A short burst should precede the strongest note without turning
+        // into a high-frequency click. Keep the response on the original bank.
         const onset = attack.subarray(0, 960);
         const changes = onset.subarray(1).map((v, i) => v - onset[i]!);
-        expect(energy(changes) / energy(onset)).toBeLessThan(.012);
+        expect(energy(onset.subarray(0, 8 * 48))).toBeGreaterThan(1);
+        expect(energy(changes) / energy(onset)).toBeGreaterThan(.015);
+        expect(energy(changes) / energy(onset)).toBeLessThan(.08);
+        if (!reducedMotion) {
+          const offset = rows.length ? 380 * 48 : 0;
+          const dry = pcm.subarray(offset, offset + 100 * 48);
+          const previous = energy(dry) * (rows.length ? .166 : .18) ** 2;
+          const current = energy(samples.subarray(hit, hit + 100 * 48));
+          expect(current / previous).toBeGreaterThan(2.5);
+          expect(current / previous).toBeLessThan(5);
+          if (!rows.length) {
+            // Before the centre hit's two wall accents at about 98 ms.
+            const tail = samples.subarray(hit + 70 * 48, hit + 95 * 48);
+            expect(tail.every((v, i) => Math.abs(v - dry[i + 70 * 48]! * .27) < 1e-6)).toBe(true);
+          }
+        }
         expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
         expect(samples.length).toBeLessThanOrEqual((rows.length ? plan.durationMs : 620) * 48);
         expect(samples.at(-1)).toBe(0);
@@ -128,19 +144,20 @@ describe('Bomb impact and chain', () => {
 
   it('reads decoded 44.1 kHz samples at their original time on the 48 kHz beat clock', () => {
     const pcm = new Float32Array(39_337);
-    pcm[441] = .25;
-    pcm[380 * 44.1 + 441] = .5;
+    // Probe 80 ms into each take, between the burst and the wall accents.
+    pcm[3528] = .25;
+    pcm[380 * 44.1 + 3528] = .5;
     const samples = composeBombBlockEventSamples({
       beatStartsMs: [88, 108], reducedMotion: false,
       blast: { sampleRate: 44_100, getChannelData: () => pcm },
     });
-    expect(samples[98 * 48]).toBeCloseTo(.083, 4);
+    expect(samples[168 * 48]).toBeCloseTo(.5 * .249, 4);
     const ordinary = composeBombBlockEventSamples({
       beatStartsMs: [220], reducedMotion: false,
       blast: { sampleRate: 44_100, getChannelData: () => pcm },
     });
-    expect(ordinary[230 * 48]).toBeCloseTo(.045, 4);
-    expect(samples[88 * 48 + 441]).toBe(0);
+    expect(ordinary[300 * 48]).toBeCloseTo(.25 * .27, 4);
+    expect(samples[88 * 48 + 3528]).toBe(0);
   });
 
   it('keeps the first strike stronger than the rolling hits and ends within the visual window', () => {
@@ -151,7 +168,8 @@ describe('Bomb impact and chain', () => {
       expect(s.length).toBeLessThanOrEqual(600 * 48);
       expect(energy(s.slice(0, first))).toBe(0);
       expect(energy(s.slice(first, first + 960))).toBeGreaterThan(energy(s.slice(first + 4800, first + 5760)) * 3);
-      expect(peak(s)).toBeLessThanOrEqual(.160001);
+      expect(peak(s)).toBeGreaterThan(.22);
+      expect(peak(s)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
       expect(s.at(-1)).toBe(0);
     }
   });
@@ -166,8 +184,7 @@ describe('Bomb impact and chain', () => {
     expect(samples).toHaveLength((220 + 256) * 48);
     expect(energy(samples.slice(0, impact))).toBe(0);
     expect(energy(samples.slice(impact))).toBeGreaterThan(0);
-    expect(peak(samples)).toBeGreaterThan(0.05);
-    expect(peak(samples)).toBeLessThan(0.11);
+    expect(peak(samples)).toBeGreaterThan(.23);
     expect(energy(samples.slice(impact + 140 * 48))).toBeGreaterThan(.001);
     expect(energy(samples.slice(impact + 140 * 48))).toBeLessThan(energy(samples.slice(impact, impact + 960)) * .1);
     expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
@@ -194,7 +211,7 @@ describe('Bomb impact and chain', () => {
     const options = { beatStartsMs: Array.from({ length: 30 }, (_, i) => 50 + i * 2), reducedMotion: true };
     const samples = composeBombBlockEventSamples(options);
     expect(samples).toEqual(composeBombBlockEventSamples(options));
-    expect(peak(samples)).toBeLessThanOrEqual(.160001);
+    expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
     expect(samples[50 * 48]).toBe(0);
     expect(samples.at(-1)).toBe(0);
   });

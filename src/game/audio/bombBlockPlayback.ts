@@ -12,7 +12,7 @@ export const BOMB_BLOCK_PLAYBACK_CONTRACT = Object.freeze({
   fullTailMs: 256,
   chainTailMs: 132,
   reducedTailMs: 90,
-  rawPeakCeiling: 0.18,
+  rawPeakCeiling: 0.32,
 } as const);
 
 export interface ComposeBombBlockEventOptions {
@@ -173,18 +173,51 @@ function sampledBlast(
   const firstFrame = chain ? Math.round(sampledTailMs * blast.sampleRate / 1000) : 0;
   const source = blast.getChannelData(0);
   const step = blast.sampleRate / RATE;
-  const gain = options.reducedMotion ? .128 : chain ? .166 : .18;
   for (let i = hit; i < end; i++) {
     const position = firstFrame + (i - hit) * step;
     const index = Math.floor(position);
     const a = source[index] ?? 0;
     const sample = a + ((source[index + 1] ?? 0) - a) * (position - index);
     const fade = Math.min(1, (end - 1 - i) / (25 * FRAMES_PER_MS));
-    const v = sample * gain * (1 + output[i]!) * fade;
-    output[i] = Math.max(-.1799, Math.min(.1799, v));
+    output[i] = sample * (1 + output[i]!) * fade;
   }
   output[end - 1] = 0;
   return output;
+}
+
+// Add one short burst per activation. The falling low note lands under
+// the first marimba strike. Two smoothing stages round off the top of
+// the noise, and subtracting the slow filter keeps the low end pitched.
+function mixImpact(samples: Float32Array, hit: number, chain: boolean, reduced: boolean): void {
+  const gain = reduced ? .192 : chain ? .249 : .27;
+  const burst = reduced ? .13 : .185;
+  const length = 70 * FRAMES_PER_MS;
+  const bass = chain ? 110 : 130.81;
+  let seed = 0x718b2f, fast = 0, mid = 0, slow = 0, phase = 0;
+
+  for (let i = 0; i < samples.length - hit; i++) {
+    let v = samples[hit + i]! * gain;
+    if (i < length) {
+      const t = i / RATE;
+      seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+      const white = seed / 2147483648;
+      fast += .38 * (white - fast);
+      mid += .52 * (fast - mid);
+      slow += .046 * (white - slow);
+      phase += TAU / RATE * (bass + 392 * Math.exp(-t / .004));
+      const body = (Math.sin(phase) + .32 * Math.sin(phase * 1.78)) * Math.exp(-t / .019);
+      const crack = (mid - slow) * (2.35 * Math.exp(-t / .025) + 1.6 * Math.exp(-t / .0035));
+      const attack = Math.min(1, i / (.75 * FRAMES_PER_MS));
+      const fade = Math.min(1, (length - i) / (10 * FRAMES_PER_MS));
+      v += burst * Math.tanh((body + crack) * attack) * fade;
+    }
+
+    // Round off coincident peaks without turning down the quieter notes.
+    if (Math.abs(v) > .235) {
+      v = Math.sign(v) * (.235 + .083 * Math.tanh((Math.abs(v) - .235) / .083));
+    }
+    samples[hit + i] = v;
+  }
 }
 
 /** One bounded, cancellable buffer per activation. No sound before the visual hit. */
@@ -196,9 +229,10 @@ export function composeBombBlockEventSamples(
   const output = options.blast
     ? sampledBlast(options.blast, starts, options)
     : synthesizeFallback(starts, options);
+  mixImpact(output, starts[0]!, starts.length > 1, options.reducedMotion);
   for (const sample of output) {
     if (!Number.isFinite(sample) || Math.abs(sample) > BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling) {
-      throw new Error('Bomb block-break mix exceeded its finite quiet range.');
+      throw new Error('Bomb block-break mix exceeded its finite peak limit.');
     }
   }
   return output;
@@ -220,7 +254,8 @@ function synthesizeFallback(starts: readonly number[], options: ComposeBombBlock
     output[i]! *= (1 + accents[i]!) * fade;
     peak = Math.max(peak, Math.abs(output[i]!));
   }
-  const scale = (chain ? .15 : .105) / Math.max(peak, .0001);
+  // Match the bank's peak before applying the same playback gain and burst.
+  const scale = .945 / Math.max(peak, .0001);
   for (let i = hit; i < output.length; i++) output[i]! *= scale;
   output[output.length - 1] = 0;
   return output;

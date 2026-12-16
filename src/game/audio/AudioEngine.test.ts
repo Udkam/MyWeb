@@ -3,6 +3,7 @@ import { createBrowserPlatform } from '../../platform/browserPlatform';
 import type { GameEvent } from '../core';
 import { AudioEngine, type AcceptedAudioAssetLoader } from './AudioEngine';
 import { audioCue } from './audioPalette';
+import { BOMB_BLOCK_PLAYBACK_CONTRACT } from './bombBlockPlayback';
 
 class FakeAudioParam {
   value = 0;
@@ -484,8 +485,8 @@ describe('AudioEngine accepted production contract', () => {
     expect(createdBuffers[0]?.length).toBe(28_800);
     const samples = createdBuffers[0]?.getChannelData(0) ?? new Float32Array();
     expect(samples.slice(0, 220 * 48).every((sample) => sample === 0)).toBe(true);
-    expect(Math.max(...samples.slice(220 * 48).map(Math.abs))).toBeGreaterThan(0.05);
-    expect(Math.max(...samples.map(Math.abs))).toBeLessThan(0.11);
+    expect(Math.max(...samples.slice(220 * 48).map(Math.abs))).toBeGreaterThan(.15);
+    expect(Math.max(...samples.map(Math.abs))).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
   });
 
   it('uses the pre-clear carrier location for ordinary Bomb fragments', async () => {
@@ -578,7 +579,7 @@ describe('AudioEngine accepted production contract', () => {
     expect(bombSource.starts[0]?.time).toBeCloseTo(4.011);
     const samples = createdBuffers.at(-1)?.getChannelData(0) ?? new Float32Array();
     expect(samples.slice(0, 220 * 48).every((sample) => sample === 0)).toBe(true);
-    expect(Math.max(...samples.map(Math.abs))).toBeLessThan(0.11);
+    expect(Math.max(...samples.map(Math.abs))).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
   });
 
   it('lets Ice own a resolution frame without stacking hard-drop, lock, or clear sounds', async () => {
