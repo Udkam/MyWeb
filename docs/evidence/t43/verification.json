@@ -1,0 +1,3009 @@
+{
+  "task": "T43",
+  "base": "9ae9c70502a441154b7d124f4bfce0a451a354c0",
+  "scope": "498aa8624a06381187218106c4fcc876a8224262",
+  "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+  "gates": {
+    "typecheck": "passed",
+    "targeted": 114,
+    "full": {
+      "passed": 816,
+      "skipped": 17
+    },
+    "build": {
+      "status": "passed",
+      "chunk": "index-CHH42wLg.js",
+      "sizeKB": 651.02,
+      "gzipKB": 196.99,
+      "warning": "Vite chunk size above 500 kB"
+    },
+    "smoke": {
+      "scenes": [
+        {
+          "name": "desktop",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "mobile",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "landscape",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        }
+      ],
+      "errors": []
+    }
+  },
+  "method": [
+    "Ego Lite at 127.0.0.1:4314. board, low, band and rest replay legal placements on a seeded Core session with the product TetrisRenderer. Times are elapsed presentation milliseconds after commit. Only rest enables reduced motion. The simulation is held while sampling. No board cells or effect events were injected.",
+    "The live-chain run uses the game at /play/mutation with QA actions and ticks, then physical-key events through browser automation. l and r move, t rotates clockwise, d drops. After the chain we pressed ArrowLeft then Space and returned home. Narrow screens are browser simulations. The standalone renderer on the four seeded boards puts its Next piece at top left. The app uses the HUD outside the board.",
+    "The overview PNG is a browser capture of the first four static images and captions. Screenshots here are stills only."
+  ],
+  "baseline": {
+    "seed": 174306826,
+    "source": "9ae9c70502a441154b7d124f4bfce0a451a354c0",
+    "pre": {
+      "grid": [
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        ".......LL.",
+        ".SSOO.OOL.",
+        "SSJOOSOOLL",
+        ".ZJJJSSILL"
+      ],
+      "carriers": [
+        {
+          "id": 4,
+          "item": "bomb",
+          "cells": [
+            {
+              "x": 6,
+              "y": 37
+            },
+            {
+              "x": 7,
+              "y": 37
+            },
+            {
+              "x": 6,
+              "y": 38
+            },
+            {
+              "x": 7,
+              "y": 38
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "item": "bomb",
+          "cells": [
+            {
+              "x": 7,
+              "y": 36
+            },
+            {
+              "x": 8,
+              "y": 36
+            },
+            {
+              "x": 8,
+              "y": 37
+            },
+            {
+              "x": 8,
+              "y": 38
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "item": "bomb",
+          "cells": [
+            {
+              "x": 1,
+              "y": 37
+            },
+            {
+              "x": 2,
+              "y": 37
+            },
+            {
+              "x": 0,
+              "y": 38
+            },
+            {
+              "x": 1,
+              "y": 38
+            }
+          ]
+        }
+      ],
+      "lines": 4,
+      "score": 780,
+      "rows": [
+        38
+      ]
+    },
+    "after": {
+      "score": 2660,
+      "lines": 8,
+      "occupied": 0
+    },
+    "trigger": {
+      "type": "mutation-activated",
+      "item": "bomb",
+      "durationTicks": 0,
+      "score": 1800,
+      "rowsRemoved": 4,
+      "triggerCells": [
+        {
+          "x": 6,
+          "y": 37
+        },
+        {
+          "x": 7,
+          "y": 37
+        },
+        {
+          "x": 6,
+          "y": 38
+        },
+        {
+          "x": 7,
+          "y": 38
+        },
+        {
+          "x": 7,
+          "y": 36
+        },
+        {
+          "x": 8,
+          "y": 36
+        },
+        {
+          "x": 8,
+          "y": 37
+        },
+        {
+          "x": 8,
+          "y": 38
+        },
+        {
+          "x": 1,
+          "y": 37
+        },
+        {
+          "x": 2,
+          "y": 37
+        },
+        {
+          "x": 0,
+          "y": 38
+        },
+        {
+          "x": 1,
+          "y": 38
+        }
+      ],
+      "blastRows": [
+        37,
+        38,
+        39
+      ],
+      "participatingBombCount": 3,
+      "bombOutcome": "chain-clear",
+      "chainOriginCarrierId": 4,
+      "chainOriginCells": [
+        {
+          "x": 6,
+          "y": 37
+        },
+        {
+          "x": 7,
+          "y": 37
+        },
+        {
+          "x": 6,
+          "y": 38
+        },
+        {
+          "x": 7,
+          "y": 38
+        }
+      ],
+      "chainTriggerRows": [
+        38
+      ]
+    },
+    "check": "Same seed, moves, locked cells, trigger, score, lines and empty committed board in low. Original run observed in game and replayed before the source change."
+  },
+  "diagnostics": [
+    {
+      "name": "board",
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:35.350Z",
+      "total": 341,
+      "console": 2,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    },
+    {
+      "name": "low",
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:41.427Z",
+      "total": 319,
+      "console": 2,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    },
+    {
+      "name": "band",
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:49.222Z",
+      "total": 315,
+      "console": 2,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    },
+    {
+      "name": "rest",
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:55.975Z",
+      "total": 340,
+      "console": 2,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    },
+    {
+      "name": "runtime",
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:27:31.113Z",
+      "total": 647,
+      "console": 3,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    }
+  ],
+  "frames": {
+    "live-chain": {
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:27:30.411Z",
+      "initial": {
+        "seed": 2757209590,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 0,
+        "lines": 0,
+        "score": 0,
+        "active": "O",
+        "last": null,
+        "freezeTicks": 0,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1
+      },
+      "plan": [
+        {
+          "key": "rrrrd",
+          "delay": 0
+        },
+        {
+          "key": "rrd",
+          "delay": 0
+        },
+        {
+          "key": "td",
+          "delay": 0
+        },
+        {
+          "key": "tld",
+          "delay": 0
+        },
+        {
+          "key": "rrrd",
+          "delay": 0
+        },
+        {
+          "key": "llld",
+          "delay": 0
+        },
+        {
+          "key": "rrrrd",
+          "delay": 0
+        },
+        {
+          "key": "ttrrrd",
+          "delay": 0
+        },
+        {
+          "key": "tllld",
+          "delay": 0
+        },
+        {
+          "key": "ld",
+          "delay": 0
+        },
+        {
+          "key": "td",
+          "delay": 0
+        },
+        {
+          "key": "tllld",
+          "delay": 0
+        },
+        {
+          "key": "rrrd",
+          "delay": 0
+        },
+        {
+          "key": "tld",
+          "delay": 0
+        },
+        {
+          "key": "rd",
+          "delay": 0
+        },
+        {
+          "key": "trrrrd",
+          "delay": 0
+        },
+        {
+          "key": "d",
+          "delay": 0
+        },
+        {
+          "key": "tttrrrd",
+          "delay": 0
+        },
+        {
+          "key": "tttrrrrrd",
+          "delay": 0
+        },
+        {
+          "key": "tllld",
+          "delay": 0
+        },
+        {
+          "key": "ttrrrd",
+          "delay": 0
+        },
+        {
+          "key": "d",
+          "delay": 0
+        },
+        {
+          "key": "ttrrd",
+          "delay": 0
+        },
+        {
+          "key": "tllld",
+          "delay": 0
+        },
+        {
+          "key": "rd",
+          "delay": 0
+        },
+        {
+          "key": "trrrrd",
+          "delay": 0
+        },
+        {
+          "key": "tlld",
+          "delay": 0
+        },
+        {
+          "key": "tllllld",
+          "delay": 0
+        }
+      ],
+      "marks": {},
+      "sequences": {
+        "chain": {
+          "pre": {
+            "score": 750,
+            "lines": 0,
+            "pieceCount": 28,
+            "rows": [
+              35,
+              38
+            ],
+            "grid": [
+              "..........",
+              "..........",
+              "..........",
+              "..........",
+              "..........",
+              "..........",
+              ".....OO...",
+              "...Z.OO.S.",
+              "..ZZ.LLLSS",
+              ".TZJ.LJJJS",
+              ".TTJJJLLJT",
+              ".TZIIIILTT",
+              ".ZZJJOOLST",
+              ".ZZJSOOTSS",
+              ".ZZJSSTTTS",
+              "IZIOOSLLLL",
+              "I.IOO.LLLL",
+              "I.IJJZIIII",
+              "ITIJZZSSOO",
+              "TTTJZSS.OO"
+            ],
+            "carriers": [
+              {
+                "id": 1,
+                "item": "freeze",
+                "cells": [
+                  {
+                    "x": 6,
+                    "y": 37
+                  },
+                  {
+                    "x": 7,
+                    "y": 37
+                  },
+                  {
+                    "x": 8,
+                    "y": 37
+                  },
+                  {
+                    "x": 9,
+                    "y": 37
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "item": "bomb",
+                "cells": [
+                  {
+                    "x": 6,
+                    "y": 35
+                  },
+                  {
+                    "x": 7,
+                    "y": 35
+                  },
+                  {
+                    "x": 8,
+                    "y": 35
+                  },
+                  {
+                    "x": 6,
+                    "y": 36
+                  }
+                ]
+              },
+              {
+                "id": 3,
+                "item": "bomb",
+                "cells": [
+                  {
+                    "x": 2,
+                    "y": 33
+                  },
+                  {
+                    "x": 1,
+                    "y": 34
+                  },
+                  {
+                    "x": 2,
+                    "y": 34
+                  },
+                  {
+                    "x": 1,
+                    "y": 35
+                  }
+                ]
+              },
+              {
+                "id": 4,
+                "item": "freeze",
+                "cells": [
+                  {
+                    "x": 3,
+                    "y": 32
+                  },
+                  {
+                    "x": 4,
+                    "y": 32
+                  },
+                  {
+                    "x": 3,
+                    "y": 33
+                  },
+                  {
+                    "x": 3,
+                    "y": 34
+                  }
+                ]
+              },
+              {
+                "id": 5,
+                "item": "freeze",
+                "cells": [
+                  {
+                    "x": 6,
+                    "y": 30
+                  },
+                  {
+                    "x": 7,
+                    "y": 30
+                  },
+                  {
+                    "x": 7,
+                    "y": 31
+                  },
+                  {
+                    "x": 7,
+                    "y": 32
+                  }
+                ]
+              },
+              {
+                "id": 6,
+                "item": "freeze",
+                "cells": [
+                  {
+                    "x": 1,
+                    "y": 29
+                  },
+                  {
+                    "x": 1,
+                    "y": 30
+                  },
+                  {
+                    "x": 2,
+                    "y": 30
+                  },
+                  {
+                    "x": 1,
+                    "y": 31
+                  }
+                ]
+              },
+              {
+                "id": 7,
+                "item": "freeze",
+                "cells": [
+                  {
+                    "x": 3,
+                    "y": 27
+                  },
+                  {
+                    "x": 2,
+                    "y": 28
+                  },
+                  {
+                    "x": 3,
+                    "y": 28
+                  },
+                  {
+                    "x": 2,
+                    "y": 29
+                  }
+                ]
+              },
+              {
+                "id": 8,
+                "item": "bomb",
+                "cells": [
+                  {
+                    "x": 0,
+                    "y": 35
+                  },
+                  {
+                    "x": 0,
+                    "y": 36
+                  },
+                  {
+                    "x": 0,
+                    "y": 37
+                  },
+                  {
+                    "x": 0,
+                    "y": 38
+                  }
+                ]
+              }
+            ]
+          },
+          "on": {
+            "name": "chain",
+            "duration": 1280,
+            "elapsed": 8.300000000000182,
+            "columns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "boardState": {
+            "occupied": 0,
+            "stored": 0,
+            "pending": []
+          },
+          "state": {
+            "seed": 2757209590,
+            "mode": "sprint",
+            "status": "playing",
+            "pieceCount": 28,
+            "lines": 14,
+            "score": 1750,
+            "active": "T",
+            "last": "freeze",
+            "freezeTicks": 600,
+            "gravityPieces": 0,
+            "multiplier": 1,
+            "bedrock": 0,
+            "rocks": [],
+            "warning": [],
+            "particles": 0,
+            "canvases": 1
+          },
+          "placement": 28,
+          "series": [
+            {
+              "ms": 200,
+              "duration": 1280,
+              "phases": [
+                "chain-propagation"
+              ],
+              "pixels": {
+                "width": 352,
+                "height": 704
+              },
+              "particles": 0,
+              "file": "live-chain-04.png"
+            },
+            {
+              "ms": 350,
+              "duration": 1280,
+              "phases": [
+                "chain-propagation"
+              ],
+              "pixels": {
+                "width": 352,
+                "height": 704
+              },
+              "particles": 0,
+              "file": "live-chain-07.png"
+            },
+            {
+              "ms": 450,
+              "duration": 1280,
+              "phases": [
+                "chain-propagation"
+              ],
+              "pixels": {
+                "width": 352,
+                "height": 704
+              },
+              "particles": 0,
+              "file": "live-chain-09.png"
+            },
+            {
+              "ms": 1233,
+              "duration": 1280,
+              "phases": [
+                "chain-propagation"
+              ],
+              "pixels": {
+                "width": 352,
+                "height": 704
+              },
+              "particles": 0,
+              "file": "live-chain-25.png"
+            }
+          ]
+        }
+      },
+      "triple": [],
+      "end": {
+        "seed": 2757209590,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 28,
+        "lines": 14,
+        "score": 1750,
+        "active": "T",
+        "last": "freeze",
+        "freezeTicks": 600,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1
+      },
+      "missing": []
+    },
+    "board": {
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:35.348Z",
+      "moves": [
+        "llld",
+        "d",
+        "lld",
+        "rrrd",
+        "rd",
+        "tlllld",
+        "ttld",
+        "tttrrrd",
+        "ttd",
+        "trrrd",
+        "ttllld",
+        "rrd",
+        "ld",
+        "trrd",
+        "llld",
+        "tlld",
+        "td",
+        "ttld",
+        "ttrrd",
+        "trrrd",
+        "rd",
+        "ld",
+        "ttd",
+        "trrd",
+        "trrrrd",
+        "tlllld",
+        "tllld",
+        "tttrrrrd",
+        "tllllld",
+        "d",
+        "rrrd",
+        "rd",
+        "tllld",
+        "llld",
+        "tlld",
+        "ld",
+        "ttld",
+        "tlllld",
+        "ttrrrd",
+        "rrd",
+        "tlllld",
+        "trrrrd"
+      ],
+      "seed": 174600611,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 900,
+        "rowsRemoved": 16,
+        "triggerCells": [
+          {
+            "x": 5,
+            "y": 35
+          },
+          {
+            "x": 6,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          },
+          {
+            "x": 5,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 27
+          },
+          {
+            "x": 7,
+            "y": 27
+          }
+        ],
+        "blastRows": [
+          27,
+          28,
+          29
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 9,
+        "chainOriginCells": [
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          }
+        ],
+        "chainTriggerRows": [
+          28
+        ]
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          ".I........",
+          ".ILLL.....",
+          ".ILOOZZ.S.",
+          ".ISOO.ZZSS",
+          "JJSSZZTTTS",
+          "JOOSTZZTL.",
+          "JOOTTTLLL.",
+          "IJJJJJSLL.",
+          "IJZOOJSSL.",
+          "IJZOOOOSL.",
+          "IZLLLOO.I.",
+          "TZLZSJJJI.",
+          "TTZZSSSJI.",
+          "TTZOOSSSI.",
+          "TTTOOZZSI.",
+          "TTTJJJZZI."
+        ],
+        "carriers": [
+          {
+            "id": 2,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 1,
+                "y": 37
+              },
+              {
+                "x": 0,
+                "y": 38
+              },
+              {
+                "x": 1,
+                "y": 38
+              },
+              {
+                "x": 2,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 3,
+                "y": 35
+              },
+              {
+                "x": 2,
+                "y": 36
+              },
+              {
+                "x": 3,
+                "y": 36
+              },
+              {
+                "x": 2,
+                "y": 37
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 35
+              },
+              {
+                "x": 6,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 36
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 6,
+                "y": 31
+              },
+              {
+                "x": 6,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 0,
+                "y": 31
+              },
+              {
+                "x": 0,
+                "y": 32
+              },
+              {
+                "x": 0,
+                "y": 33
+              },
+              {
+                "x": 0,
+                "y": 34
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 4,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 29
+              },
+              {
+                "x": 6,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 8,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 1,
+                "y": 31
+              },
+              {
+                "x": 2,
+                "y": 31
+              },
+              {
+                "x": 1,
+                "y": 32
+              },
+              {
+                "x": 1,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 2,
+                "y": 27
+              },
+              {
+                "x": 2,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 2,
+                "y": 25
+              },
+              {
+                "x": 3,
+                "y": 25
+              },
+              {
+                "x": 4,
+                "y": 25
+              },
+              {
+                "x": 2,
+                "y": 26
+              }
+            ]
+          },
+          {
+            "id": 11,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 0,
+                "y": 28
+              },
+              {
+                "x": 1,
+                "y": 28
+              },
+              {
+                "x": 0,
+                "y": 29
+              },
+              {
+                "x": 0,
+                "y": 30
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 6,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 28
+              },
+              {
+                "x": 8,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 13,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 27
+              },
+              {
+                "x": 7,
+                "y": 27
+              }
+            ]
+          }
+        ],
+        "lines": 4,
+        "score": 2222,
+        "rows": [
+          28
+        ]
+      },
+      "after": {
+        "score": 3162,
+        "lines": 20,
+        "occupied": 0
+      },
+      "records": [
+        {
+          "ms": 189,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 189,
+            "durationMs": 1056,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.17897727272727273,
+                "value": 0.17897727272727273
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": false,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "board-03.png"
+        },
+        {
+          "ms": 334,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 334,
+            "durationMs": 1056,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.3162878787878788,
+                "value": 0.3162878787878788
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "board-07.png"
+        },
+        {
+          "ms": 590,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 590,
+            "durationMs": 1056,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.5587121212121212,
+                "value": 0.5587121212121212
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "board-12.png"
+        },
+        {
+          "ms": 1056,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "freeze",
+            "elapsedMs": 0,
+            "durationMs": 320,
+            "phases": [
+              {
+                "id": "frost-bind",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              },
+              {
+                "id": "shard-release",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "board-17.png"
+        }
+      ]
+    },
+    "low": {
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:41.426Z",
+      "moves": [
+        "rrrrd",
+        "rd",
+        "llld",
+        "llld",
+        "ld",
+        "rrrrd",
+        "ttld",
+        "trd",
+        "tlllld",
+        "trrd",
+        "trd",
+        "tttrrrrrd",
+        "ld",
+        "ld",
+        "rrd",
+        "tttrrrrd",
+        "llld"
+      ],
+      "seed": 174306826,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 1800,
+        "rowsRemoved": 4,
+        "triggerCells": [
+          {
+            "x": 6,
+            "y": 37
+          },
+          {
+            "x": 7,
+            "y": 37
+          },
+          {
+            "x": 6,
+            "y": 38
+          },
+          {
+            "x": 7,
+            "y": 38
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 8,
+            "y": 36
+          },
+          {
+            "x": 8,
+            "y": 37
+          },
+          {
+            "x": 8,
+            "y": 38
+          },
+          {
+            "x": 1,
+            "y": 37
+          },
+          {
+            "x": 2,
+            "y": 37
+          },
+          {
+            "x": 0,
+            "y": 38
+          },
+          {
+            "x": 1,
+            "y": 38
+          }
+        ],
+        "blastRows": [
+          37,
+          38,
+          39
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 4,
+        "chainOriginCells": [
+          {
+            "x": 6,
+            "y": 37
+          },
+          {
+            "x": 7,
+            "y": 37
+          },
+          {
+            "x": 6,
+            "y": 38
+          },
+          {
+            "x": 7,
+            "y": 38
+          }
+        ],
+        "chainTriggerRows": [
+          38
+        ]
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          ".......LL.",
+          ".SSOO.OOL.",
+          "SSJOOSOOLL",
+          ".ZJJJSSILL"
+        ],
+        "carriers": [
+          {
+            "id": 4,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 6,
+                "y": 37
+              },
+              {
+                "x": 7,
+                "y": 37
+              },
+              {
+                "x": 6,
+                "y": 38
+              },
+              {
+                "x": 7,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 7,
+                "y": 36
+              },
+              {
+                "x": 8,
+                "y": 36
+              },
+              {
+                "x": 8,
+                "y": 37
+              },
+              {
+                "x": 8,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 1,
+                "y": 37
+              },
+              {
+                "x": 2,
+                "y": 37
+              },
+              {
+                "x": 0,
+                "y": 38
+              },
+              {
+                "x": 1,
+                "y": 38
+              }
+            ]
+          }
+        ],
+        "lines": 4,
+        "score": 780,
+        "rows": [
+          38
+        ]
+      },
+      "after": {
+        "score": 2660,
+        "lines": 8,
+        "occupied": 0
+      },
+      "records": [
+        {
+          "ms": 0,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 0,
+            "durationMs": 1448,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": false,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "low-02.png"
+        },
+        {
+          "ms": 315,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 315,
+            "durationMs": 1448,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.2175414364640884,
+                "value": 0.2175414364640884
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "low-08.png"
+        },
+        {
+          "ms": 527,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 527,
+            "durationMs": 1448,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.3639502762430939,
+                "value": 0.3639502762430939
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "low-12.png"
+        },
+        {
+          "ms": 730,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 730,
+            "durationMs": 1448,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.5041436464088398,
+                "value": 0.5041436464088398
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "low-13.png"
+        }
+      ]
+    },
+    "band": {
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:49.220Z",
+      "moves": [
+        "llld",
+        "ld",
+        "rrd",
+        "rrd",
+        "trrrd",
+        "tld",
+        "ttrrd",
+        "rrd",
+        "tld",
+        "ttllld",
+        "d",
+        "llld",
+        "rrd",
+        "ttd",
+        "tllld",
+        "tlld",
+        "rrd",
+        "trrrrd",
+        "ttd",
+        "trrrrd",
+        "rrrd",
+        "rrrrd",
+        "tttllld",
+        "trd",
+        "tlld",
+        "td",
+        "tllllld"
+      ],
+      "seed": 175070667,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 600,
+        "rowsRemoved": 12,
+        "triggerCells": [
+          {
+            "x": 1,
+            "y": 35
+          },
+          {
+            "x": 0,
+            "y": 36
+          },
+          {
+            "x": 1,
+            "y": 36
+          },
+          {
+            "x": 2,
+            "y": 36
+          },
+          {
+            "x": 8,
+            "y": 32
+          },
+          {
+            "x": 8,
+            "y": 33
+          },
+          {
+            "x": 8,
+            "y": 34
+          },
+          {
+            "x": 9,
+            "y": 34
+          }
+        ],
+        "blastRows": [
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "participatingBombCount": 2,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 3,
+        "chainOriginCells": [
+          {
+            "x": 8,
+            "y": 32
+          },
+          {
+            "x": 8,
+            "y": 33
+          },
+          {
+            "x": 8,
+            "y": 34
+          },
+          {
+            "x": 9,
+            "y": 34
+          }
+        ],
+        "chainTriggerRows": [
+          32,
+          33,
+          34
+        ]
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "....JJ....",
+          "...ZJS..OO",
+          "..ZZJSS.OO",
+          ".TZTTTSOOI",
+          "ITJJJJZZLI",
+          "ISJZZJOOLI",
+          "ISSSZZOOLL",
+          "ITSSSIIII.",
+          "TTTSSLLLI.",
+          "LLLSSLOOI.",
+          "LTZZSJOOI.",
+          "TTTZZJJJI."
+        ],
+        "carriers": [
+          {
+            "id": 1,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 6,
+                "y": 37
+              },
+              {
+                "x": 7,
+                "y": 37
+              },
+              {
+                "x": 6,
+                "y": 38
+              },
+              {
+                "x": 7,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 1,
+                "y": 35
+              },
+              {
+                "x": 0,
+                "y": 36
+              },
+              {
+                "x": 1,
+                "y": 36
+              },
+              {
+                "x": 2,
+                "y": 36
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 8,
+                "y": 32
+              },
+              {
+                "x": 8,
+                "y": 33
+              },
+              {
+                "x": 8,
+                "y": 34
+              },
+              {
+                "x": 9,
+                "y": 34
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 8,
+                "y": 29
+              },
+              {
+                "x": 9,
+                "y": 29
+              },
+              {
+                "x": 8,
+                "y": 30
+              },
+              {
+                "x": 9,
+                "y": 30
+              }
+            ]
+          }
+        ],
+        "lines": 1,
+        "score": 786,
+        "rows": [
+          32,
+          33,
+          34
+        ]
+      },
+      "after": {
+        "score": 1686,
+        "lines": 13,
+        "occupied": 0
+      },
+      "records": [
+        {
+          "ms": 169,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 169,
+            "durationMs": 1112,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.15197841726618705,
+                "value": 0.15197841726618705
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": false,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              8,
+              9
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "band-03.png"
+        },
+        {
+          "ms": 295,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 295,
+            "durationMs": 1112,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.2652877697841727,
+                "value": 0.2652877697841727
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              8,
+              9
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "band-05.png"
+        },
+        {
+          "ms": 418,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 418,
+            "durationMs": 1112,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.37589928057553956,
+                "value": 0.37589928057553956
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              8,
+              9
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "band-07.png"
+        },
+        {
+          "ms": 951,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 951,
+            "durationMs": 1112,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.8552158273381295,
+                "value": 0.8552158273381295
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              8,
+              9
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "band-09.png"
+        }
+      ]
+    },
+    "rest": {
+      "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T02:24:55.973Z",
+      "moves": [
+        "llld",
+        "d",
+        "lld",
+        "rrrd",
+        "rd",
+        "tlllld",
+        "ttld",
+        "tttrrrd",
+        "ttd",
+        "trrrd",
+        "ttllld",
+        "rrd",
+        "ld",
+        "trrd",
+        "llld",
+        "tlld",
+        "td",
+        "ttld",
+        "ttrrd",
+        "trrrd",
+        "rd",
+        "ld",
+        "ttd",
+        "trrd",
+        "trrrrd",
+        "tlllld",
+        "tllld",
+        "tttrrrrd",
+        "tllllld",
+        "d",
+        "rrrd",
+        "rd",
+        "tllld",
+        "llld",
+        "tlld",
+        "ld",
+        "ttld",
+        "tlllld",
+        "ttrrrd",
+        "rrd",
+        "tlllld",
+        "trrrrd"
+      ],
+      "seed": 174600611,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 900,
+        "rowsRemoved": 16,
+        "triggerCells": [
+          {
+            "x": 5,
+            "y": 35
+          },
+          {
+            "x": 6,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          },
+          {
+            "x": 5,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 27
+          },
+          {
+            "x": 7,
+            "y": 27
+          }
+        ],
+        "blastRows": [
+          27,
+          28,
+          29
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 9,
+        "chainOriginCells": [
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          }
+        ],
+        "chainTriggerRows": [
+          28
+        ]
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          ".I........",
+          ".ILLL.....",
+          ".ILOOZZ.S.",
+          ".ISOO.ZZSS",
+          "JJSSZZTTTS",
+          "JOOSTZZTL.",
+          "JOOTTTLLL.",
+          "IJJJJJSLL.",
+          "IJZOOJSSL.",
+          "IJZOOOOSL.",
+          "IZLLLOO.I.",
+          "TZLZSJJJI.",
+          "TTZZSSSJI.",
+          "TTZOOSSSI.",
+          "TTTOOZZSI.",
+          "TTTJJJZZI."
+        ],
+        "carriers": [
+          {
+            "id": 2,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 1,
+                "y": 37
+              },
+              {
+                "x": 0,
+                "y": 38
+              },
+              {
+                "x": 1,
+                "y": 38
+              },
+              {
+                "x": 2,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 3,
+                "y": 35
+              },
+              {
+                "x": 2,
+                "y": 36
+              },
+              {
+                "x": 3,
+                "y": 36
+              },
+              {
+                "x": 2,
+                "y": 37
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 35
+              },
+              {
+                "x": 6,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 36
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 6,
+                "y": 31
+              },
+              {
+                "x": 6,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 0,
+                "y": 31
+              },
+              {
+                "x": 0,
+                "y": 32
+              },
+              {
+                "x": 0,
+                "y": 33
+              },
+              {
+                "x": 0,
+                "y": 34
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 4,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 29
+              },
+              {
+                "x": 6,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 8,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 1,
+                "y": 31
+              },
+              {
+                "x": 2,
+                "y": 31
+              },
+              {
+                "x": 1,
+                "y": 32
+              },
+              {
+                "x": 1,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 2,
+                "y": 27
+              },
+              {
+                "x": 2,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 2,
+                "y": 25
+              },
+              {
+                "x": 3,
+                "y": 25
+              },
+              {
+                "x": 4,
+                "y": 25
+              },
+              {
+                "x": 2,
+                "y": 26
+              }
+            ]
+          },
+          {
+            "id": 11,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 0,
+                "y": 28
+              },
+              {
+                "x": 1,
+                "y": 28
+              },
+              {
+                "x": 0,
+                "y": 29
+              },
+              {
+                "x": 0,
+                "y": 30
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 6,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 28
+              },
+              {
+                "x": 8,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 13,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 27
+              },
+              {
+                "x": 7,
+                "y": 27
+              }
+            ]
+          }
+        ],
+        "lines": 4,
+        "score": 2222,
+        "rows": [
+          28
+        ]
+      },
+      "after": {
+        "score": 3162,
+        "lines": 20,
+        "occupied": 0
+      },
+      "records": [
+        {
+          "ms": 48,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 48,
+            "durationMs": 360,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.13333333333333333,
+                "value": 0.13333333333333333
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "rest-03.png"
+        },
+        {
+          "ms": 109,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 109,
+            "durationMs": 360,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.30277777777777776,
+                "value": 0.30277777777777776
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "rest-05.png"
+        },
+        {
+          "ms": 189,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 189,
+            "durationMs": 360,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.525,
+                "value": 0.525
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "rest-06.png"
+        },
+        {
+          "ms": 360,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "freeze",
+            "elapsedMs": 0,
+            "durationMs": 320,
+            "phases": [
+              {
+                "id": "frost-bind",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              },
+              {
+                "id": "shard-release",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "rest-09.png"
+        }
+      ]
+    }
+  },
+  "handoff": {
+    "source": "79a50991d5e4cc60b1db437516d2927fa4277b0e",
+    "origin": "http://127.0.0.1:4314",
+    "recorded": "2026-12-16T02:27:31.111Z",
+    "done": {
+      "width": 1366,
+      "height": 820,
+      "board": [
+        352,
+        704
+      ],
+      "canvas": 1,
+      "activation": null,
+      "queue": [],
+      "particles": 0,
+      "active": {
+        "type": "T",
+        "rotation": 0,
+        "x": 3,
+        "y": 19
+      },
+      "cells": 0,
+      "status": "playing",
+      "overflow": 0,
+      "lines": 14,
+      "score": 1750
+    },
+    "moved": {
+      "width": 1366,
+      "height": 820,
+      "board": [
+        352,
+        704
+      ],
+      "canvas": 1,
+      "activation": null,
+      "queue": [],
+      "particles": 0,
+      "active": {
+        "type": "T",
+        "rotation": 0,
+        "x": 2,
+        "y": 19
+      },
+      "cells": 0,
+      "status": "playing",
+      "overflow": 0,
+      "lines": 14,
+      "score": 1750
+    },
+    "locked": {
+      "width": 1366,
+      "height": 820,
+      "board": [
+        352,
+        704
+      ],
+      "canvas": 1,
+      "activation": null,
+      "queue": [],
+      "particles": 0,
+      "active": {
+        "type": "O",
+        "rotation": 0,
+        "x": 4,
+        "y": 19
+      },
+      "cells": 4,
+      "status": "playing",
+      "overflow": 0,
+      "lines": 14,
+      "score": 1788
+    },
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "board": [
+        322.9250183105469,
+        645.8500366210938
+      ],
+      "canvas": 1,
+      "activation": null,
+      "queue": [],
+      "particles": 0,
+      "active": {
+        "type": "O",
+        "rotation": 0,
+        "x": 4,
+        "y": 19
+      },
+      "cells": 4,
+      "status": "playing",
+      "overflow": 0,
+      "lines": 14,
+      "score": 1788
+    },
+    "exit": {
+      "canvas": 0,
+      "path": "/"
+    }
+  },
+  "assets": {
+    "live-chain-04.png": {
+      "width": 352,
+      "height": 704,
+      "sha256": "91723e954502d6e37b0c1f0bfab75d4a3b1e888420fd0aebbfe657a6f77feac9"
+    },
+    "live-chain-07.png": {
+      "width": 352,
+      "height": 704,
+      "sha256": "b806696e4ab2dbfd65dad384a3e6a4ac4d638e6469fe8e3934ba17571c7a14e0"
+    },
+    "live-chain-09.png": {
+      "width": 352,
+      "height": 704,
+      "sha256": "786d75b480576fba35e831e9341457bb49b1ab98bd41276835eef5e1cac6edf8"
+    },
+    "live-chain-25.png": {
+      "width": 352,
+      "height": 704,
+      "sha256": "5d26fde1443d98a2c52a89bc768f88e47828ce5dc718c1749136557638d5b089"
+    },
+    "board-03.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "93671d3cea72d12bf4d7aea854afb43779de652c22cffd549621c3d1d806950f"
+    },
+    "board-07.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "2fa1938c1921dc3f899500c3480ed355a731833e2ba6f5664a04a9c2f3347b8f"
+    },
+    "board-12.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "16f37faa1b0903d0fe90398b83f876c2829af9cb5281c8b990c488c9204eeccd"
+    },
+    "board-17.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "d3440d0ad6d589a27ed69b8ddf44987427bc4024c49b8dba4f785bc47a0c414b"
+    },
+    "low-02.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "aa5506dedf4a7b83dd3ae2e8c4247c36e1a2c9bdd31bb14123eae5c968e7ca43"
+    },
+    "low-08.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "2a6381c707483b8c7b5fdc3f1df94b11c6e17a44597cc916999ff3e14d8e87af"
+    },
+    "low-12.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "c659fe5a6df3f93a8266c960f299fceb0d9c9d9ccaab43c0c51d80f4d5fa17cc"
+    },
+    "low-13.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "ed057501652e96986df7b1876a50c79035d7f47bc947d8bddb86cad90f6056b0"
+    },
+    "band-03.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "45bda18faa901a005a21208ef8ddd3e45e5e2fdd17991140853b23a9364cf6ce"
+    },
+    "band-05.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "c19ccfb632de8a308b04048b2acf7f5a2b3ff5727f39a8737ba01bdf9ce9fd9b"
+    },
+    "band-07.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "450e901dac0d0fa37e25aafc39f39deaeee7e040e929fdaa7f7f84db1fc992d7"
+    },
+    "band-09.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "2079047a982a97c2a4ca72e87cffb557a91966ef0da67a8f0a353559871b382c"
+    },
+    "rest-03.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "b9b6024b4faa4f32391e3b0e921b405ce77dfd5b6b574171f9222620df98731d"
+    },
+    "rest-05.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "bb2e8dd820f9a623734c88f6061154a1c6c41a89daebc66c106535d2609fd6d3"
+    },
+    "rest-06.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "fd43aa90a2343905b4438fe3a424f394d94f454de6ff317b0242569b7734034b"
+    },
+    "rest-09.png": {
+      "width": 360,
+      "height": 720,
+      "sha256": "b626ee844113d5324a92f2ac733de4750718654dda1859bd7780edfaa2e60208"
+    },
+    "live-resume.png": {
+      "width": 1366,
+      "height": 820,
+      "sha256": "407615be3049156f1fc734b9e212c34bbd91f1a283473a0e2f0d99abc1c83bde"
+    },
+    "continued.png": {
+      "width": 390,
+      "height": 844,
+      "sha256": "120cb8e90d0f792a7f6b2709002e5273f036816abca157f624444648aa239da2"
+    },
+    "overview.png": {
+      "width": 1245,
+      "height": 706,
+      "sha256": "f13714d4a14023aa9feb20ca69eda892eb802138460ade58fe7a2074c8abe0e2"
+    }
+  }
+}
