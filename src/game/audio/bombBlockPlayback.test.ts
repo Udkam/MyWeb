@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { mutationChainPresentationPlan } from '../../animation/mutationChainTimeline';
 import {
   BOMB_BLOCK_PLAYBACK_CONTRACT,
   BOMB_BLOCK_SAMPLE_RATE,
@@ -32,18 +33,18 @@ const energy = (samples: Float32Array): number => samples.reduce(
   0,
 );
 
-describe('R5C Bomb block-break compositor', () => {
-  it('uses one quiet hard-drop-adjacent grammar without an explosive low tail', () => {
-    expect(BOMB_BLOCK_PLAYBACK_CONTRACT).toEqual({
-      normalImpactMs: 220,
-      fullTailMs: 132,
-      reducedTailMs: 90,
-      rawPeakCeiling: 0.18,
-      bodyStartHz: 196,
-      bodyEndHz: 174.61,
-      contactStartHz: 523.25,
-      contactEndHz: 493.88,
-    });
+describe('Bomb impact and sweep', () => {
+  it('keeps the first strike stronger than the rolling hits and ends within the visual window', () => {
+    for (const rows of [[39], [28], [32, 33, 34], [35, 38]]) {
+      const plan = mutationChainPresentationPlan(rows);
+      const s = composeBombBlockEventSamples({ beatStartsMs: plan.beatStartsMs, reducedMotion: false });
+      const first = plan.revealMs * 48;
+      expect(s.length).toBeLessThanOrEqual(600 * 48);
+      expect(energy(s.slice(0, first))).toBe(0);
+      expect(energy(s.slice(first, first + 960))).toBeGreaterThan(energy(s.slice(first + 4800, first + 5760)) * 3);
+      expect(peak(s)).toBeLessThanOrEqual(.160001);
+      expect(s.at(-1)).toBe(0);
+    }
   });
 
   it('keeps normal Bomb silent until the 220 ms visual impact and bounded afterward', () => {
@@ -53,28 +54,30 @@ describe('R5C Bomb block-break compositor', () => {
     });
     const impact = BOMB_BLOCK_PLAYBACK_CONTRACT.normalImpactMs * 48;
 
-    expect(samples).toHaveLength((220 + 132) * 48);
+    expect(samples).toHaveLength((220 + 256) * 48);
     expect(energy(samples.slice(0, impact))).toBe(0);
     expect(energy(samples.slice(impact))).toBeGreaterThan(0);
     expect(peak(samples)).toBeGreaterThan(0.05);
     expect(peak(samples)).toBeLessThan(0.11);
+    expect(energy(samples.slice(impact + 140 * 48))).toBeGreaterThan(.001);
+    expect(energy(samples.slice(impact + 140 * 48))).toBeLessThan(energy(samples.slice(impact, impact + 960)) * .1);
     expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
     expect(samples.every(Number.isFinite)).toBe(true);
   });
 
   it('merges full-motion chain beats into one source while keeping every causal impact audible', () => {
-    const starts = [220, 276, 332];
+    const starts = [88, 108, 128];
     const samples = composeBombBlockEventSamples({ beatStartsMs: starts, reducedMotion: false });
 
-    expect(samples).toHaveLength((332 + 132) * 48);
+    expect(samples).toHaveLength((128 + 132) * 48);
     for (const start of starts) {
       const frame = start * 48;
       expect(energy(samples.slice(frame, frame + 48_000 * 0.03))).toBeGreaterThan(0.00001);
     }
     expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
-    const single = composeBombBlockEventSamples({ beatStartsMs: [220], reducedMotion: false });
-    expect(energy(samples.slice(220 * 48, 250 * 48))).toBeGreaterThanOrEqual(
-      energy(single.slice(220 * 48, 250 * 48)) * .8,
+    const single = composeBombBlockEventSamples({ beatStartsMs: [88], reducedMotion: false });
+    expect(energy(samples.slice(88 * 48, 108 * 48))).toBeGreaterThanOrEqual(
+      energy(single.slice(88 * 48, 108 * 48)) * .65,
     );
   });
 

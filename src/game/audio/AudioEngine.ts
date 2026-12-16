@@ -10,7 +10,7 @@ import {
 import { audioCue, type CandidateAudioCueId } from './audioPalette';
 import { scheduleRecoveredNoisePuff } from './candidatePlayback';
 import { T37_AUDIO_ASSETS, type T37AudioAssetId } from './audioAssetCatalog';
-import { composeBombBlockEventSamples, scheduleBombBlockEventBuffer } from './bombBlockPlayback';
+import { BOMB_BLOCK_PLAYBACK_CONTRACT, composeBombBlockEventSamples, scheduleBombBlockEventBuffer } from './bombBlockPlayback';
 import {
   ACCEPTED_OUTPUT_GAIN,
   ACTION_A_CONTRACT,
@@ -487,22 +487,20 @@ export class AudioEngine {
     if (!context || activations.length === 0) return;
     let startAt = Math.max(context.currentTime, this.mutationTimelineTailAt);
     for (const event of activations) {
+      const plan = event.item === 'bomb' && event.bombOutcome === 'chain-clear'
+        ? mutationChainPresentationPlan(event.chainTriggerRows, this.reducedMotion)
+        : null;
       if (event.item === 'freeze') {
         this.playIce(0, startAt);
       } else if (event.item === 'bomb') {
-        const plan = event.bombOutcome === 'chain-clear'
-          ? mutationChainPresentationPlan(event.chainTriggerRows, this.reducedMotion)
-          : null;
-        this.playBomb(plan?.beatStartsMs ?? [220], startAt);
+        this.playBomb(plan?.beatStartsMs ?? [BOMB_BLOCK_PLAYBACK_CONTRACT.normalImpactMs], startAt);
       } else {
         const id: CandidateAudioCueId = event.item === 'collapse'
           ? 'supergravity'
           : event.multiplierFactor === 4 ? 'multiplier-4' : 'multiplier-2';
         this.playCandidateCue(id, 0, startAt);
       }
-      const durationMs = event.item === 'bomb' && event.bombOutcome === 'chain-clear'
-        ? mutationChainPresentationPlan(event.chainTriggerRows, this.reducedMotion).durationMs
-        : MUTATION_VFX_TOKENS[event.item].animation.activationMs;
+      const durationMs = plan?.durationMs ?? MUTATION_VFX_TOKENS[event.item].animation.activationMs;
       startAt += durationMs / 1_000;
     }
     this.mutationTimelineTailAt = startAt;

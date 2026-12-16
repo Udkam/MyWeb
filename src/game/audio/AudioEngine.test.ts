@@ -469,7 +469,7 @@ describe('AudioEngine accepted production contract', () => {
     });
   });
 
-  it('routes a normal Bomb as one quiet block-break source at the 220 ms impact', async () => {
+  it('routes a normal Bomb as one bounded impact and debris tail starting at 220 ms', async () => {
     const audio = audioFor();
     await audio.prime();
     audio.play([mutation('bomb')]);
@@ -478,10 +478,10 @@ describe('AudioEngine accepted production contract', () => {
     expect(filters).toHaveLength(0);
     expect(bufferSources).toHaveLength(1);
     expect(bufferSources[0]?.starts[0]).toEqual({ time: 0, offset: undefined, duration: undefined });
-    expect(bufferSources[0]?.stops[0]).toBeCloseTo(0.352);
+    expect(bufferSources[0]?.stops[0]).toBeCloseTo(.476);
     expect(bufferSources[0]?.connections[0]).toBe(gains[7]);
     expect(createdBuffers).toHaveLength(1);
-    expect(createdBuffers[0]?.length).toBe(16_896);
+    expect(createdBuffers[0]?.length).toBe(22_848);
     const samples = createdBuffers[0]?.getChannelData(0) ?? new Float32Array();
     expect(samples.slice(0, 220 * 48).every((sample) => sample === 0)).toBe(true);
     expect(Math.max(...samples.slice(220 * 48).map(Math.abs))).toBeGreaterThan(0.05);

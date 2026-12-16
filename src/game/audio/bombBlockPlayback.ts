@@ -5,13 +5,10 @@ export const BOMB_BLOCK_SAMPLE_RATE = 48_000;
 
 export const BOMB_BLOCK_PLAYBACK_CONTRACT = Object.freeze({
   normalImpactMs: 220,
-  fullTailMs: 132,
+  fullTailMs: 256,
+  chainTailMs: 132,
   reducedTailMs: 90,
   rawPeakCeiling: 0.18,
-  bodyStartHz: 196,
-  bodyEndHz: 174.61,
-  contactStartHz: 523.25,
-  contactEndHz: 493.88,
 } as const);
 
 export interface ComposeBombBlockEventOptions {
@@ -35,75 +32,105 @@ function frameStarts(beatStartsMs: readonly number[]): number[] {
   return starts;
 }
 
-function logarithmicPhase(startHz: number, endHz: number, progress: number, durationSeconds: number): number {
-  const ratio = endHz / startHz;
-  if (Math.abs(ratio - 1) < 0.000_001) return startHz * progress * durationSeconds;
-  return startHz * ((ratio ** progress) - 1) / Math.log(ratio) * durationSeconds;
+const TAU = 2 * Math.PI;
+const RATE = BOMB_BLOCK_SAMPLE_RATE;
+const FRAMES_PER_MS = RATE / 1000;
+
+/** A single attack, even on a 20-row chain. A short pitch drop gives it
+ * weight. The two filter differences split the crack from its softer wake. */
+function strike(output: Float32Array, start: number, reduced: boolean): void {
+  const { fullTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
+  const length = Math.min(output.length - start, (reduced ? reducedTailMs : fullTailMs) * FRAMES_PER_MS);
+  let seed = 0x473d21;
+  let low = 0, mid = 0, high = 0, phase = 0;
+  for (let i = 0; i < length; i++) {
+    const t = i / RATE;
+    const fade = 1 - i / (length - 1);
+    const attack = Math.min(1, i / 68) * fade;
+    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+    const white = seed / 2147483648;
+    high += .54 * (white - high);
+    mid += .108 * (white - mid);
+    low += .014 * (white - low);
+    phase += TAU / RATE * (74 + 186 * Math.exp(-t * 64) + 17 * mid);
+    const punch = .092 * Math.sin(phase) + .034 * Math.sin(phase * 1.97 + .35);
+    const crack = .153 * (high - mid) * Math.exp(-t * 97);
+    const body = .19 * (mid - low) * Math.exp(-t * 10);
+    output[start + i]! += attack * (punch * Math.exp(-t * 14) + crack + body);
+  }
 }
 
-/**
- * Creates a dry, game-like block break rather than reproducing an external explosive sample.
- * Each presentation beat is merged into one bounded mono event so a long chain never gains a
- * second sonic identity or unbounded voice count.
- */
+/** Short, differently tuned impacts keep tightly spaced rows from
+ * stacking identical oscillators into a continuous buzz. */
+function chip(output: Float32Array, start: number, index: number, rise: number, gain: number): void {
+  const variation = (index * 37 + 9) % 23 / 23;
+  const pitch = (510 + variation * 335) * (1 + rise * 1.38);
+  const length = Math.min(output.length - start, Math.round((34 + 37 * variation) * FRAMES_PER_MS));
+  let seed = 0x7ac32 + index * 941, tone = 0;
+  for (let i = 0; i < length; i++) {
+    const t = i / RATE;
+    const env = Math.min(1, i / 48) * (1 - i / (length - 1)) ** 3;
+    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+    tone += .32 * (seed / 2147483648 - tone);
+    const phase = TAU * t * pitch * (1 - t * 2.9);
+    const ring = Math.sin(phase) + .44 * Math.sin(phase * 1.64);
+    output[start + i]! += env * gain * (.57 * ring + tone * 2.2);
+  }
+}
+
+/** A pitched rush connects the lighter row impacts. End the gesture
+ * with a brief resonant release on the last beat. */
+function sweep(output: Float32Array, starts: readonly number[]): void {
+  const begin = starts[0]!, end = starts.at(-1)!;
+  const span = end - begin;
+  let phase = 0;
+  let seed = 0x35b872;
+  let air = 0, low = 0;
+  for (let i = begin; i < output.length; i++) {
+    const p = Math.min(1, (i - begin) / span);
+    const tail = i < end ? 1 : (output.length - 1 - i) / (output.length - 1 - end);
+    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+    air += (.055 + .22 * p) * (seed / 2147483648 - air);
+    low += .024 * (air - low);
+    phase += TAU / RATE * (152 + 187 * p * p + air * 86);
+    const wash = .009 * Math.sin(phase) + .004 * Math.sin(1.51 * phase + air);
+    const close = i > end ? .034 * Math.sin((i - end) * TAU * 127 / RATE) : 0;
+    output[i]! += (wash + (air - low) * .081 + close) * Math.min(1, p * 6) * tail ** 2;
+  }
+  for (let k = 1; k < starts.length; k++) {
+    const rise = (starts[k]! - begin) / span;
+    chip(output, starts[k]!, k, rise, k === starts.length - 1 ? .042 : .013 + (k % 3) * .006);
+  }
+}
+
+/** One bounded, cancellable buffer per activation. No sound before the visual hit. */
 export function composeBombBlockEventSamples(
   options: ComposeBombBlockEventOptions,
 ): Float32Array {
   const starts = frameStarts(options.beatStartsMs);
-  const tailMs = options.reducedMotion
-    ? BOMB_BLOCK_PLAYBACK_CONTRACT.reducedTailMs
-    : BOMB_BLOCK_PLAYBACK_CONTRACT.fullTailMs;
-  const tailFrames = tailMs * (BOMB_BLOCK_SAMPLE_RATE / 1_000);
-  const contactFrames = Math.round(0.052 * BOMB_BLOCK_SAMPLE_RATE);
-  const attackFrames = Math.round(0.006 * BOMB_BLOCK_SAMPLE_RATE);
-  const contactAttackFrames = Math.round(0.004 * BOMB_BLOCK_SAMPLE_RATE);
-  const output = new Float32Array(starts.at(-1)! + tailFrames);
-  const bodyPeak = 0.078;
-  const contactPeak = 0.028;
-  const tailSeconds = tailFrames / BOMB_BLOCK_SAMPLE_RATE;
-  const contactSeconds = contactFrames / BOMB_BLOCK_SAMPLE_RATE;
-
-  for (const start of starts) {
-    for (let offset = 0; offset < tailFrames; offset += 1) {
-      const progress = offset / Math.max(1, tailFrames - 1);
-      const attack = Math.sin(Math.min(1, offset / attackFrames) * Math.PI * 0.5) ** 2;
-      const bodyEnvelope = attack * ((1 - progress) ** 2.35);
-      const bodyPhase = logarithmicPhase(
-        BOMB_BLOCK_PLAYBACK_CONTRACT.bodyStartHz,
-        BOMB_BLOCK_PLAYBACK_CONTRACT.bodyEndHz,
-        progress,
-        tailSeconds,
-      );
-      let sample = Math.sin(Math.PI * 2 * bodyPhase) * bodyPeak * bodyEnvelope;
-      // Damped inharmonic ceramic modes add a short physical crack, without
-      // broadband blast noise, sub-bass or a sustained metallic ring.
-      const seconds = offset / BOMB_BLOCK_SAMPLE_RATE;
-      sample += attack * (1 - progress) ** 6 * (
-        Math.sin(Math.PI * 2 * 807 * seconds) * .012
-        + Math.sin(Math.PI * 2 * 1_231 * seconds) * .006
-      );
-
-      if (offset < contactFrames) {
-        const contactProgress = offset / Math.max(1, contactFrames - 1);
-        const contactAttack = Math.sin(Math.min(1, offset / contactAttackFrames) * Math.PI * 0.5) ** 2;
-        const contactEnvelope = contactAttack * ((1 - contactProgress) ** 3.1);
-        const contactPhase = logarithmicPhase(
-          BOMB_BLOCK_PLAYBACK_CONTRACT.contactStartHz,
-          BOMB_BLOCK_PLAYBACK_CONTRACT.contactEndHz,
-          contactProgress,
-          contactSeconds,
-        );
-        sample += Math.sin(Math.PI * 2 * contactPhase) * contactPeak * contactEnvelope;
-      }
-      output[start + offset]! += sample;
+  const chain = starts.length > 1;
+  const { fullTailMs, chainTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
+  const tailMs = options.reducedMotion ? reducedTailMs : chain ? chainTailMs : fullTailMs;
+  const output = new Float32Array(starts.at(-1)! + tailMs * FRAMES_PER_MS);
+  const hit = starts[0]!;
+  strike(output, hit, options.reducedMotion);
+  if (chain) {
+    sweep(output, starts);
+  } else {
+    for (const [i, delay] of [0, 13, 39, 67, 114, 161].entries()) {
+      if (delay >= tailMs) break;
+      chip(output, hit + delay * FRAMES_PER_MS, i, 0, .035 * .78 ** i);
     }
   }
 
-  // Retain the first impact's presence in a chain. Attenuate the whole event only
-  // if its actual summed peak needs headroom, not simply because tails overlap.
+  // Reserve headroom for the mix. Round off isolated transients on the
+  // ordinary hit to keep its former .11 peak limit without losing the tail.
   const peak = output.reduce((maximum, sample) => Math.max(maximum, Math.abs(sample)), 0);
   const scale = Math.min(1, .16 / Math.max(.16, peak));
-  for (let index = 0; index < output.length; index += 1) output[index]! *= scale;
+  for (let i = hit; i < output.length; i++) {
+    const v = output[i]! * scale;
+    output[i] = chain ? v : .108 * Math.tanh(v / .108);
+  }
   for (const sample of output) {
     if (!Number.isFinite(sample) || Math.abs(sample) > BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling) {
       throw new Error('Bomb block-break mix exceeded its finite quiet range.');
