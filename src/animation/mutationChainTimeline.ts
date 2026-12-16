@@ -36,11 +36,16 @@ export function mutationChainPresentationPlan(
     { length: BOARD_HEIGHT - VISIBLE_START_ROW },
     (_, index) => VISIBLE_START_ROW + index,
   );
-  const revealMs = reducedMotion ? 50 : 140;
-  const beatMs = reducedMotion ? 20 : 36;
-  const fadeMs = reducedMotion ? 90 : 160;
-  const rowBeats = Object.freeze(visibleRows.map((row) => {
-    const distance = rawDistanceFor(row);
+  // Reserve an audible tail within a fixed 600 ms window. Whole millisecond
+  // beats land exactly on sample boundaries. Short paths leave more decay.
+  const distances = visibleRows.map(rawDistanceFor);
+  const furthest = Math.max(...distances);
+  const revealMs = reducedMotion ? 50 : 88;
+  const travelMs = 600 - revealMs - 132;
+  const beatMs = reducedMotion ? 20 : Math.min(33, Math.floor(travelMs / Math.max(1, furthest)));
+  const fadeMs = reducedMotion ? 90 : 600 - revealMs - furthest * beatMs;
+  const rowBeats = Object.freeze(visibleRows.map((row, index) => {
+    const distance = distances[index]!;
     return Object.freeze({ row, distance, startMs: revealMs + distance * beatMs });
   }));
   const distanceBeats = Object.freeze([...new Set(rowBeats.map(({ distance }) => distance))]
