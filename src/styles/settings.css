@@ -176,6 +176,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.settings-console button[data-pointer-focus]:focus-visible {
+  outline: none;
+}
+
 .settings-switch {
   display: flex;
   width: 44px;

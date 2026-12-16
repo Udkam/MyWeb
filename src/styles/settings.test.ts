@@ -34,6 +34,7 @@ describe('Settings', () => {
   it('keeps the hover frame on other buttons and suppresses tap highlights on the two switches', () => {
     expect(settingsCss).toMatch(/\.settings-console button:hover:not\(:disabled, \.audio-toggle, \.motion-toggle\)\s*\{[^}]*box-shadow: inset/);
     expect(settingsCss).toMatch(/\.settings-console :is\(\.audio-toggle, \.motion-toggle\)\s*\{\s*-webkit-tap-highlight-color: transparent;/);
+    expect(settingsCss).toContain('.settings-console button[data-pointer-focus]:focus-visible');
   });
 
   it('keeps palette choices side by side and rearranges long English pace names', () => {

@@ -1900,7 +1900,18 @@ describe('T6 frontend mode binding', () => {
     ];
     for (const [from, key, to] of routes) assertArrowRoute(from, key, to);
 
+    for (const button of [toggle, motion]) {
+      act(() => button.focus());
+      act(() => button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+      expect(button.dataset.pointerFocus).toBe('true');
+      expect(document.activeElement).toBe(button);
+      act(() => button.blur());
+      expect(button.dataset.pointerFocus).toBeUndefined();
+    }
+    act(() => motion.focus());
+    act(() => motion.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     act(() => motion.click());
+    expect(motion.dataset.pointerFocus).toBeUndefined();
     expect(onReducedMotionChange).toHaveBeenCalledExactlyOnceWith(false);
 
     act(() => volume.focus());

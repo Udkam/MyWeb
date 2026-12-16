@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
@@ -1424,6 +1425,22 @@ function SettingsGlyph({ name }: { name: keyof typeof settingsGlyphs }) {
   );
 }
 
+// A pointer press on an already focused switch can leave :focus-visible
+// matched. Keep focus in place so Tab and the sheet's arrow keys still work.
+function useSwitchButton(toggle: () => void) {
+  const [pointerFocus, setPointerFocus] = useState(false);
+  return {
+    'data-pointer-focus': pointerFocus || undefined,
+    onPointerDown: () => setPointerFocus(true),
+    onPointerCancel: () => setPointerFocus(false),
+    onBlur: () => setPointerFocus(false),
+    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => {
+      if (event.detail === 0) setPointerFocus(false);
+      toggle();
+    },
+  };
+}
+
 function AudioControls({
   enabled,
   volume,
@@ -1439,6 +1456,7 @@ function AudioControls({
 }) {
   const copy = appCopy(language);
   const percent = Math.round(volume * 100);
+  const switchButton = useSwitchButton(() => onEnabledChange(!enabled));
   return (
     <section className="audio-controls" aria-label={copy.labels.soundControls}>
       <strong>{copy.labels.soundControls}</strong>
@@ -1466,7 +1484,7 @@ function AudioControls({
         aria-label={copy.labels.soundControls}
         title={enabled ? copy.labels.turnSoundOff : copy.labels.turnSoundOn}
         aria-pressed={enabled}
-        onClick={() => onEnabledChange(!enabled)}
+        {...switchButton}
       ><span className="settings-switch" aria-hidden="true" /></button>
     </section>
   );
@@ -1583,6 +1601,7 @@ function MotionControl({
   language: AppLanguage;
 }) {
   const copy = appCopy(language);
+  const switchButton = useSwitchButton(() => onChange(!reducedMotion));
   return (
     <button
       className="motion-toggle"
@@ -1594,7 +1613,7 @@ function MotionControl({
       data-arrow-col="0"
       title={reducedMotion ? copy.labels.turnReducedMotionOff : copy.labels.turnReducedMotionOn}
       aria-pressed={reducedMotion}
-      onClick={() => onChange(!reducedMotion)}
+      {...switchButton}
     >
       {copy.labels.reducedMotionOn}<span className="settings-switch" aria-hidden="true" />
     </button>
