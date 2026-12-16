@@ -497,9 +497,9 @@ describe('AudioEngine accepted production contract', () => {
     expect(filters).toHaveLength(0);
     expect(bufferSources).toHaveLength(2);
     expect(bufferSources[0]?.starts[0]?.time).toBe(0);
-    expect(bufferSources[0]?.stops[0]).toBeCloseTo(1.416);
-    expect(createdBuffers[0]?.length).toBe(67_968);
-    expect(bufferSources[1]?.starts[0]).toEqual({ time: 1.504, offset: 0.19375, duration: 0.44 });
+    expect(bufferSources[0]?.stops[0]).toBeCloseTo(.956);
+    expect(createdBuffers[0]?.length).toBe(45_888);
+    expect(bufferSources[1]?.starts[0]).toEqual({ time: .984, offset: 0.19375, duration: 0.44 });
   });
 
   it('uses the reduced block-break tail while keeping the shared 520 ms visual tail', async () => {

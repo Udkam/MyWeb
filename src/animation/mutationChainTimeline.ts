@@ -36,9 +36,9 @@ export function mutationChainPresentationPlan(
     { length: BOARD_HEIGHT - VISIBLE_START_ROW },
     (_, index) => VISIBLE_START_ROW + index,
   );
-  const revealMs = reducedMotion ? 50 : 220;
-  const beatMs = reducedMotion ? 20 : 56;
-  const fadeMs = reducedMotion ? 90 : 220;
+  const revealMs = reducedMotion ? 50 : 140;
+  const beatMs = reducedMotion ? 20 : 36;
+  const fadeMs = reducedMotion ? 90 : 160;
   const rowBeats = Object.freeze(visibleRows.map((row) => {
     const distance = rawDistanceFor(row);
     return Object.freeze({ row, distance, startMs: revealMs + distance * beatMs });

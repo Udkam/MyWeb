@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { mutationChainPresentationPlan } from '../../animation/mutationChainTimeline';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   ANCHOR_CELL,
@@ -2081,7 +2082,7 @@ describe('Endgame undo presentation reset', () => {
     const intact: Cell[] = [];
     internals.drawCellGroups = (_, cells) => { intact.push(...cells); };
     const firstBeat = createGraphicsRecorder();
-    flash.elapsed = 220;
+    flash.elapsed = mutationChainPresentationPlan(flash.chainTriggerRows).revealMs;
     internals.drawMutationChainClear(firstBeat.graphics, flash, layout);
     expect(intact).not.toContainEqual({ x: 4, y: 5 });
     expect(intact).toEqual(expect.arrayContaining([
@@ -2092,7 +2093,7 @@ describe('Endgame undo presentation reset', () => {
 
     intact.length = 0;
     const secondBeat = createGraphicsRecorder();
-    flash.elapsed = 276;
+    flash.elapsed = mutationChainPresentationPlan(flash.chainTriggerRows).beatStartsMs[1]!;
     internals.drawMutationChainClear(secondBeat.graphics, flash, layout);
     expect(intact).toEqual([]);
     expect(secondBeat.operations.some(op => op.kind === 'circle')).toBe(false);
@@ -2117,7 +2118,7 @@ describe('Endgame undo presentation reset', () => {
 
     const intact: Cell[] = [];
     internals.drawCellGroups = (_, cells) => { intact.push(...cells); };
-    flash.elapsed = 220;
+    flash.elapsed = mutationChainPresentationPlan(flash.chainTriggerRows).revealMs;
     const first = createGraphicsRecorder();
     internals.drawMutationChainClear(first.graphics, flash, layout);
     expect(intact).toEqual([{ x: 4, y: 4 }]);
@@ -2297,7 +2298,7 @@ describe('Endgame undo presentation reset', () => {
 
     internals.advanceEffects(220);
     expect(internals.mutationParticles.every((particle) => !particle.active)).toBe(true);
-    flash.elapsed = 220 + 56;
+    flash.elapsed = mutationChainPresentationPlan(flash.chainTriggerRows).beatStartsMs[1]!;
     const reached = createGraphicsRecorder();
     const intact = vi.spyOn(internals, 'drawCellGroups');
     internals.drawMutationChainClear(reached.graphics, flash, layout);
@@ -2319,7 +2320,7 @@ describe('Endgame undo presentation reset', () => {
     board[row]!.fill('J');
     internals.consumeEvents([chainClearEvent([{ x: 6, y: row }], [row])], undefined, board);
     const flash = internals.mutationFlash!;
-    for (const time of [480, 752, 1170]) {
+    for (const time of [320, 520, 780]) {
       flash.elapsed = time;
       const frame = createGraphicsRecorder();
       internals.drawMutationChainClear(frame.graphics, flash, layout);
