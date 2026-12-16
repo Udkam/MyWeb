@@ -9,8 +9,8 @@ original ImageGen art for all four Mutation tiles, falling rocks and wall.
 Use science-fiction materials with no lettering, weights or explosive packs.
 Retain score feedback and original piece geometry. Give each of the four
 cells a distinct face within its material, including after rotation. Use
-four violet faces with suspended grains sinking toward their bases.
-Show the compressed layer at rest and with reduced motion.
+four static violet faces with sparse suspended glints and clear bases.
+Keep the local proof gallery still, with no animated images or playback.
 Keep the four rock faces free of drawn cracks and retain the wall.
 Cover effects, instructions and previews. Include the audio teardown
 race observed in T41-R1. Scope
