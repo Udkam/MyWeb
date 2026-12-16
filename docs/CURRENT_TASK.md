@@ -1,5 +1,14 @@
 # Current status — TetraMorph
 
+## T54 · Shared game instruments · 2026-12-16
+
+From `f3d060f3`, the player wants both Bomb sounds to match the
+other game cues. Use the existing drop, Multiplier and line-clear
+voices with a distinct rhythm. Remove the separate noise attack.
+The coordinator owns the local bank, provenance, catalog, fallback
+and direct tests. Compare with action and item audio in the same mix.
+Preserve visuals, timing and other sounds. Publication remains paused.
+
 ## T53 · Clearer Bomb attacks · 2026-12-16
 
 Local QA passed for source `5708979f` and evidence `c04f729d`.

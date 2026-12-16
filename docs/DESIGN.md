@@ -70,10 +70,10 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   breaks outward from the carrier. Show the spread through staggered
   breaks in the actual tiles and bright tumbling chips. Keep the flash
   local to the source and omit traveling arcs. Pair the central flash
-  with a crisp attack above a short bass note. Use a bright, dry snap
-  and small pitched fragments that echo a line clear. Keep the drop's
-  pitch in the body. Let the low note fall away quickly to separate it
-  from the next item. Check the mix alongside moves and locks. Time the fragments
+  with the hard-drop sine pair and a short descending answer on the
+  Multiplier marimba. Use the existing line-clear sound for emphasis.
+  Keep the attack free of added noise and let the low note decay
+  before the next item. Check the mix alongside moves and locks. Time the fragments
   from the centre of the trigger cells inside each visible horizontal
   band.
   Keep one attack when separated bands burst together. Let the full clear
