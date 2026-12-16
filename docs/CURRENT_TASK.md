@@ -5,8 +5,10 @@
 The Tetris coordinator owns the two settings switch styles from
 6cbf9695. Remove the box on mouse hover, click and touch for Sound
 and Reduce motion. Preserve visible keyboard focus, target sizes,
-switch state and feedback for other controls. Limit product changes
-to src/styles/settings.css and its direct tests. Check pointer,
+switch state and feedback for other controls. The first browser pass
+found that clicking an already keyboard-focused switch can keep its
+focus ring. Limit the fix to those switches in src/App.tsx,
+src/styles/settings.css and their direct tests. Check pointer,
 touch and keyboard interaction in a browser, run the final gates
 and record local evidence in docs/evidence/t45 and the T45 log.
 Independent QA reviews the candidate. No push or deployment.

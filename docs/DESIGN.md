@@ -20,7 +20,8 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   Home shortcuts and settings share preferences. Use clear grouped controls,
   labelled theme samples, and keyboard and touch targets across screen sizes.
   Sound and Reduce motion show their state with the switch alone on
-  hover, click and tap. Keep a visible focus ring for keyboard navigation.
+  hover, click and tap, even after keyboard use. Restore the focus
+  ring when the player resumes keyboard navigation.
 - Keep the playfield unruled. Ordinary pieces use the original bfd6f365 colours,
   shallow facets, small corner radii, fine seams and exposed outlines in play
   and preview. Keep the open Next area.
