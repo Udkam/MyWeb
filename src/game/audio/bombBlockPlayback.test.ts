@@ -58,6 +58,31 @@ describe('Bomb impact and sweep', () => {
     }
   });
 
+  it('moves the first scatter with the near wall and mirrors the same mono hit', () => {
+    const render = (x: number) => composeBombBlockEventSamples({
+      beatStartsMs: [220], reducedMotion: false,
+      triggerCells: [{ x, y: 38 }, { x: x + 1, y: 38 }],
+      blast: { sampleRate: 48_000, getChannelData: () => new Float32Array(0) },
+    });
+    const left = render(0), centre = render(4), right = render(8);
+    expect(left.every((v, i) => v === right[i])).toBe(true);
+    // At one cell from the wall, the front crosses at 13.31 ms after impact.
+    const change = left.findIndex((v, i) => v !== centre[i]) / 48;
+    expect(change).toBeCloseTo(233.31, 1);
+    expect(energy(left.subarray(425 * 48))).toBeGreaterThan(energy(centre.subarray(425 * 48)));
+  });
+
+  it('keeps the moving wash continuous but places each chip on its actual row beat', () => {
+    const render = (middle: number) => composeBombBlockEventSamples({
+      beatStartsMs: [88, middle, 148], reducedMotion: false,
+      blast: { sampleRate: 48_000, getChannelData: () => new Float32Array(0) },
+    });
+    const a = render(116), b = render(119);
+    expect(a.findIndex((v, i) => v !== b[i])).toBe(116 * 48 + 1);
+    expect(energy(a.subarray(148 * 48, 190 * 48))).toBeGreaterThan(.1);
+    expect(a.at(-1)).toBe(0);
+  });
+
   it('reads decoded 44.1 kHz samples at their original time on the 48 kHz beat clock', () => {
     const pcm = new Float32Array(22_580);
     pcm[441] = .5;

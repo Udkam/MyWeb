@@ -1,3 +1,5 @@
+import { BOARD_WIDTH } from '../core/constants';
+import type { Cell } from '../core';
 import type { GestureVoice } from './audioGesture';
 import type { AcceptedVoiceHooks } from './acceptedPlayback';
 
@@ -15,6 +17,7 @@ export const BOMB_BLOCK_PLAYBACK_CONTRACT = Object.freeze({
 export interface ComposeBombBlockEventOptions {
   readonly beatStartsMs: readonly number[];
   readonly reducedMotion: boolean;
+  readonly triggerCells?: readonly Cell[];
   readonly blast?: Pick<AudioBuffer, 'getChannelData' | 'sampleRate'>;
 }
 
@@ -105,31 +108,118 @@ function sweep(output: Float32Array, starts: readonly number[]): void {
   }
 }
 
-// decodeAudioData uses the device rate. Read the clip on the shared 48 kHz
-// beat clock, with a tighter local burst and the full bass tail on a clear.
-function sampledBlast(blast: NonNullable<ComposeBombBlockEventOptions['blast']>, starts: readonly number[], reduced: boolean) {
+// A short, hard chip rings at several unrelated frequencies. Offset the
+// smaller fragments so the edges crackle rather than play a chord.
+function splinter(out: Float32Array, start: number, hz: number, gain: number, ms: number): void {
+  const n = Math.min(Math.round(ms * FRAMES_PER_MS), out.length - start);
+  if (n < 2) return;
+  let seed = Math.round(hz * 101);
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    const env = Math.min(1, i / 22) * (1 - u) ** 3;
+    const phase = TAU * hz * i / RATE * (1 - .035 * u);
+    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+    const edge = Math.sin(phase * 2.37) + seed / 2147483648;
+    const ring = .84 * Math.sin(phase) + .38 * Math.sin(phase * 1.52);
+    out[start + i]! += gain * env * (ring + edge * env * .68);
+  }
+}
+
+function scatter(out: Float32Array, hit: number, cells: readonly Cell[]): void {
+  // Invert the 400 ms horizontal front in drawBombBlast. The near
+  // side of an off-centre hit reaches the wall before the far side.
+  const x = cells.length ? cells.reduce((sum, cell) => sum + cell.x + .5, 0) / cells.length : BOARD_WIDTH / 2;
+  const near = Math.min(x, BOARD_WIDTH - x);
+  const delays = [6, 17, 24, 42, 65, 89, 128];
+  for (const [side, distance] of [near, BOARD_WIDTH - near].entries()) {
+    const travel = 1 - Math.sqrt(1 - Math.max(0, distance - .28) / 11);
+    const arrival = hit + Math.round(400 * travel * FRAMES_PER_MS);
+    const offset = side ? 9 : 0;
+    splinter(out, arrival, side ? 1027 : 660, .018, 76);
+    for (const [j, delay] of delays.entries()) {
+      const hz = 1140 + (j * 853 + side * 575) % 2110;
+      splinter(out, arrival + (delay + offset) * FRAMES_PER_MS, hz, .019 * .86 ** j, 41 + j * 11);
+    }
+  }
+}
+
+// Air follows the moving light. A resonant noise band opens up with
+// the chain or falls rapidly behind a single horizontal burst.
+function pressure(out: Float32Array, starts: readonly number[]): void {
+  const hit = starts[0]!, last = starts.at(-1)!;
+  const chain = last > hit;
+  const span = chain ? last - hit : 208 * FRAMES_PER_MS;
+  let seed = 0x472910, low = 0, band = 0, phase = 0;
+  for (let i = hit + 12 * FRAMES_PER_MS; i < out.length; i++) {
+    const t = (i - hit) / RATE - .012;
+    const p = Math.min(1, (i - hit) / span);
+    const release = chain ? Math.min(1, (out.length - 1 - i) / (out.length - 1 - last)) : 1 - p;
+    const hz = chain ? 226 + 1510 * p * p : 360 + 1090 * (1 - p) ** 2;
+    const f = TAU * hz / RATE;
+    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+    low += f * band;
+    band += f * (seed / 2147483648 - low - .48 * band);
+    const wind = band * (chain ? .056 : .049) * Math.min(1, t * 28) * release ** 1.5;
+    phase += TAU / RATE * ((chain ? 72 : 96) + 150 * Math.exp(-t * 43));
+    const core = .059 * (Math.sin(phase) + .38 * Math.sin(phase * 2)) * Math.exp(-t * (chain ? 11 : 16));
+    const snap = .039 * Math.sin(TAU * (t * 176 + 8 * (1 - Math.exp(-68 * t)))) * Math.exp(-24 * t);
+    out[i]! += (wind + core + snap) * Math.min(1, t * 230, (out.length - 1 - i) / 960);
+  }
+}
+
+function risingChips(out: Float32Array, starts: readonly number[]): void {
+  const hit = starts[0]!, last = starts.at(-1)!;
+  const span = last - hit;
+  const pitches = [523, 659, 784, 988, 1175, 1568];
+  for (let j = 1; j < starts.length; j++) {
+    const beat = starts[j]!;
+    const p = (beat - hit) / span;
+    const pitch = pitches[Math.floor(p * (pitches.length - 1))]! * (1 + .024 * (j % 3));
+    splinter(out, beat, pitch, beat === last ? .033 : .023 + .008 * (j % 3), beat === last ? 130 : 79);
+    splinter(out, beat + (7 + j % 4) * FRAMES_PER_MS, pitch * 2.41, .011, 62);
+  }
+  splinter(out, last + 16 * FRAMES_PER_MS, 2349, .016, 116);
+}
+
+// The decoded sample keeps the very first crack intact at either device
+// rate. Pull its rumble down early to leave space for the moving fronts.
+function sampledBlast(
+  blast: NonNullable<ComposeBombBlockEventOptions['blast']>, starts: readonly number[],
+  reduced: boolean, cells: readonly Cell[],
+) {
   const { sampledTailMs, chainTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
   const chain = starts.length > 1;
   const tail = reduced ? reducedTailMs : chain ? chainTailMs : sampledTailMs;
+  const hit = starts[0]!;
   const end = starts.at(-1)! + tail * FRAMES_PER_MS;
   const output = new Float32Array(end);
   const source = blast.getChannelData(0);
-  const step = blast.sampleRate / RATE * (chain ? 1 : 1.14);
-  const fade = Math.min((end - starts[0]!) / 2, 90 * FRAMES_PER_MS);
-  const gain = reduced ? .12 : chain ? .18 : .155;
-  let beat = 0;
-  for (let i = starts[0]!; i < end; i++) {
-    const position = (i - starts[0]!) * step;
+  const step = blast.sampleRate / RATE * (chain ? 1 : 1.19);
+  const gain = reduced ? .12 : chain ? .18 : .17;
+  for (let i = hit; i < end; i++) {
+    const position = (i - hit) * step;
     const index = Math.floor(position);
     if (index + 1 >= source.length) break;
     const a = source[index]!;
     const sample = a + (source[index + 1]! - a) * (position - index);
-    // Accent the rolling debris on each row beat without restarting the attack.
-    if (i === starts[beat + 1]) beat++;
-    const age = (i - starts[beat]!) / FRAMES_PER_MS;
-    const pulse = beat === 0 ? 1 : .8 + .2 * Math.max(0, 1 - age / 16);
-    const release = Math.min(1, (end - 1 - i) / fade);
-    output[i] = sample * gain * pulse * release;
+    const age = Math.max(0, (i - hit) / FRAMES_PER_MS - 14);
+    const release = Math.min(1, (end - 1 - i) / (42 * FRAMES_PER_MS));
+    output[i] = sample * gain * Math.exp(-age / (chain ? 147 : 106)) * release;
+  }
+  pressure(output, starts);
+  if (chain) risingChips(output, starts);
+  else scatter(output, hit, cells);
+
+  // Three short, uneven reflections (30, 49 and 67 ms) glue the
+  // shards to the impact. Fade them inside the same one-shot.
+  const knee = .12;
+  const headroom = BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling - knee - .001;
+  for (let i = hit; i < end; i++) {
+    const dry = output[i]!;
+    const echo = (output[i - 1433] ?? 0) * .21 - (output[i - 2341] ?? 0) * .17 + (output[i - 3217] ?? 0) * .12;
+    const v = (dry + echo * Math.min(1, (end - i - 1) / 1800)) * (reduced ? .82 : 1);
+    const excess = Math.abs(v) - knee;
+    output[i] = excess > 0 ? Math.sign(v) * (knee + headroom * Math.tanh(excess / headroom)) : v;
   }
   output[end - 1] = 0;
   return output;
@@ -142,7 +232,7 @@ export function composeBombBlockEventSamples(
   const starts = frameStarts(options.beatStartsMs);
   // An early trigger or unavailable local audio must never play a late second hit.
   const output = options.blast
-    ? sampledBlast(options.blast, starts, options.reducedMotion)
+    ? sampledBlast(options.blast, starts, options.reducedMotion, options.triggerCells ?? [])
     : synthesizeFallback(starts, options.reducedMotion);
   for (const sample of output) {
     if (!Number.isFinite(sample) || Math.abs(sample) > BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling) {

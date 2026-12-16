@@ -488,6 +488,20 @@ describe('AudioEngine accepted production contract', () => {
     expect(Math.max(...samples.map(Math.abs))).toBeLessThan(0.11);
   });
 
+  it('uses the pre-clear carrier location for ordinary Bomb fragments', async () => {
+    const audio = audioFor();
+    await audio.prime();
+    const event = mutation('bomb');
+    if (event.type !== 'mutation-activated') throw new Error('Expected mutation fixture');
+    audio.play([{ ...event, triggerCells: [{ x: 0, y: 38 }] }]);
+    audio.play([{ ...event, triggerCells: [{ x: 5, y: 38 }] }]);
+    const edge = createdBuffers[0]!.getChannelData(0);
+    const middle = createdBuffers[1]!.getChannelData(0);
+    const change = edge.findIndex((v, i) => v !== middle[i]) / 48;
+    expect(change).toBeGreaterThan(224);
+    expect(change).toBeLessThan(225);
+  });
+
   it('composes the full row-39 chain into one causal block-break source and preserves its visual tail', async () => {
     const audio = audioFor();
     await audio.prime();
