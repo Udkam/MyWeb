@@ -1,5 +1,35 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T42-QA-001 · Static crystal and original pieces pass local review
+
+- Reviewed `35cfd8a721d482c7740644d9d086f9e5e6c1ef11..5a728c789e5c7d71f7c51b003a4fa42a6f724156`
+  and direct evidence child `f50c588605e6fb721e5833cee6ea49b55f974345`.
+  Checked all 21 ordered contracts and source checkpoints against the
+  coordinator log. QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Four separate violet crops follow the cells. The final change removes
+  settling grains, deposits and the gravity-specific landing glint. Reviewed
+  all seven shapes in four orientations, the same J falling and settled,
+  and the retained activation cues for all four items. The stone faces have
+  no drawn cracks. The painted wall retains the shared texture and height
+  transform. Ordinary bevels, seams and ghosts agree with `bfd6f365`.
+  The recorded comparison found zero differences in 42,624 draw operations
+  across 448 cases. GPU pixel identity remains unverified.
+- Closed the T41-R1 audio finding. Pending resume, suspend and fetch work
+  checks the retiring context. The direct tests cover both resume outcomes
+  and preserve failure reporting for live contexts. Three recorded departures
+  returned to zero canvases and diagnostics contain no exceptions.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`,
+  `git cat-file --batch`, `rg`, `Get-Content -Encoding UTF8` and read-only
+  Node assertions. Verified three WebP hashes and all 34 still PNG hashes,
+  dimensions, links and absence of animation chunks or gallery playback.
+  Inspected 20 PNGs with `view_image`. Checked 70 home and 39 sheet layouts,
+  three focus traces and the in-game reduced-motion switch.
+- Reused the recorded typecheck, 813 passes with 17 skips, build with size
+  warning and 12 smoke scenes without errors. QA ran no suite or browser.
+  System motion emulation timed out. Physical screens and listening quality
+  remain unverified. No material blocker found. Return for local coordinator
+  disposition without push or deployment.
+
 ## 2026-12-16 — T41-QA-002 · R1 closes the shelf texture issue
 
 - Reviewed `988330f3a67d8ce1bef617b7c61b83f6a780e07c..1ee0fef8e193359279062fb85a5f4893feb48e67`
