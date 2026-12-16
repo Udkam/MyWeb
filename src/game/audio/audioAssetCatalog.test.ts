@@ -41,7 +41,7 @@ function inspectPcm16Wav(candidate: 'A' | 'B' | 'C') {
 }
 
 describe('Local audio asset catalog', () => {
-  it('pins both crystal takes to the selected E audition and documented CC0 sources', () => {
+  it('pins both Bomb takes to the ordinary clear sound and documented CC0 samples', () => {
     const asset = AUDIO_ASSETS.bombBlast;
     const manifest = JSON.parse(readFileSync(asset.manifest, 'utf8'));
     const bytes = readFileSync(manifest.runtimePath);
@@ -51,15 +51,18 @@ describe('Local audio asset catalog', () => {
     expect(manifest).toMatchObject({
       sha256: asset.sha256, license: 'CC0-1.0', licenseFile: asset.licenseFile,
       takes: [
-        { id: 'E0', bankOffsetMs: 0, frames: 18_240 },
-        { id: 'E1', bankOffsetMs: 380, frames: 24_576 },
+        { id: 'blast', sourceStartMs: 220, bankOffsetMs: 0, frames: 18_240 },
+        { id: 'chain', sourceStartMs: 88, bankOffsetMs: 380, frames: 24_576 },
       ],
     });
-    expect(manifest.sources).toHaveLength(6);
+    expect(manifest.sources).toHaveLength(4);
+    expect(manifest.sources).toContainEqual(expect.objectContaining({
+      author: 'UI SFX', sha256: T37_AUDIO_ASSETS.studioProgress.sha256,
+    }));
     for (const source of manifest.sources) {
       expect(source.license).toBe('CC0-1.0');
       expect(source.sha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(['Cosmo Myzrail Gorynych', 'lentikula']).toContain(source.author);
+      expect(['Kenney', 'UI SFX']).toContain(source.author);
     }
     // Restore the silent lead and WAV sizes to verify the audition PCM byte for byte.
     for (const take of manifest.takes) {

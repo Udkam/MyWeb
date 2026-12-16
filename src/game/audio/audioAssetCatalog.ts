@@ -1,7 +1,7 @@
 import freezeIceUrl from '../../assets/audio/t37/freeze-ice-cubes-hq.ogg?url';
 import studioProgressUrl from '../../assets/audio/t37/studio-progress-step.ogg?url';
 import studioStartUrl from '../../assets/audio/t37/studio-start.ogg?url';
-import bombBlastUrl from '../../assets/audio/t48/bomb-blast.wav?url';
+import bombBlastUrl from '../../assets/audio/t50/bomb-blast.wav?url';
 
 const CC0_LICENSE = 'CC0-1.0' as const;
 const CC0_LICENSE_FILE = 'licenses/audio/CC0-1.0.txt' as const;
@@ -111,10 +111,10 @@ export const AUDIO_ASSETS = {
   ...T37_AUDIO_ASSETS,
   bombBlast: {
     url: bombBlastUrl,
-    sha256: '92a23d3952d07cea5180fc4176a3f37947b700f272edf21d10b403280b8cd7b1',
+    sha256: 'e3d38c81c36febc945b1c656f0c1be346fcd84ebddd5801c110839f76883214d',
     license: CC0_LICENSE,
     licenseFile: CC0_LICENSE_FILE,
-    manifest: 'licenses/audio/t48-bomb.json',
+    manifest: 'licenses/audio/t50-bomb.json',
   },
 } as const;
 

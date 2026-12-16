@@ -128,7 +128,7 @@ function bandCentres(rows: readonly number[] | undefined, cells: readonly Cell[]
   return centres;
 }
 
-// Emphasize the recorded shimmer briefly as a front crosses the wall
+// Emphasize the decay briefly as a front crosses the wall
 // or the next row. No extra oscillator or repeated impact.
 function accent(envelope: Float32Array, start: number, gain: number): void {
   const length = Math.min(envelope.length - start, 16 * FRAMES_PER_MS);
@@ -156,7 +156,7 @@ function frontAccents(
   }
 }
 
-// One file holds E's two independent takes, with their silent leads
+// One file holds the blast and full clear, with their silent leads
 // removed. Read in device frames, but keep the beat clock at 48 kHz.
 function sampledBlast(
   blast: NonNullable<ComposeBombBlockEventOptions['blast']>, starts: readonly number[],

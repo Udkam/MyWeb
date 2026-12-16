@@ -1,0 +1,89 @@
+{
+  "title": "TetraMorph · 低音爆破",
+  "runtimePath": "src/assets/audio/t50/bomb-blast.wav",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "sha256": "e3d38c81c36febc945b1c656f0c1be346fcd84ebddd5801c110839f76883214d",
+  "format": "PCM16 WAV, mono, 48000 Hz",
+  "frames": 42816,
+  "archive": {
+    "title": "Sci-Fi Sounds",
+    "publisher": "Kenney",
+    "version": "1.0",
+    "pageUrl": "https://opengameart.org/content/sci-fi-sounds",
+    "url": "https://opengameart.org/sites/default/files/sci-fi_sounds.zip",
+    "sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
+    "licensePath": "License.txt",
+    "licenseSha256": "a9767b25c3533f69d03af136480efad08efba19a9f0d89616992b34c79fd6186"
+  },
+  "sources": [
+    {
+      "author": "Kenney",
+      "title": "Sci-Fi Sounds",
+      "license": "CC0-1.0",
+      "pageUrl": "https://opengameart.org/content/sci-fi-sounds",
+      "path": "Audio/explosionCrunch_000.ogg",
+      "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69"
+    },
+    {
+      "author": "Kenney",
+      "title": "Sci-Fi Sounds",
+      "license": "CC0-1.0",
+      "pageUrl": "https://opengameart.org/content/sci-fi-sounds",
+      "path": "Audio/explosionCrunch_002.ogg",
+      "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97"
+    },
+    {
+      "author": "Kenney",
+      "title": "Sci-Fi Sounds",
+      "license": "CC0-1.0",
+      "pageUrl": "https://opengameart.org/content/sci-fi-sounds",
+      "path": "Audio/lowFrequency_explosion_001.ogg",
+      "sha256": "cdda50600a4928f2f1b8371224d53c171ac799c1cf2c30b11999508985250b3b"
+    },
+    {
+      "author": "UI SFX",
+      "title": "Studio progress step",
+      "license": "CC0-1.0",
+      "pageUrl": "https://github.com/romainsimon/uisfx",
+      "sourceCommit": "2001f3dac2d1cf86ad99cbad5cef222c3a8b9082",
+      "path": "sounds/studio/progress-step.ogg",
+      "runtimePath": "src/assets/audio/t37/studio-progress-step.ogg",
+      "sha256": "f3f02d93d22fc0d1d046674510cfff98235f4df8cc839b13c6da23bf6ea97b0c"
+    }
+  ],
+  "takes": [
+    {
+      "id": "blast",
+      "auditionSha256": "a0d440c9bd38f2942c1caf5400200b31dd6ada62054be729ea31a1f55f0b797b",
+      "sourceStartMs": 220,
+      "bankOffsetMs": 0,
+      "frames": 18240,
+      "progressRate": 0.714,
+      "resonancesHz": [
+        174.61,
+        261.63
+      ]
+    },
+    {
+      "id": "chain",
+      "auditionSha256": "a0e8ee84e85b865df8dd543275a7b7134a57d461e9d13169ef21f9e8f6180d41",
+      "sourceStartMs": 88,
+      "bankOffsetMs": 380,
+      "frames": 24576,
+      "progressRate": 0.62,
+      "resonancesHz": [
+        174.61,
+        220,
+        261.63,
+        329.63,
+        392
+      ]
+    }
+  ],
+  "edits": [
+    "Both takes use the four CC0 sources listed here and original damped tones. Pitch the first 85 ms of the existing clear cue down. Layer filtered fragments of two short crunches and a low impact. Add brief pitched sine decays starting with the drop note. Shape the chain with a rising response. Fade and soft-limit the mix.",
+    "Store both 600 ms takes without their leading silence. The game restores the start times and applies wall and row accents."
+  ]
+}
