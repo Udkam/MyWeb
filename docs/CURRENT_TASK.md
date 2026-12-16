@@ -2,6 +2,9 @@
 
 ## T46 · Sampled Bomb impact · 2026-12-16
 
+Local QA passed for source `eab4d40d` and evidence `ec200510`.
+Review `a822e396` covers both playback rates and cue timing. No deployment.
+
 From 4aa85cb2 the Tetris coordinator owns the Mutation Bomb sound.
 Find and audition web audio cleared for modification and redistribution.
 Use a local blast with a sharp attack, low body and short debris decay.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16 — T46 · Mutation Bomb audio
+
+- A local mix of CC0 effects by Listener and Kenney supplies the
+  blast, crunch and bass decay. Ordinary hits play a shorter burst.
+  A chain rolls the sound through the existing 600 ms window.
+  Bombs can also play at a 44.1 kHz device rate.
+- Source `eab4d40d` passed typecheck, 825 tests with 17 skipped
+  and the production build. Vite flagged the 655.83 kB main chunk.
+  QA `a822e396` reviewed [local playback](../evidence/t46/both.wav)
+  and [source credits](../../licenses/audio/t46-bomb.json).
+
 ## 2026-12-16 — T45 · Settings switches
 
 - Sound and Reduce motion no longer show a box on hover, click

@@ -53,3 +53,14 @@
   The combined file places 480 ms of silence between them.
 
 No blocker. Next step is independent QA. Local build and previews only.
+
+## 2026-12-16 · Local closeout
+
+Read the independent verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `a822e39628b8a80a3eabc833d89f979f4ae8ff0b`. QA passed for source `eab4d40d`
+and evidence `ec200510`. Verified all source, archive member, build
+and audition hashes. Closed the browser and loopback server and removed
+the temporary downloads, scripts and drafts. This checkpoint changes
+this log, the T46 status in `docs/CURRENT_TASK.md` and
+`docs/logs/CHANGELOG.md`. No blocker. Next step is local player
+listening. No push or deployment.
