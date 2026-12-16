@@ -10,7 +10,8 @@
   and the build. Vite flagged a 657.73 kB main chunk. Local QA
   `92fa38d5` reviewed the [16 playback cases](../evidence/t55/verification.json)
   and the [unchanged sound bank](../../licenses/audio/t54-bomb.json).
-  Publication remains paused.
+- The player approved publication of the accumulated T40–T55 changes.
+  The 12 desktop, portrait and landscape release scenes passed.
 
 ## 2026-12-17 — T54 · Shared game instruments
 

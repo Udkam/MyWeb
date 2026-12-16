@@ -3,14 +3,17 @@
 ## T55 · Bomb attack and level · 2026-12-17
 
 Local QA passed for source `58b9e79f` and evidence `7bf5061b`.
-Review `92fa38d5` covers both Bomb sounds. Publication remains paused.
+Review `92fa38d5` covers both Bomb sounds. The player approved
+publication on 2026-12-17 after local checkpoint `a98506e6`.
+All 12 release smoke scenes passed on the same build.
 
-From `e5527dbd`, the player wants a little more explosive force
+From `e5527dbd`, the player requested a little more explosive force
 and more volume on top of the current instruments. The coordinator
 owns Bomb playback and direct audio tests. Keep the T54 bank, restore
 a brief impact, and balance both cues against clear and Multiplier.
 Check the fallback, playback levels and surrounding cues in context.
-Keep the game volume control, visuals and timing intact. Local only.
+Keep the game volume control, visuals and timing intact. Publish
+via the existing `codex/tetramorph` production branch on Vercel.
 
 ## T54 · Shared game instruments · 2026-12-16
 

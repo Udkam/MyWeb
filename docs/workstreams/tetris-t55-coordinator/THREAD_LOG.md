@@ -63,3 +63,16 @@ inherited working changes remain. This checkpoint covers this
 log, the T55 status in `docs/CURRENT_TASK.md` and
 `docs/logs/CHANGELOG.md`. No blocker. The next step is player
 review on their device. No push or deployment.
+
+## 2026-12-17 · Publication approval
+
+The player approved publication after local checkpoint
+`a98506e65087b7b25c61f52115aa11b8876f953f`. The remote and Vercel
+production alias both matched `e399a773`. This checkpoint updates
+this log, `docs/CURRENT_TASK.md` and `docs/logs/CHANGELOG.md` only.
+Reused the verified source build and local QA above. Ran
+`npm.cmd run test:release` on that build with 12 passing scenes,
+the storage-denied check and zero browser errors. Verified the
+linear range with `git fetch`, `git merge-base` and `git diff --check`.
+No blocker. Next step is a fast-forward push to `origin/codex/tetramorph`
+and verification of the target revision on the existing domain.
