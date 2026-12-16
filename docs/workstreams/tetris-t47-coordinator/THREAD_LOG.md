@@ -97,3 +97,14 @@ inputs. It updates `docs/DESIGN.md` and the T47-R1 section of
   The R1 evidence checkpoint changes only that file and this log.
 
 No outstanding implementation issue. Next step is independent R1 QA.
+
+## 2026-12-16 · Local closeout
+
+Read the independent verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `b2f11a15824bcc8a9b793f8ec3444757a92fd9d9`. QA passed for source `399ef6ab`
+and evidence `290ba802`. Rechecked the build sample and all five
+preview hashes. Closed the browser and local preview server. Removed
+the task-only working files, including reference excerpts and drafts.
+This checkpoint changes this log, the T47-R1 status in
+`docs/CURRENT_TASK.md` and `docs/logs/CHANGELOG.md`.
+No blocker. Next step is local listening. No push or deployment.

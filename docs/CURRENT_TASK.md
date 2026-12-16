@@ -2,6 +2,9 @@
 
 ## T47-R1 · Separated Bomb bands · 2026-12-16
 
+Local QA passed for source `399ef6ab` and evidence `290ba802`.
+Review `b2f11a15` covers the board-timed audio and local preview. No deployment.
+
 Independent review of 63562dec found a mismatch for off-band cells
 and simultaneous distant ordinary blasts. The coordinator owns only
 the ordinary audio calculation in Bomb playback, the AudioEngine event

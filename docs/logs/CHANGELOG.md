@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16 — T47 · Bomb sound and motion
+
+- The ordinary blast has a short impact and two showers of chips.
+  Each visible band uses its own distance to each wall. The
+  full clear starts deeper and brightens as the light sweeps the rows.
+  Kept the animation, 600 ms clear, mono output and T46 local asset.
+- Source `399ef6ab` passed typecheck, 829 tests with 17 skipped
+  and the build. Vite flagged a 658.00 kB main chunk. Independent QA
+  `b2f11a15` reviewed the [local comparison](../evidence/t47/TetraMorph-AB.mp4)
+  and [band timing checks](../evidence/t47/bands.json).
+
 ## 2026-12-16 — T46 · Mutation Bomb audio
 
 - A local mix of CC0 effects by Listener and Kenney supplies the
