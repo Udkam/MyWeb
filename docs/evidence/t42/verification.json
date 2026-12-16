@@ -1,0 +1,2586 @@
+{
+  "task": "T42",
+  "base": "35cfd8a721d482c7740644d9d086f9e5e6c1ef11",
+  "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+  "scope": "Local only",
+  "art": {
+    "mutation": {
+      "bytes": 185566,
+      "sha256": "24a3efdf9f75a1ce90544db53f04aac3321fc99b27429f2cdf42f032fc916a52"
+    },
+    "slate": {
+      "bytes": 38444,
+      "sha256": "61d8a323049723edbcbe5f22d008a5d05dd7ba60805ab3d50f97efd85af071b0"
+    },
+    "shelf": {
+      "bytes": 56816,
+      "sha256": "282d927a7b1280e6fad6572d840e8cbabdb1bdb43697ae4579b9c236c471b08e"
+    }
+  },
+  "provenance": {
+    "method": "Original ImageGen artwork packed as local WebP atlases with FFmpeg.",
+    "sourcePngSHA256": {
+      "iceBlastAndGold": "6E81C6A22C988F2F1556540FF96A1612E72860C60D10B416D576F5D6B2631DE3",
+      "gravity": "08E4CD50763E2B9D32E989FB249EC386C03D740C3F43FD8E584593E822FA2583",
+      "stone": "E05A973FAC94084654E79B51A6590C23C8B0C6641E3DA4D121B1204303D7C274",
+      "wall": "2F168697BF7DF096BC5A7964F90D1F47F7D1D61DBC8AE0112CE147D1A7F9AC28"
+    },
+    "layout": "Four static violet faces in the upper left, ice in the upper right, blast in row three and split light in row four. Stone 2 by 2. One continuous wall."
+  },
+  "gates": {
+    "typecheck": "passed",
+    "test": {
+      "passed": 813,
+      "skipped": 17,
+      "filesPassed": 66,
+      "filesSkipped": 3
+    },
+    "build": {
+      "result": "passed",
+      "main": "index-C-GN2oxS.js",
+      "sizeKB": 647.51,
+      "gzipKB": 195.45,
+      "warning": "Vite reports chunks over 500 kB."
+    },
+    "releaseSmoke": {
+      "scenes": [
+        {
+          "name": "desktop",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "mobile",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "landscape",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        }
+      ],
+      "errors": []
+    }
+  },
+  "method": [
+    "All captures are still PNGs. The study images compare pieces drawn by the renderer outside a live game. The development captures use game inputs and controlled ticks through existing QA hooks in Ego Lite on port 4314. Each item has one activation still. Moves use l for left, r for right, t for rotation and d for a hard drop.",
+    "Preview screens use the built app on port 4315. The project release smoke suite ran separately on port 4316. Browser viewports simulate smaller screens.",
+    "Geometry and settings rows end with an array of issues. Focus samples exercise the classic card in all three themes. The motion switch was tested through the in-game settings."
+  ],
+  "ordinary": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "baseline": "bfd6f365",
+    "entry": "drawCellGroups",
+    "types": [
+      "I",
+      "O",
+      "T",
+      "S",
+      "Z",
+      "J",
+      "L"
+    ],
+    "rotations": 4,
+    "units": [
+      16,
+      24.5,
+      32,
+      41.25
+    ],
+    "poses": [
+      "active",
+      "settled",
+      "ghost",
+      "next"
+    ],
+    "cases": 448,
+    "ops": 42624,
+    "differences": 0,
+    "examples": []
+  },
+  "items": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "origin": "http://127.0.0.1:4314",
+    "recorded": "2026-12-16T01:39:28.608Z",
+    "initial": {
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "pieceCount": 0,
+      "lines": 0,
+      "score": 0,
+      "active": "L",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 0,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "plan": [
+      {
+        "key": "rrrrd",
+        "delay": 0
+      },
+      {
+        "key": "llld",
+        "delay": 0
+      },
+      {
+        "key": "ld",
+        "delay": 0
+      },
+      {
+        "key": "rrd",
+        "delay": 151
+      },
+      {
+        "key": "llld",
+        "delay": 0
+      },
+      {
+        "key": "d",
+        "delay": 0
+      },
+      {
+        "key": "rrrrd",
+        "delay": 0
+      },
+      {
+        "key": "lld",
+        "delay": 151
+      },
+      {
+        "key": "trrd",
+        "delay": 0
+      },
+      {
+        "key": "tllllld",
+        "delay": 0
+      },
+      {
+        "key": "d",
+        "delay": 0
+      },
+      {
+        "key": "trrrrd",
+        "delay": 0
+      },
+      {
+        "key": "ld",
+        "delay": 151
+      },
+      {
+        "key": "rrd",
+        "delay": 0
+      },
+      {
+        "key": "trrrd",
+        "delay": 0
+      },
+      {
+        "key": "llld",
+        "delay": 0
+      },
+      {
+        "key": "trrrrd",
+        "delay": 151
+      },
+      {
+        "key": "ttld",
+        "delay": 0
+      },
+      {
+        "key": "llld",
+        "delay": 0
+      },
+      {
+        "key": "rrd",
+        "delay": 0
+      },
+      {
+        "key": "rrrd",
+        "delay": 0
+      },
+      {
+        "key": "tlllld",
+        "delay": 0
+      },
+      {
+        "key": "tld",
+        "delay": 0
+      },
+      {
+        "key": "rd",
+        "delay": 0
+      },
+      {
+        "key": "tlld",
+        "delay": 0
+      },
+      {
+        "key": "rrrrd",
+        "delay": 0
+      },
+      {
+        "key": "tld",
+        "delay": 0
+      },
+      {
+        "key": "rrrd",
+        "delay": 0
+      },
+      {
+        "key": "tlllld",
+        "delay": 0
+      },
+      {
+        "key": "trrrrd",
+        "delay": 0
+      },
+      {
+        "key": "tttrrd",
+        "delay": 0
+      },
+      {
+        "key": "tttrd",
+        "delay": 0
+      },
+      {
+        "key": "tlllld",
+        "delay": 0
+      },
+      {
+        "key": "lld",
+        "delay": 0
+      },
+      {
+        "key": "ld",
+        "delay": 0
+      },
+      {
+        "key": "rrrd",
+        "delay": 0
+      },
+      {
+        "key": "rrd",
+        "delay": 0
+      },
+      {
+        "key": "trrrd",
+        "delay": 0
+      },
+      {
+        "key": "ttllld",
+        "delay": 0
+      }
+    ],
+    "marks": {
+      "bomb": {
+        "seed": 2497818816,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 3,
+        "lines": 0,
+        "score": 114,
+        "active": "S",
+        "item": "bomb",
+        "last": null,
+        "freezeTicks": 0,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1,
+        "pixels": {
+          "width": 720,
+          "height": 1442
+        },
+        "file": "item-bomb.png",
+        "delay": 151
+      },
+      "collapse": {
+        "seed": 2497818816,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 7,
+        "lines": 2,
+        "score": 598,
+        "active": "J",
+        "item": "collapse",
+        "last": "bomb",
+        "freezeTicks": 0,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1,
+        "pixels": {
+          "width": 720,
+          "height": 1442
+        },
+        "file": "item-collapse.png",
+        "delay": 151
+      },
+      "landed": {
+        "seed": 2497818816,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 8,
+        "lines": 2,
+        "score": 626,
+        "active": "T",
+        "last": "bomb",
+        "freezeTicks": 0,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1,
+        "pixels": {
+          "width": 720,
+          "height": 1442
+        },
+        "file": "gravity-landed.png"
+      },
+      "multiplier": {
+        "seed": 2497818816,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 12,
+        "lines": 4,
+        "score": 848,
+        "active": "O",
+        "item": "multiplier",
+        "last": "collapse",
+        "freezeTicks": 0,
+        "gravityPieces": 4,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1,
+        "pixels": {
+          "width": 720,
+          "height": 1442
+        },
+        "file": "item-multiplier.png",
+        "delay": 151
+      },
+      "freeze": {
+        "seed": 2497818816,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 16,
+        "lines": 5,
+        "score": 1022,
+        "active": "I",
+        "item": "freeze",
+        "last": "collapse",
+        "freezeTicks": 0,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1,
+        "pixels": {
+          "width": 720,
+          "height": 1442
+        },
+        "file": "item-freeze.png",
+        "delay": 151
+      }
+    },
+    "sequences": {
+      "bomb": {
+        "on": {
+          "name": "bomb",
+          "duration": 620,
+          "elapsed": 8.300000000000182,
+          "columns": [
+            5,
+            6,
+            7
+          ]
+        },
+        "state": {
+          "seed": 2497818816,
+          "mode": "sprint",
+          "status": "playing",
+          "pieceCount": 4,
+          "lines": 2,
+          "score": 484,
+          "active": "I",
+          "last": "bomb",
+          "freezeTicks": 0,
+          "gravityPieces": 0,
+          "multiplier": 1,
+          "bedrock": 0,
+          "rocks": [],
+          "warning": [],
+          "particles": 42,
+          "canvases": 1
+        },
+        "placement": 4,
+        "still": {
+          "ms": 300,
+          "duration": 620,
+          "phases": [
+            "impact"
+          ],
+          "pixels": {
+            "width": 720,
+            "height": 1442
+          },
+          "particles": 42,
+          "file": "fx-bomb-07.png"
+        }
+      },
+      "collapse": {
+        "on": {
+          "name": "collapse",
+          "duration": 220,
+          "elapsed": 8.399999999999636,
+          "columns": [
+            1,
+            2,
+            3,
+            8,
+            9
+          ]
+        },
+        "state": {
+          "seed": 2497818816,
+          "mode": "sprint",
+          "status": "playing",
+          "pieceCount": 12,
+          "lines": 4,
+          "score": 848,
+          "active": "O",
+          "item": "multiplier",
+          "last": "collapse",
+          "freezeTicks": 0,
+          "gravityPieces": 4,
+          "multiplier": 1,
+          "bedrock": 0,
+          "rocks": [],
+          "warning": [],
+          "particles": 0,
+          "canvases": 1
+        },
+        "placement": 12,
+        "still": {
+          "ms": 117,
+          "duration": 220,
+          "phases": [
+            "pressure-bind"
+          ],
+          "pixels": {
+            "width": 720,
+            "height": 1442
+          },
+          "particles": 0,
+          "file": "fx-collapse-03.png"
+        }
+      },
+      "multiplier": {
+        "on": {
+          "name": "multiplier",
+          "duration": 320,
+          "elapsed": 8.300000000000182,
+          "columns": [
+            3,
+            4
+          ]
+        },
+        "state": {
+          "seed": 2497818816,
+          "mode": "sprint",
+          "status": "playing",
+          "pieceCount": 17,
+          "lines": 6,
+          "score": 1088,
+          "active": "L",
+          "last": "freeze",
+          "freezeTicks": 600,
+          "gravityPieces": 0,
+          "multiplier": 2,
+          "bedrock": 0,
+          "rocks": [],
+          "warning": [],
+          "particles": 15,
+          "canvases": 1
+        },
+        "placement": 17,
+        "still": {
+          "ms": 108,
+          "duration": 320,
+          "phases": [
+            "score-pop",
+            "spark-tail"
+          ],
+          "pixels": {
+            "width": 720,
+            "height": 1442
+          },
+          "particles": 15,
+          "file": "fx-multiplier-04.png"
+        }
+      },
+      "freeze": {
+        "on": {
+          "name": "freeze",
+          "duration": 320,
+          "elapsed": 8.300000000000182,
+          "columns": [
+            0,
+            1,
+            2
+          ]
+        },
+        "state": {
+          "seed": 2497818816,
+          "mode": "sprint",
+          "status": "playing",
+          "pieceCount": 20,
+          "lines": 8,
+          "score": 1360,
+          "active": "T",
+          "item": "freeze",
+          "last": "freeze",
+          "freezeTicks": 600,
+          "gravityPieces": 0,
+          "multiplier": 2,
+          "bedrock": 0,
+          "rocks": [],
+          "warning": [],
+          "particles": 0,
+          "canvases": 1
+        },
+        "placement": 20,
+        "still": {
+          "ms": 108,
+          "duration": 320,
+          "phases": [
+            "frost-bind"
+          ],
+          "pixels": {
+            "width": 720,
+            "height": 1442
+          },
+          "particles": 0,
+          "file": "fx-freeze-04.png"
+        }
+      }
+    },
+    "triple": [
+      {
+        "seed": 2497818816,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 39,
+        "lines": 15,
+        "score": 3090,
+        "active": "J",
+        "last": "collapse",
+        "freezeTicks": 507,
+        "gravityPieces": 4,
+        "multiplier": 4,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1
+      }
+    ],
+    "end": {
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "pieceCount": 39,
+      "lines": 15,
+      "score": 3090,
+      "active": "J",
+      "last": "collapse",
+      "freezeTicks": 507,
+      "gravityPieces": 4,
+      "multiplier": 4,
+      "bedrock": 0,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "missing": []
+  },
+  "rocks": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "origin": "http://127.0.0.1:4314",
+    "recorded": "2026-12-16T01:39:40.873Z",
+    "initial": {
+      "seed": 4277990279,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 0,
+      "lines": 0,
+      "score": 0,
+      "active": "L",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "warning": {
+      "seed": 4277990279,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 7,
+      "lines": 2,
+      "score": 300,
+      "active": "Z",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [],
+      "warning": [
+        6
+      ],
+      "particles": 0,
+      "canvases": 1
+    },
+    "warningBoard": {
+      "width": 347,
+      "height": 694
+    },
+    "plan": [
+      "rrrrd",
+      "rd",
+      "rrd",
+      "llld",
+      "lllld",
+      "ld",
+      "trrrrd",
+      "trrrd"
+    ],
+    "fall": {
+      "seed": 4277990279,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 8,
+      "lines": 2,
+      "score": 330,
+      "active": "L",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [
+        {
+          "id": 1,
+          "x": 6,
+          "y": 24,
+          "height": 2
+        }
+      ],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "fallBoard": {
+      "width": 347,
+      "height": 694
+    },
+    "ticksBeforeFallScreen": 25,
+    "advance": 56,
+    "impact": {
+      "seed": 4277990279,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 8,
+      "lines": 2,
+      "score": 330,
+      "active": "L",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "rise": {
+      "before": 3,
+      "after": 3,
+      "n": 960,
+      "series": []
+    },
+    "end": {
+      "seed": 4277990279,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 9,
+      "lines": 2,
+      "score": 330,
+      "active": "O",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "still": {
+      "ms": 78,
+      "ticks": 56,
+      "rows": 3,
+      "pixels": {
+        "width": 347,
+        "height": 694
+      },
+      "file": "qa-rock-13.png"
+    }
+  },
+  "mounts": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "origin": "http://127.0.0.1:4314",
+    "recorded": "2026-12-16T01:39:58.238Z",
+    "scenes": [
+      [
+        "/play/mutation",
+        1,
+        1797385187511.9
+      ],
+      [
+        "/",
+        0,
+        1797385187511.9
+      ],
+      [
+        "/play/survival",
+        1,
+        1797385187511.9
+      ],
+      [
+        "/",
+        0,
+        1797385187511.9
+      ],
+      [
+        "/play/survival",
+        1,
+        1797385187511.9
+      ],
+      [
+        "/",
+        0,
+        1797385187511.9
+      ]
+    ]
+  },
+  "diagnostics": [
+    {
+      "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T01:39:28.627Z",
+      "total": 696,
+      "console": 3,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    },
+    {
+      "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T01:39:40.876Z",
+      "total": 660,
+      "console": 3,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    },
+    {
+      "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T01:39:58.250Z",
+      "total": 685,
+      "console": 3,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    }
+  ],
+  "home": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "columns": [
+      "width",
+      "height",
+      "language",
+      "cardWidth",
+      "cardHeight",
+      "labels",
+      "issues"
+    ],
+    "geometry": [
+      [
+        320,
+        568,
+        "zh-CN",
+        139,
+        158,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        360,
+        640,
+        "zh-CN",
+        156,
+        178,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        375,
+        667,
+        "zh-CN",
+        163,
+        186,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        390,
+        844,
+        "zh-CN",
+        170,
+        193,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        430,
+        932,
+        "zh-CN",
+        187,
+        213,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        568,
+        320,
+        "zh-CN",
+        123,
+        144,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        640,
+        360,
+        "zh-CN",
+        139,
+        162,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        667,
+        375,
+        "zh-CN",
+        145,
+        169,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        844,
+        390,
+        "zh-CN",
+        177,
+        206,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        768,
+        1024,
+        "zh-CN",
+        287,
+        327,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        850,
+        820,
+        "zh-CN",
+        366,
+        167,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1024,
+        768,
+        "zh-CN",
+        436,
+        199,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1024,
+        1366,
+        "zh-CN",
+        299,
+        341,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1280,
+        720,
+        "zh-CN",
+        409,
+        186,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1366,
+        768,
+        "zh-CN",
+        436,
+        199,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1440,
+        900,
+        "zh-CN",
+        455,
+        207,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1920,
+        1080,
+        "zh-CN",
+        455,
+        207,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        320,
+        320,
+        "zh-CN",
+        142,
+        65,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        340,
+        420,
+        "zh-CN",
+        118,
+        134,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        700,
+        524,
+        "zh-CN",
+        147,
+        167,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        690,
+        560,
+        "zh-CN",
+        157,
+        179,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        768,
+        868,
+        "zh-CN",
+        243,
+        277,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        560,
+        320,
+        "zh-CN",
+        175,
+        80,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        720,
+        495,
+        "zh-CN",
+        156,
+        182,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        932,
+        430,
+        "zh-CN",
+        195,
+        227,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        2560,
+        1440,
+        "zh-CN",
+        455,
+        207,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        3840,
+        2160,
+        "zh-CN",
+        455,
+        207,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        960,
+        520,
+        "zh-CN",
+        208,
+        243,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        512,
+        896,
+        "zh-CN",
+        223,
+        253,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        744,
+        1133,
+        "zh-CN",
+        299,
+        341,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1180,
+        820,
+        "zh-CN",
+        455,
+        207,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        1280,
+        540,
+        "zh-CN",
+        306,
+        140,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        896,
+        414,
+        "zh-CN",
+        188,
+        219,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        540,
+        720,
+        "zh-CN",
+        202,
+        230,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        450,
+        510,
+        "zh-CN",
+        143,
+        163,
+        "经典 生存 异变 残局",
+        []
+      ],
+      [
+        320,
+        568,
+        "en",
+        139,
+        158,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        360,
+        640,
+        "en",
+        156,
+        178,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        375,
+        667,
+        "en",
+        163,
+        186,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        390,
+        844,
+        "en",
+        170,
+        193,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        430,
+        932,
+        "en",
+        187,
+        213,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        568,
+        320,
+        "en",
+        123,
+        144,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        640,
+        360,
+        "en",
+        139,
+        162,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        667,
+        375,
+        "en",
+        145,
+        169,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        844,
+        390,
+        "en",
+        177,
+        206,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        768,
+        1024,
+        "en",
+        287,
+        327,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        850,
+        820,
+        "en",
+        366,
+        167,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1024,
+        768,
+        "en",
+        436,
+        199,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1024,
+        1366,
+        "en",
+        299,
+        341,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1280,
+        720,
+        "en",
+        409,
+        186,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1366,
+        768,
+        "en",
+        436,
+        199,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1440,
+        900,
+        "en",
+        455,
+        207,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1920,
+        1080,
+        "en",
+        455,
+        207,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        320,
+        320,
+        "en",
+        142,
+        65,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        340,
+        420,
+        "en",
+        118,
+        134,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        700,
+        524,
+        "en",
+        147,
+        167,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        690,
+        560,
+        "en",
+        157,
+        179,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        768,
+        868,
+        "en",
+        243,
+        277,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        560,
+        320,
+        "en",
+        175,
+        80,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        720,
+        495,
+        "en",
+        156,
+        182,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        932,
+        430,
+        "en",
+        195,
+        227,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        2560,
+        1440,
+        "en",
+        455,
+        207,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        3840,
+        2160,
+        "en",
+        455,
+        207,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        960,
+        520,
+        "en",
+        208,
+        243,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        512,
+        896,
+        "en",
+        223,
+        253,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        744,
+        1133,
+        "en",
+        299,
+        341,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1180,
+        820,
+        "en",
+        455,
+        207,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        1280,
+        540,
+        "en",
+        306,
+        140,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        896,
+        414,
+        "en",
+        188,
+        219,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        540,
+        720,
+        "en",
+        202,
+        230,
+        "Classic Survival Mutation Endgame",
+        []
+      ],
+      [
+        450,
+        510,
+        "en",
+        143,
+        163,
+        "Classic Survival Mutation Endgame",
+        []
+      ]
+    ],
+    "zh": {
+      "entries": [
+        [
+          "经典",
+          "开始 经典"
+        ],
+        [
+          "生存",
+          "开始 生存"
+        ],
+        [
+          "异变",
+          "开始 异变"
+        ],
+        [
+          "残局",
+          "选关 残局"
+        ]
+      ],
+      "keyboard": 0,
+      "body": "TetraMorph\n经典\n生存\n异变\n残局"
+    },
+    "en": {
+      "entries": [
+        [
+          "Classic",
+          "Play Classic"
+        ],
+        [
+          "Survival",
+          "Play Survival"
+        ],
+        [
+          "Mutation",
+          "Play Mutation"
+        ],
+        [
+          "Endgame",
+          "Levels Endgame"
+        ]
+      ],
+      "keyboard": 0,
+      "body": "TetraMorph\nClassic\nSurvival\nMutation\nEndgame"
+    }
+  },
+  "focus": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "origin": "http://localhost:4315",
+    "recorded": "2026-12-16T01:42:06.695Z",
+    "checks": [
+      {
+        "theme": "sunstone",
+        "idle": {
+          "keyboard": false,
+          "device": "keyboard",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(25, 35, 53) none 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 416
+        },
+        "keys": {
+          "keyboard": true,
+          "device": "keyboard",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(51, 43, 36) solid 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 413
+        },
+        "over": {
+          "keyboard": true,
+          "device": "pointer",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(51, 43, 36) solid 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 413
+        },
+        "samples": [
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 414
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 414
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          }
+        ],
+        "after": {
+          "keyboard": true,
+          "device": "pointer",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(25, 35, 53) none 0px",
+          "opacity": "1",
+          "x": 483,
+          "y": 416
+        },
+        "stable": true
+      },
+      {
+        "theme": "mineral-mist",
+        "idle": {
+          "keyboard": false,
+          "device": "keyboard",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(25, 35, 53) none 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 416
+        },
+        "keys": {
+          "keyboard": true,
+          "device": "keyboard",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(16, 42, 67) solid 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 413
+        },
+        "over": {
+          "keyboard": true,
+          "device": "pointer",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(16, 42, 67) solid 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 413
+        },
+        "samples": [
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 414
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 414
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          }
+        ],
+        "after": {
+          "keyboard": true,
+          "device": "pointer",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(25, 35, 53) none 0px",
+          "opacity": "1",
+          "x": 483,
+          "y": 416
+        },
+        "stable": true
+      },
+      {
+        "theme": "deep-tide",
+        "idle": {
+          "keyboard": false,
+          "device": "keyboard",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(25, 35, 53) none 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 416
+        },
+        "keys": {
+          "keyboard": true,
+          "device": "keyboard",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(248, 247, 242) solid 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 413
+        },
+        "over": {
+          "keyboard": true,
+          "device": "pointer",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(248, 247, 242) solid 2.4px",
+          "opacity": "1",
+          "x": 483,
+          "y": 413
+        },
+        "samples": [
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 414
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 414
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          },
+          {
+            "keyboard": true,
+            "device": "pointer",
+            "fill": "rgb(127, 226, 192)",
+            "image": "none",
+            "filter": "none",
+            "outline": "rgb(25, 35, 53) none 0px",
+            "opacity": "1",
+            "x": 483,
+            "y": 415
+          }
+        ],
+        "after": {
+          "keyboard": true,
+          "device": "pointer",
+          "fill": "rgb(127, 226, 192)",
+          "image": "none",
+          "filter": "none",
+          "outline": "rgb(25, 35, 53) none 0px",
+          "opacity": "1",
+          "x": 483,
+          "y": 416
+        },
+        "stable": true
+      }
+    ]
+  },
+  "sheets": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "origin": "http://localhost:4315",
+    "recorded": "2026-12-16T01:42:24.828Z",
+    "rows": [
+      [
+        "rules",
+        320,
+        568,
+        "zh-CN",
+        300,
+        534,
+        5,
+        []
+      ],
+      [
+        "rules",
+        360,
+        640,
+        "zh-CN",
+        340,
+        620,
+        5,
+        []
+      ],
+      [
+        "rules",
+        375,
+        667,
+        "zh-CN",
+        355,
+        626,
+        5,
+        []
+      ],
+      [
+        "rules",
+        390,
+        844,
+        "zh-CN",
+        370,
+        626,
+        5,
+        []
+      ],
+      [
+        "rules",
+        430,
+        932,
+        "zh-CN",
+        410,
+        626,
+        5,
+        []
+      ],
+      [
+        "rules",
+        540,
+        720,
+        "zh-CN",
+        520,
+        626,
+        5,
+        []
+      ],
+      [
+        "rules",
+        568,
+        320,
+        "zh-CN",
+        548,
+        300,
+        5,
+        []
+      ],
+      [
+        "rules",
+        640,
+        360,
+        "zh-CN",
+        620,
+        340,
+        5,
+        []
+      ],
+      [
+        "rules",
+        844,
+        390,
+        "zh-CN",
+        640,
+        370,
+        5,
+        []
+      ],
+      [
+        "rules",
+        768,
+        1024,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ],
+      [
+        "rules",
+        1024,
+        768,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ],
+      [
+        "rules",
+        1440,
+        900,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ],
+      [
+        "rules",
+        1920,
+        1080,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ],
+      [
+        "settings",
+        320,
+        568,
+        "zh-CN",
+        300,
+        534,
+        13,
+        []
+      ],
+      [
+        "settings",
+        360,
+        640,
+        "zh-CN",
+        340,
+        620,
+        13,
+        []
+      ],
+      [
+        "settings",
+        375,
+        667,
+        "zh-CN",
+        355,
+        626,
+        13,
+        []
+      ],
+      [
+        "settings",
+        390,
+        844,
+        "zh-CN",
+        370,
+        626,
+        13,
+        []
+      ],
+      [
+        "settings",
+        430,
+        932,
+        "zh-CN",
+        410,
+        626,
+        13,
+        []
+      ],
+      [
+        "settings",
+        540,
+        720,
+        "zh-CN",
+        520,
+        626,
+        13,
+        []
+      ],
+      [
+        "settings",
+        568,
+        320,
+        "zh-CN",
+        548,
+        300,
+        13,
+        []
+      ],
+      [
+        "settings",
+        640,
+        360,
+        "zh-CN",
+        620,
+        340,
+        13,
+        []
+      ],
+      [
+        "settings",
+        844,
+        390,
+        "zh-CN",
+        640,
+        370,
+        13,
+        []
+      ],
+      [
+        "settings",
+        768,
+        1024,
+        "zh-CN",
+        640,
+        604,
+        13,
+        []
+      ],
+      [
+        "settings",
+        1024,
+        768,
+        "zh-CN",
+        640,
+        604,
+        13,
+        []
+      ],
+      [
+        "settings",
+        1440,
+        900,
+        "zh-CN",
+        640,
+        604,
+        13,
+        []
+      ],
+      [
+        "settings",
+        1920,
+        1080,
+        "zh-CN",
+        640,
+        604,
+        13,
+        []
+      ],
+      [
+        "controls",
+        320,
+        568,
+        "zh-CN",
+        300,
+        534,
+        5,
+        []
+      ],
+      [
+        "controls",
+        360,
+        640,
+        "zh-CN",
+        340,
+        620,
+        5,
+        []
+      ],
+      [
+        "controls",
+        375,
+        667,
+        "zh-CN",
+        355,
+        626,
+        5,
+        []
+      ],
+      [
+        "controls",
+        390,
+        844,
+        "zh-CN",
+        370,
+        626,
+        5,
+        []
+      ],
+      [
+        "controls",
+        430,
+        932,
+        "zh-CN",
+        410,
+        626,
+        5,
+        []
+      ],
+      [
+        "controls",
+        540,
+        720,
+        "zh-CN",
+        520,
+        626,
+        5,
+        []
+      ],
+      [
+        "controls",
+        568,
+        320,
+        "zh-CN",
+        548,
+        300,
+        5,
+        []
+      ],
+      [
+        "controls",
+        640,
+        360,
+        "zh-CN",
+        620,
+        340,
+        5,
+        []
+      ],
+      [
+        "controls",
+        844,
+        390,
+        "zh-CN",
+        640,
+        370,
+        5,
+        []
+      ],
+      [
+        "controls",
+        768,
+        1024,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ],
+      [
+        "controls",
+        1024,
+        768,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ],
+      [
+        "controls",
+        1440,
+        900,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ],
+      [
+        "controls",
+        1920,
+        1080,
+        "zh-CN",
+        640,
+        604,
+        5,
+        []
+      ]
+    ],
+    "content": {
+      "rules": "异变规则\n消行\n基础规则与经典相同。每消除 6 行，下落加快一级。\n触发\n消除异变方块中的任意一格，即可触发道具。每组只触发一次。\n冰冻\n自动下落固定为 0.80 秒/格，持续 10 秒。再次触发会刷新时长。\n超重\n后续 5 个方块按列独立下沉，已落定的方块不动。再次触发会重置为 5 个。\n炸弹\n清除触发行及上下相邻行，范围止于棋盘边缘。若引爆另一枚炸弹，爆破从首枚炸弹向上下逐行扩散，清空棋盘并触发所有已落定的道具方块各一次。\n加倍\n消行得分 ×2，持续 10 秒。期间再次触发可升至 ×4，并刷新时长。\n结束\n新方块无法进入棋盘时，本局结束。",
+      "glyphs": [
+        "freeze",
+        "collapse",
+        "bomb",
+        "multiplier"
+      ],
+      "scroll": 458,
+      "c": 458
+    }
+  },
+  "toggle": {
+    "source": "5a728c789e5c7d71f7c51b003a4fa42a6f724156",
+    "origin": "http://localhost:4315",
+    "recorded": "2026-12-16T01:42:41.219Z",
+    "states": [
+      {
+        "reduced": "false",
+        "button": "false",
+        "loopCount": 0
+      },
+      {
+        "reduced": "true",
+        "button": "true",
+        "loopCount": 0
+      },
+      {
+        "reduced": "false",
+        "button": "false",
+        "loopCount": 0
+      }
+    ]
+  },
+  "assets": {
+    "lineup.png": {
+      "mode": "study",
+      "width": 960,
+      "height": 340,
+      "sha256": "fd9358cad0360cc36fd3ea1852ad3c8df4b59349c49afceb8df2e289319898e3"
+    },
+    "lab-gravity.png": {
+      "mode": "study",
+      "width": 924,
+      "height": 614,
+      "sha256": "ef5c0ca669cc7ebc689a7e1d07ac675d45df66c84a695785172191f1a7e0b1d1"
+    },
+    "item-collapse.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "8372b720d29b10ed904a796bbbb326580a8fbf234847227f5aa361b46e054d56"
+    },
+    "gravity-landed.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "a2fae7a5bef8774493ff2c5ec3a74d341f3f161ce7c8294bdb80149467296d58"
+    },
+    "item-freeze.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "7f90d1727be83aae1e1221f1a480d21a09079222fbe444da7514f2b98edb9860"
+    },
+    "item-bomb.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "0e57b5b5b36fd880c5f6a3de7d291c669af4e6a2f217ab17b34a036d727eb732"
+    },
+    "item-multiplier.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "7724bc6cc2aecd8c38a83ebae722bf5da9a22e3d911b5fa6cf67d36fd28a4a6f"
+    },
+    "fx-collapse-03.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "eee1bb14d508200cfb87867c5b4dd40f81d9eea27be633d377441151558ff0e5"
+    },
+    "fx-freeze-04.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "869661560218bb466838718400e8cf92643acf903eb5f1123022b5ceb18f07f9"
+    },
+    "fx-bomb-07.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "bc607bc7667e2572c4f379cc7afdaceb3e5f75efe9fd6818dc3b842829efc2f4"
+    },
+    "fx-multiplier-04.png": {
+      "mode": "development",
+      "width": 720,
+      "height": 1442,
+      "sha256": "cbcc353c30c5b512e0ebdcc79d766d9065148fd4382d396b3737047533c59874"
+    },
+    "mutation-stack.png": {
+      "mode": "development",
+      "width": 1366,
+      "height": 820,
+      "sha256": "2b40490cfd7cbfbf19d07264f5973032cdba438ab6144a5862eea4b814f6dc8a"
+    },
+    "qa-rock-field.png": {
+      "mode": "development",
+      "width": 1440,
+      "height": 900,
+      "sha256": "26972e7d3b074b52089e6d1b2d17bfeb76218d1830336db524c25c55725d9a9f"
+    },
+    "qa-rock-warning.png": {
+      "mode": "development",
+      "width": 347,
+      "height": 694,
+      "sha256": "1e9be8588b304f05cb8913ea0ea39ec796fe8f9f7f8f688457e694fd1527a47b"
+    },
+    "qa-rock-drop.png": {
+      "mode": "development",
+      "width": 347,
+      "height": 694,
+      "sha256": "789d2f7c434ae9235d5675c81068ab33e5f4e0a8480fa831003fdd3cd9a14a14"
+    },
+    "qa-rock-13.png": {
+      "mode": "development",
+      "width": 347,
+      "height": 694,
+      "sha256": "52c460b975c4e87822823865787e13122ba593fdae79799345cc5d3202961c45"
+    },
+    "home.png": {
+      "mode": "preview",
+      "width": 1440,
+      "height": 900,
+      "sha256": "8c0466aedb3e73c2bf658039230aed1cfbb90dfcf0911518ae4c1daaf6d0e557"
+    },
+    "home-key.png": {
+      "mode": "preview",
+      "width": 1440,
+      "height": 900,
+      "sha256": "c877c1061a59418c2d151c925c20f2cdf57567f1688ce227cd6dab0bdeb66f53"
+    },
+    "home-mist.png": {
+      "mode": "preview",
+      "width": 1280,
+      "height": 800,
+      "sha256": "60cac013a7c56351ca181db943673c2ac75670f2c32ad66a775b9dd882d90fda"
+    },
+    "home-sand.png": {
+      "mode": "preview",
+      "width": 1440,
+      "height": 900,
+      "sha256": "f9868dfae3998631995404856acd70336d3d8abdbd1d424c37453edf191aaaba"
+    },
+    "home-wide.png": {
+      "mode": "preview",
+      "width": 844,
+      "height": 390,
+      "sha256": "1d2888ce1e9e8ffbb7b84829ae247863f2e030c9e6170aae6be6dd00ecbe79ed"
+    },
+    "home-en.png": {
+      "mode": "preview",
+      "width": 1280,
+      "height": 800,
+      "sha256": "9624b457f8ebedb64c85c01b5c5795a5b3b3f7007a61976dfd7697e24bc7618b"
+    },
+    "mutation.png": {
+      "mode": "preview",
+      "width": 1440,
+      "height": 900,
+      "sha256": "4ca37172a6d99c8ee75bf58f1c0662455b776d9036135519abfeeafc5913fdfa"
+    },
+    "guide-mutation.png": {
+      "mode": "preview",
+      "width": 1280,
+      "height": 800,
+      "sha256": "0b43aacfff21723631d3f19c0b273dd88e67e371f182db087f0b49ef8ff6e194"
+    },
+    "settings.png": {
+      "mode": "preview",
+      "width": 1280,
+      "height": 800,
+      "sha256": "07d00880e98920605f06f5ab91c8b41b7e71d19bc23950a23a3a700b24dc65a4"
+    },
+    "keys.png": {
+      "mode": "preview",
+      "width": 1280,
+      "height": 800,
+      "sha256": "ae870cb4beb830c9750982370462a057cecbfc60114b425b3300e84e2df170c3"
+    },
+    "home-phone.png": {
+      "mode": "preview",
+      "width": 390,
+      "height": 844,
+      "sha256": "73e54e433eddf479058acd4c61b4f9844be10a8a3304f1aa202644605bd75e8c"
+    },
+    "mutation-phone.png": {
+      "mode": "preview",
+      "width": 390,
+      "height": 844,
+      "sha256": "552b3dc59021d5008bec06c2920d0b5409a0d01f99a1d3784e4affde6f86b84b"
+    },
+    "settings-phone.png": {
+      "mode": "preview",
+      "width": 390,
+      "height": 844,
+      "sha256": "fcd7c319dc7520c218a8d08820df72b110d5df1221521e093105523ecb963ca1"
+    },
+    "guide-mutation-phone.png": {
+      "mode": "preview",
+      "width": 390,
+      "height": 844,
+      "sha256": "a12daba0b9bce0d47b300dd5b2f22c0cdad1552b449c83ed7980e8e11dc1f9c9"
+    },
+    "desktop-classic.png": {
+      "mode": "smoke",
+      "width": 1440,
+      "height": 900,
+      "sha256": "302f7f0cae885cf5039388105fb55e0ec86858a4973530430f8130c07016b5d1"
+    },
+    "desktop-survival.png": {
+      "mode": "smoke",
+      "width": 1440,
+      "height": 900,
+      "sha256": "b402b3d8706ca25e3e788af47319bbe0d515c3a81b80ae0a4897ea2aa7ad66b9"
+    },
+    "desktop-endgame-t3r-shaft-01.png": {
+      "mode": "smoke",
+      "width": 1440,
+      "height": 900,
+      "sha256": "67fdeccd41e7df25b28536e83b3cbee1e77c6fcff9222a93b4489aa4f681a0fa"
+    },
+    "landscape-endgame-t3r-shaft-01.png": {
+      "mode": "smoke",
+      "width": 844,
+      "height": 390,
+      "sha256": "f69e8d65cec2c3eb1bc6d5722159d1d803df5dfca2082e7ef3b606ae05a3dbb0"
+    }
+  }
+}
