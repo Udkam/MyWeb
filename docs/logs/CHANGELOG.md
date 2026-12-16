@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-16 — T52 · Bomb sounds follow the game’s action cues
+
+- The ordinary Bomb starts with the hard-drop tones and a short
+  pitch fall. Quieter chips echo the clear cue. A full clear starts
+  lower and ends in a soft rising figure. The fallback shares the
+  new attack. The visual timing and other sounds remain unchanged.
+  [Listen in play](../evidence/t52/TetraMorph-in-play.mp4) or
+  [compare the previous and current mix](../evidence/t52/before-after.wav).
+- Source `66740c40` passed typecheck, 830 tests with 17 skipped
+  and the build. Vite flagged a 657.47 kB main chunk. Local QA
+  `bea56b3a` reviewed the [playback checks](../evidence/t52/verification.json)
+  and [sample provenance](../../licenses/audio/t52-bomb.json).
+  Publication remains paused.
+
 ## 2026-12-16 — T51 · Ordinary Bomb rupture
 
 - Removed the moving arcs from ordinary Bomb hits. Blocks near the

@@ -2,6 +2,9 @@
 
 ## T52 · Bomb articulation · 2026-12-16
 
+Local QA passed for source `66740c40` and evidence `ec5bcbd3`.
+Review `bea56b3a` covers both Bomb sounds. Publication remains paused.
+
 From `c7f2da5e`, the player still hears a mismatch between Bomb
 and the surrounding cues. The coordinator owns the two sounds,
 their local asset and provenance, the Bomb playback module,

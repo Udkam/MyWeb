@@ -54,3 +54,14 @@ Evidence checkpoint
 - `docs/workstreams/tetris-t52-coordinator/THREAD_LOG.md`
 
 No blocker. Next step is independent QA. Local review only.
+
+## 2026-12-16 · Local closeout
+
+Read the verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md` at
+`bea56b3a6c901dc1291b4e91af8ee41ca10b6852`. Source `66740c40` and evidence
+`ec5bcbd3` passed local QA. Verified the six recorded hashes.
+Removed local scratch renders, scripts and intermediate frames.
+The original 18 working changes remain. This checkpoint covers
+this log, the T52 status in `docs/CURRENT_TASK.md` and
+`docs/logs/CHANGELOG.md`. No blocker. The next step is listening
+on the player's own device. No push or deployment.
