@@ -225,6 +225,44 @@ beforeEach(() => {
 });
 
 describe('AudioEngine accepted production contract', () => {
+  it.each(['resolve', 'reject'])('retires a pending browser resume on exit (%s)', async outcome => {
+    const context = new FakeAudioContext();
+    context.state = 'suspended';
+    const audio = audioFor(context);
+    let finish!: () => void;
+    context.resume = () => new Promise<void>((resolve, reject) => {
+      finish = () => outcome === 'resolve' ? resolve() : reject(new DOMException('closed', 'InvalidStateError'));
+    });
+    const readiness = audio.prime();
+    audio.destroy();
+    finish();
+    await expect(readiness).resolves.toBeUndefined();
+    expect(closeCalls).toBe(1);
+    expect(loadAsset).not.toHaveBeenCalled();
+  });
+
+  it('still reports a resume error on the current context', async () => {
+    const context = new FakeAudioContext();
+    context.state = 'suspended';
+    context.resume = async () => { throw new Error('activation failed'); };
+    const audio = audioFor(context);
+    await expect(audio.prime()).rejects.toThrow('activation failed');
+    audio.destroy();
+  });
+
+  it('does not decode a late fetch or report a retired suspension after exit', async () => {
+    const context = new FakeAudioContext();
+    const audio = audioFor(context);
+    const ready = audio.prime();
+    context.suspend = () => Promise.reject(new DOMException('closed', 'InvalidStateError'));
+    audio.suspend();
+    audio.destroy();
+    await ready;
+    expect(loadAsset).toHaveBeenCalledTimes(3);
+    expect(decodeCalls).toBe(0);
+    expect(closeCalls).toBe(1);
+  });
+
   it('builds isolated Action A, Studio, Ice, and recovered-candidate routes', async () => {
     const audio = audioFor();
     await audio.prime();

@@ -119,12 +119,27 @@ export class AudioEngine {
     if (!this.enabled || this.destroyed) return;
     if (!this.context) this.initializeGraph();
     const context = this.context;
-    if (!context) return;
-    if (context.state === 'suspended') await context.resume();
+    if (!context || context.state === 'closed') return;
+    if (context.state === 'suspended') {
+      // A direct play URL can be dismissed while resume waits for a gesture.
+      try {
+        await context.resume();
+      } catch (error) {
+        if (this.context !== context) return;
+        throw error;
+      }
+      if (this.context !== context) return;
+    }
     await this.ensureAcceptedAssets(context);
   }
 
-  suspend(): void { void this.context?.suspend(); }
+  suspend(): void {
+    const context = this.context;
+    if (!context || context.state === 'closed') return;
+    void context.suspend().catch(error => {
+      if (this.context === context) throw error;
+    });
+  }
 
   play(events: readonly GameEvent[]): void {
     if (events.some((event) => event.type === 'restarted')) {
@@ -263,7 +278,7 @@ export class AudioEngine {
     this.assetLoadPromise = null;
     const context = this.context;
     this.context = null;
-    if (context) void context.close();
+    if (context && context.state !== 'closed') void context.close();
   }
 
   private initializeGraph(): void {
@@ -314,6 +329,7 @@ export class AudioEngine {
       this.assetLoadPromise = Promise.all(entries.map(async ([id, asset]) => {
         try {
           const bytes = await this.assetLoader(asset.url);
+          if (this.context !== context) return;
           const buffer = await context.decodeAudioData(bytes.slice(0));
           if (!this.destroyed && this.context === context) this.acceptedBuffers.set(id, buffer);
         } catch {
