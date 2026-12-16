@@ -42,27 +42,27 @@ const TAU = 2 * Math.PI;
 const RATE = BOMB_BLOCK_SAMPLE_RATE;
 const FRAMES_PER_MS = RATE / 1000;
 
-/** A single attack, even on a 20-row chain. A short pitch drop gives it
- * weight. The two filter differences split the crack from its softer wake. */
-function strike(output: Float32Array, start: number, reduced: boolean): void {
+/** Match the loaded cue's short pitch fall and hard-drop partials during an early hit. */
+function strike(output: Float32Array, start: number, reduced: boolean, chain: boolean): void {
   const { fullTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
   const length = Math.min(output.length - start, (reduced ? reducedTailMs : fullTailMs) * FRAMES_PER_MS);
+  const bodyHz = chain ? 110 : 130.81;
   let seed = 0x473d21;
   let low = 0, mid = 0, high = 0, phase = 0;
   for (let i = 0; i < length; i++) {
     const t = i / RATE;
     const fade = 1 - i / (length - 1);
-    const attack = Math.min(1, i / 68) * fade;
+    const attack = Math.min(1, t / .0045) ** 2 * fade;
     seed = Math.imul(seed, 1664525) + 1013904223 | 0;
     const white = seed / 2147483648;
     high += .54 * (white - high);
     mid += .108 * (white - mid);
     low += .014 * (white - low);
-    phase += TAU / RATE * (74 + 186 * Math.exp(-t * 64) + 17 * mid);
-    const punch = .092 * Math.sin(phase) + .034 * Math.sin(phase * 1.97 + .35);
-    const crack = .153 * (high - mid) * Math.exp(-t * 97);
-    const body = .19 * (mid - low) * Math.exp(-t * 10);
-    output[start + i]! += attack * (punch * Math.exp(-t * 14) + crack + body);
+    phase += TAU / RATE * (bodyHz + (293.66 - bodyHz) * Math.exp(-t / .0068));
+    const punch = .119 * Math.sin(phase) * Math.exp(-t / (chain ? .037 : .03));
+    const drop = .061 * Math.sin(TAU * 174.61 * t) + .028 * Math.sin(TAU * 349.23 * t);
+    const crack = (.045 * (high - mid) + .072 * (mid - low)) * Math.exp(-t * 82);
+    output[start + i]! += attack * (punch + drop * Math.exp(-t * 55) + crack);
   }
 }
 
@@ -70,7 +70,7 @@ function strike(output: Float32Array, start: number, reduced: boolean): void {
  * stacking identical oscillators into a continuous buzz. */
 function chip(output: Float32Array, start: number, index: number, rise: number, gain: number): void {
   const variation = (index * 37 + 9) % 23 / 23;
-  const pitch = (510 + variation * 335) * (1 + rise * 1.38);
+  const pitch = (220 + variation * 129.23) * (1 + rise * .52);
   const length = Math.min(output.length - start, Math.round((34 + 37 * variation) * FRAMES_PER_MS));
   let seed = 0x7ac32 + index * 941, tone = 0;
   for (let i = 0; i < length; i++) {
@@ -80,7 +80,7 @@ function chip(output: Float32Array, start: number, index: number, rise: number, 
     tone += .32 * (seed / 2147483648 - tone);
     const phase = TAU * t * pitch * (1 - t * 2.9);
     const ring = Math.sin(phase) + .44 * Math.sin(phase * 1.64);
-    output[start + i]! += env * gain * (.57 * ring + tone * 2.2);
+    output[start + i]! += env * gain * (.83 * ring + tone * .53);
   }
 }
 
@@ -101,7 +101,7 @@ function sweep(output: Float32Array, starts: readonly number[]): void {
     phase += TAU / RATE * (152 + 187 * p * p + air * 86);
     const wash = .009 * Math.sin(phase) + .004 * Math.sin(1.51 * phase + air);
     const close = i > end ? .034 * Math.sin((i - end) * TAU * 127 / RATE) : 0;
-    output[i]! += (wash + (air - low) * .081 + close) * Math.min(1, p * 6) * tail ** 2;
+    output[i]! += (wash + (air - low) * .023 + close) * Math.min(1, p * 6) * tail ** 2;
   }
   for (let k = 1; k < starts.length; k++) {
     const rise = (starts[k]! - begin) / span;
@@ -147,7 +147,7 @@ function frontAccents(
   }
   const centres = bandCentres(options.blastRows, options.triggerCells ?? []);
   for (const x of centres) {
-    // Invert drawBombBlast's 400 ms outward motion in each visible band.
+    // Keep the small wall accents in the decay, separate from the centre attack.
     for (const distance of [x, BOARD_WIDTH - x]) {
       const travel = 1 - Math.sqrt(1 - Math.max(0, distance - .28) / 11);
       const arrival = starts[0]! + Math.round(400 * travel * FRAMES_PER_MS);
@@ -209,7 +209,7 @@ function synthesizeFallback(starts: readonly number[], reducedMotion: boolean): 
   const tailMs = reducedMotion ? reducedTailMs : chain ? chainTailMs : fullTailMs;
   const output = new Float32Array(starts.at(-1)! + tailMs * FRAMES_PER_MS);
   const hit = starts[0]!;
-  strike(output, hit, reducedMotion);
+  strike(output, hit, reducedMotion, chain);
   if (chain) {
     sweep(output, starts);
   } else {

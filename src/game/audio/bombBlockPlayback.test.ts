@@ -40,7 +40,7 @@ describe('Bomb impact and sweep', () => {
   // measurable independently of the source material's transients.
   const flat = { sampleRate: 48_000, getChannelData: () => new Float32Array(42_816).fill(.3) };
   it('keeps the edited sample aligned and bounded for ordinary, chain and reduced playback', () => {
-    const bytes = readFileSync('src/assets/audio/t50/bomb-blast.wav');
+    const bytes = readFileSync('src/assets/audio/t52/bomb-blast.wav');
     const pcm = Float32Array.from({ length: 42_816 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32768);
     const blast = { sampleRate: 48_000, getChannelData: () => pcm };
     for (const reducedMotion of [false, true]) {
@@ -55,6 +55,9 @@ describe('Bomb impact and sweep', () => {
         expect(samples.length).toBeLessThanOrEqual((rows.length ? plan.durationMs : 620) * 48);
         expect(samples.at(-1)).toBe(0);
         if (!reducedMotion && !rows.length) {
+          // The ordinary hit should have faded to quiet chips by the next item.
+          const body = energy(samples.subarray(hit, hit + 100 * 48));
+          expect(energy(samples.subarray(hit + 100 * 48))).toBeLessThan(body * .02);
           const tail = energy(samples.subarray(hit + 120 * 48, hit + 250 * 48));
           expect(tail).toBeGreaterThan(.02);
           expect(tail).toBeLessThan(energy(samples.subarray(hit, hit + 960)) * .1);

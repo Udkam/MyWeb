@@ -41,7 +41,7 @@ function inspectPcm16Wav(candidate: 'A' | 'B' | 'C') {
 }
 
 describe('Local audio asset catalog', () => {
-  it('pins both Bomb takes to the ordinary clear sound and documented CC0 samples', () => {
+  it('uses only the ordinary clear sample alongside the synthesized Bomb tones', () => {
     const asset = AUDIO_ASSETS.bombBlast;
     const manifest = JSON.parse(readFileSync(asset.manifest, 'utf8'));
     const bytes = readFileSync(manifest.runtimePath);
@@ -55,15 +55,13 @@ describe('Local audio asset catalog', () => {
         { id: 'chain', sourceStartMs: 88, bankOffsetMs: 380, frames: 24_576 },
       ],
     });
-    expect(manifest.sources).toHaveLength(4);
-    expect(manifest.sources).toContainEqual(expect.objectContaining({
-      author: 'UI SFX', sha256: T37_AUDIO_ASSETS.studioProgress.sha256,
-    }));
-    for (const source of manifest.sources) {
-      expect(source.license).toBe('CC0-1.0');
-      expect(source.sha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(['Kenney', 'UI SFX']).toContain(source.author);
-    }
+    expect(manifest.sources).toEqual([expect.objectContaining({
+      author: 'UI SFX', license: 'CC0-1.0',
+      sha256: T37_AUDIO_ASSETS.studioProgress.sha256,
+      path: T37_AUDIO_ASSETS.studioProgress.source.sourceFile,
+    })]);
+    const progress = readFileSync(manifest.sources[0].runtimePath);
+    expect(createHash('sha256').update(progress).digest('hex')).toBe(T37_AUDIO_ASSETS.studioProgress.sha256);
     // Restore the silent lead and WAV sizes to verify the audition PCM byte for byte.
     for (const take of manifest.takes) {
       const header = bytes.subarray(0, 44).map((value: number) => value);

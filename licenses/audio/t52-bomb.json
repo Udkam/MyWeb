@@ -1,0 +1,45 @@
+{
+  "title": "TetraMorph · 方块爆破",
+  "runtimePath": "src/assets/audio/t52/bomb-blast.wav",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "sha256": "2d6187dc9f4f7ed88a0869ae00f08ef2de00605b3e903341a3648eb7e7d95f1f",
+  "format": "PCM16 WAV, mono, 48000 Hz",
+  "frames": 42816,
+  "sources": [
+    {
+      "author": "UI SFX",
+      "title": "Studio progress step",
+      "license": "CC0-1.0",
+      "pageUrl": "https://github.com/romainsimon/uisfx",
+      "sourceCommit": "2001f3dac2d1cf86ad99cbad5cef222c3a8b9082",
+      "path": "sounds/studio/progress-step.ogg",
+      "runtimePath": "src/assets/audio/t37/studio-progress-step.ogg",
+      "sha256": "f3f02d93d22fc0d1d046674510cfff98235f4df8cc839b13c6da23bf6ea97b0c"
+    }
+  ],
+  "takes": [
+    {
+      "id": "blast",
+      "auditionSha256": "61fe07f005fc21f0c9384943a26d0f99aac2504bbb8a3eaea628a25b7496a324",
+      "sourceStartMs": 220,
+      "bankOffsetMs": 0,
+      "frames": 18240,
+      "bodyHz": 130.81
+    },
+    {
+      "id": "chain",
+      "auditionSha256": "5859c0e834c87aa32a59cc9d036a5ad9fb019697caea93159a490b9e90052fd8",
+      "sourceStartMs": 88,
+      "bankOffsetMs": 380,
+      "frames": 24576,
+      "bodyHz": 110
+    }
+  ],
+  "edits": [
+    "The only sampled source is the ordinary Studio progress step. Layer its first 42 ms at rates 0.79, 0.61, 0.72 and 0.92 with original synthesis. No recorded explosions.",
+    "Start at the rotation pitch (293.66 Hz), fall into the body over a 6.8 ms time constant and strike the hard-drop pair (174.61 and 349.23 Hz). Add brief filtered noise and light, pitched chips at 32 and 59 ms. Release a final small chip at 113 ms for a single hit or 104 ms for a full clear.",
+    "For the full clear, carry the lower attack into a rising series of six softened notes starting at 76 ms. Resolve at 261.63 Hz with a quiet progress step. Soft-limit and fade both takes. Store them without their leading silence."
+  ]
+}
