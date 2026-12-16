@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 — T45 · Settings switches
+
+- Sound and Reduce motion no longer show a box on hover, click
+  or tap. Keyboard navigation retains its focus ring.
+- Local review `66eb3b29` passed for source `0d86b9fd` and
+  [switch evidence](../evidence/t45/verification.json).
+  Typecheck, 820 tests and the build passed with 17 skips
+  and a Vite warning for the 655.07 kB main script.
+
 ## 2026-12-16 — T44 · Home lettering, results and Bomb feedback
 
 - A small blue piece fits into the o of the new home lettering.

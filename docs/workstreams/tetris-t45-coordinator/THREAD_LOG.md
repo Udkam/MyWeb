@@ -37,3 +37,13 @@
 
 No blocker. Next step is independent review. Retain local build and
 screenshots without publication.
+
+## 2026-12-16 · Local closeout
+
+Reviewed the independent verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `66eb3b2995da538c702b918b37345af1d3178740`. QA passed for source `0d86b9fd`
+and evidence `feb23d48`. Verified three screenshots against the Git
+objects. Closed the task browser and local server. Removed only temporary
+task captures and scripts. This checkpoint updates this log, T45 status
+in `docs/CURRENT_TASK.md` and `docs/logs/CHANGELOG.md`. No blocker.
+Next step is local player review. No push or deployment.

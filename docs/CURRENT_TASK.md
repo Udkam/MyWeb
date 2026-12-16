@@ -2,6 +2,9 @@
 
 ## T45 · Settings switches · 2026-12-16
 
+Local QA passed for source `0d86b9fd` and evidence `feb23d48`.
+Review `66eb3b29` covers pointer, touch and keyboard use. No deployment.
+
 The Tetris coordinator owns the two settings switch styles from
 6cbf9695. Remove the box on mouse hover, click and touch for Sound
 and Reduce motion. Preserve visible keyboard focus, target sizes,
