@@ -2,6 +2,12 @@
 
 ## T48 · New Bomb timbres · 2026-12-16
 
+The player ruled out the A/B/C set and asked for a crisper sound.
+Compare D (brittle), E (ringing) and F (short punch). Use one
+locally decoded asset with separate ordinary and full-clear takes.
+Retain only quiet movement accents on the shared geometry and beats.
+Keep the original load-failure path and one cancellable source.
+
 From 69d24c05 the player still finds the T47 sound out of place.
 The coordinator owns an audiovisual audition on identical gameplay
 frames. Replace the old blast source and metallic tail. Contrast a hot

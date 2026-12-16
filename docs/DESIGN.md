@@ -67,9 +67,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   An ordinary Bomb briefly lights its affected rows and
   breaks outward from the carrier. A quiet intake may follow the
   incoming light. Place one full impact on the central flash. Use a
-  compact burst with a warm body and a soft debris tail. Time the
-  fragments from the
-  centre of the trigger cells inside each visible horizontal band.
+  crisp attack, little bass and a quick release. Time the fragments
+  from the centre of the trigger cells inside each visible horizontal
+  band.
   Keep one attack when separated bands burst together. Let the full clear
   open deeper and rise in brightness with the shared row beats, then
   release as the light fades. Keep peaks and playback voices bounded.
