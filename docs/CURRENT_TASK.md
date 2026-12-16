@@ -5,9 +5,9 @@
 The coordinator owns this local revision from 35cfd8a7 on codex/tetramorph.
 Restore ordinary blocks from bfd6f365, including outlines, Next and puzzle
 previews. Keep the unruled board, T41 menu, settings and input fixes. Use
-verified public-domain game tiles for the four Mutation items and Survival.
-Require a square silhouette even with a fuse, at full and preview sizes.
-Record source, license and adaptations. Cover effects, instructions
+original ImageGen art for all four Mutation tiles, falling rocks and wall.
+Use science-fiction materials with no lettering, weights or explosive packs.
+Retain score feedback and square geometry. Cover effects, instructions
 and previews. Include the audio teardown race observed in T41-R1. Scope
 covers bundled assets and provenance, renderer, UI and AudioEngine,
 plus direct tests. Preserve rules, records, touch, reduced motion and the

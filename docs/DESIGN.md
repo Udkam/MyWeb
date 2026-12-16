@@ -34,11 +34,12 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   bright top, cobalt side, dark side, thin cold-white ridges. Dark Apple background;
   transparent SVG and 16/32/64 PNG favicons. Shared deterministic generator geometry.
 - Single gameplay canvas: React owns composition/lifecycle; PixiJS owns board rendering.
-- Each Mutation cell is a square object filling its grid position, even in
-  the small Next preview. Use translucent ice, dense metal, a square cartoon
-  bomb with a lit corner and cut gold. Use verified CC0 artwork for these
-  and the square rock tiles. Keep originals local and record adaptations.
-  Keep the surface free of pictograms. Show earned factors on activation.
+- Mutation cells have square, translucent science-fiction surfaces. Represent
+  freeze with fractured ice, supergravity with gravitational lensing, blast
+  with a radial rupture and doubling with split light. Use the same images
+  in Next and the interface. No decals, numbers or literal props on the tiles.
+  Show the earned factor in score feedback. Keep the fractured stone pair
+  and slate wall distinct from the special tiles.
   Each activation originates in its actual event, with separate cues for frost,
   accelerating gravity, fracture and multiplier. Keep synthetic damped fracture
   audio and reduced-motion endpoints. Cancel pending audio work on departure.
