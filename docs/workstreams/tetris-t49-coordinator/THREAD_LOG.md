@@ -59,3 +59,14 @@ piece on an empty well under both rules and motion settings.
 
 No blocker. Next step is independent QA. Keep the local server
 available for the requested Bomb audio follow-up. No publication.
+
+## 2026-12-16 · Local closeout
+
+Read the report and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `34f917c19c31ab1fbfc69f1fb13cf7d712c039a3`. Local QA passed
+for `f67cc50c` and evidence `e5e2bfde` including the stills, quota
+and unchanged RGBA values. The atlas growth is documented.
+This checkpoint covers this log, the T49 status in
+`docs/CURRENT_TASK.md` and `docs/logs/CHANGELOG.md`.
+No blocker. Next step is to review the Bomb in gameplay context.
+No push or deployment.

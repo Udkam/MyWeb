@@ -2,6 +2,9 @@
 
 ## T49 · Cut amethyst and clear falling pieces · 2026-12-16
 
+Local QA passed for source `f67cc50c` and evidence `e5e2bfde`.
+Review `34f917c1` checked the atlas, falling pieces and guide. Local only.
+
 From b105ddc9, the coordinator owns the gravity tile and the
 post-activation trail. Replace only the four purple faces in
 `src/assets/tiles/mutation.webp`. Keep the atlas layout and all

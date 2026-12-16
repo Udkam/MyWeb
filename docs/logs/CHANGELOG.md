@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16 — T49 · Cut amethyst
+
+- Supergravity now has four static, individually cut [amethyst faces](../evidence/t49/amethyst.png).
+  Its five affected pieces fall without afterimages. The landing
+  guide still shows how each column settles. The other atlas pixels
+  are unchanged. The lossless sheet is 680484 bytes.
+- Source `f67cc50c` passed typecheck, 829 tests with 17 skipped and
+  the build with a 655.93 kB main chunk warning. QA `34f917c1`
+  checked the [captures and pixel comparisons](../evidence/t49/verification.json).
+
 ## 2026-12-16 — T48 · Crystal Bomb audition
 
 - The E selection has a short glass attack for a blast and a series
