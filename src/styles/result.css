@@ -74,22 +74,11 @@
 }
 
 .run-result__hero {
-  position: relative;
   display: grid;
   min-height: 108px;
   padding: 10px 8px 15px;
   place-items: center;
   align-content: center;
-}
-
-.run-result__hero::after {
-  width: 54px;
-  height: 3px;
-  margin-top: 12px;
-  content: "";
-  background: var(--result-accent);
-  border-radius: 999px;
-  opacity: .72;
 }
 
 .run-result__hero strong {
@@ -374,7 +363,6 @@
   }
 
   .run-result__hero strong { font-size: 38px; }
-  .run-result__hero::after { margin-top: 3px; }
 
   .run-result__support {
     min-height: 32px;

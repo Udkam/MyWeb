@@ -27,6 +27,11 @@ describe('T27 run-result scorecard authority', () => {
     expect(result).toContain('[lang="en"] .result-leaderboard__grades button:nth-last-child(-n+2)');
   });
 
+  it('keeps the supporting divider without a decorative bar under the score or time', () => {
+    expect(result).not.toMatch(/\.run-result__hero:{1,2}(?:before|after)\b/);
+    expect(result).toMatch(/\.run-result__support\s*\{[^}]*border-top:\s*1px solid/);
+  });
+
   it('keeps one unboxed achievement and one supporting row in a narrow portrait scorecard', () => {
     expect(result).toMatch(/\.action-sheet--run-result\s*\{[\s\S]*width:\s*min\(31rem, calc\(100vw - 24px\)\)/);
     expect(result).toMatch(/\.run-result__hero strong\s*\{[\s\S]*font-size:\s*clamp\(48px, 13vw, 68px\)/);
