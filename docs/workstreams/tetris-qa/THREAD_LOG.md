@@ -1,5 +1,27 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T50-QA-001 · Low Bomb mix passes local technical review
+
+- Reviewed `743de1f4325e83ea5fb7b6db27cedaec3cb4f109..15ee58b95787943c1e6759cc8e360321ab8b94e6`
+  and direct evidence child `41f32ee6706202744a96636333f216d08aef22cf`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Matched the clear sample to Studio progress, the 174.61 Hz note to
+  hard drop and three Kenney hashes to the local CC0 records. Restored
+  both take hashes from the shipped bank. Energy below 300 Hz rose from
+  34% to 87% for the blast and from 25% to 89% for the chain versus E.
+- Heard all three excerpts with movement, drops, clears and subsequent
+  items. Checked frames around both hits in the 9.6 s video. The source
+  hits at 220/88 ms and 600 ms clear remain intact. Recorded batch drift
+  was at most 2 ms. Each decoded excerpt matches the corresponding WAV
+  above 0.9998 cosine similarity with zero shift. Mute and restart
+  yielded silence. Reviewed reduced motion, rates and fallback.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`,
+  `git grep`, read-only Node and Python checks, `ffprobe`, `ffmpeg` and
+  `view_image`. Verified five media hashes. Reused the browser records
+  and reported gates, including 829 passes, 17 skips and a build warning.
+- No technical blocker. Keep L local for player review. Hardware latency
+  and player preference remain unverified.
+
 ## 2026-12-16 — T49-QA-001 · Cut amethyst and falling pieces pass local review
 
 - Reviewed `b105ddc9a2acd559fa731e5bedb7113d52228274..f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1`
