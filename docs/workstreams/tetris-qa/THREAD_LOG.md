@@ -1,5 +1,33 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T44-QA-001 · Home, results and Bomb feedback pass local review
+
+- Reviewed `3e60b0c9059186b9b6542c98e2afc1bb8a816d8c..88554286501d665869899b9eca048451957e1e2a`
+  and direct evidence child `2d5614c95e5772ab1eeefe092df5e95b32a7a776`.
+  Checked the nine ordered contracts and source checkpoints against the
+  coordinator manifest. QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- One named heading retains a forced-colour text fallback. The blue tile
+  in the o leaves the yellow T on Classic. Checked 114 layouts across three
+  themes, five result views with the supporting divider and no short accent,
+  and three exits with no canvas left at home.
+- The ordinary blast holds the stack until impact when no later lock or
+  competing cue intervenes. The live trace shows 68 cells at 217 ms and
+  35 with 42 fragments at 225 ms. Normal chain timing totals 600 ms at
+  every height. Tall and sparse runs match T43 inputs, triggers and results.
+  The reduced tall run takes 360 ms. Live play resumed with an empty board
+  and queue, then accepted left and hard drop at 5,054 → 5,092 points.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`,
+  `git cat-file --batch` and read-only Node assertions. Verified 29 asset
+  hashes, 23 linked frames and all 26 still PNGs, each inspected with
+  `view_image`. Both mono 48 kHz PCM previews retain leading silence.
+  First nonzero samples follow 220 and 88 ms respectively, lengths are
+  476 and 600 ms, and absolute peaks are about 0.0974 and 0.1600.
+- Reused coordinator typecheck, 819 full passes with 17 skips, successful
+  build with size warning and 12 smoke scenes without errors. QA ran no
+  browser or suite. Physical devices, playback smoothness and subjective
+  audio quality remain unverified. No material blocker found. Return for
+  local coordinator disposition without push or deployment.
+
 ## 2026-12-16 — T43-QA-001 · Mutation chain passes local review
 
 - Reviewed `9ae9c70502a441154b7d124f4bfce0a451a354c0..79a50991d5e4cc60b1db437516d2927fa4277b0e`
