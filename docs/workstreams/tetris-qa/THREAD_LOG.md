@@ -1,5 +1,26 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T47-R1-QA-001 · Visible band timing passes local review
+
+- Reviewed `f8c7a2f53d4d5228ad38b7a47d3b6f70f3636cb4..399ef6abc310a2b37a0d34f62a08826158fc0df9`
+  with direct evidence child `290ba802140addd2ad0fd56b5b7ebbf883433bd0`.
+  Focused on the delta since `ac17595b0132ce98b09d7bc4f8100a608ec99c41`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- AudioEngine passes the blast rows. Audio and rendering now filter the
+  same cells per contiguous visible band. Hidden bands add no fragments.
+  At 48 kHz the edge fragment first contributes at 230.208 ms. Split
+  centres 3.5 and 8.5 yield near/far onsets of 283.625/356.333 ms and
+  242.854/418.938 ms. Both bands share the gain, attack and mono voice.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`
+  and read-only Node calculations. Matched the runtime and five preview
+  hashes. The preview blast retains centre 7.5 and the chain path is
+  unchanged. The recorded pre-bus PCM hashes agree across revisions for
+  both preview events and the low chain. Reuse the T47 captures for those
+  events and use `bands.json` for the corrected edge.
+- Coordinator reports 77 targeted and 829 full passes, 17 skips, successful
+  typecheck and build with a chunk warning. No fresh browser or hardware
+  check. Close T47-QA-001 and retain the other local findings. No blocker.
+
 ## 2026-12-16 — T47-QA-001 · Fix ordinary blast timing by visible band
 
 - Reviewed `f8c7a2f53d4d5228ad38b7a47d3b6f70f3636cb4..ecc442a0a868a784389f03b284d0489a653a772b`
