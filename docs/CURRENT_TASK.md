@@ -1,5 +1,15 @@
 # Current status — TetraMorph
 
+## T53 · Clearer Bomb attacks · 2026-12-16
+
+From `16e641b2`, the player finds the new sounds muffled. Give
+both impacts a distinct snap and a lighter low end, preserving
+the pitched character of the surrounding effects. The coordinator
+owns the local Bomb bank, provenance, catalog, fallback and direct
+tests. Check attack clarity in context at the existing output level.
+Preserve the effects timeline, all visuals and unrelated cues.
+Local comparison and review only. Publication remains paused.
+
 ## T52 · Bomb articulation · 2026-12-16
 
 Local QA passed for source `66740c40` and evidence `ec5bcbd3`.

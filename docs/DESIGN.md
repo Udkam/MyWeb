@@ -69,10 +69,10 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   An ordinary Bomb briefly lights its affected rows and
   breaks outward from the carrier. Show the spread through staggered
   breaks in the actual tiles and bright tumbling chips. Keep the flash
-  local to the source and omit traveling arcs. Place one rounded low impact on
-  the central flash. Match the short, rounded attack of a hard drop.
-  Give the break the pitched character of a line clear, with very
-  little noise. Let the low note fall away quickly to separate it
+  local to the source and omit traveling arcs. Pair the central flash
+  with a crisp attack above a short bass note. Use a bright, dry snap
+  and small pitched fragments that echo a line clear. Keep the drop's
+  pitch in the body. Let the low note fall away quickly to separate it
   from the next item. Check the mix alongside moves and locks. Time the fragments
   from the centre of the trigger cells inside each visible horizontal
   band.
