@@ -1,4 +1,4 @@
-import { BOARD_WIDTH } from '../core/constants';
+import { BOARD_HEIGHT, BOARD_WIDTH, VISIBLE_START_ROW } from '../core/constants';
 import type { Cell } from '../core';
 import type { GestureVoice } from './audioGesture';
 import type { AcceptedVoiceHooks } from './acceptedPlayback';
@@ -18,6 +18,7 @@ export interface ComposeBombBlockEventOptions {
   readonly beatStartsMs: readonly number[];
   readonly reducedMotion: boolean;
   readonly triggerCells?: readonly Cell[];
+  readonly blastRows?: readonly number[];
   readonly blast?: Pick<AudioBuffer, 'getChannelData' | 'sampleRate'>;
 }
 
@@ -125,20 +126,38 @@ function splinter(out: Float32Array, start: number, hz: number, gain: number, ms
   }
 }
 
-function scatter(out: Float32Array, hit: number, cells: readonly Cell[]): void {
+// Match drawBombBlast's visible, contiguous bands. A carrier can also
+// extend past the affected rows, where its cells do not steer the fronts.
+function bandCentres(rows: readonly number[] | undefined, cells: readonly Cell[]): number[] {
+  const centre = (hits: readonly Cell[]) => hits.length
+    ? hits.reduce((sum, cell) => sum + cell.x + .5, 0) / hits.length
+    : BOARD_WIDTH / 2;
+  if (!rows) return [centre(cells)];
+  const visible = [...new Set(rows.filter(y => y >= VISIBLE_START_ROW && y < BOARD_HEIGHT))]
+    .sort((a, b) => a - b);
+  const centres: number[] = [];
+  for (let i = 0; i < visible.length; i++) {
+    const first = visible[i]!;
+    while (visible[i + 1] === visible[i]! + 1) i++;
+    const last = visible[i]!;
+    centres.push(centre(cells.filter(c => c.y >= first && c.y <= last)));
+  }
+  return centres;
+}
+
+function scatter(out: Float32Array, hit: number, x: number, gain: number): void {
   // Invert the 400 ms horizontal front in drawBombBlast. The near
   // side of an off-centre hit reaches the wall before the far side.
-  const x = cells.length ? cells.reduce((sum, cell) => sum + cell.x + .5, 0) / cells.length : BOARD_WIDTH / 2;
   const near = Math.min(x, BOARD_WIDTH - x);
   const delays = [6, 17, 24, 42, 65, 89, 128];
   for (const [side, distance] of [near, BOARD_WIDTH - near].entries()) {
     const travel = 1 - Math.sqrt(1 - Math.max(0, distance - .28) / 11);
     const arrival = hit + Math.round(400 * travel * FRAMES_PER_MS);
     const offset = side ? 9 : 0;
-    splinter(out, arrival, side ? 1027 : 660, .018, 76);
+    splinter(out, arrival, side ? 1027 : 660, gain * .018, 76);
     for (const [j, delay] of delays.entries()) {
       const hz = 1140 + (j * 853 + side * 575) % 2110;
-      splinter(out, arrival + (delay + offset) * FRAMES_PER_MS, hz, .019 * .86 ** j, 41 + j * 11);
+      splinter(out, arrival + (delay + offset) * FRAMES_PER_MS, hz, gain * .019 * .86 ** j, 41 + j * 11);
     }
   }
 }
@@ -185,8 +204,9 @@ function risingChips(out: Float32Array, starts: readonly number[]): void {
 // rate. Pull its rumble down early to leave space for the moving fronts.
 function sampledBlast(
   blast: NonNullable<ComposeBombBlockEventOptions['blast']>, starts: readonly number[],
-  reduced: boolean, cells: readonly Cell[],
+  options: ComposeBombBlockEventOptions,
 ) {
+  const reduced = options.reducedMotion;
   const { sampledTailMs, chainTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
   const chain = starts.length > 1;
   const tail = reduced ? reducedTailMs : chain ? chainTailMs : sampledTailMs;
@@ -207,8 +227,12 @@ function sampledBlast(
     output[i] = sample * gain * Math.exp(-age / (chain ? 147 : 106)) * release;
   }
   pressure(output, starts);
-  if (chain) risingChips(output, starts);
-  else scatter(output, hit, cells);
+  if (chain) {
+    risingChips(output, starts);
+  } else {
+    const centres = bandCentres(options.blastRows, options.triggerCells ?? []);
+    for (const x of centres) scatter(output, hit, x, 1 / centres.length);
+  }
 
   // Three short, uneven reflections (30, 49 and 67 ms) glue the
   // shards to the impact. Fade them inside the same one-shot.
@@ -232,7 +256,7 @@ export function composeBombBlockEventSamples(
   const starts = frameStarts(options.beatStartsMs);
   // An early trigger or unavailable local audio must never play a late second hit.
   const output = options.blast
-    ? sampledBlast(options.blast, starts, options.reducedMotion, options.triggerCells ?? [])
+    ? sampledBlast(options.blast, starts, options)
     : synthesizeFallback(starts, options.reducedMotion);
   for (const sample of output) {
     if (!Number.isFinite(sample) || Math.abs(sample) > BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling) {

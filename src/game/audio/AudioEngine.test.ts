@@ -493,7 +493,7 @@ describe('AudioEngine accepted production contract', () => {
     await audio.prime();
     const event = mutation('bomb');
     if (event.type !== 'mutation-activated') throw new Error('Expected mutation fixture');
-    audio.play([{ ...event, triggerCells: [{ x: 0, y: 38 }] }]);
+    audio.play([{ ...event, triggerCells: [{ x: 0, y: 38 }, { x: 9, y: 36 }] }]);
     audio.play([{ ...event, triggerCells: [{ x: 5, y: 38 }] }]);
     const edge = createdBuffers[0]!.getChannelData(0);
     const middle = createdBuffers[1]!.getChannelData(0);

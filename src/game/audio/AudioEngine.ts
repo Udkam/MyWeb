@@ -494,7 +494,7 @@ export class AudioEngine {
         this.playIce(0, startAt);
       } else if (event.item === 'bomb') {
         const beats = plan?.beatStartsMs ?? [BOMB_BLOCK_PLAYBACK_CONTRACT.normalImpactMs];
-        this.playBomb(beats, startAt, event.triggerCells);
+        this.playBomb(beats, startAt, event);
       } else {
         const id: CandidateAudioCueId = event.item === 'collapse'
           ? 'supergravity'
@@ -510,7 +510,7 @@ export class AudioEngine {
   private playBomb(
     beatStartsMs: readonly number[],
     startAt: number,
-    triggerCells: MutationActivation['triggerCells'],
+    event: Extract<MutationActivation, { item: 'bomb' }>,
   ): void {
     const context = this.context;
     const destination = this.buses.mutation;
@@ -521,7 +521,8 @@ export class AudioEngine {
     try {
       const samples = composeBombBlockEventSamples({
         beatStartsMs,
-        triggerCells,
+        triggerCells: event.triggerCells,
+        blastRows: event.blastRows,
         reducedMotion: this.reducedMotion,
         blast: this.acceptedBuffers.get('bombBlast'),
       });

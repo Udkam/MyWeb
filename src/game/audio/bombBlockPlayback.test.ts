@@ -72,6 +72,30 @@ describe('Bomb impact and sweep', () => {
     expect(energy(left.subarray(425 * 48))).toBeGreaterThan(energy(centre.subarray(425 * 48)));
   });
 
+  it('matches the visible edge of each band and ignores off-band and hidden cells', () => {
+    const render = (blastRows: number[], triggerCells: { x: number; y: number }[]) =>
+      composeBombBlockEventSamples({
+        beatStartsMs: [220], reducedMotion: false, blastRows, triggerCells,
+        blast: { sampleRate: 48_000, getChannelData: () => new Float32Array(0) },
+      });
+    const hidden = render([19], [{ x: 0, y: 19 }]);
+    const edge = [{ x: 0, y: 31 }, { x: 1, y: 31 }, { x: 0, y: 32 }];
+    const clipped = render([33, 31, 32, 31, 19], [...edge, { x: 1, y: 30 }, { x: 8, y: 19 }]);
+    const visible = render([31, 32, 33], edge);
+    expect(clipped.every((v, i) => v === visible[i])).toBe(true);
+    expect(clipped.findIndex((v, i) => v !== hidden[i]) / 48).toBeCloseTo(230.2, 1);
+
+    // Two simultaneous, separated bands, as in the Core rows 30 and 39 fixture.
+    const cells = [{ x: 3, y: 30 }, { x: 8, y: 39 }];
+    const first = render([29, 30, 31], cells);
+    const last = render([38, 39], cells);
+    const both = render([29, 30, 31, 38, 39], cells);
+    // The attack envelope starts at zero. First non-zero is one sample later.
+    expect(first.findIndex((v, i) => v !== hidden[i]) / 48).toBeCloseTo(283.625, 2);
+    expect(last.findIndex((v, i) => v !== hidden[i]) / 48).toBeCloseTo(242.854, 2);
+    expect(both.every((v, i) => Math.abs(v - (first[i]! + last[i]!) / 2) < 1e-6)).toBe(true);
+  });
+
   it('keeps the moving wash continuous but places each chip on its actual row beat', () => {
     const render = (middle: number) => composeBombBlockEventSamples({
       beatStartsMs: [88, middle, 148], reducedMotion: false,
