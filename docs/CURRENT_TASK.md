@@ -1,5 +1,19 @@
 # Current status — TetraMorph
 
+## T47 · Bomb sound matched to the board · 2026-12-16
+
+From f8c7a2f5 the Tetris coordinator owns Bomb audio and its tests.
+Study how other puzzle games connect feedback to motion. Give the
+ordinary burst and full clear distinct, synchronized sound envelopes.
+Keep a single explosive attack, then follow the fragments and the
+travelling light. Keep the licensed local clip, existing fallback,
+volume, mute, cancellation, device rates and reduced motion. Preserve
+the 220 ms hit and 600 ms clear, gameplay, art and other cues. Scope
+is Bomb playback, its AudioEngine call site and direct tests. Run final
+gates and browser checks against seeded events. Record a synchronized
+local preview in docs/evidence/t47 and a coordinator log for independent
+QA. No push or deployment.
+
 ## T46 · Sampled Bomb impact · 2026-12-16
 
 Local QA passed for source `eab4d40d` and evidence `ec200510`.

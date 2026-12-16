@@ -65,10 +65,11 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   each wall. Fit ignition, sweep and decay in 600 ms across the different
   trigger positions. Reduced motion retains its shorter in-place fade.
   An ordinary Bomb briefly lights its affected rows and
-  breaks outward from the carrier. Use a licensed local explosion sample
-  with a sharp crack, bass impact and brief debris tail. Let the chain
-  roll across the well with a deeper, longer decay and subtle accents
-  on its shared beats. Keep peaks and playback voices bounded.
+  breaks outward from the carrier. Sound the licensed local explosion
+  once at impact. Give the ordinary burst a compact punch and bright
+  chips that scatter with the horizontal fronts. Let the full clear
+  open deeper and rise in brightness with the shared row beats, then
+  release as the light fades. Keep peaks and playback voices bounded.
 
 ## Product scope
 
