@@ -1,5 +1,24 @@
 # Tetris Independent QA Log
 
+## 2026-12-17 — T54-QA-001 · Shared Bomb instruments pass local review
+
+- Reviewed `f3d060f30bbe4408f09f9b06b3a43c62f7909a89..edd279cccbbf620c42d40b566ff0ff5343ad62f5`
+  and direct evidence child `b95369fcaad8369cab9201a1e92309bbea0e6cee`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Listened to the seven cues, both comparisons and gameplay. Rebuilt the
+  hard-drop and Multiplier notes independently. Their first 80 ms match
+  the bank at 0.982 and 0.972 cosine similarity. Adding the documented
+  Studio clear sample at 1.18× gives over 0.994 for each complete take.
+  The fallback uses both tone recipes without the recording or added noise.
+- Verified bank, source and clip hashes and all 16 recorded playback cases.
+  Both normal starts remain at 220 and 88 ms within 600 ms. Reduced,
+  missing, mute and cancel cases respect the single-source limit. PCM
+  outside both windows matches T53 exactly. AAC aligns with the WAV.
+- Used `git log`, `git diff`, `git diff --check`, `git show`, `ffprobe`,
+  `ffmpeg` and read-only Node and Python checks. Reused Ego evidence,
+  typecheck, 53 targeted and 830 full passes, 17 skips and build with
+  size warning. No blocker. Keep local for player feedback. No publication.
+
 ## 2026-12-16 — T53-QA-001 · Clearer Bomb attacks pass local review
 
 - Reviewed `16e641b24be5ddd71c25f203f1db75c5095c659b..5708979fa0da85546bfc06d807dfcfc20aa3cacf`
