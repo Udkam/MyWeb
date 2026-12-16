@@ -1,5 +1,26 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T48-QA-001 · Both selected crystal cues pass local review
+
+- Reviewed `69d24c05ed1288547628691e8401c349a719a5eb..364ca9a1040a41cfd2a4aecefc4bbe203599cc75`
+  and direct evidence child `c4fc08a550d1fed031517fe194e64b52d5c7c30c`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Restoring the two silent leads to the local bank reproduced the exact
+  E0 and E1 audition WAV hashes. Decoded the DEF segments at 3.2 and
+  4.8 seconds and the final 216-frame preview. After the compressor's
+  6 ms delay the captured blast and clear match the selected waveforms
+  at 0.99997 and 0.99965 cosine similarity. Heard both cues.
+- The original 220/88 ms hits, per-band and row accents, 600 ms clear
+  and single voice are preserved. Reviewed 44.1/48 kHz, reduced motion,
+  half volume, mute, cancellation and missing-sample records.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`,
+  `git ls-files --eol`, `Get-FileHash`, read-only Node calculations,
+  `ffprobe`, `ffmpeg` and `view_image`. The seven media hashes match.
+  The two audition JSON hashes match Windows CRLF files. Git stores LF.
+- Reused coordinator gates and browser evidence. Typecheck and build
+  passed, 829 tests passed, 17 skipped, with a Vite chunk warning.
+  No hardware latency check. No blocker. Close T48 locally.
+
 ## 2026-12-16 — T47-R1-QA-001 · Visible band timing passes local review
 
 - Reviewed `f8c7a2f53d4d5228ad38b7a47d3b6f70f3636cb4..399ef6abc310a2b37a0d34f62a08826158fc0df9`
