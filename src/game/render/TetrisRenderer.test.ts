@@ -297,6 +297,7 @@ type RendererInternals = {
   } | null;
   pendingBombClearOutcome: 'blast' | 'chain-clear' | null;
   previousCarriers: GameState['mutationCarriers'];
+  lockedPresentation: (state: GameState) => GameState;
   mutationFlashQueue: Array<{ item: MutationItem }>;
   mutationParticles: Array<{ active: boolean; item: MutationItem; rotation: number; rotationVelocity: number }>;
   mutationFields: Map<
@@ -1997,24 +1998,46 @@ describe('Endgame undo presentation reset', () => {
     expect(internals.mutationParticles.every(p => !p.active)).toBe(true);
   });
 
-  it('marks the exact Bomb range with separated upper and lower edges', () => {
+  it('holds the original locked board until the impact, never over a subsequent lock', () => {
+    const internals = new TetrisRendererClass() as unknown as RendererInternals;
+    const current = { ...createInitialState(8, 'sprint'), status: 'playing' } as GameState;
+    const before = createBoard();
+    before[38]!.fill('J');
+    const cells = [{ x: 7, y: 38 }];
+    internals.previousCarriers = [{ id: 4, item: 'bomb', cells }];
+    internals.consumeEvents([mutationEvent('bomb', cells)], current, before);
+    internals.advanceEffects(219);
+    const held = internals.lockedPresentation(current);
+    expect(held.board).toBe(before);
+    expect(held.mutationCarriers).toBe(internals.previousCarriers);
+    expect(held.active).toBe(current.active);
+    const next = { ...current, board: createBoard() };
+    expect(internals.lockedPresentation(next)).toBe(next);
+    internals.advanceEffects(1);
+    expect(internals.lockedPresentation(current)).toBe(current);
+  });
+
+  it('lights the two real boundaries and opens out from the carrier without target rings', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
-    internals.consumeEvents([mutationEvent('bomb', [{ x: 4, y: VISIBLE_START_ROW + 8 }])]);
+    internals.consumeEvents([mutationEvent('bomb', [{ x: 7, y: 38 }])]);
 
     const warning = createGraphicsRecorder();
     internals.drawMutationActivationEffect(warning.graphics, internals.mutationFlash!, layout);
-    const warningFields = warning.operations.filter((operation) => operation.kind === 'rect');
-    expect(warningFields).toHaveLength(10);
-    expect(warning.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
-    expect(warningFields.every((field) => field.values[2]! < layout.cell)).toBe(true);
+    const edges = warning.operations.filter(op => op.kind === 'poly' && op.values[0] === 0 && op.values[4] === 200);
+    expect(edges.map(e => e.values[1])).toEqual([340, 400]);
 
     internals.advanceEffects(220);
     const impact = createGraphicsRecorder();
     internals.drawMutationActivationEffect(impact.graphics, internals.mutationFlash!, layout);
-    expect(impact.operations.filter((operation) => operation.kind === 'rect')).toHaveLength(20);
-    expect(impact.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
+    const core = impact.operations.find(op => op.kind === 'rect')!.values;
+    expect(core[0]! + core[2]! / 2).toBe(150);
+    expect(core[1]! + core[3]! / 2).toBe(370);
+    const fronts = impact.operations.filter(op => op.kind === 'segment');
+    expect(fronts.some(op => op.values[0]! < 150)).toBe(true);
+    expect(fronts.some(op => op.values[0]! > 150)).toBe(true);
+    expect(impact.operations.some(op => op.kind === 'circle')).toBe(false);
   });
 
   it('renders only real visible Bomb row runs and no hidden-only fallback explosion', () => {
@@ -2025,7 +2048,8 @@ describe('Endgame undo presentation reset', () => {
     internals.consumeEvents([{ ...disjoint, blastRows: [29, 30, 31, 38, 39] }]);
     const visible = createGraphicsRecorder();
     internals.drawMutationActivationEffect(visible.graphics, internals.mutationFlash!, layout);
-    expect(visible.operations.filter((operation) => operation.kind === 'rect')).toHaveLength(20);
+    expect(visible.operations.filter(op => op.kind === 'poly' && op.values[0] === 0 && op.values[4] === 200)
+      .map(e => e.values[1])).toEqual([180, 240, 360, 400]);
 
     const hiddenRenderer = new TetrisRendererClass();
     const hidden = hiddenRenderer as unknown as RendererInternals;
@@ -2191,17 +2215,20 @@ describe('Endgame undo presentation reset', () => {
         rows: [row],
         ...(activation.item === 'bomb' ? { mutationBombOutcome: 'blast' as const } : {}),
       }], state, board);
-      const cue = internals.ordinaryMultiLineClearCues[0]!;
-      expect(cue.rewardSuppressed).toBe(activation.item === 'bomb');
+      const cue = internals.ordinaryMultiLineClearCues[0];
+      if (activation.item === 'bomb') expect(cue).toBeUndefined();
+      else expect(cue?.rewardSuppressed).toBe(false);
       internals.consumeEvents([{
         type: 'lines-cleared', rows: [row], count: 1, score: 40,
       }, activation], { ...state, phase: 'active', pendingClearRows: [] }, board);
-      expect(cue).toMatchObject({
-        duration: CLASSIC_LINE_CLEAR_SEQUENCE_MS,
-        rewardSuppressed: true,
-        committed: true,
-      });
-      cue.elapsed = 360;
+      if (cue) {
+        expect(cue).toMatchObject({
+          duration: CLASSIC_LINE_CLEAR_SEQUENCE_MS,
+          rewardSuppressed: true,
+          committed: true,
+        });
+        cue.elapsed = 360;
+      }
       const recorder = createGraphicsRecorder();
       internals.drawOrdinaryLineClearRewardTails(recorder.graphics, layout);
       expect(recorder.operations).toEqual([]);

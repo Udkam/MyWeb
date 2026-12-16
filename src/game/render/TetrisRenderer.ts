@@ -13,6 +13,7 @@ import {
 } from 'pixi.js';
 import { itemMatrices, loadTileTextures, pieceMatrices, stoneMatrices, type TileTextures } from './tileTextures';
 import { captureChainSurface, chainDelay, drawChainCuts, drawChainLight, type ChainCut } from './chainClear';
+import { drawBombBlast } from './bombBlast';
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -225,6 +226,7 @@ interface MutationFlash {
   particlesEmitted: boolean;
   /** Immutable board used by the ordinary Bomb's deferred fragments. */
   particlePreviousBoard: GameState['board'] | null;
+  blastHold?: { after: GameState['board']; carriers: GameState['mutationCarriers'] };
   chainSurface: ReturnType<typeof captureChainSurface> | null;
   chainPlan: ReturnType<typeof mutationChainPresentationPlan> | null;
   /** Stable board columns touched by the carrier that activated this item. */
@@ -1008,7 +1010,7 @@ export class TetrisRenderer {
     row: number,
     restrainedGeometry: boolean,
   ): Readonly<ClassicLineClearCellSample> | null {
-    if (this.pendingBombClearOutcome === 'chain-clear') return null;
+    if (this.pendingBombClearOutcome) return null;
     const cue = this.ordinaryMultiLineClearCueForState(state);
     return ordinaryLineClearCellSampleForState(
       state,
@@ -1017,6 +1019,14 @@ export class TetrisRenderer {
       cue?.restrained ?? restrainedGeometry,
       cue?.elapsed,
     );
+  }
+
+  /** Keep the locked faces until impact. A subsequent lock always wins. */
+  private lockedPresentation(state: GameState): GameState {
+    const flash = this.mutationFlash;
+    if (!flash?.blastHold || flash.blastHold.after !== state.board || !flash.particlePreviousBoard ||
+        flash.particlesEmitted || this.options.reducedMotion) return state;
+    return { ...state, board: flash.particlePreviousBoard, mutationCarriers: flash.blastHold.carriers };
   }
 
   private drawPieces(state: GameState, layout: BoardLayout): void {
@@ -1035,10 +1045,11 @@ export class TetrisRenderer {
       .fill({ color: 0xffffff, alpha: 1 });
     this.syncMutationArrival(state);
     this.syncActiveSpawnEntry(state);
+    const locked = this.lockedPresentation(state);
     let visibleLockedCells = 0;
     const lockedByMaterial = new Map<BoardMaterial, Cell[]>();
     const mutationLockedCellKeys = state.mode === 'sprint'
-      ? new Set(state.mutationCarriers.flatMap((carrier) => (
+      ? new Set(locked.mutationCarriers.flatMap((carrier) => (
           carrier.cells.map((cell) => `${cell.x},${cell.y}`)
         )))
       : new Set<string>();
@@ -1083,7 +1094,7 @@ export class TetrisRenderer {
       if (chain) this.drawMutationChainClear(graphics, chain, layout);
     }
 
-    state.board.forEach((row, boardY) => {
+    locked.board.forEach((row, boardY) => {
       if (boardY < VISIBLE_START_ROW) return;
       row.forEach((cell, x) => {
         if (!cell) return;
@@ -1191,7 +1202,7 @@ export class TetrisRenderer {
       }
     }
     this.drawEndgameTargetMarkers(graphics, state, layout, boardShiftOffsetY);
-    this.drawMutationCarrierMaterials(graphics, state, layout, boardShiftOffsetY);
+    this.drawMutationCarrierMaterials(graphics, locked, layout, boardShiftOffsetY);
 
     if (this.trail && !this.options.reducedMotion) {
       const progress = Math.min(1, this.trail.elapsed / this.trail.duration);
@@ -3298,7 +3309,6 @@ export class TetrisRenderer {
     const maxY = cells.length ? Math.max(...cells.map((cell) => cell.y)) : bombBlastFallbackRow;
     const anchorX = layout.x + (minX + maxX + 1) * layout.cell / 2;
     const anchorY = layout.y + (minY + maxY + 1) * layout.cell / 2;
-    const strokeWidth = Math.max(1, layout.cell * 0.06);
 
     if (this.options.reducedMotion) {
       if (flash.item === 'freeze') {
@@ -3448,99 +3458,7 @@ export class TetrisRenderer {
     }
 
     if (flash.item === 'bomb') {
-      const warning = flash.timeline.sample('warning');
-      const pulse = flash.timeline.sample('pulse');
-      const impact = flash.timeline.sample('impact');
-      const shockwave = flash.timeline.sample('shockwave');
-      const rowRuns: Array<{ first: number; last: number }> = [];
-      for (const row of visibleBombBlastRows) {
-        const current = rowRuns.at(-1);
-        if (current && row === current.last + 1) current.last = row;
-        else rowRuns.push({ first: row, last: row });
-      }
-      const floorField = (run: { first: number; last: number }, alpha: number, lift: number, color: number): void => {
-        const y = layout.y + (run.first - VISIBLE_START_ROW) * layout.cell;
-        const fieldBottom = layout.y + (run.last - VISIBLE_START_ROW + 1) * layout.cell;
-        // Telegraph the real affected span as two broken edges. At impact
-        // the crests split away in opposite directions from the trigger.
-        const unit = layout.cell;
-        for (let column = 0; column < BOARD_WIDTH; column++) {
-          const x = layout.x + (column + .5) * unit;
-          const wave = Math.cos((x - anchorX) / unit * 1.33 + flash.elapsed * .021);
-          const width = unit * (.71 + wave * .16);
-          const offset = unit * (.078 + lift * (.63 + wave * .23));
-          graphics.rect(x - width / 2, y + offset, width, Math.max(1, unit * (.08 + lift * .4)))
-            .fill({ color, alpha });
-          graphics.moveTo(x - width * .46, fieldBottom - offset)
-            .lineTo(x, fieldBottom - offset - unit * .1)
-            .lineTo(x + width * .46, fieldBottom - offset)
-            .stroke({ color, alpha, width: Math.max(1, unit * .054) });
-        }
-      };
-      if (warning.active) {
-        const alpha = .55 + Math.sin(warning.progress * Math.PI * 3) * .28;
-        for (const run of rowRuns) {
-          const y = layout.y + (run.first - VISIBLE_START_ROW) * layout.cell;
-          floorField(run, alpha, 0, token.palette.primary);
-          for (const [xFactor, yFactor, scale] of [[.08, .6, .4], [.24, .3, .32], [.48, .52, .46], [.69, .18, .3], [.9, .42, .38]] as const) {
-            this.drawMutationDiamond(
-              graphics,
-              layout.x + layout.width * xFactor,
-              y + layout.cell * yFactor,
-              layout.cell * scale * .18,
-              layout.cell * scale * .46,
-              token.palette.primary,
-              .62 * alpha,
-            );
-          }
-        }
-      }
-      if (pulse.active) {
-        const alpha = Math.sin(pulse.progress * Math.PI);
-        const radius = layout.cell * (1.26 - pulse.progress * .74);
-        this.drawMutationStar(graphics, anchorX, anchorY, radius, radius * .31, token.palette.highlight, alpha);
-        graphics
-          .circle(anchorX, anchorY, radius)
-          .fill({ color: token.palette.primary, alpha: .09 * alpha })
-          .circle(anchorX, anchorY, radius * 1.35)
-          .stroke({ color: token.palette.highlight, alpha: .55 * alpha, width: strokeWidth });
-      }
-      if (impact.active) {
-        const alpha = 1 - impact.progress;
-        for (const run of rowRuns) {
-          floorField(run, .86 * alpha, .17, token.palette.primary);
-          floorField(run, .59 * alpha, .38, token.palette.highlight);
-        }
-      }
-      if (impact.active || shockwave.active) {
-        const phase = impact.active ? .44 * impact.progress : .44 + shockwave.progress * .56;
-        const spread = easeOutCubic(phase);
-        const alpha = 1 - phase;
-        // The same angular silhouette as the carrier, opened into rotating
-        // two-tone rays. Keep the centre transparent as the wave expands.
-        for (let i = 0; i < 12; i++) {
-          const angle = Math.PI * i / 6 + .13 * spread;
-          const dx = Math.cos(angle) * layout.cell, dy = Math.sin(angle) * layout.cell;
-          const tip = .58 + (i % 2 ? 1.35 : 2.18) * spread;
-          const base = tip * (.09 + .9 * phase);
-          const half = (.15 + .08 * (i % 3)) * alpha;
-          const x = anchorX + dx * base, y = anchorY + dy * base;
-          graphics.moveTo(x - dy * half, y + dx * half)
-            .lineTo(anchorX + dx * tip, anchorY + dy * tip)
-            .lineTo(x + dy * half, y - dx * half)
-            .fill({ color: i % 2 ? token.palette.primary : token.palette.highlight, alpha });
-        }
-        if (impact.active) {
-          this.drawMutationStar(graphics, anchorX, anchorY, layout.cell * 1.02, layout.cell * .48,
-            0xfff6dc, 1 - impact.progress);
-        }
-        const radius = layout.cell * (.35 + spread * 1.72);
-        graphics
-          .circle(anchorX, anchorY, radius)
-          .stroke({ color: token.palette.highlight, alpha: .65 * alpha, width: Math.max(1, layout.cell * .04) })
-          .circle(anchorX, anchorY, radius * .68)
-          .stroke({ color: token.palette.primary, alpha: .5 * alpha, width: strokeWidth });
-      }
+      drawBombBlast(graphics, layout, visibleBombBlastRows, flash.triggerCells, flash.timeline);
       return;
     }
 
@@ -3917,9 +3835,7 @@ export class TetrisRenderer {
     const token = MUTATION_VFX_TOKENS[item];
     const sources: Cell[] = [];
     if (item === 'bomb' && previousBoard) {
-      const rows = this.mutationFlash?.bombOutcome === 'chain-clear'
-        ? Array.from({ length: VISIBLE_HEIGHT }, (_, index) => VISIBLE_START_ROW + index)
-        : this.mutationFlash?.blastRows ?? [];
+      const rows = this.mutationFlash?.blastRows ?? [];
       for (const y of rows) {
         if (y < VISIBLE_START_ROW || y >= BOARD_HEIGHT) continue;
         for (let x = 0; x < BOARD_WIDTH; x += 1) {
@@ -3928,6 +3844,9 @@ export class TetrisRenderer {
       }
     }
     if (sources.length === 0) sources.push(...triggerCells);
+    const center = triggerCells.length
+      ? triggerCells.reduce((sum, cell) => sum + cell.x, 0) / triggerCells.length
+      : (BOARD_WIDTH - 1) / 2;
     if (sources.length === 0) sources.push({ x: Math.floor(BOARD_WIDTH / 2), y: VISIBLE_START_ROW + Math.floor(VISIBLE_HEIGHT * .43) });
     const count = Math.min(MUTATION_PARTICLE_LIMIT, token.particles.burst);
     for (let index = 0; index < count; index += 1) {
@@ -3952,11 +3871,17 @@ export class TetrisRenderer {
         // Set range per lifetime in board units. A long-lived chip should land
         // later, without crossing more rows just because it stays on screen.
         const range = token.particles.speed * variance / particle.lifeMs;
-        particle.velocityU = Math.cos(angle) * range * 1.5;
-        particle.velocityV = -(1 + Math.abs(Math.sin(angle)) * 1.53) * range;
+        const outward = Math.tanh(source.x - center);
+        particle.velocityU = (Math.cos(angle) * .82 + outward * .66) * range;
+        particle.velocityV = -(.78 + Math.abs(Math.sin(angle)) * 1.55) * range;
       }
       particle.size = token.particles.size * (.72 + this.nextMutationRandom() * .62);
       particle.color = this.nextMutationRandom() > .43 ? token.palette.highlight : token.palette.primary;
+      if (item === 'bomb') {
+        const sourceType = previousBoard?.[source.y]?.[source.x];
+        if (sourceType && index % 3 === 0) particle.color = this.materialFor(sourceType).fillStart;
+        particle.size *= index % 3 === 0 ? .95 : .52;
+      }
       particle.rotation = this.nextMutationRandom() * Math.PI * 2;
       particle.rotationVelocity = (this.nextMutationRandom() - .5) * .009;
     }
@@ -4178,7 +4103,7 @@ export class TetrisRenderer {
         }
       } else if (event.type === 'clear-started') {
         this.pendingBombClearOutcome = event.mutationBombOutcome ?? null;
-        if (event.mutationBombOutcome !== 'chain-clear') {
+        if (!event.mutationBombOutcome) {
           this.enqueueOrdinaryMultiLineClearCue(event.rows, state, suppressOrdinaryReward);
         }
       } else if (event.type === 'lines-cleared') {
@@ -4224,6 +4149,9 @@ export class TetrisRenderer {
       }
     }
     for (const event of mutationActivations) {
+      const hold = state?.status === 'playing' && previousBoard && event.bombOutcome === 'blast'
+        && !this.mutationFlash && !this.options.reducedMotion
+        && event.blastRows.some(row => row >= VISIBLE_START_ROW && row < BOARD_HEIGHT);
       this.enqueueMutationFlash({
         item: event.item,
         triggerCells: event.triggerCells ?? [],
@@ -4240,6 +4168,9 @@ export class TetrisRenderer {
           ? event.chainTriggerRows
           : [],
       });
+      if (hold && this.mutationFlash) {
+        this.mutationFlash.blastHold = { after: state.board, carriers: this.previousCarriers };
+      }
     }
   }
 

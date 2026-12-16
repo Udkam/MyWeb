@@ -1,4 +1,5 @@
-import { FillGradient, type Graphics, type Matrix } from 'pixi.js';
+import type { Graphics, Matrix } from 'pixi.js';
+import { light } from './bombBlast';
 import { BOARD_WIDTH, VISIBLE_START_ROW, type BoardMaterial, type Cell, type GameState, type MutationItem } from '../core';
 import type { MutationChainPresentationPlan } from '../../animation/mutationChainTimeline';
 import { MUTATION_VFX_TOKENS } from '../../design/mutationTokens';
@@ -55,20 +56,6 @@ export function captureChainSurface(
     }
   }
   return { groups: [...ordinary.values(), ...items], originX, originRow };
-}
-
-// A single immutable warm falloff, sampled in local space at every board size.
-let glow: FillGradient | undefined;
-function light(g: Graphics, x: number, y: number, rx: number, ry: number, alpha: number): void {
-  glow ??= new FillGradient({
-    type: 'radial', textureSpace: 'local', center: { x: .5, y: .5 }, outerRadius: .5,
-    colorStops: [
-      { offset: 0, color: '#fffbd9ff' }, { offset: .14, color: '#ffca69ed' },
-      { offset: .35, color: '#ff732c92' }, { offset: .68, color: '#ff381f30' },
-      { offset: 1, color: '#ff341900' },
-    ],
-  });
-  g.rect(x - rx, y - ry, rx * 2, ry * 2).fill({ fill: glow, alpha });
 }
 
 /** A front reaches the sides within a beat. Adjacent faces share the same endpoint. */
