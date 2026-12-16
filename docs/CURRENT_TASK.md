@@ -1,5 +1,16 @@
 # Current status — TetraMorph
 
+## T52 · Bomb articulation · 2026-12-16
+
+From `c7f2da5e`, the player still hears a mismatch between Bomb
+and the surrounding cues. The coordinator owns the two sounds,
+their local asset and provenance, the Bomb playback module,
+catalog and direct tests. Match the short attacks and pitch
+of the existing action and clear sounds. Check both outcomes
+in real sequences with the other items, including reduced playback.
+Preserve all visuals, controls, timing and other sounds. Save local
+evidence in `docs/evidence/t52`. Publication remains paused.
+
 ## T51 · Ordinary Bomb rupture · 2026-12-16
 
 Local QA passed for source `da63de66` and evidence `ae814cbe`.

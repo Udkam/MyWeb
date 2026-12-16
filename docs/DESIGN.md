@@ -70,9 +70,10 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   breaks outward from the carrier. Show the spread through staggered
   breaks in the actual tiles and bright tumbling chips. Keep the flash
   local to the source and omit traveling arcs. Place one rounded low impact on
-  the central flash. Echo the pitch of the drop and the short tone
-  of an ordinary clear. Fade quickly enough to leave room for the
-  next item. Check the mix alongside moves and locks. Time the fragments
+  the central flash. Match the short, rounded attack of a hard drop.
+  Give the break the pitched character of a line clear, with very
+  little noise. Let the low note fall away quickly to separate it
+  from the next item. Check the mix alongside moves and locks. Time the fragments
   from the centre of the trigger cells inside each visible horizontal
   band.
   Keep one attack when separated bands burst together. Let the full clear
