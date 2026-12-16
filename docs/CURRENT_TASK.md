@@ -2,6 +2,9 @@
 
 ## T51 · Ordinary Bomb rupture · 2026-12-16
 
+Local QA passed for source `da63de66` and evidence `ae814cbe`.
+Review `44f9e441` covers the ordinary burst. Publication remains paused.
+
 From `90a49b7f`, the player paused publication and identified the
 expanding fronts as the main problem. Remove both moving arcs.
 Let the blast travel through the blocks themselves, with visible

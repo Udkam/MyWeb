@@ -47,3 +47,15 @@ This evidence checkpoint includes
 - `docs/workstreams/tetris-t51-coordinator/THREAD_LOG.md`
 
 No blocker. Next step is independent QA. Local review only.
+
+## 2026-12-16 · Local closeout
+
+Read the independent verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `44f9e441a373778c789a4c7b87c256784e2c53b3`. Source `da63de66` and evidence
+`ae814cbe` passed local QA. Checked all seven evidence digests,
+including the built sound. Removed temporary frames, recordings,
+scripts and cancelled preflight captures. The original 18 working
+changes remain. This checkpoint updates the T51 entry in
+`docs/CURRENT_TASK.md`, `docs/logs/CHANGELOG.md` and this log.
+No blocker. The next step is player review of the comparison.
+No push or deployment.

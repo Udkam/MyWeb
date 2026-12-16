@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-16 — T51 · Ordinary Bomb rupture
+
+- Removed the moving arcs from ordinary Bomb hits. Blocks near the
+  impact break first. More distant tiles hold their faces for a few
+  frames, then split and scatter chips in their own colours. The
+  immediate flash stays at the source. Kept the existing sound and
+  the 600 ms full clear. [Compare the same play at two speeds](../evidence/t51/TetraMorph-blast.mp4)
+  or [see a side hit](../evidence/t51/edge.png).
+- Source `da63de66` passed typecheck, 830 tests with 17 skipped
+  and the build. Vite flagged a 657.40 kB main chunk. Local QA
+  `44f9e441` reviewed the [before and after evidence](../evidence/t51/verification.json).
+  Publication remains paused.
+
 ## 2026-12-16 — T50 · Low Bomb impacts in play
 
 - Both Bomb outcomes now use a lower version of the normal clear cue
