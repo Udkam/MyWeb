@@ -1,5 +1,16 @@
 # Current status — TetraMorph
 
+## T51 · Ordinary Bomb rupture · 2026-12-16
+
+From `90a49b7f`, the player paused publication and identified the
+expanding fronts as the main problem. Remove both moving arcs.
+Let the blast travel through the blocks themselves, with visible
+chips thrown clear. The coordinator owns the ordinary Bomb pass in
+`bombBlast.ts`, `TetrisRenderer.ts` and direct renderer tests.
+Check a real combo and a side hit against the same inputs before
+and after. Preserve the T50 sound, scoring, input, reduced motion
+and 600 ms chain clear. Local review only.
+
 ## T50 · Bomb in gameplay · 2026-12-16
 
 Local QA passed for source `15ee58b9` and evidence `41f32ee6`.

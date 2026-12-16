@@ -67,7 +67,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   each wall. Fit ignition, sweep and decay in 600 ms across the different
   trigger positions. Reduced motion retains its shorter in-place fade.
   An ordinary Bomb briefly lights its affected rows and
-  breaks outward from the carrier. Place one rounded low impact on
+  breaks outward from the carrier. Show the spread through staggered
+  breaks in the actual tiles and bright tumbling chips. Keep the flash
+  local to the source and omit traveling arcs. Place one rounded low impact on
   the central flash. Echo the pitch of the drop and the short tone
   of an ordinary clear. Fade quickly enough to leave room for the
   next item. Check the mix alongside moves and locks. Time the fragments
