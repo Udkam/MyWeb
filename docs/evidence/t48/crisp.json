@@ -1,0 +1,239 @@
+{
+  "base": "69d24c05ed1288547628691e8401c349a719a5eb",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "archive": {
+    "publisher": "untamedpixels",
+    "title": "150 Combat Sound Effects",
+    "pageUrl": "https://opengameart.org/content/150-combat-sound-effects",
+    "url": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip",
+    "sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+    "licensePath": "LICENSES.txt",
+    "licenseSha256": "d211638c21a89f274e6c0a7be984f43011116475a829ae8349e462cee8629e06"
+  },
+  "sourceFiles": {
+    "23": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "01_combat_melee/SmallImpact_02_s01.wav",
+      "sha256": "00c3d685549445086af2e1195cefec049cba689e2d0006fdf54136bfc487c3f7"
+    },
+    "55": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BlastImpact_03_s01.wav",
+      "sha256": "e315061141def4fa523a305b9618e9d832d03cfe18431aa9551e3d1980b58a18"
+    },
+    "56": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BreakGlass_01_s01.wav",
+      "sha256": "5fce08891254af0264e60567f0f096348df0152374539a2bdfcd937f625263bd"
+    },
+    "57": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BreakGlass_02_s01.wav",
+      "sha256": "3c0e2f0a90b3bb9767de82354227d55e0ba253418cf02b0a2cec8b3e23cb110f"
+    },
+    "58": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BreakGlass_03_s01.wav",
+      "sha256": "31ef922d90bff7401f566d464fa013e02f11e132762904fcf2b138d8cbd08379"
+    },
+    "59": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/Break_01_s01.wav",
+      "sha256": "4ddadc06c60bc59a83efec0c11ef7ed40672147f24d7202704ce187f4878d48e"
+    },
+    "60": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/Break_02_s01.wav",
+      "sha256": "e81728941409e5adf3c3ffa16021d32b53a2eb7d11bf6219821af22532c51033"
+    },
+    "108": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Ice Spell Impact 1_s06.wav",
+      "sha256": "4e25d6084cb59bf3f16c1b8916657f8195fda5d0f7350f4c3db580a47df23e80"
+    },
+    "109": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Ice Spell Impact 2_s06.wav",
+      "sha256": "95cdb781cf42ef5a5631348839f227d676970cb9198d93a47169eac6fede3111"
+    },
+    "110": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Ice Spell Impact 3_s06.wav",
+      "sha256": "2d980f6d91ef3460a8ade383a9f7497aa4d4f1abcc132e61697ca03c9d9b434a"
+    },
+    "111": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Ice Spell Impact 4_s06.wav",
+      "sha256": "9bf4c80097f7ee077adf58afb42f9dc873b6dbf50cc65eb23b5467ddb25f7a5b"
+    },
+    "112": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Ice Spell Impact 5_s06.wav",
+      "sha256": "25944f89343d8579cf268438a40ed6ac719c93d76ba2e2bea7c5834bd9e204c4"
+    }
+  },
+  "layers": {
+    "D0": [
+      56,
+      57,
+      58,
+      60,
+      109
+    ],
+    "D1": [
+      56,
+      57,
+      58,
+      60,
+      108,
+      109
+    ],
+    "E0": [
+      23,
+      56,
+      58,
+      110
+    ],
+    "E1": [
+      23,
+      56,
+      57,
+      58,
+      109,
+      110
+    ],
+    "F0": [
+      55,
+      58,
+      59,
+      110,
+      111
+    ],
+    "F1": [
+      55,
+      57,
+      58,
+      59,
+      108,
+      110,
+      111,
+      112
+    ]
+  },
+  "edits": [
+    "D combines short break sounds and an ice impact with small tuned fragments.",
+    "E uses glass and ice impacts with the ringing modes of small crystals.",
+    "F uses a quiet breath before a short crack with an outward sweep.",
+    "Original pitch drops and resonances, filtered and cut 48 kHz samples, soft limiting."
+  ],
+  "video": {
+    "file": "TetraMorph-DEF.mp4",
+    "sha256": "71075f2f8baefd6b2410f8262d1f40cc763763218e3a20cb0a19f0f2fbc5104b",
+    "width": 540,
+    "height": 1080,
+    "fps": 60,
+    "seconds": 9.6,
+    "sourceFrames": "docs/evidence/t47/TetraMorph-AB.mp4",
+    "frameSourceSha256": "cb0c21084774323fa471b5e92685bf676abbdcf8c5c0bce701e8cff5987b5107",
+    "method": "Timing study. Reuse the board viewport from the second and fourth T47 segments, omitting the old soundtrack. Each style plays the ordinary hit then the sweep. Compare matched K-weighted energy for each outcome. No silence gating. The player build is evaluated separately."
+  },
+  "cues": [
+    {
+      "version": "D0",
+      "start": 0.0,
+      "peak": 0.2182346324239868,
+      "weightedDb": -30.0,
+      "gain": 0.2309417870262942,
+      "sourceSha256": "f1afeea9f77d633c98bdeab7336452caa1bbea90a601d69db6dcad2acfbfb470",
+      "shiftSamples": 0,
+      "correlation": 0.99992
+    },
+    {
+      "version": "D1",
+      "start": 1.6,
+      "peak": 0.20628572226759007,
+      "weightedDb": -28.5,
+      "gain": 0.21829712731356019,
+      "sourceSha256": "1912672fadb3e392f7d612b99315ca82285de802eac3173177d5fb7bea28dc37",
+      "shiftSamples": 0,
+      "correlation": 0.99632
+    },
+    {
+      "version": "E0",
+      "start": 3.2,
+      "peak": 0.2625939706147719,
+      "weightedDb": -30.0,
+      "gain": 0.27788403775568693,
+      "sourceSha256": "10668e84ccbb5db7ca580f80e390408b108ddb5275fc83df4253cd0b82b57e07",
+      "shiftSamples": 0,
+      "correlation": 0.99989
+    },
+    {
+      "version": "E1",
+      "start": 4.8,
+      "peak": 0.2346897952532425,
+      "weightedDb": -28.5,
+      "gain": 0.24835508512379298,
+      "sourceSha256": "02763634e485b983176918b271dbedb4c37ab6d91af08ac506120d627133ac2e",
+      "shiftSamples": 0,
+      "correlation": 0.99782
+    },
+    {
+      "version": "F0",
+      "start": 6.4,
+      "peak": 0.2486106892001878,
+      "weightedDb": -30.0,
+      "gain": 0.2630865513874295,
+      "sourceSha256": "e99310277edc9c0cab3e15289c9ffb92727efeb3785494d54aaa1976f6ecf4d8",
+      "shiftSamples": 0,
+      "correlation": 0.99607
+    },
+    {
+      "version": "F1",
+      "start": 8.0,
+      "peak": 0.2538552496173552,
+      "weightedDb": -28.5,
+      "gain": 0.2686364869840625,
+      "sourceSha256": "82a7229cbd91bd3d03108bd98218ed45c857ba89d80fc7a458a8922c5c9a4601",
+      "shiftSamples": 0,
+      "correlation": 0.99563
+    }
+  ]
+}

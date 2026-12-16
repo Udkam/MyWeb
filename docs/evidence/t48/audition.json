@@ -1,0 +1,263 @@
+{
+  "base": "69d24c05ed1288547628691e8401c349a719a5eb",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "archive": {
+    "publisher": "untamedpixels",
+    "title": "150 Combat Sound Effects",
+    "pageUrl": "https://opengameart.org/content/150-combat-sound-effects",
+    "url": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip",
+    "sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+    "licensePath": "LICENSES.txt",
+    "licenseSha256": "d211638c21a89f274e6c0a7be984f43011116475a829ae8349e462cee8629e06"
+  },
+  "sourceFiles": {
+    "53": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BlastImpact_01_s01.wav",
+      "sha256": "581be6c54a80542a5ad17fd6851837c4c1d937f5713d4a9698997baa5cb4d41e"
+    },
+    "54": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BlastImpact_02_s01.wav",
+      "sha256": "2af51efe14ce22541b72088e0b84e086f434b3408a7955b7e54981c19365376d"
+    },
+    "55": {
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BlastImpact_03_s01.wav",
+      "sha256": "e315061141def4fa523a305b9618e9d832d03cfe18431aa9551e3d1980b58a18"
+    },
+    "77": {
+      "author": "lentikula",
+      "title": "Druid Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/druid-spell-impacts",
+      "path": "04_magic_spells/Earth Spell Impact 1_s07.wav",
+      "sha256": "ee2fd78dee9fca9fbe8261c08faa655f585a8116a14cc934d39ee584949d6915"
+    },
+    "78": {
+      "author": "lentikula",
+      "title": "Druid Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/druid-spell-impacts",
+      "path": "04_magic_spells/Earth Spell Impact 2_s07.wav",
+      "sha256": "c8e3704eaed4f76b0418336a7da6f867299a6a00b3d74d0d98defe58a84882cb"
+    },
+    "80": {
+      "author": "lentikula",
+      "title": "Druid Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/druid-spell-impacts",
+      "path": "04_magic_spells/Earth Spell Impact 4_s07.wav",
+      "sha256": "5fd2740d8ffac130306955da7b60cc2050a8384189e0a0214c4f72bf8812e364"
+    },
+    "87": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Fire Spell Impact 1_s06.wav",
+      "sha256": "39f98c3cd805332b523b42d47e29915157f1d73ac49fe7898eabff216a153a70"
+    },
+    "90": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Fire Spell Impact 4_s06.wav",
+      "sha256": "0fb3bf0f420578bc650fecb341a61f866c8483b8275bf4884d93ffdf9f691dad"
+    },
+    "91": {
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Fire Spell Impact 5_s06.wav",
+      "sha256": "f744960a424a942af15d39a68798cb6b3dbc1b21601f686e2bb72685277ffc47"
+    },
+    "150": {
+      "author": "lentikula",
+      "title": "Druid Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/druid-spell-impacts",
+      "path": "04_magic_spells/Wind Spell Impact 1_s07.wav",
+      "sha256": "da9549fc91e83486914635d0968d7c5176175ef345dc3cd359ed8ce0a752cc36"
+    },
+    "151": {
+      "author": "lentikula",
+      "title": "Druid Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/druid-spell-impacts",
+      "path": "04_magic_spells/Wind Spell Impact 2_s07.wav",
+      "sha256": "cb33cb1cf9b65c2e59c2bc86cff3af8d9e5e3e92c3687882ca12d3b40c6e7c50"
+    },
+    "154": {
+      "author": "lentikula",
+      "title": "Druid Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/druid-spell-impacts",
+      "path": "04_magic_spells/Wind Spell Impact 5_s07.wav",
+      "sha256": "953d53d29163521fb4365dccb279f7a14e88cdacdae6cc3b3d47bfb167d7b44e"
+    },
+    "pop1.wav": {
+      "author": "EZduzziteh",
+      "title": "Pop sounds",
+      "license": "CC0-1.0",
+      "pageUrl": "https://opengameart.org/content/pop-sounds-0",
+      "url": "https://opengameart.org/sites/default/files/pop1.wav",
+      "path": "pop1.wav",
+      "sha256": "758416a61890a61f4e1f00a65531e75e7d867cad1e96392d829860b8aa3a66f6"
+    },
+    "p_2.ogg": {
+      "author": "trezegames",
+      "title": "Pop effect sounds",
+      "license": "CC0-1.0",
+      "pageUrl": "https://opengameart.org/content/pop-effect-sounds",
+      "url": "https://opengameart.org/sites/default/files/p_2.ogg",
+      "path": "p_2.ogg",
+      "sha256": "191935b3c7a1ec3b09a6ae98fa830a86049edc177e670383b780fb5694aaff1e"
+    },
+    "p_4.ogg": {
+      "author": "trezegames",
+      "title": "Pop effect sounds",
+      "license": "CC0-1.0",
+      "pageUrl": "https://opengameart.org/content/pop-effect-sounds",
+      "url": "https://opengameart.org/sites/default/files/p_4.ogg",
+      "path": "p_4.ogg",
+      "sha256": "1f27ad56f9871aaf3e138171f3d14086ce61e73828d783a278eb0a64fdf05f52"
+    }
+  },
+  "layers": {
+    "A0": [
+      55,
+      87,
+      90,
+      91,
+      150
+    ],
+    "A1": [
+      55,
+      87,
+      90,
+      91,
+      150,
+      151
+    ],
+    "B0": [
+      53,
+      90,
+      "pop1.wav",
+      "p_2.ogg",
+      "p_4.ogg"
+    ],
+    "B1": [
+      53,
+      90,
+      151,
+      154,
+      "pop1.wav",
+      "p_2.ogg",
+      "p_4.ogg"
+    ],
+    "C0": [
+      54,
+      78,
+      80
+    ],
+    "C1": [
+      54,
+      77,
+      78,
+      80,
+      154
+    ]
+  },
+  "edits": [
+    "A uses short wind and fire before an impact and the clearing wave.",
+    "B combines rounded impacts with bubble sounds.",
+    "C combines low hits with the sound of crumbling material.",
+    "Each cue has an original pitch drop. Clip edits include trimming, EQ, gain, envelopes, retuning and soft limiting."
+  ],
+  "video": {
+    "file": "TetraMorph-ABC.mp4",
+    "sha256": "d3a8d7e56c669515276dba01d8371cac911e1d9b20c3bf40d8e4504ff9e9588e",
+    "width": 540,
+    "height": 1080,
+    "fps": 60,
+    "seconds": 9.6,
+    "sourceFrames": "docs/evidence/t47/TetraMorph-AB.mp4",
+    "frameSourceSha256": "cb0c21084774323fa471b5e92685bf676abbdcf8c5c0bce701e8cff5987b5107",
+    "method": "Timing study. Reuse the board viewport from the second and fourth T47 segments, omitting the old soundtrack. Each style plays the ordinary hit then the sweep. Compare matched K-weighted energy for each outcome. No silence gating. The player build is evaluated separately."
+  },
+  "cues": [
+    {
+      "version": "A0",
+      "start": 0.0,
+      "peak": 0.18132256883783598,
+      "weightedDb": -28.25,
+      "gain": 0.19188044358721815,
+      "sourceSha256": "26d2f4c9c5b085d9bbcc604a8b03066f795b44b18df922121b94fbf53eafacde",
+      "shiftSamples": 0,
+      "correlation": 0.99994
+    },
+    {
+      "version": "A1",
+      "start": 1.6,
+      "peak": 0.19856262284478376,
+      "weightedDb": -26.65,
+      "gain": 0.21012433474496608,
+      "sourceSha256": "e093ceae4b3d384abd8ec6c8ada919d44610503fde404eeb7492f65502dee6aa",
+      "shiftSamples": 0,
+      "correlation": 0.99987
+    },
+    {
+      "version": "B0",
+      "start": 3.2,
+      "peak": 0.24744795691644722,
+      "weightedDb": -28.25,
+      "gain": 0.2618561166555189,
+      "sourceSha256": "a3d0eb5dc1802dfe2882421529aaf577ce67c5e43d428e44aa4b4f464fcce53d",
+      "shiftSamples": 0,
+      "correlation": 0.99998
+    },
+    {
+      "version": "B1",
+      "start": 4.8,
+      "peak": 0.25123981396924133,
+      "weightedDb": -26.65,
+      "gain": 0.2658687622846472,
+      "sourceSha256": "fc1aedc7b0e189a49bbe9adae0b73dce1b41c6aff9a3feffaddd47ede1d31aa1",
+      "shiftSamples": 0,
+      "correlation": 0.99953
+    },
+    {
+      "version": "C0",
+      "start": 6.4,
+      "peak": 0.16648796997159002,
+      "weightedDb": -28.25,
+      "gain": 0.17618207008006012,
+      "sourceSha256": "2a7f6acd10df3bf17623c355ddcc5b395f6b03383aefafb0490b9d41ffbce8d2",
+      "shiftSamples": 0,
+      "correlation": 0.99998
+    },
+    {
+      "version": "C1",
+      "start": 8.0,
+      "peak": 0.15285944063171367,
+      "weightedDb": -26.65,
+      "gain": 0.16175999194639087,
+      "sourceSha256": "a0be261b0ff23f48ab763ca6727d866e6a3ed2133134515b44bb1545765679d1",
+      "shiftSamples": 0,
+      "correlation": 0.99994
+    }
+  ]
+}
