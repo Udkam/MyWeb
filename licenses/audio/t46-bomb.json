@@ -1,0 +1,41 @@
+{
+  "title": "TetraMorph • Mutation Bomb",
+  "runtimePath": "src/assets/audio/t46/bomb-blast.wav",
+  "sha256": "22e9b9f9cdd4616be56c110bb69890d6e09acf20184f5ec3c195b628e1fc7e04",
+  "format": "PCM16 WAV, mono, 48000 Hz, 24576 frames",
+  "license": "CC0-1.0",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sources": [
+    {
+      "author": "Listener",
+      "title": "Dynamite sound effect",
+      "pageUrl": "https://opengameart.org/content/dynamite-sound-effect",
+      "url": "https://opengameart.org/sites/default/files/Dynamite%20with%20sensor.wav",
+      "sha256": "ad55b10c962800ae54f888505fa097b842dd9fc6cf7eaadefe94782b413aa2ec",
+      "license": "CC0-1.0",
+      "edit": "Use the blast at 1.6294 s, after the electronic signal. Mix the body and upper transient at 1.04× speed."
+    },
+    {
+      "author": "Kenney",
+      "title": "Sci-Fi Sounds (1.0)",
+      "pageUrl": "https://opengameart.org/content/sci-fi-sounds",
+      "url": "https://opengameart.org/sites/default/files/sci-fi_sounds.zip",
+      "sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
+      "license": "CC0-1.0",
+      "files": [
+        {
+          "path": "Audio/explosionCrunch_000.ogg",
+          "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+          "edit": "Add crunch at 0.66× speed, delayed by 4 ms."
+        },
+        {
+          "path": "Audio/lowFrequency_explosion_001.ogg",
+          "sha256": "cdda50600a4928f2f1b8371224d53c171ac799c1cf2c30b11999508985250b3b",
+          "edit": "Cut at 42 ms, low-pass at 176 Hz and play at 0.78× speed, delayed by 2 ms."
+        }
+      ]
+    }
+  ],
+  "master": "Fold down to mono, balance transients and low end, add filtered early reflections, remove sub-34 Hz energy, soft-limit and fade to zero over the final 202 ms. Only this edited mix ships."
+}

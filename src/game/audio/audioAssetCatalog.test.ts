@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 // @ts-expect-error Vitest runs this byte fixture audit in Node while product types omit Node.
 import { readFileSync } from 'node:fs';
-import { REJECTED_BOMB_STEM_ARCHIVE, T37_AUDIO_ASSETS, type T37AudioAssetId } from './audioAssetCatalog';
+import { AUDIO_ASSETS, REJECTED_BOMB_STEM_ARCHIVE, T37_AUDIO_ASSETS, type T37AudioAssetId } from './audioAssetCatalog';
 
 const ASSET_IDS = [
   'studioProgress',
@@ -40,8 +40,28 @@ function inspectPcm16Wav(candidate: 'A' | 'B' | 'C') {
   };
 }
 
-describe('T37 audio asset catalog', () => {
-  it('exposes only the three runtime samples', () => {
+describe('Local audio asset catalog', () => {
+  it('pins the single edited blast to the documented CC0 sources', () => {
+    const asset = AUDIO_ASSETS.bombBlast;
+    const manifest = JSON.parse(readFileSync(asset.manifest, 'utf8'));
+    const bytes = readFileSync(manifest.runtimePath);
+    expect(asset.url).toMatch(/bomb-blast\.wav(?:\?|$)/);
+    expect(asset.url).not.toMatch(/^https?:/);
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(asset.sha256);
+    expect(manifest).toMatchObject({
+      sha256: asset.sha256, license: 'CC0-1.0', licenseFile: asset.licenseFile,
+      sources: [{ author: 'Listener', license: 'CC0-1.0' }, { author: 'Kenney', license: 'CC0-1.0' }],
+    });
+    expect(bytes.toString('ascii', 0, 4)).toBe('RIFF');
+    expect(bytes.toString('ascii', 8, 12)).toBe('WAVE');
+    expect(bytes.readUInt16LE(20)).toBe(1);
+    expect(bytes.readUInt16LE(22)).toBe(1);
+    expect(bytes.readUInt32LE(24)).toBe(48_000);
+    expect(bytes.readUInt16LE(34)).toBe(16);
+    expect(bytes.readUInt32LE(40)).toBe(2 * 24_576);
+  });
+
+  it('preserves the original three T37 samples', () => {
     expect(Object.keys(T37_AUDIO_ASSETS)).toEqual(ASSET_IDS);
 
     for (const id of EXTERNAL_CC0_ASSET_IDS) {

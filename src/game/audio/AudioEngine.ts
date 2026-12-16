@@ -9,7 +9,7 @@ import {
 } from './audioGesture';
 import { audioCue, type CandidateAudioCueId } from './audioPalette';
 import { scheduleRecoveredNoisePuff } from './candidatePlayback';
-import { T37_AUDIO_ASSETS, type T37AudioAssetId } from './audioAssetCatalog';
+import { AUDIO_ASSETS, type AudioAssetId } from './audioAssetCatalog';
 import { BOMB_BLOCK_PLAYBACK_CONTRACT, composeBombBlockEventSamples, scheduleBombBlockEventBuffer } from './bombBlockPlayback';
 import {
   ACCEPTED_OUTPUT_GAIN,
@@ -85,7 +85,7 @@ export class AudioEngine {
   private mutationTimelineTailAt = 0;
   private readonly activeVoices = new Set<GestureVoice>();
   private readonly mutationVoices = new Set<GestureVoice>();
-  private readonly acceptedBuffers = new Map<T37AudioAssetId, AudioBuffer>();
+  private readonly acceptedBuffers = new Map<AudioAssetId, AudioBuffer>();
   private assetLoadPromise: Promise<void> | null = null;
 
   constructor(
@@ -322,9 +322,9 @@ export class AudioEngine {
 
   private async ensureAcceptedAssets(context: AudioContext): Promise<void> {
     if (!this.assetLoadPromise) {
-      const entries = Object.entries(T37_AUDIO_ASSETS) as Array<[
-        T37AudioAssetId,
-        (typeof T37_AUDIO_ASSETS)[T37AudioAssetId],
+      const entries = Object.entries(AUDIO_ASSETS) as Array<[
+        AudioAssetId,
+        (typeof AUDIO_ASSETS)[AudioAssetId],
       ]>;
       this.assetLoadPromise = Promise.all(entries.map(async ([id, asset]) => {
         try {
@@ -399,7 +399,7 @@ export class AudioEngine {
     const context = this.context;
     const destination = this.enabledGate;
     const buffer = this.acceptedBuffers.get('freezeIce');
-    const contract = T37_AUDIO_ASSETS.freezeIce;
+    const contract = AUDIO_ASSETS.freezeIce;
     if (
       !context || !destination || !buffer || !this.enabled || this.destroyed
       || this.activeVoices.size >= MAX_EFFECT_VOICES
@@ -517,7 +517,11 @@ export class AudioEngine {
       || this.activeVoices.size >= MAX_EFFECT_VOICES
     ) return;
     try {
-      const samples = composeBombBlockEventSamples({ beatStartsMs, reducedMotion: this.reducedMotion });
+      const samples = composeBombBlockEventSamples({
+        beatStartsMs,
+        reducedMotion: this.reducedMotion,
+        blast: this.acceptedBuffers.get('bombBlast'),
+      });
       scheduleBombBlockEventBuffer(context, destination, samples, {
         startAt,
         ...this.voiceHooks(true),

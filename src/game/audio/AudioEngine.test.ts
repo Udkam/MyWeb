@@ -258,7 +258,7 @@ describe('AudioEngine accepted production contract', () => {
     audio.suspend();
     audio.destroy();
     await ready;
-    expect(loadAsset).toHaveBeenCalledTimes(3);
+    expect(loadAsset).toHaveBeenCalledTimes(4);
     expect(decodeCalls).toBe(0);
     expect(closeCalls).toBe(1);
   });
@@ -267,8 +267,8 @@ describe('AudioEngine accepted production contract', () => {
     const audio = audioFor();
     await audio.prime();
 
-    expect(loadAsset).toHaveBeenCalledTimes(3);
-    expect(decodeCalls).toBe(3);
+    expect(loadAsset).toHaveBeenCalledTimes(4);
+    expect(decodeCalls).toBe(4);
     expect(compressors).toHaveLength(3);
     expect(compressors.map((node) => ({
       threshold: node.threshold.value,
@@ -478,10 +478,10 @@ describe('AudioEngine accepted production contract', () => {
     expect(filters).toHaveLength(0);
     expect(bufferSources).toHaveLength(1);
     expect(bufferSources[0]?.starts[0]).toEqual({ time: 0, offset: undefined, duration: undefined });
-    expect(bufferSources[0]?.stops[0]).toBeCloseTo(.476);
+    expect(bufferSources[0]?.stops[0]).toBeCloseTo(.6);
     expect(bufferSources[0]?.connections[0]).toBe(gains[7]);
     expect(createdBuffers).toHaveLength(1);
-    expect(createdBuffers[0]?.length).toBe(22_848);
+    expect(createdBuffers[0]?.length).toBe(28_800);
     const samples = createdBuffers[0]?.getChannelData(0) ?? new Float32Array();
     expect(samples.slice(0, 220 * 48).every((sample) => sample === 0)).toBe(true);
     expect(Math.max(...samples.slice(220 * 48).map(Math.abs))).toBeGreaterThan(0.05);
@@ -514,11 +514,23 @@ describe('AudioEngine accepted production contract', () => {
     expect(ice?.starts[0]).toEqual({ time: 0.52, offset: 0.19375, duration: 0.44 });
   });
 
-  it('loads no rejected Bomb stem while priming the runtime asset set', async () => {
+  it('uses the immediate fallback once if the new sample cannot be loaded', async () => {
+    const audio = audioFor();
+    loadAsset.mockRejectedValue(new Error('unavailable'));
+    await audio.prime();
+    audio.play([mutation('bomb')]);
+    expect(bufferSources).toHaveLength(1);
+    expect(createdBuffers[0]?.length).toBe(22_848);
+    audio.setEnabled(false);
+    expect(bufferSources[0]?.disconnected).toBe(true);
+  });
+
+  it('loads the edited local blast and no rejected Bomb stem', async () => {
     const audio = audioFor();
     await audio.prime();
     const urls = loadAsset.mock.calls.map(([url]) => url);
-    expect(urls).toHaveLength(3);
+    expect(urls).toHaveLength(4);
+    expect(urls.filter(url => url.includes('bomb-blast.wav'))).toHaveLength(1);
     expect(urls.some((url) => url.includes('bomb-familiar'))).toBe(false);
   });
 
@@ -591,8 +603,8 @@ describe('AudioEngine accepted production contract', () => {
     const audio = audioFor();
     audio.setAmbientTheme('deep-tide');
     await Promise.all([audio.prime(), audio.prime(), audio.prime()]);
-    expect(loadAsset).toHaveBeenCalledTimes(3);
-    expect(decodeCalls).toBe(3);
+    expect(loadAsset).toHaveBeenCalledTimes(4);
+    expect(decodeCalls).toBe(4);
     expect(sourceCount()).toBe(0);
     audio.setAmbientTheme('mineral-mist');
     expect(sourceCount()).toBe(0);

@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+// @ts-expect-error Vitest reads the PCM fixture in Node.
+import { readFileSync } from 'node:fs';
 import { mutationChainPresentationPlan } from '../../animation/mutationChainTimeline';
 import {
   BOMB_BLOCK_PLAYBACK_CONTRACT,
@@ -34,6 +36,39 @@ const energy = (samples: Float32Array): number => samples.reduce(
 );
 
 describe('Bomb impact and sweep', () => {
+  it('keeps the edited sample aligned and bounded for ordinary, chain and reduced playback', () => {
+    const bytes = readFileSync('src/assets/audio/t46/bomb-blast.wav');
+    const pcm = Float32Array.from({ length: 24_576 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32768);
+    const blast = { sampleRate: 48_000, getChannelData: () => pcm };
+    for (const reducedMotion of [false, true]) {
+      for (const rows of [[], [39], [28], [35, 38]]) {
+        const plan = mutationChainPresentationPlan(rows, reducedMotion);
+        const beatStartsMs = rows.length ? plan.beatStartsMs : [220];
+        const hit = beatStartsMs[0]! * 48;
+        const samples = composeBombBlockEventSamples({ blast, beatStartsMs, reducedMotion });
+        expect(energy(samples.subarray(0, hit))).toBe(0);
+        expect(energy(samples.subarray(hit, hit + 960))).toBeGreaterThan(1);
+        expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
+        expect(samples.length).toBeLessThanOrEqual((rows.length ? plan.durationMs : 620) * 48);
+        expect(samples.at(-1)).toBe(0);
+        if (!reducedMotion && !rows.length) {
+          expect(energy(samples.subarray(hit + 120 * 48, hit + 250 * 48))).toBeGreaterThan(1);
+        }
+      }
+    }
+  });
+
+  it('reads decoded 44.1 kHz samples at their original time on the 48 kHz beat clock', () => {
+    const pcm = new Float32Array(22_580);
+    pcm[441] = .5;
+    const samples = composeBombBlockEventSamples({
+      beatStartsMs: [88, 108], reducedMotion: false,
+      blast: { sampleRate: 44_100, getChannelData: () => pcm },
+    });
+    expect(samples[98 * 48]).toBeCloseTo(.09);
+    expect(samples[88 * 48 + 441]).toBe(0);
+  });
+
   it('keeps the first strike stronger than the rolling hits and ends within the visual window', () => {
     for (const rows of [[39], [28], [32, 33, 34], [35, 38]]) {
       const plan = mutationChainPresentationPlan(rows);
@@ -106,7 +141,7 @@ describe('Bomb impact and sweep', () => {
     }
   });
 
-  it('schedules one cancellable mono BufferSource for the already-composed event', () => {
+  it.each([44_100, 48_000])('schedules one cancellable mono BufferSource at %i Hz', (rate) => {
     const source = new FakeSource();
     const channel = new Float32Array(480);
     const createBuffer = vi.fn(() => ({
@@ -117,7 +152,7 @@ describe('Bomb impact and sweep', () => {
     } as unknown as AudioBuffer));
     const createBufferSource = vi.fn(() => source as unknown as AudioBufferSourceNode);
     const context = {
-      sampleRate: BOMB_BLOCK_SAMPLE_RATE,
+      sampleRate: rate,
       currentTime: 2,
       createBuffer,
       createBufferSource,

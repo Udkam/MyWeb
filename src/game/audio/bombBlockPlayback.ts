@@ -5,6 +5,7 @@ export const BOMB_BLOCK_SAMPLE_RATE = 48_000;
 
 export const BOMB_BLOCK_PLAYBACK_CONTRACT = Object.freeze({
   normalImpactMs: 220,
+  sampledTailMs: 380,
   fullTailMs: 256,
   chainTailMs: 132,
   reducedTailMs: 90,
@@ -14,6 +15,7 @@ export const BOMB_BLOCK_PLAYBACK_CONTRACT = Object.freeze({
 export interface ComposeBombBlockEventOptions {
   readonly beatStartsMs: readonly number[];
   readonly reducedMotion: boolean;
+  readonly blast?: Pick<AudioBuffer, 'getChannelData' | 'sampleRate'>;
 }
 
 function frameStarts(beatStartsMs: readonly number[]): number[] {
@@ -103,17 +105,60 @@ function sweep(output: Float32Array, starts: readonly number[]): void {
   }
 }
 
+// decodeAudioData uses the device rate. Read the clip on the shared 48 kHz
+// beat clock, with a tighter local burst and the full bass tail on a clear.
+function sampledBlast(blast: NonNullable<ComposeBombBlockEventOptions['blast']>, starts: readonly number[], reduced: boolean) {
+  const { sampledTailMs, chainTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
+  const chain = starts.length > 1;
+  const tail = reduced ? reducedTailMs : chain ? chainTailMs : sampledTailMs;
+  const end = starts.at(-1)! + tail * FRAMES_PER_MS;
+  const output = new Float32Array(end);
+  const source = blast.getChannelData(0);
+  const step = blast.sampleRate / RATE * (chain ? 1 : 1.14);
+  const fade = Math.min((end - starts[0]!) / 2, 90 * FRAMES_PER_MS);
+  const gain = reduced ? .12 : chain ? .18 : .155;
+  let beat = 0;
+  for (let i = starts[0]!; i < end; i++) {
+    const position = (i - starts[0]!) * step;
+    const index = Math.floor(position);
+    if (index + 1 >= source.length) break;
+    const a = source[index]!;
+    const sample = a + (source[index + 1]! - a) * (position - index);
+    // Accent the rolling debris on each row beat without restarting the attack.
+    if (i === starts[beat + 1]) beat++;
+    const age = (i - starts[beat]!) / FRAMES_PER_MS;
+    const pulse = beat === 0 ? 1 : .8 + .2 * Math.max(0, 1 - age / 16);
+    const release = Math.min(1, (end - 1 - i) / fade);
+    output[i] = sample * gain * pulse * release;
+  }
+  output[end - 1] = 0;
+  return output;
+}
+
 /** One bounded, cancellable buffer per activation. No sound before the visual hit. */
 export function composeBombBlockEventSamples(
   options: ComposeBombBlockEventOptions,
 ): Float32Array {
   const starts = frameStarts(options.beatStartsMs);
+  // An early trigger or unavailable local audio must never play a late second hit.
+  const output = options.blast
+    ? sampledBlast(options.blast, starts, options.reducedMotion)
+    : synthesizeFallback(starts, options.reducedMotion);
+  for (const sample of output) {
+    if (!Number.isFinite(sample) || Math.abs(sample) > BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling) {
+      throw new Error('Bomb block-break mix exceeded its finite quiet range.');
+    }
+  }
+  return output;
+}
+
+function synthesizeFallback(starts: readonly number[], reducedMotion: boolean): Float32Array {
   const chain = starts.length > 1;
   const { fullTailMs, chainTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
-  const tailMs = options.reducedMotion ? reducedTailMs : chain ? chainTailMs : fullTailMs;
+  const tailMs = reducedMotion ? reducedTailMs : chain ? chainTailMs : fullTailMs;
   const output = new Float32Array(starts.at(-1)! + tailMs * FRAMES_PER_MS);
   const hit = starts[0]!;
-  strike(output, hit, options.reducedMotion);
+  strike(output, hit, reducedMotion);
   if (chain) {
     sweep(output, starts);
   } else {
@@ -131,11 +176,6 @@ export function composeBombBlockEventSamples(
     const v = output[i]! * scale;
     output[i] = chain ? v : .108 * Math.tanh(v / .108);
   }
-  for (const sample of output) {
-    if (!Number.isFinite(sample) || Math.abs(sample) > BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling) {
-      throw new Error('Bomb block-break mix exceeded its finite quiet range.');
-    }
-  }
   return output;
 }
 
@@ -150,7 +190,8 @@ export function scheduleBombBlockEventBuffer(
   samples: Float32Array,
   options: ScheduleBombBlockEventOptions = {},
 ): GestureVoice {
-  if (context.sampleRate !== BOMB_BLOCK_SAMPLE_RATE || samples.length === 0) {
+  // AudioBufferSourceNode converts this buffer to the destination rate.
+  if (samples.length === 0) {
     throw new Error('Bomb block-break scheduling requires a non-empty 48 kHz buffer.');
   }
   const startAt = options.startAt ?? context.currentTime;
