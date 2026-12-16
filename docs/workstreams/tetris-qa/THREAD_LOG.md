@@ -1,5 +1,25 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T46-QA-001 · Sampled Bomb cues pass local review
+
+- Reviewed `4aa85cb25c8645569bf8701a16e631f1ded6e563..eab4d40d075e9643a4044b70e9451a01b911ab11`
+  and direct evidence child `ec20051010bd8fc46088178fbeed316448048dd6`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- The catalog loads one local mix. The manifest records Listener and
+  Kenney, CC0, source links, edits and hashes. Checked all four WAV
+  hashes and PCM headers, the exact 480 ms join and both T44 events.
+  The combined preview has a sharp attack and a deeper, longer chain tail.
+- At 44.1 and 48 kHz the source hits land at 220 and 88 ms. The captured
+  compressor adds about 6 ms. Each cue uses one voice. Reduced motion,
+  half volume and missing-sample fallback produced bounded output.
+  Mute and restart cancellation yielded silence.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`
+  and read-only Node assertions. Reviewed the coordinator's browser
+  records and offline renders. Typecheck, 825 tests and build passed
+  per that report, with 17 skips and a Vite chunk warning. QA did
+  not repeat the gates, fetch originals or measure speaker output.
+- No blocker. Close T46 locally and retain the previews without publishing.
+
 ## 2026-12-16 — T45-QA-001 · Settings switches pass local review
 
 - Reviewed `6cbf9695c4da4caf7ef5b68922f2c761e6b23ee2..0d86b9fd4b054dfb820156725d53fc06315ed54c`
