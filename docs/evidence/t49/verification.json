@@ -1,0 +1,1275 @@
+{
+  "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+  "base": "b105ddc9a2acd559fa731e5bedb7113d52228274",
+  "pack": {
+    "oldBytes": 185566,
+    "oldSha256": "24a3efdf9f75a1ce90544db53f04aac3321fc99b27429f2cdf42f032fc916a52",
+    "newBytes": 680484,
+    "newSha256": "d7755f55e1851903eedbc4e90e19554c78ad7b17931cecc20cbee20589c632d7",
+    "generatedSha256": "1778fe78c58eda463308334185f53626964d7b4cc466f20813f9438ed5ee07a5",
+    "beforeOutsideHash": "b27ed3012338e24fb9534010837d17e2fabcb91add32582ef5366c188d079640",
+    "afterOutsideHash": "b27ed3012338e24fb9534010837d17e2fabcb91add32582ef5366c188d079640",
+    "changedVisiblePixelsOutsideGravity": 0,
+    "changedHiddenPixelsOutsideGravity": 0,
+    "changedAlpha": 0
+  },
+  "format": "ImageGen, 1254 square, a new 2x2 set of cut amethyst faces. Scaled to 384 square. Preserved the original alpha across the sheet and the 12 existing faces exactly including hidden channels. Repacked lossless WebP. Outside hashes zero the first 384 x 384 square before hashing RGBA.",
+  "gates": {
+    "typecheck": "pass",
+    "targeted": 109,
+    "passed": 829,
+    "skipped": 17,
+    "build": "pass, Vite size warning main 655.93 kB",
+    "built": "dist/assets/mutation-C1st-6xy.webp"
+  },
+  "method": "Ego Lite on localhost:4323. Used normal route input and the dev QA interface for moves, frame waits and board captures. Constrained a single-word random draw locally to seed 2497818816 for each new run. No grid injection. Desktop Next and active belong to separate runs. Used a mobile viewport, not physical hardware. The comparison plate uses the production renderer with the old and new local atlases and no gameplay state.",
+  "plan": [
+    {
+      "key": "rrrrd",
+      "delay": 0
+    },
+    {
+      "key": "llld",
+      "delay": 0
+    },
+    {
+      "key": "ld",
+      "delay": 0
+    },
+    {
+      "key": "rrd",
+      "delay": 151
+    },
+    {
+      "key": "llld",
+      "delay": 0
+    },
+    {
+      "key": "d",
+      "delay": 0
+    },
+    {
+      "key": "rrrrd",
+      "delay": 0
+    },
+    {
+      "key": "lld",
+      "delay": 151
+    },
+    {
+      "key": "trrd",
+      "delay": 0
+    },
+    {
+      "key": "tllllld",
+      "delay": 0
+    },
+    {
+      "key": "d",
+      "delay": 0
+    },
+    {
+      "key": "trrrrd",
+      "delay": 0
+    },
+    {
+      "key": "ld",
+      "delay": 151
+    },
+    {
+      "key": "rrd",
+      "delay": 0
+    },
+    {
+      "key": "trrrd",
+      "delay": 0
+    },
+    {
+      "key": "llld",
+      "delay": 0
+    },
+    {
+      "key": "trrrrd",
+      "delay": 151
+    }
+  ],
+  "inputs": "Delay in simulation ticks before the listed move. As in T42, l/r/t/d are left, right, clockwise and hard drop. After the first affected piece, soft-dropped 5 cells at counts 13,14,15,17 and 1 at count 16 before capturing. Probe the area 0.08 to 0.59 cell above each affected column, between 0.16 and 0.84 of its width. Count R > 36 or B > 50 as bright in these night board samples. Verify guide separately.",
+  "data": {
+    "next49": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:15:02.447Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 560,
+      "lines": 2,
+      "pieceCount": 6,
+      "active": {
+        "type": "T",
+        "rotation": 0,
+        "x": 3,
+        "y": 19
+      },
+      "item": null,
+      "latched": false,
+      "remaining": 0,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 4,
+          "y": 19
+        },
+        {
+          "x": 3,
+          "y": 20
+        },
+        {
+          "x": 4,
+          "y": 20
+        },
+        {
+          "x": 5,
+          "y": 20
+        }
+      ],
+      "ghost": [
+        {
+          "x": 4,
+          "y": 36
+        },
+        {
+          "x": 3,
+          "y": 37
+        },
+        {
+          "x": 4,
+          "y": 37
+        },
+        {
+          "x": 5,
+          "y": 37
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 19,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        4,
+        3,
+        5
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 0,
+      "litAbove": 0
+    },
+    "gravity": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:01.018Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 598,
+      "lines": 2,
+      "pieceCount": 7,
+      "active": {
+        "type": "J",
+        "rotation": 0,
+        "x": 3,
+        "y": 23
+      },
+      "item": {
+        "id": 2,
+        "item": "collapse"
+      },
+      "latched": false,
+      "remaining": 0,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 3,
+          "y": 23
+        },
+        {
+          "x": 3,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 24
+        },
+        {
+          "x": 5,
+          "y": 24
+        }
+      ],
+      "ghost": [
+        {
+          "x": 3,
+          "y": 36
+        },
+        {
+          "x": 3,
+          "y": 37
+        },
+        {
+          "x": 4,
+          "y": 37
+        },
+        {
+          "x": 5,
+          "y": 37
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 23,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        3,
+        4,
+        5
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 0,
+      "litAbove": 0
+    },
+    "locked": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:01.157Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 626,
+      "lines": 2,
+      "pieceCount": 8,
+      "active": {
+        "type": "T",
+        "rotation": 0,
+        "x": 3,
+        "y": 19
+      },
+      "item": null,
+      "latched": false,
+      "remaining": 0,
+      "carriers": [
+        {
+          "id": 2,
+          "item": "collapse",
+          "cells": [
+            {
+              "x": 1,
+              "y": 37
+            },
+            {
+              "x": 1,
+              "y": 38
+            },
+            {
+              "x": 2,
+              "y": 38
+            },
+            {
+              "x": 3,
+              "y": 38
+            }
+          ]
+        }
+      ],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 4,
+          "y": 19
+        },
+        {
+          "x": 3,
+          "y": 20
+        },
+        {
+          "x": 4,
+          "y": 20
+        },
+        {
+          "x": 5,
+          "y": 20
+        }
+      ],
+      "ghost": [
+        {
+          "x": 4,
+          "y": 36
+        },
+        {
+          "x": 3,
+          "y": 37
+        },
+        {
+          "x": 4,
+          "y": 37
+        },
+        {
+          "x": 5,
+          "y": 37
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 19,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        4,
+        3,
+        5
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 0,
+      "litAbove": 0
+    },
+    "first": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:01.565Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 848,
+      "lines": 4,
+      "pieceCount": 12,
+      "active": {
+        "type": "O",
+        "rotation": 0,
+        "x": 4,
+        "y": 23
+      },
+      "item": {
+        "id": 4,
+        "item": "multiplier"
+      },
+      "latched": true,
+      "remaining": 4,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 4,
+          "y": 23
+        },
+        {
+          "x": 5,
+          "y": 23
+        },
+        {
+          "x": 4,
+          "y": 24
+        },
+        {
+          "x": 5,
+          "y": 24
+        }
+      ],
+      "ghost": [
+        {
+          "x": 4,
+          "y": 37
+        },
+        {
+          "x": 5,
+          "y": 36
+        },
+        {
+          "x": 4,
+          "y": 38
+        },
+        {
+          "x": 5,
+          "y": 37
+        }
+      ],
+      "presentation": {
+        "x": 4,
+        "y": 23,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        4,
+        5
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 2072,
+      "litAbove": 0
+    },
+    "second": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:27.212Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 881,
+      "lines": 4,
+      "pieceCount": 13,
+      "active": {
+        "type": "Z",
+        "rotation": 0,
+        "x": 3,
+        "y": 24
+      },
+      "item": null,
+      "latched": true,
+      "remaining": 3,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 3,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 25
+        },
+        {
+          "x": 5,
+          "y": 25
+        }
+      ],
+      "ghost": [
+        {
+          "x": 3,
+          "y": 36
+        },
+        {
+          "x": 4,
+          "y": 35
+        },
+        {
+          "x": 4,
+          "y": 36
+        },
+        {
+          "x": 5,
+          "y": 37
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 24,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        3,
+        4,
+        5
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 3108,
+      "litAbove": 0
+    },
+    "third": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:27.351Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 912,
+      "lines": 4,
+      "pieceCount": 14,
+      "active": {
+        "type": "Z",
+        "rotation": 0,
+        "x": 3,
+        "y": 24
+      },
+      "item": null,
+      "latched": true,
+      "remaining": 2,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 3,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 25
+        },
+        {
+          "x": 5,
+          "y": 25
+        }
+      ],
+      "ghost": [
+        {
+          "x": 3,
+          "y": 36
+        },
+        {
+          "x": 4,
+          "y": 35
+        },
+        {
+          "x": 4,
+          "y": 36
+        },
+        {
+          "x": 5,
+          "y": 36
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 24,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        3,
+        4,
+        5
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 3108,
+      "litAbove": 0
+    },
+    "fourth": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:27.480Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 941,
+      "lines": 4,
+      "pieceCount": 15,
+      "active": {
+        "type": "O",
+        "rotation": 0,
+        "x": 4,
+        "y": 24
+      },
+      "item": null,
+      "latched": true,
+      "remaining": 1,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 4,
+          "y": 24
+        },
+        {
+          "x": 5,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 25
+        },
+        {
+          "x": 5,
+          "y": 25
+        }
+      ],
+      "ghost": [
+        {
+          "x": 4,
+          "y": 35
+        },
+        {
+          "x": 5,
+          "y": 35
+        },
+        {
+          "x": 4,
+          "y": 36
+        },
+        {
+          "x": 5,
+          "y": 36
+        }
+      ],
+      "presentation": {
+        "x": 4,
+        "y": 24,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        4,
+        5
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 2072,
+      "litAbove": 0
+    },
+    "fifth": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:27.644Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 1008,
+      "lines": 5,
+      "pieceCount": 16,
+      "active": {
+        "type": "I",
+        "rotation": 0,
+        "x": 3,
+        "y": 24
+      },
+      "item": {
+        "id": 5,
+        "item": "freeze"
+      },
+      "latched": true,
+      "remaining": 0,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 3,
+          "y": 25
+        },
+        {
+          "x": 4,
+          "y": 25
+        },
+        {
+          "x": 5,
+          "y": 25
+        },
+        {
+          "x": 6,
+          "y": 25
+        }
+      ],
+      "ghost": [
+        {
+          "x": 3,
+          "y": 37
+        },
+        {
+          "x": 4,
+          "y": 37
+        },
+        {
+          "x": 5,
+          "y": 37
+        },
+        {
+          "x": 6,
+          "y": 37
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 24,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 4144,
+      "litAbove": 0
+    },
+    "sixth": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:28.458Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 1077,
+      "lines": 6,
+      "pieceCount": 17,
+      "active": {
+        "type": "L",
+        "rotation": 0,
+        "x": 3,
+        "y": 24
+      },
+      "item": null,
+      "latched": false,
+      "remaining": 0,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        1291,
+        988
+      ],
+      "slot": [
+        164.875,
+        152.5124969482422,
+        224,
+        112
+      ],
+      "frame": [
+        427.6000061035156,
+        88,
+        436,
+        872
+      ],
+      "board": {
+        "x": 411.6000061035156,
+        "y": 14,
+        "width": 436,
+        "height": 872,
+        "cell": 43.6
+      },
+      "activeCells": [
+        {
+          "x": 5,
+          "y": 24
+        },
+        {
+          "x": 3,
+          "y": 25
+        },
+        {
+          "x": 4,
+          "y": 25
+        },
+        {
+          "x": 5,
+          "y": 25
+        }
+      ],
+      "ghost": [
+        {
+          "x": 5,
+          "y": 37
+        },
+        {
+          "x": 3,
+          "y": 38
+        },
+        {
+          "x": 4,
+          "y": 38
+        },
+        {
+          "x": 5,
+          "y": 38
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 24,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 148.875,
+        "y": 78.51249694824219,
+        "width": 224,
+        "height": 112
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        5,
+        3,
+        4
+      ],
+      "pixels": [
+        545,
+        1090
+      ],
+      "checkedAbove": 0,
+      "litAbove": 0
+    },
+    "mobile": {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:17:04.702Z",
+      "seed": 2497818816,
+      "mode": "sprint",
+      "status": "playing",
+      "score": 598,
+      "lines": 2,
+      "pieceCount": 7,
+      "active": {
+        "type": "J",
+        "rotation": 0,
+        "x": 3,
+        "y": 23
+      },
+      "item": {
+        "id": 2,
+        "item": "collapse"
+      },
+      "latched": false,
+      "remaining": 0,
+      "carriers": [],
+      "canvas": 1,
+      "overflow": 0,
+      "viewport": [
+        390,
+        844
+      ],
+      "slot": [
+        12,
+        83,
+        126.5625,
+        68.75
+      ],
+      "frame": [
+        33.73749923706055,
+        186.15000915527344,
+        322.9250183105469,
+        645.8500366210938
+      ],
+      "board": {
+        "x": 29.737499237060547,
+        "y": 126.15000915527344,
+        "width": 322.9250183105469,
+        "height": 645.8500366210938,
+        "cell": 32.292501831054686
+      },
+      "activeCells": [
+        {
+          "x": 3,
+          "y": 23
+        },
+        {
+          "x": 3,
+          "y": 24
+        },
+        {
+          "x": 4,
+          "y": 24
+        },
+        {
+          "x": 5,
+          "y": 24
+        }
+      ],
+      "ghost": [
+        {
+          "x": 3,
+          "y": 36
+        },
+        {
+          "x": 3,
+          "y": 37
+        },
+        {
+          "x": 4,
+          "y": 37
+        },
+        {
+          "x": 5,
+          "y": 37
+        }
+      ],
+      "presentation": {
+        "x": 3,
+        "y": 23,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "preview": {
+        "x": 8,
+        "y": 23,
+        "width": 126.5625,
+        "height": 68.75
+      },
+      "hasExit": true,
+      "issues": [],
+      "cols": [
+        3,
+        4,
+        5
+      ],
+      "pixels": [
+        644,
+        1290
+      ],
+      "checkedAbove": 0,
+      "litAbove": 0
+    }
+  },
+  "cleanup": [
+    {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:16:28.790Z",
+      "exit": [
+        "/",
+        0
+      ],
+      "issues": []
+    },
+    {
+      "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+      "recorded": "2026-12-16T05:17:05.413Z",
+      "issues": [],
+      "exit": [
+        "/",
+        0
+      ]
+    }
+  ],
+  "assets": {
+    "home49.png": {
+      "sha256": "91cc6142d1b77e229ad679509bad836ab1635b3dfc7d99836da109e4725989cc",
+      "width": 1291,
+      "height": 988
+    },
+    "next49.png": {
+      "sha256": "200c922a69f552286811b4e674718f8fb413363ce372035b538ba6453fe504da",
+      "width": 1291,
+      "height": 988
+    },
+    "gravity.png": {
+      "sha256": "3bb13fe403834799924bcfd7e9d56a7ded474cd83f8d13a08b327d7dd8743fc4",
+      "width": 1291,
+      "height": 988
+    },
+    "locked.png": {
+      "sha256": "d73b7aaa3ef0b851c97a0478d918bf6f43b4302d19f9b44eb3c5745f93373c56",
+      "width": 1291,
+      "height": 988
+    },
+    "mobile.png": {
+      "sha256": "b2a61da2eb4db45ea993fb8e88aedeee659ad85ded18f00d0508c9f10697802f",
+      "width": 390,
+      "height": 844
+    },
+    "first-board.png": {
+      "sha256": "e61c5045b6cca7ef8911d851e6342d5e1112be9e33ee4cc14b0ea95c20187ee6",
+      "width": 545,
+      "height": 1090
+    },
+    "second-board.png": {
+      "sha256": "62f17f916c107f43260d16e3a96b1df4a09f8342d719f92c7463feecfa9e126f",
+      "width": 545,
+      "height": 1090
+    },
+    "third-board.png": {
+      "sha256": "b381b8f9925a2347105a04362749aa49a4b84ff9d818d08d242c12c46f1d5b85",
+      "width": 545,
+      "height": 1090
+    },
+    "fourth-board.png": {
+      "sha256": "1ab99c05356c7fcdbdbdff502a6066a1bbb9ed127c8d5d7807cb56c91a15993c",
+      "width": 545,
+      "height": 1090
+    },
+    "fifth-board.png": {
+      "sha256": "5b77e7fc7d95b310463f98df1640c1e7c4c5d551b22e651ea2a97daec1e10e38",
+      "width": 545,
+      "height": 1090
+    },
+    "sixth-board.png": {
+      "sha256": "b998fc02e38502dadf7d010ee9f79059aba73ec76daa702b94e9461b2213e795",
+      "width": 545,
+      "height": 1090
+    },
+    "amethyst.png": {
+      "sha256": "b790386b8b89bb6f6ece893eb766d03410a63900a56673477262ecb1362b89dd",
+      "width": 972,
+      "height": 366
+    }
+  }
+}
