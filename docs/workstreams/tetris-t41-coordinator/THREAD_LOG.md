@@ -1,5 +1,41 @@
 # T41 · Arcade artwork and readability
 
+## 2026-12-16 · T41-R1 · Texture lifetime review
+
+The independent report and QA log at `138a16b3ac859ef0b0f48ee2f5c643dca5f770ce`
+identified stale Pixi resource bindings. The initial evidence commit was
+`6ab9af121615fdd647320a59727d31af683def6a`. The review changed only
+`docs/workstreams/tetris-qa/THREAD_LOG.md`. The player has since requested
+another artwork pass. This review concerns resource lifetime only.
+
+- Scope `bd4b97baecf652f009aed2c290b0d47d1c4920b6` changed only `docs/DESIGN.md` and
+  the T41-R1 hunk of `docs/CURRENT_TASK.md` using selective staging.
+- Repair `1ee0fef8e193359279062fb85a5f4893feb48e67` changed
+  `src/game/render/TetrisRenderer.ts`, `src/game/render/basalt.ts` and
+  `src/game/render/TetrisRenderer.test.ts`. One lazy rock texture covers
+  20 rows. Local UV transforms reveal the required rows. The fixed material
+  fills are shared while the individual applications own their GPU uploads.
+- `npm.cmd run test -- src/game/render/TetrisRenderer.test.ts -t "uses one rock texture|shares the fixed piece"`
+  reproduced both issues before the repair. Typecheck and targeted renderer
+  and theme tests passed 82 checks after the repair and the addition of the
+  real Pixi binding check. One group, one sheet and correct sampled height
+  held through three rise-and-relief cycles and remount with no null slots.
+- Final `git diff --check`, `npm.cmd run typecheck`, `npm.cmd run test`
+  (807 passed, 17 skipped), `npm.cmd run build` (647.11 kB main chunk,
+  warning retained) and `npm.cmd run test:release` (4316, 12 scenes, no
+  errors) passed. Used `npm.cmd run dev -- --host 127.0.0.1 --port 4314 --strictPort`
+  with Ego Lite. Initial sandbox servers on 4314/4315 were inaccessible.
+  Confirmed their PIDs and closed them before starting host-only replacements.
+- This evidence checkpoint changes only this log and the following files
+  under `docs/evidence/t41/r1/` — `report.json`, `qa-rock-01.png`,
+  `qa-rock-13.png`, `qa-rock-rise-07.png`, `relief-10.png`.
+  Live survival seed 1094821467 ran through a two-rock impact, then
+  three to four to three layers without a BindGroup warning.
+- A separate stress probe involving a suspended audio context, Mutation
+  input and route changes reported three unhandled closed-context errors.
+  The unchanged audio code needs a targeted follow-up before acceptance.
+  No push or deployment. Next action is independent resource review.
+
 ## 2026-12-16 · Local candidate for independent QA
 
 Coordinator scope on `codex/tetramorph`, based on

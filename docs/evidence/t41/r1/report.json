@@ -1,0 +1,457 @@
+{
+  "task": "T41-R1",
+  "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+  "sourceParent": "bd4b97baecf652f009aed2c290b0d47d1c4920b6",
+  "responseTo": "138a16b3ac859ef0b0f48ee2f5c643dca5f770ce",
+  "purpose": "Isolate the texture binding fix. Artwork superseded by further player feedback.",
+  "gates": {
+    "typecheck": "passed",
+    "testsPassed": 807,
+    "testsSkipped": 17,
+    "build": "index-CNSrvmzt.js 647.11kB",
+    "smoke": {
+      "scenes": [
+        {
+          "name": "desktop",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "mobile",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "landscape",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        }
+      ],
+      "errors": []
+    }
+  },
+  "checks": [
+    "Real Pixi GraphicsContextSystem with a renderer stub. One texture upload source and one BindGroup for the full 1,2,3,4,3,4,3,4,3,12,20,1,3,3 run and two renderer instances. No null slots.",
+    "Live browser 3 to 4 to 3 from an eight-placement warning and impact followed by pressure and relief. Same origin remounts checked separately.",
+    "The last active-game exit probe found a separate closed AudioContext rejection. No texture or sampler diagnostics. A follow-up is required for that error."
+  ],
+  "assets": {
+    "qa-rock-01.png": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "rows": 3,
+      "sha256": "0f0f47f3ec1ffd63afe0dcdc794b23243b1c38656cbd916e5632ee3ac6569c6b"
+    },
+    "qa-rock-13.png": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "rows": 3,
+      "sha256": "4978de940888e508d3da61e53b20ab1586ac8261b526286371fe28efdd034861"
+    },
+    "qa-rock-rise-07.png": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "rows": 4,
+      "sha256": "91a984c7637a819f875ef4a74cdcce7eae05b9800596dac304853a91c2112de8"
+    },
+    "relief-10.png": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "rows": 3,
+      "sha256": "00f06374e995aa23a130cb6a959ed78ca95c79ff6df191544a5ddd7b6c5e7f16"
+    }
+  },
+  "survival": {
+    "seed": 1094821467,
+    "plan": [
+      "rrrrd",
+      "rrd",
+      "lld",
+      "tlllld",
+      "d",
+      "tttlld",
+      "ttrrd",
+      "ttd"
+    ],
+    "warning": {
+      "seed": 1094821467,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 7,
+      "lines": 2,
+      "score": 294,
+      "active": "L",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [],
+      "warning": [
+        8
+      ],
+      "particles": 0,
+      "canvases": 1
+    },
+    "fall": {
+      "seed": 1094821467,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 8,
+      "lines": 2,
+      "score": 324,
+      "active": "S",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [
+        {
+          "id": 1,
+          "x": 8,
+          "y": 25,
+          "height": 2
+        }
+      ],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "impact": {
+      "seed": 1094821467,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 8,
+      "lines": 2,
+      "score": 324,
+      "active": "S",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "rise": {
+      "seed": 1094821467,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 10,
+      "lines": 2,
+      "score": 324,
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 4,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    },
+    "pressure": 942,
+    "reliefPlan": [
+      {
+        "ticks": 3
+      },
+      "tlld",
+      "tlllld",
+      "trrrrd"
+    ],
+    "relief": {
+      "seed": 1094821467,
+      "mode": "race",
+      "status": "playing",
+      "pieceCount": 13,
+      "lines": 3,
+      "score": 442,
+      "active": "T",
+      "last": null,
+      "freezeTicks": 0,
+      "gravityPieces": 0,
+      "multiplier": 1,
+      "bedrock": 3,
+      "rocks": [],
+      "warning": [],
+      "particles": 0,
+      "canvases": 1
+    }
+  },
+  "repeat": {
+    "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+    "origin": "http://127.0.0.1:4314",
+    "recorded": "2026-12-16T00:05:14.301Z",
+    "scenes": [
+      [
+        "/",
+        0,
+        1797379367094
+      ],
+      [
+        "/play/mutation",
+        1,
+        1797379367094
+      ],
+      [
+        "/",
+        0,
+        1797379367094
+      ],
+      [
+        "/play/survival",
+        1,
+        1797379367094
+      ],
+      [
+        "/",
+        0,
+        1797379367094
+      ],
+      [
+        "/play/survival",
+        1,
+        1797379367094
+      ],
+      [
+        "/",
+        0,
+        1797379367094
+      ]
+    ]
+  },
+  "stress": {
+    "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+    "origin": "http://127.0.0.1:4314",
+    "recorded": "2026-12-16T00:05:45.808Z",
+    "scenes": [
+      [
+        "/play/mutation",
+        1,
+        1797379537607.1
+      ],
+      [
+        "/",
+        0,
+        1797379537607.1
+      ],
+      [
+        "/play/survival",
+        1,
+        1797379537607.1
+      ],
+      [
+        "/",
+        0,
+        1797379537607.1
+      ],
+      [
+        "/play/survival",
+        1,
+        1797379537607.1
+      ],
+      [
+        "/",
+        0,
+        1797379537607.1
+      ]
+    ]
+  },
+  "probes": {
+    "stone": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:00:10.773Z",
+      "total": 1344,
+      "methods": [
+        "Page.frameResized",
+        "Page.frameStartedNavigating",
+        "Page.frameStartedLoading",
+        "Network.requestWillBeSent",
+        "Network.requestWillBeSentExtraInfo",
+        "Network.responseReceivedExtraInfo",
+        "Network.responseReceived",
+        "Runtime.executionContextsCleared",
+        "Page.frameNavigated",
+        "Network.policyUpdated",
+        "Network.dataReceived",
+        "Runtime.executionContextCreated",
+        "Network.loadingFinished",
+        "Runtime.consoleAPICalled",
+        "Network.webSocketCreated",
+        "Network.webSocketWillSendHandshakeRequest",
+        "Network.webSocketHandshakeResponseReceived",
+        "Network.webSocketFrameReceived",
+        "Page.domContentEventFired",
+        "Page.navigatedWithinDocument",
+        "Page.loadEventFired",
+        "Page.frameStoppedLoading",
+        "Network.requestServedFromCache"
+      ],
+      "issues": []
+    },
+    "relief": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:00:49.024Z",
+      "total": 1,
+      "console": 0,
+      "exceptions": 0,
+      "issues": []
+    },
+    "power": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:02:38.113Z",
+      "total": 642,
+      "console": 3,
+      "exceptions": 0,
+      "issues": []
+    },
+    "double": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:02:52.220Z",
+      "total": 569,
+      "console": 3,
+      "exceptions": 0,
+      "issues": []
+    },
+    "chain": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:02:03.990Z",
+      "total": 549,
+      "console": 3,
+      "exceptions": 0,
+      "issues": []
+    },
+    "items": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:01:17.324Z",
+      "total": 619,
+      "console": 3,
+      "exceptions": 0,
+      "issues": []
+    },
+    "repeat": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:05:14.303Z",
+      "total": 55,
+      "console": 0,
+      "exceptions": 0,
+      "details": [],
+      "issues": []
+    },
+    "activeremount": {
+      "source": "1ee0fef8e193359279062fb85a5f4893feb48e67",
+      "origin": "http://127.0.0.1:4314",
+      "recorded": "2026-12-16T00:05:45.810Z",
+      "total": 615,
+      "console": 3,
+      "exceptions": 3,
+      "details": [
+        {
+          "text": "Uncaught (in promise)",
+          "source": "http://127.0.0.1:4314/src/game/audio/AudioEngine.ts",
+          "desc": "InvalidStateError: AudioContext is closed.",
+          "top": [
+            [
+              "prime",
+              "http://127.0.0.1:4314/src/game/audio/AudioEngine.ts",
+              92
+            ]
+          ]
+        },
+        {
+          "text": "Uncaught (in promise)",
+          "source": "http://127.0.0.1:4314/src/game/audio/AudioEngine.ts",
+          "desc": "InvalidStateError: AudioContext is closed.",
+          "top": [
+            [
+              "prime",
+              "http://127.0.0.1:4314/src/game/audio/AudioEngine.ts",
+              92
+            ]
+          ]
+        },
+        {
+          "text": "Uncaught (in promise)",
+          "source": "http://127.0.0.1:4314/",
+          "desc": "InvalidStateError: AudioContext is closed."
+        }
+      ],
+      "issues": []
+    }
+  }
+}
