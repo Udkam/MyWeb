@@ -1,5 +1,30 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T47-QA-001 · Fix ordinary blast timing by visible band
+
+- Reviewed `f8c7a2f53d4d5228ad38b7a47d3b6f70f3636cb4..ecc442a0a868a784389f03b284d0489a653a772b`
+  and direct evidence child `63562dec91745f84de1a213a89ca39162d041465`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- **Repair required.** `src/game/audio/bombBlockPlayback.ts:131` averages
+  all trigger cells. `src/game/render/bombBlast.ts:43` computes a separate
+  centre per contiguous visible band, using only cells in that band.
+  In the T44 edge replay, row 30 falls outside rows 31–33. The visual
+  centre is 5/6 of a cell and the audio centre is 1. In the split blast
+  from `src/game/core/sprint.test.ts:503`, visual centres 3.5 and 8.5
+  reach the walls at 283.6/356.3 and 242.8/418.9 ms. Sound uses centre
+  6 and schedules only 294.6/342.9 ms. These are source-clock times.
+- Main replay events and results match T44. The 220 ms blast, 88 ms
+  sweep, 600 ms clear window, reduced chain, half volume, mute, restart
+  and fallback evidence otherwise agree with the code. Mono is intentional.
+- Used `git log --reverse`, `git diff --check`, `git diff`, `git show`,
+  `git grep`, read-only Node calculations, `view_image`, `ffprobe` and
+  `ffmpeg`. Verified five evidence hashes and the runtime clip, heard
+  both cues and checked both board frames. The 432-frame video matches
+  the new WAVs at the recorded offsets with correlations above 0.997.
+  Reused the coordinator's browser and test records. No hardware check.
+- Next, use the renderer's visible bands for fragments in the same mono
+  voice. Cover the edge and split cases and return T47-R1 for local QA.
+
 ## 2026-12-16 — T46-QA-001 · Sampled Bomb cues pass local review
 
 - Reviewed `4aa85cb25c8645569bf8701a16e631f1ded6e563..eab4d40d075e9643a4044b70e9451a01b911ab11`
