@@ -11,11 +11,15 @@ export interface FaceFrame { x: number; y: number; size: number }
 
 // Sample inside the bright outer trim. The board supplies its own bevel and seams.
 export const itemFrames = Object.fromEntries(materials.map((item, row) => [
-  item, Array.from({ length: 4 }, (_, column) => ({
-    x: 31 + column * 308, y: 31 + row * 308, size: 268,
-  })),
+  item, Array.from({ length: 4 }, (_, column) => {
+    // The gravity row has fine seams, with most of the refraction near the foot.
+    const inset = item === 'collapse' ? 8 : 20;
+    return {
+      x: 11 + inset + column * 308, y: 11 + inset + row * 308, size: 308 - 2 * inset,
+    };
+  }),
 ])) as Record<MutationItem, FaceFrame[]>;
 
 export const stoneFrames = Array.from({ length: 4 }, (_, index) => ({
-  x: 58 + (index % 2) * 582, y: 62 + Math.floor(index / 2) * 576, size: 554,
+  x: 16 + (index % 2) * 627, y: 16 + Math.floor(index / 2) * 627, size: 595,
 }));
