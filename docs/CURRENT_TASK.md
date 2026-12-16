@@ -1,5 +1,18 @@
 # Current status — TetraMorph
 
+## T46 · Sampled Bomb impact · 2026-12-16
+
+From 4aa85cb2 the Tetris coordinator owns the Mutation Bomb sound.
+Find and audition web audio cleared for modification and redistribution.
+Use a local blast with a sharp attack, low body and short debris decay.
+Preserve the 220 ms impact, 600 ms normal chain window, motion preference,
+volume, mute, cancellation, gameplay, artwork and other cues. Cover the
+44.1 kHz playback gap found during source review as well as 48 kHz.
+Limit changes to the Bomb asset, its credits and hashes, the audio catalog,
+Bomb playback, AudioEngine and direct tests. Run final gates and browser
+audio checks. Save local WAV previews in docs/evidence/t46 and the coordinator
+log for independent QA. Keep all work local. No push or deployment.
+
 ## T45 · Settings switches · 2026-12-16
 
 Local QA passed for source `0d86b9fd` and evidence `feb23d48`.

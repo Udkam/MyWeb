@@ -55,8 +55,8 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   factors in score feedback. Use four cool stone faces with solid planes
   and natural edges, without drawn cracks. Keep the rock wall beneath them.
   Each activation originates in its actual event, with separate cues for frost,
-  accelerating gravity, fracture and multiplier. Keep synthetic damped fracture
-  audio and reduced-motion endpoints. Cancel pending audio work on departure.
+  accelerating gravity, explosion and multiplier. Retain reduced-motion
+  endpoints. Cancel pending audio work on departure.
   Presentation never changes simulation time.
 - A full-board Bomb chain follows the trigger rows in both directions on
   the shared audio clock. Keep every visible piece and item face until
@@ -65,9 +65,10 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   each wall. Fit ignition, sweep and decay in 600 ms across the different
   trigger positions. Reduced motion retains its shorter in-place fade.
   An ordinary Bomb briefly lights its affected rows and
-  breaks outward from the carrier. Its sound combines a short impact
-  with a textured decay. Let a chain carry that strike through a rising
-  sequence of lighter fractures. Keep peaks and playback voices bounded.
+  breaks outward from the carrier. Use a licensed local explosion sample
+  with a sharp crack, bass impact and brief debris tail. Let the chain
+  roll across the well with a deeper, longer decay and subtle accents
+  on its shared beats. Keep peaks and playback voices bounded.
 
 ## Product scope
 
