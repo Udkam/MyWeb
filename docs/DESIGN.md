@@ -12,8 +12,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   bleaching the artwork when a pointer moves. Keep first-entry rules separate.
   Home shortcuts and settings share preferences. Use clear grouped controls,
   labelled theme samples, and keyboard and touch targets across screen sizes.
-- The unruled playfield is the strongest silhouette. Give pieces soft corners,
-  solid faces and a low edge. Keep the canonical colours and open Next area.
+- Keep the playfield unruled. Ordinary pieces use the original bfd6f365 colours,
+  shallow facets, small corner radii, fine seams and exposed outlines in play
+  and preview. Keep the open Next area.
   Survival shows a continuous stratified floor, distinct falling and settled
   stones, and pressure, impact and relief cues separate from playable blocks.
   Reveal one stable rock texture from the top as the floor changes height.
@@ -33,10 +34,13 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   bright top, cobalt side, dark side, thin cold-white ridges. Dark Apple background;
   transparent SVG and 16/32/64 PNG favicons. Shared deterministic generator geometry.
 - Single gameplay canvas: React owns composition/lifecycle; PixiJS owns board rendering.
-- Mutation carriers use colour and distinct emblems at board and preview sizes.
+- Each Mutation carrier is an object at board and preview sizes. Use cracked
+  translucent ice, a metal weight, a square cartoon bomb and paired gold bars.
+  Keep the surface free of pictograms. Show earned factors on activation.
   Each activation originates in its actual event, with separate cues for frost,
   accelerating gravity, fracture and multiplier. Keep synthetic damped fracture
-  audio and reduced-motion endpoints. Presentation never changes simulation time.
+  audio and reduced-motion endpoints. Cancel pending audio work on departure.
+  Presentation never changes simulation time.
 
 ## Product scope
 

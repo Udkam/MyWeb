@@ -1,5 +1,20 @@
 # Current status — TetraMorph
 
+## T42 · Original piece finish and object art · 2026-12-16
+
+The coordinator owns this local revision from 35cfd8a7 on codex/tetramorph.
+Restore ordinary blocks from bfd6f365, including outlines, Next and puzzle
+previews. Keep the unruled board, T41 menu, settings and input fixes. Use
+original three-dimensional props for all four Mutation items and make the
+Survival stones and ledge read as rock. Cover their effects, instructions
+and previews. Include the audio teardown race observed in T41-R1. Scope
+covers visual assets and their generator, renderer, UI and AudioEngine,
+plus direct tests. Preserve rules, records, touch, reduced motion and the
+shared Pixi resource lifetime. Compare with the original, then run final
+gates, collect fresh evidence under docs/evidence/t42 and request QA.
+Use the T42 coordinator log. Leave inherited work, remote and deployment
+untouched. Keep the playable build and evidence local.
+
 ## T41 · Arcade artwork and readability · 2026-12-16
 
 T41-R1 follows the independent resource review. The coordinator owns the
