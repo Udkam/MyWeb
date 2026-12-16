@@ -59,8 +59,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   the shared audio clock. Keep every visible piece and item face until
   the wave reaches it. A hot edge cuts through occupied cells, releasing
   fragments in their original colours. Empty rows carry only a glint at
-  each wall. Use a quick ignition and sweep, with reduced motion fading
-  cells in place. An ordinary Bomb briefly lights its affected rows and
+  each wall. Fit ignition, sweep and decay in 600 ms across the different
+  trigger positions. Reduced motion retains its shorter in-place fade.
+  An ordinary Bomb briefly lights its affected rows and
   breaks outward from the carrier. Its sound combines a short impact
   with a textured decay. Let a chain carry that strike through a rising
   sequence of lighter fractures. Keep peaks and playback voices bounded.

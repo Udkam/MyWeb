@@ -10,7 +10,8 @@ the initial into the type without repeating the Classic cover. Retain
 the real TetraMorph heading, language choices, cover
 geometry, input, motion preferences and all scoring behaviour.
 The player also requested a refined ordinary Bomb effect, a faster
-full-board clear and improved sounds for both. Preserve trigger and
+full-board clear and improved sounds for both. The follow-up sets
+the total normal chain time to 0.6 seconds. Preserve trigger and
 scoring rules, the reduced-motion option, and one shared beat plan.
 Scope is result and navigation styles, home heading and artwork,
 Bomb rendering, shared timing, audio synthesis and direct tests.
