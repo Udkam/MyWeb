@@ -65,9 +65,10 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   each wall. Fit ignition, sweep and decay in 600 ms across the different
   trigger positions. Reduced motion retains its shorter in-place fade.
   An ordinary Bomb briefly lights its affected rows and
-  breaks outward from the carrier. Sound the licensed local explosion
-  once at impact. Give the ordinary burst a compact punch and bright
-  chips that scatter with the horizontal fronts. Time them from the
+  breaks outward from the carrier. A quiet intake may follow the
+  incoming light. Place one full impact on the central flash. Use a
+  compact burst with a warm body and a soft debris tail. Time the
+  fragments from the
   centre of the trigger cells inside each visible horizontal band.
   Keep one attack when separated bands burst together. Let the full clear
   open deeper and rise in brightness with the shared row beats, then

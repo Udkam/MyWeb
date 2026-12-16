@@ -1,5 +1,21 @@
 # Current status — TetraMorph
 
+## T48 · New Bomb timbres · 2026-12-16
+
+From 69d24c05 the player still finds the T47 sound out of place.
+The coordinator owns an audiovisual audition on identical gameplay
+frames. Replace the old blast source and metallic tail. Contrast a hot
+pressure wave, a rounded arcade burst and a heavy crumbling hit.
+Use original and clearly reusable sounds with source records. Compare
+ordinary and chain outcomes at matched levels. A quiet intake can follow
+the inward light before the main impact. Keep the hits at 220 and 88 ms,
+the 600 ms clear, band and row timing, cancellation, volume, reduced
+motion, game rules and graphics. Only switch the local mix after the
+audition. Limit product work to the Bomb sample, its license record,
+catalog, playback and direct tests. Capture final playback, run gates
+and request independent QA for a source candidate. Local evidence in
+docs/evidence/t48 and T48 coordinator log. No push or deployment.
+
 ## T47-R1 · Separated Bomb bands · 2026-12-16
 
 Local QA passed for source `399ef6ab` and evidence `290ba802`.
