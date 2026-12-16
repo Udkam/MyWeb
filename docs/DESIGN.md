@@ -67,7 +67,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   An ordinary Bomb briefly lights its affected rows and
   breaks outward from the carrier. Sound the licensed local explosion
   once at impact. Give the ordinary burst a compact punch and bright
-  chips that scatter with the horizontal fronts. Let the full clear
+  chips that scatter with the horizontal fronts. Time them from the
+  centre of the trigger cells inside each visible horizontal band.
+  Keep one attack when separated bands burst together. Let the full clear
   open deeper and rise in brightness with the shared row beats, then
   release as the light fades. Keep peaks and playback voices bounded.
 

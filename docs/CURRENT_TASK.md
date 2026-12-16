@@ -1,5 +1,18 @@
 # Current status — TetraMorph
 
+## T47-R1 · Separated Bomb bands · 2026-12-16
+
+Independent review of 63562dec found a mismatch for off-band cells
+and simultaneous distant ordinary blasts. The coordinator owns only
+the ordinary audio calculation in Bomb playback, the AudioEngine event
+handoff and direct tests. Use the same visible bands and per-band
+centres as drawBombBlast. Keep one impact, one voice and bounded levels.
+No change to the renderer, inputs, timeline, Core or chain. Recheck
+final gates. Verify timing for separated, clipped and hidden bands.
+Compare the actual PCM of both preview seeds before and after this
+audio-only correction, retaining prior browser recordings where identical.
+Log R1 checks under T47 for independent QA. No push or deployment.
+
 ## T47 · Bomb sound matched to the board · 2026-12-16
 
 From f8c7a2f5 the Tetris coordinator owns Bomb audio and its tests.
