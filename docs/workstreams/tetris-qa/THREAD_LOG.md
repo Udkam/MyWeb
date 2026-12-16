@@ -1,5 +1,27 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T51-QA-001 · Ordinary Bomb fragments pass local review
+
+- Reviewed `90a49b7f454287c62f2c83dac193b31a1430d3a3..da63de66a689858b2e9ded47444787c2512ff57c`
+  and direct evidence child `ae814cbeb305ec293d6135e629a267d719f0083c`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- The traveling arcs are gone in both regular and edge captures.
+  The local flash starts at 220 ms. Visible bands use saved faces and
+  material colours. Intact tiles, splitting and airborne chips share
+  each tile's delay while the board hold is valid. A new lock wins.
+  Both ordinary captures peak at 42 reserved particle slots. Reduced
+  motion has no debris. All seven sampled 600 ms chain frames match.
+- The four timed replays report identical events before and after.
+  The 187,200-sample PCM hash matches the T50 gameplay excerpt. The
+  decoded video audio matches it at zero shift with 0.999996 cosine
+  similarity. Compared three real-time frames with their silent slow
+  replays. Source changes stay in the renderer and its direct tests.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`,
+  `view_image`, `ffprobe`, `ffmpeg` and read-only Node and Python checks.
+  Reused browser evidence and coordinator gates. Typecheck, 97 targeted
+  and 830 full tests and build passed with 17 skips and a size warning.
+- No blocker. Retain the local preview for player review. No publication.
+
 ## 2026-12-16 — T50-QA-001 · Low Bomb mix passes local technical review
 
 - Reviewed `743de1f4325e83ea5fb7b6db27cedaec3cb4f109..15ee58b95787943c1e6759cc8e360321ab8b94e6`
