@@ -42,7 +42,7 @@ const TAU = 2 * Math.PI;
 const RATE = BOMB_BLOCK_SAMPLE_RATE;
 const FRAMES_PER_MS = RATE / 1000;
 
-/** Match the loaded cue's short pitch fall and hard-drop partials during an early hit. */
+/** Keep the snap audible even if a hit lands before the bank has decoded. */
 function strike(output: Float32Array, start: number, reduced: boolean, chain: boolean): void {
   const { fullTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
   const length = Math.min(output.length - start, (reduced ? reducedTailMs : fullTailMs) * FRAMES_PER_MS);
@@ -52,17 +52,20 @@ function strike(output: Float32Array, start: number, reduced: boolean, chain: bo
   for (let i = 0; i < length; i++) {
     const t = i / RATE;
     const fade = 1 - i / (length - 1);
-    const attack = Math.min(1, t / .0045) ** 2 * fade;
+    const attack = Math.min(1, t / .0036) ** 2 * fade;
     seed = Math.imul(seed, 1664525) + 1013904223 | 0;
     const white = seed / 2147483648;
     high += .54 * (white - high);
     mid += .108 * (white - mid);
     low += .014 * (white - low);
-    phase += TAU / RATE * (bodyHz + (293.66 - bodyHz) * Math.exp(-t / .0068));
-    const punch = .119 * Math.sin(phase) * Math.exp(-t / (chain ? .037 : .03));
-    const drop = .061 * Math.sin(TAU * 174.61 * t) + .028 * Math.sin(TAU * 349.23 * t);
-    const crack = (.045 * (high - mid) + .072 * (mid - low)) * Math.exp(-t * 82);
-    output[start + i]! += attack * (punch + drop * Math.exp(-t * 55) + crack);
+    phase += TAU / RATE * (bodyHz + (382 - bodyHz) * Math.exp(-t / .0058));
+    const punch = .091 * Math.sin(phase) * Math.exp(-t / (chain ? .029 : .025));
+    const drop = .049 * Math.sin(TAU * 174.61 * t) + .039 * Math.sin(TAU * 349.23 * t);
+    // The upper partials peak before the body and die away within the first chip.
+    const edge = .036 * Math.sin(TAU * 1046.5 * t) + .028 * Math.sin(TAU * 1568 * t);
+    const crack = (edge + .146 * (high - mid)) * Math.exp(-t / .0058) + .084 * (mid - low) * Math.exp(-t / .013);
+    output[start + i]! += attack * (punch + drop * Math.exp(-t * 72))
+      + Math.min(1, t / .0006) * fade * crack;
   }
 }
 
@@ -70,7 +73,7 @@ function strike(output: Float32Array, start: number, reduced: boolean, chain: bo
  * stacking identical oscillators into a continuous buzz. */
 function chip(output: Float32Array, start: number, index: number, rise: number, gain: number): void {
   const variation = (index * 37 + 9) % 23 / 23;
-  const pitch = (220 + variation * 129.23) * (1 + rise * .52);
+  const pitch = (392 + variation * 267.25) * (1 + rise * .32);
   const length = Math.min(output.length - start, Math.round((34 + 37 * variation) * FRAMES_PER_MS));
   let seed = 0x7ac32 + index * 941, tone = 0;
   for (let i = 0; i < length; i++) {

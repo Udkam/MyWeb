@@ -40,7 +40,7 @@ describe('Bomb impact and sweep', () => {
   // measurable independently of the source material's transients.
   const flat = { sampleRate: 48_000, getChannelData: () => new Float32Array(42_816).fill(.3) };
   it('keeps the edited sample aligned and bounded for ordinary, chain and reduced playback', () => {
-    const bytes = readFileSync('src/assets/audio/t52/bomb-blast.wav');
+    const bytes = readFileSync('src/assets/audio/t53/bomb-blast.wav');
     const pcm = Float32Array.from({ length: 42_816 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32768);
     const blast = { sampleRate: 48_000, getChannelData: () => pcm };
     for (const reducedMotion of [false, true]) {
@@ -51,6 +51,13 @@ describe('Bomb impact and sweep', () => {
         const samples = composeBombBlockEventSamples({ blast, beatStartsMs, reducedMotion });
         expect(energy(samples.subarray(0, hit))).toBe(0);
         expect(energy(samples.subarray(hit, hit + 960))).toBeGreaterThan(1);
+        // In the first 20 ms a bass-only thud can reach the same peak as
+        // a snap. Measure rapid changes relative to energy, independent of gain.
+        const attack = samples.subarray(hit, hit + 960);
+        const changes = attack.subarray(1).map((v, i) => v - attack[i]!);
+        const ratio = energy(changes) / energy(attack);
+        expect(ratio).toBeGreaterThan(.02);
+        expect(ratio).toBeLessThan(.12);
         expect(peak(samples)).toBeLessThanOrEqual(BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling);
         expect(samples.length).toBeLessThanOrEqual((rows.length ? plan.durationMs : 620) * 48);
         expect(samples.at(-1)).toBe(0);

@@ -1,0 +1,45 @@
+{
+  "title": "TetraMorph · 碎块起爆",
+  "runtimePath": "src/assets/audio/t53/bomb-blast.wav",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "sha256": "8bf0b9ce1a1e52e0ec8525db36769775d203276126629b795dbe9964f0579b90",
+  "format": "PCM16 WAV, mono, 48000 Hz",
+  "frames": 42816,
+  "sources": [
+    {
+      "author": "UI SFX",
+      "title": "Studio progress step",
+      "license": "CC0-1.0",
+      "pageUrl": "https://github.com/romainsimon/uisfx",
+      "sourceCommit": "2001f3dac2d1cf86ad99cbad5cef222c3a8b9082",
+      "path": "sounds/studio/progress-step.ogg",
+      "runtimePath": "src/assets/audio/t37/studio-progress-step.ogg",
+      "sha256": "f3f02d93d22fc0d1d046674510cfff98235f4df8cc839b13c6da23bf6ea97b0c"
+    }
+  ],
+  "takes": [
+    {
+      "id": "blast",
+      "auditionSha256": "809965dbdeedb2a1b0f31bc6ca652b6f737cf386e502664f2f59bc8aa5f03065",
+      "sourceStartMs": 220,
+      "bankOffsetMs": 0,
+      "frames": 18240,
+      "bodyHz": 130.81
+    },
+    {
+      "id": "chain",
+      "auditionSha256": "148229d9f37ebf7e7a0f3eb1f682bce99da13630f3fcdfafe9a45234a1f8eec8",
+      "sourceStartMs": 88,
+      "bankOffsetMs": 380,
+      "frames": 24576,
+      "bodyHz": 110
+    }
+  ],
+  "edits": [
+    "Use the first 42 ms of the game’s Studio progress step at 1.11, 0.966 and 1.17 times speed. This is the only external sample. Combine it with original synthesis at 48 kHz.",
+    "Place a short band-limited snap over the falling body and three damped partials at 1046.5, 1568 and 2093 Hz. Keep the hard-drop pitch pair. High-pass at 92 Hz. Stagger five softer pitched chips at 13, 29, 47, 78 and 114 ms.",
+    "The chain adds seven light taps from 261.63 to 659.25 Hz, pitched Studio fragments and a final quiet response. Saturate softly, fade and pack both hits without leading silence."
+  ]
+}
