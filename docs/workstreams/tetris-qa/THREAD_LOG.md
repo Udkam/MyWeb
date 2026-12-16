@@ -1,5 +1,29 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T41-QA-002 · R1 closes the shelf texture issue
+
+- Reviewed `988330f3a67d8ce1bef617b7c61b83f6a780e07c..1ee0fef8e193359279062fb85a5f4893feb48e67`
+  with direct evidence child `268ba2e833fb668883126f79881545a138965918`.
+  Reused QA-001 at `138a16b3ac859ef0b0f48ee2f5c643dca5f770ce` for unchanged work.
+  The R1 contract `bd4b97baecf652f009aed2c290b0d47d1c4920b6` precedes
+  the three-path renderer repair. QA changed only this log.
+- The shelf now samples the top N/20 of a single 560 × 1120 texture.
+  Height changes and renderer teardown leave the shared source and fixed
+  piece and frost fills intact. The new Pixi GraphicsContextSystem test
+  uses a stub renderer, checks actual UVs, one paint, one binding group
+  and no null resources across three rise and relief cycles and a second
+  renderer. The separate fill test checks identity and stops after teardown.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `rg`,
+  `Get-Content -Encoding UTF8`, `Get-FileHash` and `view_image`. Verified
+  all four R1 PNGs and the source-bound report. Seed 1094821467 shows a
+  two-rock landing and a 3 → 4 → 3 shelf. Recorded remounts alternate one
+  game canvas and none at home without texture or sampler warnings.
+- Reused coordinator results of 82 targeted passes, clean typecheck, 807
+  full passes with 17 skips, successful build with size warning and 12
+  smoke scenes. QA ran no renderer, browser, suite or build. This verdict
+  closes only QA-001. The active-exit probe recorded three unhandled closed
+  AudioContext rejections. Carry those separately into T42 before acceptance.
+
 ## 2026-12-16 — T41-QA-001 · Changes required for Survival shelf textures
 
 - Reviewed `988330f3a67d8ce1bef617b7c61b83f6a780e07c..bd505517e7f96726aff423954171e311df85ce76`
