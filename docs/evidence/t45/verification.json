@@ -1,0 +1,753 @@
+{
+  "base": "6cbf9695c4da4caf7ef5b68922f2c761e6b23ee2",
+  "source": "0d86b9fd4b054dfb820156725d53fc06315ed54c",
+  "recorded": "2026-12-16T03:43:31.155Z",
+  "method": "Ego Lite. Settings opened during Classic. Hover, pointerdown, press and restore for each switch. The desktop PNGs at the two restore points were identical, retained once. Shift+Tab from motion to sound, ArrowDown, Space twice, click the focused switch twice, ArrowUp, click, Enter. Touch events on an emulated narrow viewport then restore. Escape resumes play.",
+  "priorPointerShadow": {
+    "sound": "rgb(49, 95, 150) 0px 0px 0px 2px inset",
+    "motion": "rgb(49, 95, 150) 0px 0px 0px 2px inset"
+  },
+  "desktop": {
+    "source": "0d86b9fd4b054dfb820156725d53fc06315ed54c",
+    "results": {
+      "sound": {
+        "initial": {
+          "name": "audio-toggle",
+          "pointerFocus": false,
+          "pressed": "true",
+          "focused": false,
+          "keyboard": false,
+          "hover": false,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            887.2000122070312,
+            239.8000030517578,
+            44,
+            44
+          ],
+          "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+          "theme": "mineral-mist"
+        },
+        "hover": {
+          "name": "audio-toggle",
+          "pointerFocus": false,
+          "pressed": "true",
+          "focused": false,
+          "keyboard": false,
+          "hover": true,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            887.2000122070312,
+            239.8000030517578,
+            44,
+            44
+          ],
+          "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+          "theme": "mineral-mist"
+        },
+        "down": {
+          "event": "mouse",
+          "shadow": "none",
+          "outline": "none",
+          "hover": true,
+          "tap": "rgba(0, 0, 0, 0)"
+        },
+        "click": {
+          "name": "audio-toggle",
+          "pointerFocus": true,
+          "pressed": "false",
+          "focused": true,
+          "keyboard": false,
+          "hover": true,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            887.2000122070312,
+            239.8000030517578,
+            44,
+            44
+          ],
+          "thumb": "none",
+          "theme": "mineral-mist"
+        },
+        "restore": {
+          "name": "audio-toggle",
+          "pointerFocus": true,
+          "pressed": "true",
+          "focused": true,
+          "keyboard": false,
+          "hover": true,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            887.2000122070312,
+            239.8000030517578,
+            44,
+            44
+          ],
+          "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+          "theme": "mineral-mist"
+        }
+      },
+      "motion": {
+        "initial": {
+          "name": "reduced-motion-toggle",
+          "pointerFocus": false,
+          "pressed": "false",
+          "focused": false,
+          "keyboard": false,
+          "hover": false,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            348.8000183105469,
+            293.8000183105469,
+            582.4000244140625,
+            44
+          ],
+          "thumb": "none",
+          "theme": "mineral-mist"
+        },
+        "hover": {
+          "name": "reduced-motion-toggle",
+          "pointerFocus": false,
+          "pressed": "false",
+          "focused": false,
+          "keyboard": false,
+          "hover": true,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            348.8000183105469,
+            293.8000183105469,
+            582.4000244140625,
+            44
+          ],
+          "thumb": "none",
+          "theme": "mineral-mist"
+        },
+        "down": {
+          "event": "mouse",
+          "shadow": "none",
+          "outline": "none",
+          "hover": true,
+          "tap": "rgba(0, 0, 0, 0)"
+        },
+        "click": {
+          "name": "reduced-motion-toggle",
+          "pointerFocus": true,
+          "pressed": "true",
+          "focused": true,
+          "keyboard": false,
+          "hover": true,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            348.8000183105469,
+            293.8000183105469,
+            582.4000244140625,
+            44
+          ],
+          "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+          "theme": "mineral-mist"
+        },
+        "restore": {
+          "name": "reduced-motion-toggle",
+          "pointerFocus": true,
+          "pressed": "false",
+          "focused": true,
+          "keyboard": false,
+          "hover": true,
+          "active": false,
+          "shadow": "none",
+          "outline": "none",
+          "outlineWidth": "2.4px",
+          "border": "0px",
+          "tap": "rgba(0, 0, 0, 0)",
+          "rect": [
+            348.8000183105469,
+            293.8000183105469,
+            582.4000244140625,
+            44
+          ],
+          "thumb": "none",
+          "theme": "mineral-mist"
+        }
+      }
+    },
+    "tab": {
+      "name": "audio-toggle",
+      "pointerFocus": false,
+      "pressed": "true",
+      "focused": true,
+      "keyboard": true,
+      "hover": false,
+      "active": false,
+      "shadow": "none",
+      "outline": "solid",
+      "outlineWidth": "1.6px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        887.2000122070312,
+        239.8000030517578,
+        44,
+        44
+      ],
+      "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+      "theme": "mineral-mist"
+    },
+    "arrow": {
+      "name": "reduced-motion-toggle",
+      "pointerFocus": false,
+      "pressed": "false",
+      "focused": true,
+      "keyboard": true,
+      "hover": true,
+      "active": false,
+      "shadow": "none",
+      "outline": "solid",
+      "outlineWidth": "1.6px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        348.8000183105469,
+        293.8000183105469,
+        582.4000244140625,
+        44
+      ],
+      "thumb": "none",
+      "theme": "mineral-mist"
+    },
+    "space": {
+      "name": "reduced-motion-toggle",
+      "pointerFocus": false,
+      "pressed": "true",
+      "focused": true,
+      "keyboard": true,
+      "hover": true,
+      "active": false,
+      "shadow": "none",
+      "outline": "solid",
+      "outlineWidth": "1.6px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        348.8000183105469,
+        293.8000183105469,
+        582.4000244140625,
+        44
+      ],
+      "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+      "theme": "mineral-mist"
+    },
+    "keyboardToPointer": {
+      "name": "reduced-motion-toggle",
+      "pointerFocus": true,
+      "pressed": "true",
+      "focused": true,
+      "keyboard": true,
+      "hover": true,
+      "active": false,
+      "shadow": "none",
+      "outline": "none",
+      "outlineWidth": "2.4px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        348.8000183105469,
+        293.8000183105469,
+        582.4000244140625,
+        44
+      ],
+      "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+      "theme": "mineral-mist"
+    },
+    "other": {
+      "name": "language-en",
+      "pointerFocus": false,
+      "pressed": "false",
+      "focused": false,
+      "keyboard": false,
+      "hover": true,
+      "active": false,
+      "shadow": "rgb(49, 95, 150) 0px 0px 0px 2px inset",
+      "outline": "none",
+      "outlineWidth": "2.4px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0.18)",
+      "rect": [
+        837.7000122070312,
+        182.8000030517578,
+        90.5,
+        44
+      ],
+      "thumb": null,
+      "theme": "mineral-mist"
+    },
+    "selected": {
+      "name": "theme-mineral-mist",
+      "pointerFocus": false,
+      "pressed": "true",
+      "focused": false,
+      "keyboard": false,
+      "hover": false,
+      "active": false,
+      "shadow": "rgb(49, 95, 150) 0px 0px 0px 1px inset",
+      "outline": "none",
+      "outlineWidth": "2.4px",
+      "border": "0.8px",
+      "tap": "rgba(0, 0, 0, 0.18)",
+      "rect": [
+        348.8000183105469,
+        395.6000061035156,
+        187.46250915527344,
+        74.20000457763672
+      ],
+      "thumb": null,
+      "theme": "mineral-mist"
+    },
+    "status": [
+      "/play/classic",
+      1,
+      1280,
+      800,
+      1280,
+      "paused"
+    ],
+    "arrowBack": {
+      "name": "audio-toggle",
+      "pointerFocus": false,
+      "pressed": "true",
+      "focused": true,
+      "keyboard": true,
+      "hover": false,
+      "active": false,
+      "shadow": "none",
+      "outline": "solid",
+      "outlineWidth": "1.6px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        887.2000122070312,
+        239.8000030517578,
+        44,
+        44
+      ],
+      "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+      "theme": "mineral-mist"
+    },
+    "soundPointer": {
+      "name": "audio-toggle",
+      "pointerFocus": true,
+      "pressed": "false",
+      "focused": true,
+      "keyboard": true,
+      "hover": true,
+      "active": false,
+      "shadow": "none",
+      "outline": "none",
+      "outlineWidth": "2.4px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        887.2000122070312,
+        239.8000030517578,
+        44,
+        44
+      ],
+      "thumb": "none",
+      "theme": "mineral-mist"
+    },
+    "enter": {
+      "name": "audio-toggle",
+      "pointerFocus": false,
+      "pressed": "true",
+      "focused": true,
+      "keyboard": true,
+      "hover": true,
+      "active": false,
+      "shadow": "none",
+      "outline": "solid",
+      "outlineWidth": "1.6px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        887.2000122070312,
+        239.8000030517578,
+        44,
+        44
+      ],
+      "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+      "theme": "mineral-mist"
+    },
+    "issues": []
+  },
+  "touch": {
+    "source": "0d86b9fd4b054dfb820156725d53fc06315ed54c",
+    "soundTap": {
+      "initial": {
+        "name": "audio-toggle",
+        "pointerFocus": false,
+        "pressed": "true",
+        "focused": true,
+        "keyboard": true,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "solid",
+        "outlineWidth": "1.6px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          319.6000061035156,
+          350,
+          44,
+          44
+        ],
+        "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+        "theme": "mineral-mist"
+      },
+      "down": {
+        "name": "audio-toggle",
+        "pointerFocus": true,
+        "pressed": "true",
+        "focused": true,
+        "keyboard": true,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          319.6000061035156,
+          350,
+          44,
+          44
+        ],
+        "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+        "theme": "mineral-mist"
+      },
+      "tap": {
+        "name": "audio-toggle",
+        "pointerFocus": true,
+        "pressed": "false",
+        "focused": true,
+        "keyboard": true,
+        "hover": true,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          319.6000061035156,
+          350,
+          44,
+          44
+        ],
+        "thumb": "none",
+        "theme": "mineral-mist"
+      }
+    },
+    "motionTap": {
+      "initial": {
+        "name": "reduced-motion-toggle",
+        "pointerFocus": false,
+        "pressed": "false",
+        "focused": false,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          26.80000114440918,
+          404,
+          336.8000183105469,
+          44
+        ],
+        "thumb": "none",
+        "theme": "mineral-mist"
+      },
+      "down": {
+        "name": "reduced-motion-toggle",
+        "pointerFocus": true,
+        "pressed": "false",
+        "focused": false,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          26.80000114440918,
+          404,
+          336.8000183105469,
+          44
+        ],
+        "thumb": "none",
+        "theme": "mineral-mist"
+      },
+      "tap": {
+        "name": "reduced-motion-toggle",
+        "pointerFocus": true,
+        "pressed": "true",
+        "focused": true,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          26.80000114440918,
+          404,
+          336.8000183105469,
+          44
+        ],
+        "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+        "theme": "mineral-mist"
+      }
+    },
+    "soundBack": {
+      "initial": {
+        "name": "audio-toggle",
+        "pointerFocus": false,
+        "pressed": "false",
+        "focused": false,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          319.6000061035156,
+          350,
+          44,
+          44
+        ],
+        "thumb": "none",
+        "theme": "mineral-mist"
+      },
+      "down": {
+        "name": "audio-toggle",
+        "pointerFocus": true,
+        "pressed": "false",
+        "focused": false,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          319.6000061035156,
+          350,
+          44,
+          44
+        ],
+        "thumb": "none",
+        "theme": "mineral-mist"
+      },
+      "tap": {
+        "name": "audio-toggle",
+        "pointerFocus": true,
+        "pressed": "true",
+        "focused": true,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          319.6000061035156,
+          350,
+          44,
+          44
+        ],
+        "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+        "theme": "mineral-mist"
+      }
+    },
+    "motionBack": {
+      "initial": {
+        "name": "reduced-motion-toggle",
+        "pointerFocus": false,
+        "pressed": "true",
+        "focused": false,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          26.80000114440918,
+          404,
+          336.8000183105469,
+          44
+        ],
+        "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+        "theme": "mineral-mist"
+      },
+      "down": {
+        "name": "reduced-motion-toggle",
+        "pointerFocus": true,
+        "pressed": "true",
+        "focused": false,
+        "keyboard": false,
+        "hover": false,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          26.80000114440918,
+          404,
+          336.8000183105469,
+          44
+        ],
+        "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+        "theme": "mineral-mist"
+      },
+      "tap": {
+        "name": "reduced-motion-toggle",
+        "pointerFocus": true,
+        "pressed": "false",
+        "focused": true,
+        "keyboard": false,
+        "hover": true,
+        "active": false,
+        "shadow": "none",
+        "outline": "none",
+        "outlineWidth": "2.4px",
+        "border": "0px",
+        "tap": "rgba(0, 0, 0, 0)",
+        "rect": [
+          26.80000114440918,
+          404,
+          336.8000183105469,
+          44
+        ],
+        "thumb": "none",
+        "theme": "mineral-mist"
+      }
+    },
+    "status": [
+      "/play/classic",
+      1,
+      390,
+      844,
+      390,
+      "paused"
+    ],
+    "issues": []
+  },
+  "resume": {
+    "source": "0d86b9fd4b054dfb820156725d53fc06315ed54c",
+    "hover": {
+      "name": "audio-toggle",
+      "pointerFocus": false,
+      "pressed": "true",
+      "focused": false,
+      "keyboard": false,
+      "hover": true,
+      "active": false,
+      "shadow": "none",
+      "outline": "none",
+      "outlineWidth": "2.4px",
+      "border": "0px",
+      "tap": "rgba(0, 0, 0, 0)",
+      "rect": [
+        1271.2000732421875,
+        337,
+        44,
+        44
+      ],
+      "thumb": "matrix(1, 0, 0, 1, 19, 0)",
+      "theme": "deep-tide"
+    },
+    "status": [
+      "playing",
+      1
+    ],
+    "issues": []
+  },
+  "assets": {
+    "switches.png": {
+      "size": [
+        660,
+        624
+      ],
+      "sha256": "adc47e58d760a02e3c8555c58872fb8a629b15cf422434e3bb62370cc777ad41"
+    },
+    "keyboard-sound.png": {
+      "size": [
+        660,
+        624
+      ],
+      "sha256": "92289e4bd815edf60aaa5c4e82b30d2fb85adb4e68ba7b205dd850a6943da5a8"
+    },
+    "touch.png": {
+      "size": [
+        390,
+        646
+      ],
+      "sha256": "2340c2d5808cb60aae6e788a65880e17fd4da183ff2a6f5167dedeb455e2a7a3"
+    }
+  }
+}
