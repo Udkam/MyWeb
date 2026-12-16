@@ -1,5 +1,16 @@
 # Current status — TetraMorph
 
+## T45 · Settings switches · 2026-12-16
+
+The Tetris coordinator owns the two settings switch styles from
+6cbf9695. Remove the box on mouse hover, click and touch for Sound
+and Reduce motion. Preserve visible keyboard focus, target sizes,
+switch state and feedback for other controls. Limit product changes
+to src/styles/settings.css and its direct tests. Check pointer,
+touch and keyboard interaction in a browser, run the final gates
+and record local evidence in docs/evidence/t45 and the T45 log.
+Independent QA reviews the candidate. No push or deployment.
+
 ## T44 · Home lettering and results · 2026-12-16
 
 Local QA passed for source `88554286` and static evidence `2d5614c9`.
