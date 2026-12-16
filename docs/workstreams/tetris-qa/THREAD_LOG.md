@@ -1,5 +1,26 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T49-QA-001 · Cut amethyst and falling pieces pass local review
+
+- Reviewed `b105ddc9a2acd559fa731e5bedb7113d52228274..f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1`
+  and direct evidence child `e5e2bfde6c7a964e22e2dd68ed04beec686b3bfc`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Decoded both 768 × 768 atlases. All four amethyst faces changed.
+  All alpha values and every pixel outside their 384 × 384 region
+  match the base. The local WebP grew from 185,566 to 680,484 bytes.
+  Saw distinct facets in Next, play, the locked stack and mobile view.
+- The renderer drops the two airborne copies. It keeps the four-cell
+  landing guide, normal hard drop and lock feedback. Verified the five
+  affected pieces and the ordinary sixth. All 14,504 pixels sampled
+  above the five pieces stayed below or at the brightness thresholds.
+  The renderer test covers normal and reduced motion at two heights.
+- Used `git log --reverse`, `git diff`, `git diff --check`, `git show`,
+  `view_image` and read-only Python pixel and hash checks on both
+  atlases and all 12 PNGs. Reused browser evidence and coordinator
+  gates. Typecheck, 829 tests and build passed with 17 skips and a
+  Vite size warning. Mobile used a simulated viewport. No blocker.
+- Close T49 locally and retain the stills for review.
+
 ## 2026-12-16 — T48-QA-001 · Both selected crystal cues pass local review
 
 - Reviewed `69d24c05ed1288547628691e8401c349a719a5eb..364ca9a1040a41cfd2a4aecefc4bbe203599cc75`
