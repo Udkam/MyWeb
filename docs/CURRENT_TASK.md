@@ -1,5 +1,14 @@
 # Current status — TetraMorph
 
+## T55 · Bomb attack and level · 2026-12-17
+
+From `e5527dbd`, the player wants a little more explosive force
+and more volume on top of the current instruments. The coordinator
+owns Bomb playback and direct audio tests. Keep the T54 bank, restore
+a brief impact, and balance both cues against clear and Multiplier.
+Check the fallback, playback levels and surrounding cues in context.
+Keep the game volume control, visuals and timing intact. Local only.
+
 ## T54 · Shared game instruments · 2026-12-16
 
 Local QA passed for source `edd279cc` and evidence `b95369fc`.

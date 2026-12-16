@@ -72,8 +72,9 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   local to the source and omit traveling arcs. Pair the central flash
   with the hard-drop sine pair and a short descending answer on the
   Multiplier marimba. Use the existing line-clear sound for emphasis.
-  Keep the attack free of added noise and let the low note decay
-  before the next item. Check the mix alongside moves and locks. Time the fragments
+  Layer a brief percussive burst at impact. Leave the notes clearly
+  audible as it falls away. Give the hit slightly more presence than
+  a line clear or Multiplier at the same volume. Time the fragments
   from the centre of the trigger cells inside each visible horizontal
   band.
   Keep one attack when separated bands burst together. Let the full clear
