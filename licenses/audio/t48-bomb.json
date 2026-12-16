@@ -1,0 +1,110 @@
+{
+  "title": "TetraMorph · 晶响",
+  "runtimePath": "src/assets/audio/t48/bomb-blast.wav",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "sha256": "92a23d3952d07cea5180fc4176a3f37947b700f272edf21d10b403280b8cd7b1",
+  "format": "PCM16 WAV, mono, 48000 Hz",
+  "frames": 42816,
+  "archive": {
+    "publisher": "untamedpixels",
+    "title": "150 Combat Sound Effects",
+    "pageUrl": "https://opengameart.org/content/150-combat-sound-effects",
+    "url": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip",
+    "sha256": "11891df177ed5f74bcf6798e149733258e5550dc1a4951af323bbf66be30cd47",
+    "licensePath": "LICENSES.txt",
+    "licenseSha256": "d211638c21a89f274e6c0a7be984f43011116475a829ae8349e462cee8629e06"
+  },
+  "sources": [
+    {
+      "layer": 23,
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "01_combat_melee/SmallImpact_02_s01.wav",
+      "sha256": "00c3d685549445086af2e1195cefec049cba689e2d0006fdf54136bfc487c3f7"
+    },
+    {
+      "layer": 56,
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BreakGlass_01_s01.wav",
+      "sha256": "5fce08891254af0264e60567f0f096348df0152374539a2bdfcd937f625263bd"
+    },
+    {
+      "layer": 57,
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BreakGlass_02_s01.wav",
+      "sha256": "3c0e2f0a90b3bb9767de82354227d55e0ba253418cf02b0a2cec8b3e23cb110f"
+    },
+    {
+      "layer": 58,
+      "author": "Cosmo Myzrail Gorynych",
+      "title": "CoMiGo's Bleeps and Bloops",
+      "license": "CC0-1.0",
+      "pageUrl": "https://comigo.itch.io/bleeps-n-bloops",
+      "path": "03_explosions_destruction/BreakGlass_03_s01.wav",
+      "sha256": "31ef922d90bff7401f566d464fa013e02f11e132762904fcf2b138d8cbd08379"
+    },
+    {
+      "layer": 109,
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Ice Spell Impact 2_s06.wav",
+      "sha256": "95cdb781cf42ef5a5631348839f227d676970cb9198d93a47169eac6fede3111"
+    },
+    {
+      "layer": 110,
+      "author": "lentikula",
+      "title": "Basic Spell Impacts",
+      "license": "CC0-1.0",
+      "pageUrl": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+      "path": "04_magic_spells/Ice Spell Impact 3_s06.wav",
+      "sha256": "2d980f6d91ef3460a8ade383a9f7497aa4d4f1abcc132e61697ca03c9d9b434a"
+    }
+  ],
+  "takes": [
+    {
+      "id": "E0",
+      "auditionSha256": "10668e84ccbb5db7ca580f80e390408b108ddb5275fc83df4253cd0b82b57e07",
+      "sourceStartMs": 220,
+      "bankOffsetMs": 0,
+      "frames": 18240,
+      "layers": [
+        23,
+        56,
+        58,
+        110
+      ]
+    },
+    {
+      "id": "E1",
+      "auditionSha256": "02763634e485b983176918b271dbedb4c37ab6d91af08ac506120d627133ac2e",
+      "sourceStartMs": 88,
+      "bankOffsetMs": 380,
+      "frames": 24576,
+      "layers": [
+        23,
+        56,
+        57,
+        58,
+        109,
+        110
+      ]
+    }
+  ],
+  "edits": [
+    "Two 600 ms mono E audition takes, with only the silent 220 ms and 88 ms leads removed. The shared game clock supplies those leads.",
+    "Mix filtered, shortened, repitched impact, glass and ice samples with original rounded bass and damped crystal resonances. The full clear adds a moving ice texture and stepped notes. Soft-limit and fade.",
+    "The source recordings in this edited mix are CC0. No third-party game recording is included."
+  ]
+}

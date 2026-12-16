@@ -41,7 +41,7 @@ function inspectPcm16Wav(candidate: 'A' | 'B' | 'C') {
 }
 
 describe('Local audio asset catalog', () => {
-  it('pins the single edited blast to the documented CC0 sources', () => {
+  it('pins both crystal takes to the selected E audition and documented CC0 sources', () => {
     const asset = AUDIO_ASSETS.bombBlast;
     const manifest = JSON.parse(readFileSync(asset.manifest, 'utf8'));
     const bytes = readFileSync(manifest.runtimePath);
@@ -50,15 +50,35 @@ describe('Local audio asset catalog', () => {
     expect(createHash('sha256').update(bytes).digest('hex')).toBe(asset.sha256);
     expect(manifest).toMatchObject({
       sha256: asset.sha256, license: 'CC0-1.0', licenseFile: asset.licenseFile,
-      sources: [{ author: 'Listener', license: 'CC0-1.0' }, { author: 'Kenney', license: 'CC0-1.0' }],
+      takes: [
+        { id: 'E0', bankOffsetMs: 0, frames: 18_240 },
+        { id: 'E1', bankOffsetMs: 380, frames: 24_576 },
+      ],
     });
+    expect(manifest.sources).toHaveLength(6);
+    for (const source of manifest.sources) {
+      expect(source.license).toBe('CC0-1.0');
+      expect(source.sha256).toMatch(/^[0-9a-f]{64}$/);
+      expect(['Cosmo Myzrail Gorynych', 'lentikula']).toContain(source.author);
+    }
+    // Restore the silent lead and WAV sizes to verify the audition PCM byte for byte.
+    for (const take of manifest.takes) {
+      const header = bytes.subarray(0, 44).map((value: number) => value);
+      header.writeUInt32LE(36 + 2 * 28_800, 4);
+      header.writeUInt32LE(2 * 28_800, 40);
+      const start = 44 + take.bankOffsetMs * 96;
+      const restored = createHash('sha256').update(header)
+        .update(new Uint8Array(take.sourceStartMs * 96))
+        .update(bytes.subarray(start, start + 2 * take.frames)).digest('hex');
+      expect(restored).toBe(take.auditionSha256);
+    }
     expect(bytes.toString('ascii', 0, 4)).toBe('RIFF');
     expect(bytes.toString('ascii', 8, 12)).toBe('WAVE');
     expect(bytes.readUInt16LE(20)).toBe(1);
     expect(bytes.readUInt16LE(22)).toBe(1);
     expect(bytes.readUInt32LE(24)).toBe(48_000);
     expect(bytes.readUInt16LE(34)).toBe(16);
-    expect(bytes.readUInt32LE(40)).toBe(2 * 24_576);
+    expect(bytes.readUInt32LE(40)).toBe(2 * (18_240 + 24_576));
   });
 
   it('preserves the original three T37 samples', () => {

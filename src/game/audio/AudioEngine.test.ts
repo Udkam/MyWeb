@@ -489,7 +489,11 @@ describe('AudioEngine accepted production contract', () => {
   });
 
   it('uses the pre-clear carrier location for ordinary Bomb fragments', async () => {
-    const audio = audioFor();
+    const context = new FakeAudioContext();
+    const decoded = new FakeAudioBuffer(42_816);
+    decoded.getChannelData(0).fill(.3);
+    vi.spyOn(context, 'decodeAudioData').mockResolvedValue(decoded as unknown as AudioBuffer);
+    const audio = audioFor(context);
     await audio.prime();
     const event = mutation('bomb');
     if (event.type !== 'mutation-activated') throw new Error('Expected mutation fixture');

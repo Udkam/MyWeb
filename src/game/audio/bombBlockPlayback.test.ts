@@ -36,9 +36,12 @@ const energy = (samples: Float32Array): number => samples.reduce(
 );
 
 describe('Bomb impact and sweep', () => {
+  // A flat recording makes the timing and strength of gain accents
+  // measurable independently of the source material's transients.
+  const flat = { sampleRate: 48_000, getChannelData: () => new Float32Array(42_816).fill(.3) };
   it('keeps the edited sample aligned and bounded for ordinary, chain and reduced playback', () => {
-    const bytes = readFileSync('src/assets/audio/t46/bomb-blast.wav');
-    const pcm = Float32Array.from({ length: 24_576 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32768);
+    const bytes = readFileSync('src/assets/audio/t48/bomb-blast.wav');
+    const pcm = Float32Array.from({ length: 42_816 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32768);
     const blast = { sampleRate: 48_000, getChannelData: () => pcm };
     for (const reducedMotion of [false, true]) {
       for (const rows of [[], [39], [28], [35, 38]]) {
@@ -52,7 +55,9 @@ describe('Bomb impact and sweep', () => {
         expect(samples.length).toBeLessThanOrEqual((rows.length ? plan.durationMs : 620) * 48);
         expect(samples.at(-1)).toBe(0);
         if (!reducedMotion && !rows.length) {
-          expect(energy(samples.subarray(hit + 120 * 48, hit + 250 * 48))).toBeGreaterThan(1);
+          const tail = energy(samples.subarray(hit + 120 * 48, hit + 250 * 48));
+          expect(tail).toBeGreaterThan(.02);
+          expect(tail).toBeLessThan(energy(samples.subarray(hit, hit + 960)) * .1);
         }
       }
     }
@@ -62,7 +67,7 @@ describe('Bomb impact and sweep', () => {
     const render = (x: number) => composeBombBlockEventSamples({
       beatStartsMs: [220], reducedMotion: false,
       triggerCells: [{ x, y: 38 }, { x: x + 1, y: 38 }],
-      blast: { sampleRate: 48_000, getChannelData: () => new Float32Array(0) },
+      blast: flat,
     });
     const left = render(0), centre = render(4), right = render(8);
     expect(left.every((v, i) => v === right[i])).toBe(true);
@@ -76,7 +81,7 @@ describe('Bomb impact and sweep', () => {
     const render = (blastRows: number[], triggerCells: { x: number; y: number }[]) =>
       composeBombBlockEventSamples({
         beatStartsMs: [220], reducedMotion: false, blastRows, triggerCells,
-        blast: { sampleRate: 48_000, getChannelData: () => new Float32Array(0) },
+        blast: flat,
       });
     const hidden = render([19], [{ x: 0, y: 19 }]);
     const edge = [{ x: 0, y: 31 }, { x: 1, y: 31 }, { x: 0, y: 32 }];
@@ -99,7 +104,7 @@ describe('Bomb impact and sweep', () => {
   it('keeps the moving wash continuous but places each chip on its actual row beat', () => {
     const render = (middle: number) => composeBombBlockEventSamples({
       beatStartsMs: [88, middle, 148], reducedMotion: false,
-      blast: { sampleRate: 48_000, getChannelData: () => new Float32Array(0) },
+      blast: flat,
     });
     const a = render(116), b = render(119);
     expect(a.findIndex((v, i) => v !== b[i])).toBe(116 * 48 + 1);
@@ -108,13 +113,19 @@ describe('Bomb impact and sweep', () => {
   });
 
   it('reads decoded 44.1 kHz samples at their original time on the 48 kHz beat clock', () => {
-    const pcm = new Float32Array(22_580);
-    pcm[441] = .5;
+    const pcm = new Float32Array(39_337);
+    pcm[441] = .25;
+    pcm[380 * 44.1 + 441] = .5;
     const samples = composeBombBlockEventSamples({
       beatStartsMs: [88, 108], reducedMotion: false,
       blast: { sampleRate: 44_100, getChannelData: () => pcm },
     });
-    expect(samples[98 * 48]).toBeCloseTo(.09);
+    expect(samples[98 * 48]).toBeCloseTo(.083, 4);
+    const ordinary = composeBombBlockEventSamples({
+      beatStartsMs: [220], reducedMotion: false,
+      blast: { sampleRate: 44_100, getChannelData: () => pcm },
+    });
+    expect(ordinary[230 * 48]).toBeCloseTo(.045, 4);
     expect(samples[88 * 48 + 441]).toBe(0);
   });
 

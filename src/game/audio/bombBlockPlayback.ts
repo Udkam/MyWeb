@@ -109,23 +109,6 @@ function sweep(output: Float32Array, starts: readonly number[]): void {
   }
 }
 
-// A short, hard chip rings at several unrelated frequencies. Offset the
-// smaller fragments so the edges crackle rather than play a chord.
-function splinter(out: Float32Array, start: number, hz: number, gain: number, ms: number): void {
-  const n = Math.min(Math.round(ms * FRAMES_PER_MS), out.length - start);
-  if (n < 2) return;
-  let seed = Math.round(hz * 101);
-  for (let i = 0; i < n; i++) {
-    const u = i / (n - 1);
-    const env = Math.min(1, i / 22) * (1 - u) ** 3;
-    const phase = TAU * hz * i / RATE * (1 - .035 * u);
-    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
-    const edge = Math.sin(phase * 2.37) + seed / 2147483648;
-    const ring = .84 * Math.sin(phase) + .38 * Math.sin(phase * 1.52);
-    out[start + i]! += gain * env * (ring + edge * env * .68);
-  }
-}
-
 // Match drawBombBlast's visible, contiguous bands. A carrier can also
 // extend past the affected rows, where its cells do not steer the fronts.
 function bandCentres(rows: readonly number[] | undefined, cells: readonly Cell[]): number[] {
@@ -145,105 +128,59 @@ function bandCentres(rows: readonly number[] | undefined, cells: readonly Cell[]
   return centres;
 }
 
-function scatter(out: Float32Array, hit: number, x: number, gain: number): void {
-  // Invert the 400 ms horizontal front in drawBombBlast. The near
-  // side of an off-centre hit reaches the wall before the far side.
-  const near = Math.min(x, BOARD_WIDTH - x);
-  const delays = [6, 17, 24, 42, 65, 89, 128];
-  for (const [side, distance] of [near, BOARD_WIDTH - near].entries()) {
-    const travel = 1 - Math.sqrt(1 - Math.max(0, distance - .28) / 11);
-    const arrival = hit + Math.round(400 * travel * FRAMES_PER_MS);
-    const offset = side ? 9 : 0;
-    splinter(out, arrival, side ? 1027 : 660, gain * .018, 76);
-    for (const [j, delay] of delays.entries()) {
-      const hz = 1140 + (j * 853 + side * 575) % 2110;
-      splinter(out, arrival + (delay + offset) * FRAMES_PER_MS, hz, gain * .019 * .86 ** j, 41 + j * 11);
+// Emphasize the recorded shimmer briefly as a front crosses the wall
+// or the next row. No extra oscillator or repeated impact.
+function accent(envelope: Float32Array, start: number, gain: number): void {
+  const length = Math.min(envelope.length - start, 16 * FRAMES_PER_MS);
+  for (let i = 1; i < length; i++) {
+    const attack = Math.min(1, i / FRAMES_PER_MS);
+    envelope[start + i]! += gain * attack * (1 - i / length) ** 2;
+  }
+}
+
+function frontAccents(
+  envelope: Float32Array, starts: readonly number[], options: ComposeBombBlockEventOptions,
+): void {
+  if (starts.length > 1) {
+    for (const beat of starts.slice(1)) accent(envelope, beat, .075);
+    return;
+  }
+  const centres = bandCentres(options.blastRows, options.triggerCells ?? []);
+  for (const x of centres) {
+    // Invert drawBombBlast's 400 ms outward motion in each visible band.
+    for (const distance of [x, BOARD_WIDTH - x]) {
+      const travel = 1 - Math.sqrt(1 - Math.max(0, distance - .28) / 11);
+      const arrival = starts[0]! + Math.round(400 * travel * FRAMES_PER_MS);
+      accent(envelope, arrival, .06 / centres.length);
     }
   }
 }
 
-// Air follows the moving light. A resonant noise band opens up with
-// the chain or falls rapidly behind a single horizontal burst.
-function pressure(out: Float32Array, starts: readonly number[]): void {
-  const hit = starts[0]!, last = starts.at(-1)!;
-  const chain = last > hit;
-  const span = chain ? last - hit : 208 * FRAMES_PER_MS;
-  let seed = 0x472910, low = 0, band = 0, phase = 0;
-  for (let i = hit + 12 * FRAMES_PER_MS; i < out.length; i++) {
-    const t = (i - hit) / RATE - .012;
-    const p = Math.min(1, (i - hit) / span);
-    const release = chain ? Math.min(1, (out.length - 1 - i) / (out.length - 1 - last)) : 1 - p;
-    const hz = chain ? 226 + 1510 * p * p : 360 + 1090 * (1 - p) ** 2;
-    const f = TAU * hz / RATE;
-    seed = Math.imul(seed, 1664525) + 1013904223 | 0;
-    low += f * band;
-    band += f * (seed / 2147483648 - low - .48 * band);
-    const wind = band * (chain ? .056 : .049) * Math.min(1, t * 28) * release ** 1.5;
-    phase += TAU / RATE * ((chain ? 72 : 96) + 150 * Math.exp(-t * 43));
-    const core = .059 * (Math.sin(phase) + .38 * Math.sin(phase * 2)) * Math.exp(-t * (chain ? 11 : 16));
-    const snap = .039 * Math.sin(TAU * (t * 176 + 8 * (1 - Math.exp(-68 * t)))) * Math.exp(-24 * t);
-    out[i]! += (wind + core + snap) * Math.min(1, t * 230, (out.length - 1 - i) / 960);
-  }
-}
-
-function risingChips(out: Float32Array, starts: readonly number[]): void {
-  const hit = starts[0]!, last = starts.at(-1)!;
-  const span = last - hit;
-  const pitches = [523, 659, 784, 988, 1175, 1568];
-  for (let j = 1; j < starts.length; j++) {
-    const beat = starts[j]!;
-    const p = (beat - hit) / span;
-    const pitch = pitches[Math.floor(p * (pitches.length - 1))]! * (1 + .024 * (j % 3));
-    splinter(out, beat, pitch, beat === last ? .033 : .023 + .008 * (j % 3), beat === last ? 130 : 79);
-    splinter(out, beat + (7 + j % 4) * FRAMES_PER_MS, pitch * 2.41, .011, 62);
-  }
-  splinter(out, last + 16 * FRAMES_PER_MS, 2349, .016, 116);
-}
-
-// The decoded sample keeps the very first crack intact at either device
-// rate. Pull its rumble down early to leave space for the moving fronts.
+// One file holds E's two independent takes, with their silent leads
+// removed. Read in device frames, but keep the beat clock at 48 kHz.
 function sampledBlast(
   blast: NonNullable<ComposeBombBlockEventOptions['blast']>, starts: readonly number[],
   options: ComposeBombBlockEventOptions,
 ) {
-  const reduced = options.reducedMotion;
   const { sampledTailMs, chainTailMs, reducedTailMs } = BOMB_BLOCK_PLAYBACK_CONTRACT;
   const chain = starts.length > 1;
-  const tail = reduced ? reducedTailMs : chain ? chainTailMs : sampledTailMs;
+  const tail = options.reducedMotion ? reducedTailMs : chain ? chainTailMs : sampledTailMs;
   const hit = starts[0]!;
   const end = starts.at(-1)! + tail * FRAMES_PER_MS;
   const output = new Float32Array(end);
+  frontAccents(output, starts, options);
+  const firstFrame = chain ? Math.round(sampledTailMs * blast.sampleRate / 1000) : 0;
   const source = blast.getChannelData(0);
-  const step = blast.sampleRate / RATE * (chain ? 1 : 1.19);
-  const gain = reduced ? .12 : chain ? .18 : .17;
+  const step = blast.sampleRate / RATE;
+  const gain = options.reducedMotion ? .128 : chain ? .166 : .18;
   for (let i = hit; i < end; i++) {
-    const position = (i - hit) * step;
+    const position = firstFrame + (i - hit) * step;
     const index = Math.floor(position);
-    if (index + 1 >= source.length) break;
-    const a = source[index]!;
-    const sample = a + (source[index + 1]! - a) * (position - index);
-    const age = Math.max(0, (i - hit) / FRAMES_PER_MS - 14);
-    const release = Math.min(1, (end - 1 - i) / (42 * FRAMES_PER_MS));
-    output[i] = sample * gain * Math.exp(-age / (chain ? 147 : 106)) * release;
-  }
-  pressure(output, starts);
-  if (chain) {
-    risingChips(output, starts);
-  } else {
-    const centres = bandCentres(options.blastRows, options.triggerCells ?? []);
-    for (const x of centres) scatter(output, hit, x, 1 / centres.length);
-  }
-
-  // Three short, uneven reflections (30, 49 and 67 ms) glue the
-  // shards to the impact. Fade them inside the same one-shot.
-  const knee = .12;
-  const headroom = BOMB_BLOCK_PLAYBACK_CONTRACT.rawPeakCeiling - knee - .001;
-  for (let i = hit; i < end; i++) {
-    const dry = output[i]!;
-    const echo = (output[i - 1433] ?? 0) * .21 - (output[i - 2341] ?? 0) * .17 + (output[i - 3217] ?? 0) * .12;
-    const v = (dry + echo * Math.min(1, (end - i - 1) / 1800)) * (reduced ? .82 : 1);
-    const excess = Math.abs(v) - knee;
-    output[i] = excess > 0 ? Math.sign(v) * (knee + headroom * Math.tanh(excess / headroom)) : v;
+    const a = source[index] ?? 0;
+    const sample = a + ((source[index + 1] ?? 0) - a) * (position - index);
+    const fade = Math.min(1, (end - 1 - i) / (25 * FRAMES_PER_MS));
+    const v = sample * gain * (1 + output[i]!) * fade;
+    output[i] = Math.max(-.1799, Math.min(.1799, v));
   }
   output[end - 1] = 0;
   return output;
