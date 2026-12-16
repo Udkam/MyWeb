@@ -1,5 +1,24 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T45-QA-001 · Settings switches pass local review
+
+- Reviewed `6cbf9695c4da4caf7ef5b68922f2c761e6b23ee2..0d86b9fd4b054dfb820156725d53fc06315ed54c`
+  and direct evidence child `feb23d48976be0d153c7e87a78db72a1ba36ca71`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Sound and Reduce motion keep focus and pressed state semantics. Both
+  toggled and returned to their initial states without a box on mouse
+  or emulated touch. Clicking a keyboard-focused switch hid its ring.
+  Shift+Tab, arrows, Space and Enter showed keyboard focus. Language
+  hover and the selected theme remained visible. Escape resumed play.
+- Used `git log --reverse`, `git diff`, `git diff --check` and `git show`
+  to review both contracts, source, tests, coordinator log and T45
+  verification JSON. Inspected all three PNGs with `view_image` and
+  matched their SHA-256 hashes using `Get-FileHash`.
+- Coordinator reports typecheck and build passed, 820 tests passed and
+  17 skipped, with a Vite size warning. QA reused these results and the
+  browser evidence. Physical touch devices remain unverified.
+- No blocker. Close T45 locally and retain the evidence without publishing.
+
 ## 2026-12-16 — T44-QA-001 · Home, results and Bomb feedback pass local review
 
 - Reviewed `3e60b0c9059186b9b6542c98e2afc1bb8a816d8c..88554286501d665869899b9eca048451957e1e2a`
