@@ -11,7 +11,7 @@ import {
   Texture,
   type Ticker,
 } from 'pixi.js';
-import { itemMatrices, loadTileTextures, pieceMatrices, sharedLens, stoneMatrices, type TileTextures } from './tileTextures';
+import { itemMatrices, loadTileTextures, pieceMatrices, stoneMatrices, type TileTextures } from './tileTextures';
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -288,7 +288,7 @@ interface GroupDrawOptions {
   ghost?: boolean;
   material?: PieceMaterial;
   faces?: ReadonlyMap<Cell, Matrix>;
-  art?: { item: MutationItem; strength: number };
+  artStrength?: number;
 }
 
 export interface RendererSnapshot {
@@ -1466,7 +1466,7 @@ export class TetrisRenderer {
       ...options,
       material,
       faces: options.faces ?? new Map(cells.map((cell, index) => [cell, itemMatrices[item][index]!])),
-      art: { item, strength: MUTATION_MATERIAL_STRENGTH[role] },
+      artStrength: MUTATION_MATERIAL_STRENGTH[role],
     });
   }
 
@@ -1683,13 +1683,13 @@ export class TetrisRenderer {
       // Use the same body, bridge fill and perimeter as the original pieces.
       // Clip only the optical texture to each face, below its bevel and seams.
       const atlas = this.tiles?.mutation;
-      if (atlas && options.art) {
-        const { item, strength } = options.art;
+      if (atlas && options.faces && options.artStrength) {
         for (const entry of geometry) {
-          const matrix = options.faces!.get(entry.cell)!;
+          const matrix = options.faces.get(entry.cell);
+          if (!matrix) continue;
           graphics.roundRect(entry.x, entry.y, size, size, radius)
             .fill({ texture: atlas, textureSpace: 'local', matrix,
-              alpha: alpha * (item === 'collapse' ? .97 : strength) });
+              alpha: alpha * options.artStrength });
         }
       }
       const faceSignalSegments: Array<[number, number, number, number]> = [];
@@ -1811,13 +1811,6 @@ export class TetrisRenderer {
         Math.min(CELL_STYLE.seamLipAlpha, alpha),
         seamLipWidth,
       );
-      if (options.art?.item === 'collapse' && this.tiles?.mutation && options.faces) {
-        const centre = sharedLens(cells, options.faces);
-        if (centre) {
-          graphics.circle(componentX(centre.cx), componentY(centre.cy), scaledUnit * .5)
-            .fill({ texture: this.tiles.mutation, textureSpace: 'local', matrix: centre.crop, alpha });
-        }
-      }
       if (options.active) {
         this.strokeSegments(graphics, [...segments.values()].flat(), material.innerEdge, Math.min(1, alpha), borderWidth);
         return;

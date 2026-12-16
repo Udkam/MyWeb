@@ -6,7 +6,6 @@ import {
   BEDROCK_CELL,
   BOARD_HEIGHT,
   BOARD_WIDTH,
-  PIECE_SHAPES,
   SURVIVAL_STONE_CELL,
   createBoard,
   createInitialState,
@@ -2495,32 +2494,22 @@ describe('Endgame undo presentation reset', () => {
     ))).toBe(false);
   });
 
-  it('projects exactly one gravity lens for each orientation, including vertical bars', async () => {
-    const { pieceMatrices, sharedLens } = await import('./tileTextures');
-    const { sheetUnits } = await import('../../design/tileArt');
+  it('gives each rotated gravity cell its own upright crop away from the other materials', async () => {
+    const { pieceMatrices, itemMatrices, faceOrder } = await import('./tileTextures');
     for (const type of ['S', 'Z', 'I', 'T', 'L', 'J', 'O'] as const) {
       for (const rotation of [0, 1, 2, 3] as const) {
         const frames = pieceMatrices('collapse', type, rotation);
         expect(pieceMatrices('collapse', type, rotation)).toBe(frames);
-        const cells = PIECE_SHAPES[type][rotation].map(c => ({ x: c.x + 4, y: c.y + 11 }));
-        const faces = new Map(cells.map((c, i) => [c, frames[i]!]));
-        const centre = sharedLens(cells, faces)!;
-        expect(centre).toBeTruthy();
-        for (const frame of frames) {
-          for (const x of [0, 1]) for (const y of [0, 1]) {
-            const uv = frame.applyInverse({ x, y });
-            expect(Math.min(uv.x, uv.y) * sheetUnits).toBeGreaterThan(4);
-            expect(Math.max(uv.x, uv.y) * sheetUnits).toBeLessThan(sheetUnits / 2 - 4);
-          }
+        expect(new Set(frames)).toEqual(new Set(itemMatrices.collapse));
+        for (const [i, frame] of frames.entries()) {
+          expect(frame).toBe(itemMatrices.collapse[faceOrder(type, rotation)[i]!]);
+          const tl = frame.applyInverse({ x: 0, y: 0 });
+          const br = frame.applyInverse({ x: 1, y: 1 });
+          expect(Math.min(tl.x, tl.y)).toBeGreaterThan(0);
+          expect(Math.max(br.x, br.y)).toBeLessThan(.5);
+          expect(br.x).toBeGreaterThan(tl.x);
+          expect(br.y).toBeGreaterThan(tl.y);
         }
-        for (let i = 0; i < 48; i++) {
-          const x = centre.cx + .499 * Math.cos(i * Math.PI / 24);
-          const y = centre.cy + .499 * Math.sin(i * Math.PI / 24);
-          expect(cells.some(c => x >= c.x && y >= c.y && x <= c.x + 1 && y <= c.y + 1)).toBe(true);
-        }
-        expect(sharedLens(cells.slice(1), faces)).toBeNull();
-        cells[0]!.y += 3;
-        expect(sharedLens(cells, faces)).toBeNull();
       }
     }
   });
