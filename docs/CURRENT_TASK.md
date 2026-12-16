@@ -2,6 +2,9 @@
 
 ## T48 · New Bomb timbres · 2026-12-16
 
+Local QA passed for source `364ca9a1` and evidence `c4fc08a5`.
+Review `999b65c6` checked the two E takes. The player now wants deeper sounds.
+
 The player ruled out the A/B/C set and asked for a crisper sound.
 Compare D (brittle), E (ringing) and F (short punch). Use one
 locally decoded asset with separate ordinary and full-clear takes.

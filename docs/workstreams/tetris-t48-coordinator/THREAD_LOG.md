@@ -65,3 +65,15 @@
 
 No blocker. Next step is independent QA. Keep the local server for
 the player's gravity material follow-up. No publication.
+
+## 2026-12-16 · Local technical review
+
+Read the reviewer report and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `999b65c624175fbe7dc623cc49b561b379082c86`. Independent technical QA
+passed for `364ca9a1` with evidence `c4fc08a5`. The two audition
+JSON hashes use Windows CRLF. The media hashes are independent
+of newlines. The player tried E and requested deeper alternatives.
+Keep E as the local comparison baseline. No technical blocker.
+Next step is the requested gravity update and low register audition.
+This checkpoint covers this log, `docs/logs/CHANGELOG.md` and
+the T48 status in `docs/CURRENT_TASK.md`. No push or deployment.

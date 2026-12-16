@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16 — T48 · Crystal Bomb audition
+
+- The E selection has a short glass attack for a blast and a series
+  of bright accents for a full clear. Both share a local CC0 sample
+  bank with separate takes and retain the 600 ms clear.
+- Source `364ca9a1` passed typecheck, 829 tests with 17 skipped and
+  the build. Vite flagged a 656.56 kB main chunk. Independent QA
+  `999b65c6` verified the [comparison](../evidence/t48/TetraMorph-DEF.mp4)
+  against the [game output](../evidence/t48/TetraMorph-E.mp4).
+  The player requested a lower register after listening in play.
+
 ## 2026-12-16 — T47 · Bomb sound and motion
 
 - The ordinary blast has a short impact and two showers of chips.
