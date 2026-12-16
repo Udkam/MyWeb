@@ -23,7 +23,6 @@ import {
   PIECE_SHAPES,
   VISIBLE_HEIGHT,
   VISIBLE_START_ROW,
-  activeUsesSupergravityLanding,
   cellsForPiece,
   nextMutationPreviewItem,
   type Cell,
@@ -1274,18 +1273,6 @@ export class TetrisRenderer {
       ? requestedRotationScale
       : 1;
     if (drawableActive) {
-      if (
-        !spawnEntryPending
-        && activeUsesSupergravityLanding(state)
-      ) {
-        this.drawSupergravityPieceTrail(
-          graphics,
-          visibleActiveCells,
-          layout,
-          offsetX,
-          offsetY,
-        );
-      }
       const activeOptions: GroupDrawOptions = {
         originX: layout.x,
         originY: layout.y,
@@ -2948,50 +2935,6 @@ export class TetrisRenderer {
       ],
     });
     return frostFill;
-  }
-
-  /**
-   * Supergravity keeps two quiet, cell-shaped afterimages behind the airborne piece.
-   * The cue follows every moving cell, is clipped to the well, and disappears at lock;
-   * reduced motion omits it entirely instead of leaving a static landing mark.
-   */
-  private drawSupergravityPieceTrail(
-    graphics: Graphics,
-    cells: readonly Cell[],
-    layout: BoardLayout,
-    offsetX = 0,
-    offsetY = 0,
-  ): void {
-    if (cells.length === 0 || this.options.reducedMotion) return;
-    const token = MUTATION_VFX_TOKENS.collapse;
-    const wellLeft = layout.x;
-    const wellTop = layout.y;
-    const wellRight = layout.x + layout.width;
-    const wellBottom = layout.y + layout.height;
-    const inset = Math.max(1, layout.cell * .075);
-    const phase = (this.mutationClockMs % 360) / 360;
-
-    for (const cell of cells) {
-      const baseX = layout.x + cell.x * layout.cell + offsetX + inset;
-      const baseY = layout.y + cell.y * layout.cell + offsetY + inset;
-      const width = layout.cell - inset * 2;
-      const height = layout.cell - inset * 2;
-      for (let layer = 0; layer < 2; layer += 1) {
-        const distance = layout.cell * (.27 + layer * .36 + Math.sin(phase * Math.PI * 2) * .045);
-        const rawTop = baseY - distance;
-        const left = Math.max(wellLeft, baseX);
-        const right = Math.min(wellRight, baseX + width);
-        const top = Math.max(wellTop, rawTop);
-        const bottom = Math.min(wellBottom, rawTop + height);
-        if (right <= left || bottom <= top) continue;
-        graphics
-          .roundRect(left, top, right - left, bottom - top, Math.max(1, layout.cell * .08))
-          .fill({
-            color: layer === 0 ? token.palette.highlight : token.palette.primary,
-            alpha: layer === 0 ? .24 : .13,
-          });
-      }
-    }
   }
 
   private drawMultiplierAtmosphere(

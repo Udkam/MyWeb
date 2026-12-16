@@ -480,13 +480,6 @@ type RendererInternals = {
     alpha: number,
     scale?: number,
   ) => void;
-  drawSupergravityPieceTrail: (
-    graphics: unknown,
-    cells: readonly Cell[],
-    layout: { x: number; y: number; width: number; height: number; cell: number; compact: boolean },
-    offsetX?: number,
-    offsetY?: number,
-  ) => void;
   drawMutationLineClearAccent: (
     graphics: unknown,
     item: 'freeze' | 'collapse',
@@ -1909,11 +1902,10 @@ describe('Endgame undo presentation reset', () => {
     expect(hasBroadHorizontalGeometry(collapse.operations, 200)).toBe(false);
   });
 
-  it('attaches a clipped Supergravity trail to the falling piece without a board-wide field', () => {
+  it('draws a single falling piece without Supergravity afterimages or a board-wide field', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
-    const cells = [{ x: 3, y: 8 }, { x: 4, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 7 }];
     const atmosphere = createGraphicsRecorder();
     internals.drawActiveMutationAtmosphere(
       atmosphere.graphics,
@@ -1928,38 +1920,33 @@ describe('Endgame undo presentation reset', () => {
     );
     expect(atmosphere.operations).toEqual([]);
 
-    const recorder = createGraphicsRecorder();
-    internals.drawSupergravityPieceTrail(recorder.graphics, cells, layout);
-    expect(recorder.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(8);
-    expect(recorder.operations.filter((operation) => operation.kind === 'segment')).toHaveLength(0);
-    expect(hasBroadHorizontalGeometry(recorder.operations, layout.width)).toBe(false);
-    const localValues = recorder.operations
-      .filter((operation) => operation.kind === 'roundRect' || operation.kind === 'segment')
-      .flatMap((operation) => operation.values);
-    expect(Math.min(...localValues)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...localValues)).toBeLessThanOrEqual(layout.height);
+    // An empty well gives both rules the same landing guide. Any extra
+    // geometry here would travel with the falling piece.
+    const base = dispatch(createInitialState(0x11a, 'sprint'), { type: 'start' }).state;
+    const draw = (latched: boolean, y: number) => {
+      const pieces = createGraphicsRecorder();
+      Object.assign(internals, {
+        pieceGraphics: pieces.graphics,
+        survivalEntryGraphics: createGraphicsRecorder().graphics,
+        survivalEntryMaskGraphics: createGraphicsRecorder().graphics,
+      });
+      internals.drawPieces({
+        ...base,
+        active: { type: 'O', rotation: 0, x: 3, y: VISIBLE_START_ROW + y },
+        mutationCollapsePiecesRemaining: latched ? 4 : 0,
+        mutationCollapseLandingLatched: latched,
+      }, layout);
+      return geometrySignature(pieces.operations);
+    };
 
-    const shifted = createGraphicsRecorder();
-    internals.drawSupergravityPieceTrail(
-      shifted.graphics,
-      cells.map((cell) => ({ ...cell, y: cell.y + 1 })),
-      layout,
-    );
-    expect(geometrySignature(shifted.operations)).not.toBe(geometrySignature(recorder.operations));
-    const firstTop = recorder.operations.find((operation) => operation.kind === 'roundRect')?.values[1];
-    const shiftedTop = shifted.operations.find((operation) => operation.kind === 'roundRect')?.values[1];
-    expect((shiftedTop ?? 0) - (firstTop ?? 0)).toBeCloseTo(layout.cell, 6);
-
-    const reduced = new TetrisRendererClass();
-    reduced.setOptions({ reducedMotion: true });
-    const reducedInternals = reduced as unknown as RendererInternals;
-    const reducedFirst = createGraphicsRecorder();
-    reducedInternals.drawSupergravityPieceTrail(reducedFirst.graphics, cells, layout);
-    reducedInternals.mutationClockMs = 437;
-    const reducedLater = createGraphicsRecorder();
-    reducedInternals.drawSupergravityPieceTrail(reducedLater.graphics, cells, layout);
-    expect(reducedFirst.operations).toEqual([]);
-    expect(reducedLater.operations).toEqual([]);
+    for (const reducedMotion of [false, true]) {
+      renderer.setOptions({ reducedMotion });
+      for (const y of [3, 9]) {
+        const ordinary = draw(false, y);
+        expect(ordinary).not.toBe('[]');
+        expect(draw(true, y)).toBe(ordinary);
+      }
+    }
   });
 
   it('never redraws a consumed material rim during an item activation', () => {
@@ -2657,7 +2644,7 @@ describe('Endgame undo presentation reset', () => {
     expect(faceOrder('T', 3)).toEqual([3, 0, 2, 1]);
   });
 
-  it('keeps Ice and Multiplier visible while reduced motion omits Supergravity trails', () => {
+  it('keeps Ice and Multiplier visible with reduced motion', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const fills: Array<{ color?: number }> = [];
@@ -2690,11 +2677,6 @@ describe('Endgame undo presentation reset', () => {
 
     fills.length = 0;
     strokes.length = 0;
-    const reducedTrail = createGraphicsRecorder();
-    internals.drawSupergravityPieceTrail(reducedTrail.graphics, [{ x: 4, y: 6 }], layout);
-    expect(reducedTrail.operations).toEqual([]);
-
-    fills.length = 0;
     internals.drawEffects({ ...base, mutationMultiplierTicks: 1 }, layout);
     expect(fills.some((entry) => entry.color === MUTATION_VFX_TOKENS.multiplier.palette.primary)).toBe(true);
   });
