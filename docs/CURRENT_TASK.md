@@ -2,6 +2,9 @@
 
 ## T42 · Original piece finish and object art · 2026-12-16
 
+Local QA passed for source `5a728c78` and static evidence `f50c5886`.
+Review `45c10529` covers the T41 audio follow-up. No deployment.
+
 The coordinator owns this local revision from 35cfd8a7 on codex/tetramorph.
 Restore ordinary blocks from bfd6f365, including outlines, Next and puzzle
 previews. Keep the unruled board, T41 menu, settings and input fixes. Use

@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-16 — T42 · Original piece finish and static crystal faces
+
+- Restored the original facets, outlines and colours in the well, queue
+  and puzzle previews. Compared 42,624 drawing operations across 448
+  cases with `bfd6f365`. All matched.
+- Gave each Mutation piece four distinct faces. Supergravity uses clear
+  violet crystal with a few fixed glints. The lower edge stays clear in
+  play, preview and after landing. Ice, red fracture and split gold
+  light share the ordinary piece geometry. The multiplier remains in
+  score feedback. Falling stones use four solid, cool slate surfaces
+  above the continuous bedrock.
+- Cancelled pending audio work when leaving a game. Three live round
+  exits produced no closed-context errors.
+- Source `5a728c78` passed typecheck, 813 tests with 17 skipped, a
+  production build and 12 release smoke scenes. Vite flags the 647.51 kB
+  main script. [The review gallery](../evidence/t42/index.html) contains
+  34 still images. The build and screenshots remain local.
+
+## 2026-12-16 — T41 · Mode selection and playfield clarity
+
+- Replaced the scenic backgrounds with three quiet palettes. Localized
+  each mode entry, removed the home key legend and kept the classic
+  artwork visible during keyboard and pointer focus changes.
+- Removed the playfield grid, grouped settings and adjusted the layout
+  for touch. Added distinct feedback for Mutation triggers, falling
+  stones and bedrock height changes.
+- Fixed shared texture lifetimes across changes in bedrock height and
+  repeated visits to the game. The renderer repair passed 807 tests with
+  17 skipped and 12 smoke scenes. T42 carries the final art and audio fix.
+
 ## 2026-12-16 — T40 · Alpine lake visual refresh, local only
 
 - Added three original lake landscapes, four illustrated mode choices,

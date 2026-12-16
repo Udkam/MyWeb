@@ -1,5 +1,26 @@
 # T42 · Ordinary pieces and four-cell materials
 
+## 2026-12-16 · Local QA disposition
+
+Reviewed the T41 texture verdict at `35cfd8a721d482c7740644d9d086f9e5e6c1ef11`
+and carried its audio finding through T42. Read the T42 independent report
+and `docs/workstreams/tetris-qa/THREAD_LOG.md` at
+`45c1052948b87656a75fe5803b7b321c407d31ab`. The evidence parent of that review is
+`f50c588605e6fb721e5833cee6ea49b55f974345`, directly above the source
+listed below. Both QA checkpoints changed only the independent QA log.
+
+Checked the packaged WebP hashes against all three source assets and the
+34 PNG hashes against the manifest with Node. Closed the local browser
+task and both Vite sessions. Removed the superseded probes and temporary
+test outputs after checking their paths. The 18 pre-existing workspace
+changes listed in the T41 coordinator log stay outside the commits.
+
+This local disposition updates `docs/logs/CHANGELOG.md`, the T42 status
+hunk of `docs/CURRENT_TASK.md` and this coordinator log. Used `git diff`,
+`git log`, `git status --short -uall`, explicit staging and cached path
+and whitespace checks. No open implementation blocker. Leave the build
+and still gallery available for local review. No push or deployment.
+
 ## 2026-12-16 · Candidate for independent QA
 
 Owner is the Tetris coordinator on `codex/tetramorph`. Base
