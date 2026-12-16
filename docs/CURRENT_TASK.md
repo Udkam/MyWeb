@@ -2,6 +2,9 @@
 
 ## T50 · Bomb in gameplay · 2026-12-16
 
+Local QA passed for source `15ee58b9` and evidence `41f32ee6`.
+Review `aa1aaca4` covers both Bomb cues in play. No publication.
+
 From `743de1f4`, the player found E too bright in play, ruled out
 the three isolated low effects and asked for a closer match to
 the other sounds. The coordinator owns the Bomb bank, provenance,

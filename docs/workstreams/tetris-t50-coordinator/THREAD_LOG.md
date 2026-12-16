@@ -69,3 +69,17 @@ Source `15ee58b95787943c1e6759cc8e360321ab8b94e6` covers only
 - `verification.json`
 
 No blocker. Next step is independent QA. Local review only.
+
+## 2026-12-16 · Local closeout
+
+Read the technical verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `aa1aaca4e3321728e8d6cebfb7a64efbb7941944`. QA passed for source
+`15ee58b9` and evidence `41f32ee6`. Rechecked the final build
+against its source files and the T48–T50 evidence hashes. Finished
+the browser session, stopped this task's local server, and removed
+the task's temporary downloads, scripts, audio drafts and frames.
+Confirmed the original 18 unrelated working changes remain.
+This checkpoint covers this log, the T50 status in
+`docs/CURRENT_TASK.md` and `docs/logs/CHANGELOG.md`.
+No blocker. The next step is listening on the player's device.
+No push or deployment.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-16 — T50 · Low Bomb impacts in play
+
+- Both Bomb outcomes now use a lower version of the normal clear cue
+  with a short, rounded impact. The chain rises briefly as the wave
+  expands and fades before the next item. Kept the 600 ms clear.
+  [Listen in play](../evidence/t50/TetraMorph-in-play.mp4) with
+  movement, rotation, landing and the other power-ups.
+- Source `15ee58b9` passed typecheck, 829 tests with 17 skipped
+  and the build. Vite flagged a 655.93 kB main chunk. Local QA
+  `aa1aaca4` reviewed the [three sequences](../evidence/t50/verification.json)
+  and [sample origins](../../licenses/audio/t50-bomb.json).
+
 ## 2026-12-16 — T49 · Cut amethyst
 
 - Supergravity now has four static, individually cut [amethyst faces](../evidence/t49/amethyst.png).
