@@ -28,10 +28,11 @@ describe('Phase 9 navigation authority', () => {
     expect(navigation).not.toContain('font-weight 170ms');
   });
 
-  it('centres a plain wordmark, without the old offset or a key legend', () => {
+  it('centres the lettering and keeps the text heading in forced colours, without a key legend', () => {
     expect(legacy).not.toContain('.mode-home-wordmark');
-    expect(navigation).toMatch(/\.mode-home-wordmark\s*\{[^}]*width: max-content;[^}]*margin: 0 auto;/);
-    expect(app).toContain('className="mode-home-wordmark">TetraMorph</h1>');
+    expect(navigation).toMatch(/\.mode-home-wordmark\s*\{[^}]*width: min\(100%,[^}]*margin: 0 auto;/);
+    expect(navigation).toMatch(/\.mode-home-wordmark svg\s*\{ display: none; \}/);
+    expect(navigation).toMatch(/@media screen and \(forced-colors: none\)\s*\{\s*\.mode-home-wordmark span[^}]*clip-path:/);
     expect(navigation).not.toContain('.mode-keys');
     expect(app).not.toContain('className="mode-keys"');
   });

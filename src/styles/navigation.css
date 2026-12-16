@@ -18,14 +18,22 @@
   gap: 6.1cqw;
 }
 .mode-chooser--workbench .mode-home-wordmark {
-  width: max-content;
+  display: grid;
+  align-content: center;
+  width: min(100%, 7.15em);
+  height: 1.16em;
   margin: 0 auto;
-  padding-right: .035em;
+  text-align: center;
   color: var(--ink);
   font-size: 9.6cqw;
   font-weight: 900;
   letter-spacing: -.035em;
   line-height: 1.16;
+}
+.mode-home-wordmark svg { display: none; }
+@media screen and (forced-colors: none) {
+  .mode-home-wordmark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mode-home-wordmark svg { display: block; width: 100%; }
 }
 .mode-gates--workbench {
   display: grid;
@@ -152,6 +160,11 @@
   .mode-gate__action { width: 7.3cqw; border-width: max(1.5px, .42cqw); }
   .mode-art { height: 72%; right: -1%; }
   .home-tools { top: max(12px, env(safe-area-inset-top)); right: max(5vw, env(safe-area-inset-right)); }
+  /* Keep room for the two tools and the lower card edges on short phones. */
+  @media (max-height: 560px) {
+    .landing-shell { padding-block: max(72px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+    .landing-stage { width: min(90vw, 58dvh, (100dvh - 88px) / 1.43); }
+  }
 }
 
 /* On a short landscape screen all four covers fit in one row. */

@@ -41,6 +41,7 @@ import { browserPlatform, type PlatformFrame, type PlatformTimeout } from './pla
 import { readLeaderboardStorage } from './leaderboardStorage';
 import { AppRecovery } from './ui/AppRecovery';
 import { ModeArt } from './ui/ModeArt';
+import { HomeLettering } from './ui/HomeLettering';
 import {
   DEFAULT_APP_NAVIGATION,
   appHistoryStateFor,
@@ -747,7 +748,10 @@ export function ModeHome({
       <section className="landing-stage" aria-labelledby="home-title">
         <section className="mode-chooser mode-chooser--workbench">
           <div className="landing-intro">
-            <h1 id="home-title" className="mode-home-wordmark">TetraMorph</h1>
+            <h1 id="home-title" className="mode-home-wordmark">
+              <span>TetraMorph</span>
+              <HomeLettering />
+            </h1>
           </div>
           <div
             className="mode-gates mode-gates--workbench"
