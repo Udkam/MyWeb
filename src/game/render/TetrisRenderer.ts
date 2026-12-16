@@ -12,8 +12,7 @@ import {
   type Ticker,
 } from 'pixi.js';
 import { mutationEmblem } from '../../design/mutationEmblems';
-import { faceOrder, itemMatrices, loadTileTextures, type TileTextures } from './tileTextures';
-import { buildBedrockTexturePixels } from './basalt';
+import { faceOrder, itemMatrices, loadTileTextures, stoneMatrices, type TileTextures } from './tileTextures';
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -518,7 +517,6 @@ const SCORE_DIGIT_SEGMENTS: Readonly<Record<string, readonly number[]>> = {
 // artwork shared across games. Each Application still owns its GPU uploads.
 const materialFills = new WeakMap<PieceMaterial, FillGradient>();
 let frostFill: FillGradient | null = null;
-let shelfTexture: Texture | null = null;
 // Local texture coordinates use the inverse matrix. Sampling the first N/20
 // of the sheet keeps the contact line fixed even while the board is moving.
 const shelfTransforms = Array.from({ length: VISIBLE_HEIGHT }, (_, index) =>
@@ -548,7 +546,6 @@ export class TetrisRenderer {
   private collapseFilter: DisplacementFilter | null = null;
   private collapseDisplacementMap: Sprite | null = null;
   private readonly mutationFilterState = { freeze: false, collapse: false };
-  private bedrockTextureUnavailable = false;
 
   private frameCallback: ((deltaMs: number) => void) | null = null;
   private presentation: PiecePresentation | null = null;
@@ -889,7 +886,6 @@ export class TetrisRenderer {
     if (app) app.ticker.remove(this.onTick);
     this.frameCallback = null;
     this.destroyMutationFilters();
-    this.bedrockTextureUnavailable = false;
     app?.destroy({ removeView: true }, { children: true });
     this.app = null;
     this.host = null;
@@ -1823,27 +1819,7 @@ export class TetrisRenderer {
     }
   }
 
-  private textureForBedrock(): Texture | null {
-    if (shelfTexture && !shelfTexture.destroyed) return shelfTexture;
-    if (this.bedrockTextureUnavailable || typeof document === 'undefined') return null;
-    const resolution = 56;
-    const canvas = document.createElement('canvas');
-    canvas.width = resolution * BOARD_WIDTH;
-    canvas.height = resolution * VISIBLE_HEIGHT;
-    const context = canvas.getContext('2d');
-    if (!context) {
-      this.bedrockTextureUnavailable = true;
-      return null;
-    }
-    const image = context.createImageData(canvas.width, canvas.height);
-    image.data.set(buildBedrockTexturePixels(canvas.width, canvas.height));
-    context.putImageData(image, 0, 0);
-    shelfTexture = Texture.from(canvas, true);
-    shelfTexture.label = 'basalt-shelf';
-    return shelfTexture;
-  }
-
-  /** Draws one flat-contact cavern wall with a continuous procedural rock face. */
+  /** Reveal the top N rows of one shared full-height cliff, aligned to contact. */
   private drawBedrockBody(
     graphics: Graphics,
     cells: readonly { cell: Cell; x: number; y: number }[],
@@ -1862,7 +1838,7 @@ export class TetrisRenderer {
     const maxCellY = Math.max(...ordered.map(({ cell }) => cell.y));
     const rectangular = ordered.length === (maxCellX - minCellX + 1) * (maxCellY - minCellY + 1);
     if (!rectangular) {
-      this.drawStoneBodies(graphics, ordered, size, material, alpha, true);
+      this.drawStoneBodies(graphics, ordered, size, material, alpha);
       return;
     }
 
@@ -1872,7 +1848,7 @@ export class TetrisRenderer {
     const bottom = Math.max(...ordered.map(({ y }) => y + size));
     const width = right - left;
     const height = bottom - top;
-    const bedrockTexture = this.textureForBedrock();
+    const bedrockTexture = this.tiles?.shelf;
     const matrix = shelfTransforms[maxCellY - minCellY];
     graphics
       .rect(left, top, width, height)
@@ -1882,7 +1858,7 @@ export class TetrisRenderer {
 
     graphics
       .poly(buildRockLip(left, top, width, size).flatMap(([x, y]) => [x, y]))
-      .fill({ color: material.innerEdge, alpha: Math.min(alpha, alpha * 0.28) });
+      .fill({ color: material.innerEdge, alpha: alpha * .13 });
 
     this.strokeSegments(
       graphics,
@@ -1900,54 +1876,19 @@ export class TetrisRenderer {
     size: number,
     material: PieceMaterial,
     alpha: number,
-    compacted = false,
   ): void {
-    const ordered = [...cells].sort((first, second) => (
-      first.cell.y - second.cell.y || first.cell.x - second.cell.x
-    ));
-    const bottom = ordered.at(-1)?.cell.y ?? 0;
-    for (const entry of ordered) {
-      const { x, y } = entry;
-      // The lower stone enters first. Select the face relative to that stone,
-      // never from the absolute board row, which changes on every descent.
-      const upper = (bottom - entry.cell.y) % 2 === 1;
-      const flip = (entry.cell.x + Number(upper)) % 2;
-      const skew = (entry.cell.x % 3) * .057;
-      const plane = (color: number, strength: number, ...points: number[]) => {
-        for (let i = 0; i < points.length; i += 2) {
-          points[i] = x + (flip ? 1 - points[i]! : points[i]!) * size;
-          points[i + 1] = y + points[i + 1]! * size;
-        }
-        graphics.poly(points).fill({ color, alpha: alpha * strength });
-      };
-      // The profile touches all four walls without a square matte around the
-      // chipped corners. Top and bottom share a contact span on a double fall.
-      plane(0x1c263d, 1, 0, .21, .15, 0, .74, 0, 1, .16,
-        1, .71, .81, 1, .23, 1, 0, .83);
-      plane(material.fillEnd, 1, .025, .26, .16, .05, .72, .02, .96, .18, .98, .63,
-        .8, .94, .27, .97, .04, .81);
-      plane(0x405371, .95, .05, .66, .38, .76, .84, .58, .94, .21, 1, .63,
-        .8, .94, .27, .97, .04, .81);
-      plane(material.fillStart, 1, .02, .26, .18, .06, .72, .02, .86, .24,
-        .72, .59, .29, .73, .13, .62);
-      plane(material.innerEdge, .94, .02, .26, .18, .06, .72, .02, .83, .13,
-        .33 + skew, .16, .16, .36, .13, .62);
-      plane(0x607493, .86, .32, .61, .5, .42, .82, .28, .72, .59, .29, .73, .13, .62);
-      if (upper) {
-        plane(material.edge, .93, .82, .23, .63, .44, .41, .51,
-          .34 - skew, .81, .35, .5, .62, .38);
-        if (!compacted) {
-          plane(0xf9a963, 1, .71, .33, .58, .43, .4, .5, .44, .45);
-          plane(0xffdaa1, 1, .37, .54, .41, .51, .34, .67);
-        }
-      } else {
-        plane(material.edge, .92, .38 + skew, .05, .48 + skew, .05,
-          .34, .33, .41, .47, .12, .61, .32, .44, .26, .32);
-        if (!compacted) {
-          plane(0xe89f61, .96, .39 + skew, .11, .43 + skew, .1, .32, .29, .3, .31);
-          plane(0xffdda0, 1, .55, .55, .64, .42, .77, .39, .68, .49);
-        }
-      }
+    const slate = this.tiles?.slate;
+    // Use depth from the foot of each column so the stone doesn't change as it falls.
+    const bottoms = new Map<number, number>();
+    for (const { cell } of cells) {
+      bottoms.set(cell.x, Math.max(bottoms.get(cell.x) ?? cell.y, cell.y));
+    }
+    for (const { x, y, cell } of cells) {
+      const depth = bottoms.get(cell.x)! - cell.y;
+      const matrix = stoneMatrices[(cell.x * 3 + depth) % stoneMatrices.length];
+      graphics.rect(x, y, size, size).fill(slate
+        ? { texture: slate, textureSpace: 'local', matrix, alpha }
+        : { fill: this.gradientFor(material), alpha });
     }
   }
 

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildBedrockTexturePixels } from './basalt';
 import {
   ANCHOR_CELL,
   BEDROCK_CELL,
@@ -838,13 +837,10 @@ describe('Endgame undo presentation reset', () => {
     } as unknown as ConstructorParameters<typeof GraphicsContextSystem>[0]);
     const shapes = new GraphicsContext();
     const groups = new Set<import('pixi.js').BindGroup>();
-    const context = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'getContext')!;
-    const paint = vi.fn();
-    const pixels = (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) });
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-      configurable: true,
-      value: () => ({ createImageData: pixels, putImageData: paint }),
-    });
+    const { loadTileTextures } = await import('./tileTextures');
+    const originalDecode = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'decode');
+    const decode = vi.fn(async () => {});
+    Object.defineProperty(HTMLImageElement.prototype, 'decode', { configurable: true, value: decode });
     const draw = (renderer: InstanceType<typeof TetrisRendererClass>, rows: number) => {
       const { graphics, operations } = createGraphicsRecorder();
       const cells = Array.from({ length: BOARD_WIDTH * rows }, (_, index) => {
@@ -877,6 +873,8 @@ describe('Endgame undo presentation reset', () => {
     const first = new TetrisRendererClass();
     const second = new TetrisRendererClass();
     try {
+      Object.assign(first, { tiles: await loadTileTextures() });
+      Object.assign(second, { tiles: await loadTileTextures() });
       const { texture } = draw(first, 1);
       expect(texture).toBeInstanceOf(Texture);
       for (const rows of [2, 3, 4, 3, 4, 3, 4, 3, 12, VISIBLE_HEIGHT, 1, 3]) {
@@ -887,11 +885,12 @@ describe('Endgame undo presentation reset', () => {
       expect(draw(second, 3).texture === texture).toBe(true);
       second.destroy();
       expect(texture.source.destroyed).toBe(false);
-      expect(paint).toHaveBeenCalledTimes(1);
+      expect(decode).toHaveBeenCalledTimes(3);
       expect(groups.size).toBe(1);
       for (const group of groups) expect(Object.values(group.resources)).not.toContain(null);
     } finally {
-      Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', context);
+      if (originalDecode) Object.defineProperty(HTMLImageElement.prototype, 'decode', originalDecode);
+      else Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
       shapes.destroy();
       system.destroy();
     }
@@ -919,32 +918,12 @@ describe('Endgame undo presentation reset', () => {
     expect(frost.colorStops).toHaveLength(4);
   });
 
-  it('reveals deterministic new strata without stretching the existing shelf or repeating a cell tile', () => {
-    const first = buildBedrockTexturePixels(240, 72);
-    const raised = buildBedrockTexturePixels(240, 96);
-    expect(first).toHaveLength(240 * 72 * 4);
-    expect(first.findIndex((v, i) => v !== raised[i])).toBe(-1);
-    expect(raised.slice(first.length)).not.toEqual(first.slice(0, 240 * 24 * 4));
-    const colors = new Set<number>();
-    let mineral = 0, transparent = 0, repeats = 0;
-    for (let i = 0; i < first.length; i += 4) {
-      const r = first[i]!, g = first[i + 1]!, b = first[i + 2]!;
-      colors.add(r * 65536 + g * 256 + b);
-      if (r > b) mineral++;
-      if (first[i + 3] !== 255) transparent++;
-      if (r === first[i + 24 * 4]) repeats++;
-    }
-    expect(transparent).toBe(0);
-    expect(colors.size).toBeGreaterThan(16);
-    expect(colors.size).toBeLessThan(40);
-    expect(mineral).toBeGreaterThan(0);
-    expect(mineral).toBeLessThan(240 * 72 * .03);
-    expect(repeats).toBeLessThan(240 * 72 * .4);
-  });
-
-  it('draws a flat-contact continuous cavern wall and full-size chipped rock silhouettes without square mattes', () => {
+  it('uses four stable stone variants and aligned contact planes at every shelf height', async () => {
+    const { Texture } = await import('pixi.js');
+    const { stoneMatrices } = await import('./tileTextures');
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
+    Object.assign(internals, { tiles: { slate: Texture.WHITE, shelf: Texture.WHITE } });
     const shelf = Array.from({ length: 30 }, (_, index) => {
       const x = index % 10;
       const row = Math.floor(index / 10);
@@ -979,7 +958,6 @@ describe('Endgame undo presentation reset', () => {
     const bedrockRects = bedrock.operations.filter((operation) => operation.kind === 'rect');
     const bedrockPolygons = bedrock.operations.filter((operation) => operation.kind === 'poly');
     const fallingRects = falling.operations.filter((operation) => operation.kind === 'rect');
-    const fallingPolygons = falling.operations.filter((operation) => operation.kind === 'poly');
     expect(bedrockRects).toHaveLength(1);
     expect(bedrockRects[0]?.values).toEqual([10, 20, 240, 72]);
     expect(bedrockPolygons).toHaveLength(1);
@@ -1008,46 +986,24 @@ describe('Endgame undo presentation reset', () => {
     expect(bedrock.operations.filter((operation) => operation.kind === 'stroke')).toHaveLength(1);
     expect(bedrock.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
     expect(bedrock.operations.filter((operation) => operation.kind === 'circle')).toHaveLength(0);
-    expect(fallingRects).toHaveLength(0);
-    const bounds = (points: readonly number[]) => {
-      const xs = points.filter((_, i) => i % 2 === 0), ys = points.filter((_, i) => i % 2 === 1);
-      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-    };
-    expect(fallingPolygons).toHaveLength(18);
-    expect(bounds(fallingPolygons[0]!.values)).toEqual([82, 20, 106, 44]);
-    expect(bounds(fallingPolygons[9]!.values)).toEqual([82, 44, 106, 68]);
-    expect(fallingPolygons[6]?.values[0]).not.toEqual(fallingPolygons[15]?.values[0]);
-    const shifted = createGraphicsRecorder();
-    internals.drawStoneBodies(shifted.graphics, pair.map(p => ({
-      ...p, cell: { ...p.cell, y: p.cell.y + 1 }, y: p.y + 24,
-    })), 24, SURVIVAL_STONE_MATERIAL, 1);
-    const shiftedFaces = shifted.operations.filter(op => op.kind === 'poly');
-    for (const [i, polygon] of shiftedFaces.entries()) {
-      polygon.values.forEach((v, j) => expect(v).toBeCloseTo(fallingPolygons[i]!.values[j]! + (j % 2) * 24));
+    expect(fallingRects.map(op => op.values)).toEqual([[82, 20, 24, 24], [82, 44, 24, 24]]);
+    const faces = (operations: DrawOperation[]) => operations.filter(op => op.kind === 'fill')
+      .map(op => (op.options as { matrix: unknown }).matrix);
+    const original = faces(falling.operations);
+    expect(new Set(original).size).toBe(2);
+    for (const offset of [-8, 1, 2]) {
+      const shifted = createGraphicsRecorder();
+      internals.drawStoneBodies(shifted.graphics, pair.map(p => ({
+        ...p, cell: { ...p.cell, y: p.cell.y + offset }, y: p.y + offset * 24,
+      })), 24, SURVIVAL_STONE_MATERIAL, 1);
+      expect(faces(shifted.operations)).toEqual(original);
     }
-    for (const [i, polygon] of fallingPolygons.entries()) {
-      const rowTop = i < 9 ? 20 : 44;
-      polygon.values.forEach((value, index) => {
-        expect(value).toBeGreaterThanOrEqual(index % 2 === 0 ? 82 : rowTop);
-        expect(value).toBeLessThanOrEqual(index % 2 === 0 ? 106 : rowTop + 24);
-      });
-    }
-    expect(falling.operations.filter((operation) => operation.kind === 'roundRect')).toHaveLength(0);
-    expect(falling.operations.filter((operation) => operation.kind === 'circle')).toHaveLength(0);
-    expect(falling.operations.filter((operation) => operation.kind === 'segment')).toHaveLength(0);
-    expect(geometrySignature(bedrock.operations)).not.toBe(geometrySignature(falling.operations));
-
-    const cellSized = createGraphicsRecorder();
-    internals.drawCellGroups(
-      cellSized.graphics,
-      [{ x: 3, y: 16 }, { x: 3, y: 17 }],
-      SURVIVAL_STONE_CELL,
-      1,
-      { originX: 10, originY: 20, unit: 24 },
-    );
-    const cellBodies = cellSized.operations.filter(op => op.kind === 'poly');
-    expect(bounds(cellBodies[0]!.values)).toEqual([82, 404, 106, 428]);
-    expect(bounds(cellBodies[9]!.values)).toEqual([82, 428, 106, 452]);
+    const fullRow = createGraphicsRecorder();
+    internals.drawCellGroups(fullRow.graphics, Array.from({ length: 10 }, (_, x) => ({ x, y: 16 })),
+      SURVIVAL_STONE_CELL, 1, { originX: 10, originY: 20, unit: 24 });
+    expect(faces(fullRow.operations)).toHaveLength(10);
+    expect(new Set(faces(fullRow.operations))).toEqual(new Set(stoneMatrices));
+    expect(fullRow.operations.filter(op => op.kind === 'rect').at(-1)?.values).toEqual([226, 404, 24, 24]);
   });
 
   it('reveals and raises exactly one canonical bedrock row per Survival countdown digit', () => {
