@@ -114,3 +114,15 @@ with `npm.cmd run test --` passed on the respective revisions.
 
 No blocker. Next step is independent review of the range and evidence.
 Keep the build and evidence local.
+
+## 2026-12-16 · Local closeout
+
+Read the independent review in `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `cfe9a300bac1f88281d94ba8322c49a02a4ed8e4`. QA passed for source `88554286` and direct evidence
+`2d5614c9`. Checked all 29 recorded asset hashes against their Git
+objects and local files. Closed the task browser and preview server.
+Removed task drafts, duplicate captures and temporary scripts.
+Kept the local build, static evidence and isolated audio previews.
+Only this log, `docs/logs/CHANGELOG.md` and the T44 review status in
+`docs/CURRENT_TASK.md` change in this checkpoint. No blocker.
+Next step is local player review. No push or deployment.

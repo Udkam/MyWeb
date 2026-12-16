@@ -2,6 +2,9 @@
 
 ## T44 · Home lettering and results · 2026-12-16
 
+Local QA passed for source `88554286` and static evidence `2d5614c9`.
+Review `cfe9a300` covers both UI changes, Bomb timing and audio. No deployment.
+
 The Tetris coordinator owns two local UI changes from 3e60b0c9.
 Remove the small accent bar directly under the final score or time
 in all layouts. Preserve the metric, supporting rule and ranking.

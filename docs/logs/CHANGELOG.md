@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-16 — T44 · Home lettering, results and Bomb feedback
+
+- A small blue piece fits into the o of the new home lettering.
+  The yellow T stays on Classic. The short bar under the result
+  number is gone. Section dividers and ranking remain.
+- Ordinary blasts keep the locked stack visible until the 220 ms
+  impact. The wave expands along the affected rows. A chain now
+  takes 600 ms from ignition through decay at any trigger height.
+  Reduced motion keeps the shorter fade in place. Both sounds use
+  a single strike, with rising fractures on the chain.
+- Source `88554286` passed typecheck, 819 tests with 17 skipped,
+  production build and 12 smoke scenes. Vite flags the 654.88 kB
+  main chunk. Independent QA `cfe9a300` reviewed evidence `2d5614c9`.
+  The [gallery and audio samples](../evidence/t44/index.html)
+  and the build remain local.
+
 ## 2026-12-16 — T43 · Mutation chain clear
 
 - A Bomb chain starts at the trigger rows and splits the stack in
