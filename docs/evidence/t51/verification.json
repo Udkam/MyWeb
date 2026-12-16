@@ -1,0 +1,346 @@
+{
+  "task": "T51 · Ordinary Bomb rupture",
+  "scope": "Local only",
+  "source": "da63de66a689858b2e9ded47444787c2512ff57c",
+  "base": "90a49b7f454287c62f2c83dac193b31a1430d3a3",
+  "contract": "0a7d357e",
+  "tests": {
+    "targeted": "npm.cmd run typecheck; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run test -- src/game/render/TetrisRenderer.test.ts src/animation/mutationTimeline.test.ts src/game/audio/bombBlockPlayback.test.ts",
+    "passedTargeted": 97,
+    "final": "git diff --check 90a49b7f HEAD; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run typecheck; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run test; if($LASTEXITCODE){exit $LASTEXITCODE}; npm.cmd run build",
+    "exit": 0,
+    "fullPassed": 830,
+    "skipped": 17,
+    "buildWarning": "Vite reported 657.40 kB for the main bundle (199.78 kB gzip)."
+  },
+  "browser": {
+    "tool": "Ego Lite, one task space, before/after Vite dev builds on 127.0.0.1:4327",
+    "recorded": "2026-12-16T05:44:30.258Z",
+    "method": "Dispatch the seeded moves from docs/evidence/t44/verification.json in sprint up to the last two pieces. Tick through clears, then use the listed inputs from frame 0 at 60 Hz (l/r move, t rotate clockwise, d hard drop). Render with TetrisRenderer at 450x900 in deep-tide. Capture each replay in a clean page, re-render audio via the game AudioEngine on OfflineAudioContext. Changes in RGB below one intensity unit on average are insignificant here. Reduced motion had a small render variance across samples.",
+    "issuesBefore": [],
+    "issuesAfter": [],
+    "app": {
+      "source": "da63de66a689858b2e9ded47444787c2512ff57c",
+      "recorded": "2026-12-16T05:45:02.225Z",
+      "app": {
+        "mode": "sprint",
+        "route": "/play/mutation",
+        "seed": 3117213890,
+        "status": "playing",
+        "pieces": 1,
+        "canvas": 1,
+        "requests": [
+          [
+            "http://127.0.0.1:4327/src/assets/audio/t50/bomb-blast.wav?import&url",
+            "script",
+            444
+          ],
+          [
+            "http://127.0.0.1:4327/src/assets/audio/t50/bomb-blast.wav",
+            "fetch",
+            85676
+          ]
+        ],
+        "overflow": 0
+      },
+      "exit": [
+        "/",
+        0
+      ],
+      "issues": []
+    },
+    "scenes": [
+      {
+        "caption": "blast",
+        "seed": 174541854,
+        "inputs": {
+          "8": "t",
+          "12": "l",
+          "16": "l",
+          "20": "l",
+          "24": "l",
+          "28": "l",
+          "32": "d",
+          "40": "t",
+          "44": "r",
+          "48": "r",
+          "52": "r",
+          "56": "r",
+          "60": "d",
+          "181": "t",
+          "190": "l",
+          "197": "l",
+          "208": "d"
+        },
+        "begin": {
+          "score": 730,
+          "lines": 0,
+          "type": "I"
+        },
+        "atTrigger": {
+          "f": 72,
+          "item": "bomb",
+          "score": 1106,
+          "lines": 3,
+          "same": true
+        },
+        "itemOrder": [
+          "bomb",
+          "multiplier",
+          "collapse",
+          "freeze"
+        ],
+        "finish": [
+          "playing",
+          1118,
+          3
+        ],
+        "recordCounts": 234,
+        "beforeAfterIdenticalEventsAndActivationTimes": true,
+        "peakActivePoolDuringBomb": 42,
+        "pixelChecks": {
+          "screenshotCountPerVersion": 234,
+          "frameNumbers": "0-233 inclusive",
+          "peakMeanAbsoluteRgbDelta255": 8.28457,
+          "maxBeforeImpact": 0.0004,
+          "maxAfterTail": 0.00039,
+          "deltaOverOne": [
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97
+          ]
+        }
+      },
+      {
+        "caption": "edge",
+        "seed": 174894396,
+        "inputs": {
+          "8": "t",
+          "12": "l",
+          "16": "l",
+          "20": "d",
+          "40": "t",
+          "44": "l",
+          "48": "l",
+          "52": "l",
+          "56": "l",
+          "60": "d",
+          "181": "t",
+          "190": "l",
+          "197": "l",
+          "208": "d"
+        },
+        "begin": {
+          "score": 646,
+          "lines": 0,
+          "type": "J"
+        },
+        "atTrigger": {
+          "f": 72,
+          "item": "bomb",
+          "score": 1024,
+          "lines": 3,
+          "same": true
+        },
+        "itemOrder": [
+          "bomb",
+          "collapse",
+          "freeze",
+          "multiplier"
+        ],
+        "finish": [
+          "playing",
+          1038,
+          3
+        ],
+        "recordCounts": 234,
+        "beforeAfterIdenticalEventsAndActivationTimes": true,
+        "peakActivePoolDuringBomb": 42,
+        "pixelChecks": {
+          "screenshotCountPerVersion": 7,
+          "frameNumbers": [
+            84,
+            87,
+            90,
+            94,
+            99,
+            105,
+            109
+          ],
+          "peakMeanAbsoluteRgbDelta255": 10.24431,
+          "maxBeforeImpact": 0,
+          "deltaOverOne": [
+            87,
+            90,
+            94,
+            99
+          ]
+        }
+      },
+      {
+        "caption": "chain",
+        "seed": 174600611,
+        "inputs": {
+          "8": "t",
+          "12": "l",
+          "16": "l",
+          "20": "l",
+          "24": "l",
+          "28": "d",
+          "40": "t",
+          "44": "r",
+          "48": "r",
+          "52": "r",
+          "56": "r",
+          "60": "d",
+          "181": "t",
+          "190": "l",
+          "197": "l",
+          "208": "d"
+        },
+        "begin": {
+          "score": 2198,
+          "lines": 4,
+          "type": "I"
+        },
+        "atTrigger": {
+          "f": 72,
+          "item": "bomb",
+          "score": 3162,
+          "lines": 20,
+          "same": true
+        },
+        "itemOrder": [
+          "bomb",
+          "freeze",
+          "multiplier",
+          "collapse"
+        ],
+        "finish": [
+          "playing",
+          3192,
+          20
+        ],
+        "recordCounts": 234,
+        "beforeAfterIdenticalEventsAndActivationTimes": true,
+        "peakActivePoolDuringBomb": 0,
+        "pixelChecks": {
+          "screenshotCountPerVersion": 7,
+          "frameNumbers": [
+            84,
+            87,
+            90,
+            94,
+            99,
+            105,
+            109
+          ],
+          "peakMeanAbsoluteRgbDelta255": 0,
+          "maxBeforeImpact": 0,
+          "deltaOverOne": []
+        }
+      },
+      {
+        "caption": "blast-reduced",
+        "seed": 174541854,
+        "inputs": {
+          "8": "t",
+          "12": "l",
+          "16": "l",
+          "20": "l",
+          "24": "l",
+          "28": "l",
+          "32": "d",
+          "40": "t",
+          "44": "r",
+          "48": "r",
+          "52": "r",
+          "56": "r",
+          "60": "d",
+          "181": "t",
+          "190": "l",
+          "197": "l",
+          "208": "d"
+        },
+        "begin": {
+          "score": 730,
+          "lines": 0,
+          "type": "I"
+        },
+        "atTrigger": {
+          "f": 72,
+          "item": "bomb",
+          "score": 1106,
+          "lines": 3,
+          "same": true
+        },
+        "itemOrder": [
+          "bomb",
+          "multiplier",
+          "collapse",
+          "freeze"
+        ],
+        "finish": [
+          "playing",
+          1118,
+          3
+        ],
+        "recordCounts": 234,
+        "beforeAfterIdenticalEventsAndActivationTimes": true,
+        "peakActivePoolDuringBomb": 0,
+        "pixelChecks": {
+          "screenshotCountPerVersion": 7,
+          "frameNumbers": [
+            84,
+            87,
+            90,
+            94,
+            99,
+            105,
+            109
+          ],
+          "peakMeanAbsoluteRgbDelta255": 0.00008,
+          "maxBeforeImpact": 0,
+          "deltaOverOne": []
+        }
+      }
+    ]
+  },
+  "video": {
+    "file": "TetraMorph-blast.mp4",
+    "presentation": "MP4, H.264, 1280x784, 60 fps, 7.1 s. FFmpeg combines the two actual board crops (450x450 at y=186). Before on left, candidate on right. Real time 0-233 with unchanged audio, followed by silent quarter-speed replay of 72-119. In-game activation frame 72, impact 220 ms later at frame 85.",
+    "comparison": "comparison.png uses frames 87, 91 and 96. edge.png shows edge frames 87 and 90 with the same left/right order.",
+    "pcmByteIdentical": true,
+    "peak": 0.42669427394866943,
+    "pcm16Sha256": "2f13ac26c07f47ac8fb29d9a4466ae41c6ab6e7d6f9b0ca829f6edf03709b563",
+    "monoSamples": 187200,
+    "aacCorrelation": 0.999996,
+    "audioOffsetSamples": 0,
+    "decodedVideoFrames": 426,
+    "quarterSpeedMeanRGBDifferences": [
+      1.4913,
+      1.6842,
+      1.6763,
+      1.5168
+    ]
+  },
+  "sha256": {
+    "docs/evidence/t51/TetraMorph-blast.mp4": "6d681b28a2a0eafd4ba2068f558fd3019740196c1ebcfcc26fe3e5707d233222",
+    "docs/evidence/t51/comparison.png": "51d2f2094454cddb7a6a7dc8ef3e0efe8943b10edf03c8be0d19662171ccdf04",
+    "docs/evidence/t51/edge.png": "1a6a9ee1e9c9e7b9f33189cd497ce06caba63c565f746896843953d701bbda8d",
+    "src/assets/audio/t50/bomb-blast.wav": "e3d38c81c36febc945b1c656f0c1be346fcd84ebddd5801c110839f76883214d",
+    "dist/assets/bomb-blast-Cgz7Q0kB.wav": "e3d38c81c36febc945b1c656f0c1be346fcd84ebddd5801c110839f76883214d",
+    "src/game/render/bombBlast.ts": "4ccec33dfe3dffd7bedc03e497c4379a0bced0a6b4812e32dc19a69647a2960a",
+    "src/game/render/TetrisRenderer.ts": "ce897971c80bde382e54c2e08f0c6394c942b9449e1a01e552d8ae89d35813d6"
+  }
+}
