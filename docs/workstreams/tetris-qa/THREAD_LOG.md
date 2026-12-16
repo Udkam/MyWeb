@@ -1,5 +1,32 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T43-QA-001 · Mutation chain passes local review
+
+- Reviewed `9ae9c70502a441154b7d124f4bfce0a451a354c0..79a50991d5e4cc60b1db437516d2927fa4277b0e`
+  with contract `498aa8624a06381187218106c4fcc876a8224262` and direct
+  evidence child `87e5a73025f9a378d1cfb61b1856fff556a78a45`. QA changed only
+  `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- The chain preserves the outgoing board and rotated item faces behind
+  incoming pieces. Cuts follow occupied cells outward from the full rows,
+  leaving light along the walls. Reduced motion fades tiles in place.
+  The ordinary blast retains its local path. Core, scoring, input, art
+  and the shared renderer and audio beat plan are unchanged.
+- Checked all five recorded timelines against their trigger rows. The sparse
+  replay matches the baseline trigger, grid, carriers and 2,660 points in
+  eight lines. Both tall-board runs finish at 3,162 points in 20 lines.
+  The live two-row chain cleared the board and carriers. After the queue
+  drained, left moved the T from x=3 to 2 and hard drop locked four cells,
+  raising 1,750 to 1,788 points. Exit left zero canvases.
+- Used `git log --reverse`, `git diff --check`, `git diff`, `git grep`,
+  `git show`, `git cat-file --batch` and read-only Node assertions.
+  Verified 23 PNG hashes, dimensions and static format, 22 gallery links
+  and 20 frame times. Inspected all 23 PNGs with `view_image`.
+- Reused recorded typecheck, 114 targeted and 816 full passes, 17 skips,
+  successful build with size warning and 12 smoke scenes without errors.
+  QA ran no suite or browser. Stills and emulated viewports cannot verify
+  frame pacing or listening quality. No material blocker found. Return to
+  the coordinator for local disposition without push or deployment.
+
 ## 2026-12-16 — T42-QA-001 · Static crystal and original pieces pass local review
 
 - Reviewed `35cfd8a721d482c7740644d9d086f9e5e6c1ef11..5a728c789e5c7d71f7c51b003a4fa42a6f724156`
