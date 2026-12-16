@@ -292,10 +292,10 @@ type RendererInternals = {
     triggerColumns: readonly number[];
     bombOutcome: 'blast' | 'chain-clear' | null;
     blastRows: readonly number[];
-    chainOriginCells: readonly Cell[];
     chainTriggerRows: readonly number[];
   } | null;
   pendingBombClearOutcome: 'blast' | 'chain-clear' | null;
+  previousCarriers: GameState['mutationCarriers'];
   mutationFlashQueue: Array<{ item: MutationItem }>;
   mutationParticles: Array<{ active: boolean; item: MutationItem; rotation: number; rotationVelocity: number }>;
   mutationFields: Map<
@@ -2051,14 +2051,14 @@ describe('Endgame undo presentation reset', () => {
     expect(reducedFrame.operations).toEqual([]);
   });
 
-  it('starts at the exact clear row before propagating local explosions equally upward and downward', () => {
+  it('opens the trigger at the real column and cuts adjacent rows together on their beat', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
     const previousBoard = createBoard();
     previousBoard[VISIBLE_START_ROW + 5]!.fill('T');
-    previousBoard[VISIBLE_START_ROW + 4]![2] = 'J';
-    previousBoard[VISIBLE_START_ROW + 6]![7] = 'L';
+    previousBoard[VISIBLE_START_ROW + 4]![4] = 'J';
+    previousBoard[VISIBLE_START_ROW + 6]![4] = 'L';
     internals.consumeEvents([
       chainClearEvent([
         { x: 4, y: VISIBLE_START_ROW + 5 },
@@ -2078,25 +2078,26 @@ describe('Endgame undo presentation reset', () => {
     expect(origin.operations.some((operation) => operation.kind === 'roundRect')).toBe(true);
     expect(hasBroadHorizontalGeometry(origin.operations, layout.width)).toBe(false);
 
+    const intact: Cell[] = [];
+    internals.drawCellGroups = (_, cells) => { intact.push(...cells); };
     const firstBeat = createGraphicsRecorder();
     flash.elapsed = 220;
     internals.drawMutationChainClear(firstBeat.graphics, flash, layout);
-    const blastCenters = firstBeat.operations.filter((operation) => operation.kind === 'circle');
-    expect(blastCenters).toHaveLength(6);
-    expect(new Set(blastCenters.map((operation) => operation.values[1]))).toEqual(new Set([layout.cell * 5.5]));
+    expect(intact).not.toContainEqual({ x: 4, y: 5 });
+    expect(intact).toEqual(expect.arrayContaining([
+      { x: 0, y: 5 }, { x: 9, y: 5 }, { x: 4, y: 4 }, { x: 4, y: 6 },
+    ]));
+    expect(firstBeat.operations.some(op => op.kind === 'poly')).toBe(true);
     expect(hasBroadHorizontalGeometry(firstBeat.operations, layout.width)).toBe(false);
-    expect(firstBeat.operations.filter((operation) => operation.kind === 'rect')).toHaveLength(0);
-    expect(firstBeat.operations.filter((operation) => operation.kind === 'poly')).toHaveLength(3);
 
+    intact.length = 0;
     const secondBeat = createGraphicsRecorder();
     flash.elapsed = 276;
     internals.drawMutationChainClear(secondBeat.graphics, flash, layout);
-    const propagatedCenters = secondBeat.operations.filter((operation) => operation.kind === 'circle');
-    expect(new Set(propagatedCenters.map((operation) => operation.values[1]))).toEqual(new Set([
-      layout.cell * 4.5,
-      layout.cell * 5.5,
-      layout.cell * 6.5,
-    ]));
+    expect(intact).toEqual([]);
+    expect(secondBeat.operations.some(op => op.kind === 'circle')).toBe(false);
+    expect(secondBeat.operations.some(op => op.kind === 'segment' && op.values[1] === 5 * layout.cell)).toBe(true);
+    expect(secondBeat.operations.some(op => op.kind === 'segment' && op.values[1] === 6 * layout.cell)).toBe(true);
     expect(hasBroadHorizontalGeometry(secondBeat.operations, layout.width)).toBe(false);
   });
 
@@ -2106,6 +2107,7 @@ describe('Endgame undo presentation reset', () => {
     const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
     const previousBoard = createBoard();
     for (const row of [VISIBLE_START_ROW + 3, VISIBLE_START_ROW + 9]) previousBoard[row]![4] = 'T';
+    previousBoard[VISIBLE_START_ROW + 4]![4] = 'L';
     internals.consumeEvents([chainClearEvent([
       { x: 4, y: VISIBLE_START_ROW + 3 },
       { x: 4, y: VISIBLE_START_ROW + 4 },
@@ -2113,17 +2115,36 @@ describe('Endgame undo presentation reset', () => {
     const flash = internals.mutationFlash!;
     expect(flash.chainTriggerRows).toEqual([VISIBLE_START_ROW + 9, VISIBLE_START_ROW + 3]);
 
+    const intact: Cell[] = [];
+    internals.drawCellGroups = (_, cells) => { intact.push(...cells); };
     flash.elapsed = 220;
     const first = createGraphicsRecorder();
     internals.drawMutationChainClear(first.graphics, flash, layout);
-    expect(new Set(first.operations.filter((operation) => operation.kind === 'circle')
-      .map((operation) => operation.values[1]))).toEqual(new Set([
-      layout.cell * 3.5,
-      layout.cell * 9.5,
-    ]));
-    expect(first.operations.some((operation) => (
-      operation.kind === 'circle' && operation.values[1] === layout.cell * 4.5
-    ))).toBe(false);
+    expect(intact).toEqual([{ x: 4, y: 4 }]);
+    for (const row of [3, 9]) {
+      expect(first.operations.some(op => op.kind === 'segment' && op.values[1] === (row + .5) * layout.cell)).toBe(true);
+    }
+  });
+
+  it('keeps a rotated face on each mino and ignites a filled row across a gap', async () => {
+    const { captureChainSurface } = await import('./chainClear');
+    const { pieceMatrices } = await import('./tileTextures');
+    const board = createBoard();
+    const top = VISIBLE_START_ROW + 5;
+    const cells = [0, 1, 2, 3].map(n => ({ x: 2, y: top + n }));
+    board[top]!.fill('Z');
+    board[top + 2]!.fill('O');
+    for (const { x, y } of cells) board[y]![x] = 'I';
+    const order = pieceMatrices('bomb', 'I', 1);
+    const orders = new Map([[9, order]]);
+    const surface = captureChainSurface(board, [{ id: 9, item: 'bomb', cells }], orders,
+      cells, [top, top + 2]);
+    orders.clear();
+    expect(surface.originRow).toBe(top);
+    expect(surface.originX).toBe(2.5);
+    expect(surface.groups.flatMap(group => group.cells)).toHaveLength(22);
+    const carrier = surface.groups.find(group => group.item === 'bomb')!;
+    expect(carrier.cells.map(cell => carrier.faces?.get(cell))).toEqual(order);
   });
 
   it('does not overlap the chain-clear reveal with the ordinary line-clear cue', () => {
@@ -2202,7 +2223,7 @@ describe('Endgame undo presentation reset', () => {
     expect(visible.operations.length).toBeGreaterThan(0);
   });
 
-  it('keeps the trigger row stable before chain commit and layers the first Bomb last', () => {
+  it('keeps the trigger row stable and preserves both carrier materials across the commit', () => {
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     const row = BOARD_HEIGHT - 1;
@@ -2211,6 +2232,10 @@ describe('Endgame undo presentation reset', () => {
     const state = {
       ...createInitialState(0x1a16_43b, 'sprint'),
       board,
+      mutationCarriers: [
+        { id: 3, item: 'bomb', cells: [{ x: 4, y: row }] },
+        { id: 4, item: 'bomb', cells: [{ x: 9, y: row }] },
+      ],
       phase: 'line-clear',
       phaseTicks: 11,
       pendingClearRows: [row],
@@ -2228,17 +2253,18 @@ describe('Endgame undo presentation reset', () => {
       mutationBombOutcome: 'chain-clear',
     }], state);
     internals.drawPieces(state, { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false });
-    expect(groups.mock.calls.some((call) => call[1].length === 10 && call[3] === 1)).toBe(true);
+    expect(groups.mock.calls.flatMap(call => call[1])).toHaveLength(10);
+    expect(groups.mock.calls.every(call => call[3] === 1)).toBe(true);
     expect(internals.pendingBombClearOutcome).toBe('chain-clear');
 
-    const order: string[] = [];
-    internals.drawCellGroups = () => { order.push('board'); };
-    internals.drawMutationPieceMaterial = () => { order.push('origin'); };
+    internals.previousCarriers = state.mutationCarriers;
+    const before = groups.mock.calls.map(call => call.slice(1));
+    groups.mockClear();
     internals.consumeEvents([chainClearEvent([{ x: 4, y: row }], [row])], undefined, board);
     internals.drawMutationChainClear(createGraphicsRecorder().graphics, internals.mutationFlash!, {
       x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false,
     });
-    expect(order.at(-1)).toBe('origin');
+    expect(groups.mock.calls.map(call => call.slice(1))).toEqual(before);
   });
 
   it('clamps a hidden trigger to the nearest visible boundary without hidden delay', () => {
@@ -2250,11 +2276,11 @@ describe('Endgame undo presentation reset', () => {
     previousBoard[VISIBLE_START_ROW]![4] = 'T';
     internals.consumeEvents([chainClearEvent([{ x: 4, y: 3 }], [3])], undefined, previousBoard);
     const flash = internals.mutationFlash!;
+    internals.drawCellGroups = () => {};
     const firstVisibleBeat = createGraphicsRecorder();
     flash.elapsed = 50;
     internals.drawMutationChainClear(firstVisibleBeat.graphics, flash, layout);
-    expect(new Set(firstVisibleBeat.operations.filter((operation) => operation.kind === 'circle')
-      .map((operation) => operation.values[1]))).toEqual(new Set([layout.cell * .5]));
+    expect(firstVisibleBeat.operations.filter(op => op.kind === 'roundRect').map(op => op.values[1])).toEqual([0]);
     expect(firstVisibleBeat.operations.some((operation) => operation.kind === 'rect')).toBe(false);
   });
 
@@ -2273,19 +2299,74 @@ describe('Endgame undo presentation reset', () => {
     expect(internals.mutationParticles.every((particle) => !particle.active)).toBe(true);
     flash.elapsed = 220 + 56;
     const reached = createGraphicsRecorder();
+    const intact = vi.spyOn(internals, 'drawCellGroups');
     internals.drawMutationChainClear(reached.graphics, flash, layout);
-    expect(reached.operations.some((operation) => (
-      operation.kind === 'circle' && operation.values[0] === layout.cell * 8.5
-    ))).toBe(false);
+    expect(intact.mock.calls.flatMap(call => call[1])).toEqual([{ x: 8, y: 12 }]);
+    expect(reached.operations.filter(op => op.kind === 'poly').some(op =>
+      op.values.some((v, i) => i % 2 === 0 && Math.abs(v - 8.5 * layout.cell) < layout.cell * .5),
+    )).toBe(false);
     flash.elapsed = flash.duration;
     const complete = createGraphicsRecorder();
-    internals.drawCellGroups = () => {};
-    internals.drawMutationPieceMaterial = () => {};
     internals.drawMutationChainClear(complete.graphics, flash, layout);
     expect(complete.operations).toEqual([]);
   });
 
-  it('uses static directional reduced-motion blasts without particles, rings, or shake', () => {
+  it('keeps the interior clear once the last occupied row has broken away', () => {
+    const internals = new TetrisRendererClass() as unknown as RendererInternals;
+    const layout = { x: 6, y: 5, width: 200, height: 400, cell: 20, compact: false };
+    const row = BOARD_HEIGHT - 2;
+    const board = createBoard();
+    board[row]!.fill('J');
+    internals.consumeEvents([chainClearEvent([{ x: 6, y: row }], [row])], undefined, board);
+    const flash = internals.mutationFlash!;
+    for (const time of [480, 752, 1170]) {
+      flash.elapsed = time;
+      const frame = createGraphicsRecorder();
+      internals.drawMutationChainClear(frame.graphics, flash, layout);
+      const geometry = frame.operations.filter(op => op.values.length);
+      expect(geometry.some(op => op.kind === 'segment')).toBe(true);
+      for (const op of geometry) {
+        const x = op.kind === 'rect' ? [op.values[0]!, op.values[0]! + op.values[2]!]
+          : op.values.filter((_, i) => i % 2 === 0);
+        expect(x.every(v => v < layout.x + layout.cell) ||
+          x.every(v => v > layout.x + layout.width - layout.cell)).toBe(true);
+      }
+    }
+  });
+
+  it('holds the queued outgoing stack under a new lock and releases it after the chain', () => {
+    const internals = new TetrisRendererClass() as unknown as RendererInternals;
+    const layout = { x: 0, y: 0, width: 200, height: 400, cell: 20, compact: false };
+    const row = BOARD_HEIGHT - 1;
+    const old = createBoard();
+    old[row]!.fill('S');
+    const board = createBoard();
+    board[row]![1] = 'Z';
+    const state = { ...createInitialState(1157, 'sprint'), board };
+    Object.assign(internals, {
+      pieceGraphics: createGraphicsRecorder().graphics,
+      survivalEntryGraphics: createGraphicsRecorder().graphics,
+      survivalEntryMaskGraphics: createGraphicsRecorder().graphics,
+      pieceMaskGraphics: createGraphicsRecorder().graphics,
+    });
+    internals.consumeEvents([mutationEvent('freeze', [{ x: 6, y: row }])]);
+    internals.consumeEvents([chainClearEvent([{ x: 6, y: row }], [row])], state, old);
+    const order: unknown[] = [];
+    internals.drawCellGroups = (_, cells, type) => { if (cells.length) order.push(type); };
+    const draw = () => {
+      order.length = 0;
+      internals.drawPieces(state, layout);
+      return order;
+    };
+    expect(draw()).toEqual(['S', 'Z']);
+    internals.advanceEffects(internals.mutationFlash!.duration);
+    expect(internals.mutationFlash?.bombOutcome).toBe('chain-clear');
+    expect(draw()).toEqual(['S', 'Z']);
+    internals.advanceEffects(internals.mutationFlash!.duration);
+    expect(draw()).toEqual(['Z']);
+  });
+
+  it('fades affected cells in place in reduced motion without particles, sweeps or shake', () => {
     const renderer = new TetrisRendererClass();
     renderer.setOptions({ reducedMotion: true });
     const internals = renderer as unknown as RendererInternals;
@@ -2302,19 +2383,20 @@ describe('Endgame undo presentation reset', () => {
     flash.elapsed = 50;
     const source = createGraphicsRecorder();
     internals.drawMutationChainClear(source.graphics, flash, layout);
-    expect(source.operations.filter((operation) => operation.kind === 'circle')).toHaveLength(1);
+    expect(source.operations.filter(op => op.kind === 'roundRect').map(op => op.values[1])).toEqual([6 * layout.cell]);
     expect(source.operations.some((operation) => operation.kind === 'stroke')).toBe(false);
     expect(source.operations.some((operation) => operation.kind === 'segment')).toBe(false);
 
     flash.elapsed = 70;
     const neighbours = createGraphicsRecorder();
     internals.drawMutationChainClear(neighbours.graphics, flash, layout);
-    expect(new Set(neighbours.operations.filter((operation) => operation.kind === 'circle')
+    expect(new Set(neighbours.operations.filter((operation) => operation.kind === 'roundRect')
       .map((operation) => operation.values[1]))).toEqual(new Set([
-      layout.cell * 5.5,
-      layout.cell * 6.5,
-      layout.cell * 7.5,
+      layout.cell * 5,
+      layout.cell * 6,
+      layout.cell * 7,
     ]));
+    expect(neighbours.operations.every(op => op.kind === 'roundRect' || op.kind === 'fill')).toBe(true);
     expect(neighbours.operations.some((operation) => operation.kind === 'stroke')).toBe(false);
     expect(internals.mutationParticles.every((particle) => !particle.active)).toBe(true);
     internals.impact = 0;

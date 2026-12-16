@@ -12,6 +12,7 @@ import {
   type Ticker,
 } from 'pixi.js';
 import { itemMatrices, loadTileTextures, pieceMatrices, stoneMatrices, type TileTextures } from './tileTextures';
+import { captureChainSurface, chainDelay, drawChainCuts, drawChainLight, type ChainCut } from './chainClear';
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -222,13 +223,14 @@ interface MutationFlash {
   score: number;
   /** Bomb fragments are armed at impact; every other family emits at activation. */
   particlesEmitted: boolean;
-  /** Immutable board snapshot retained only until a deferred Bomb impact begins. */
+  /** Immutable board used by the ordinary Bomb's deferred fragments. */
   particlePreviousBoard: GameState['board'] | null;
+  chainSurface: ReturnType<typeof captureChainSurface> | null;
+  chainPlan: ReturnType<typeof mutationChainPresentationPlan> | null;
   /** Stable board columns touched by the carrier that activated this item. */
   triggerColumns: readonly number[];
   bombOutcome: 'blast' | 'chain-clear' | null;
   blastRows: readonly number[];
-  chainOriginCells: readonly Cell[];
   /** Exact pre-clear full rows; the carrier geometry is not a vertical origin. */
   chainTriggerRows: readonly number[];
 }
@@ -240,9 +242,9 @@ interface MutationFlashRequest {
   multiplierFactor: 2 | 4;
   score: number;
   previousBoard: GameState['board'] | null;
+  chainSurface: ReturnType<typeof captureChainSurface> | null;
   bombOutcome: 'blast' | 'chain-clear' | null;
   blastRows: readonly number[];
-  chainOriginCells: readonly Cell[];
   chainTriggerRows: readonly number[];
 }
 
@@ -399,10 +401,6 @@ export interface RendererBoardCapture {
 }
 
 const easeOutCubic = (value: number): number => 1 - Math.pow(1 - value, 3);
-const BLAST_OUTLINE = [
-  12, 0, 15, 7, 22, 3, 18, 11, 24, 14, 17, 16,
-  19, 23, 12, 19, 5, 23, 7, 16, 0, 14, 6, 11, 2, 3, 9, 7,
-];
 const CLASSIC_FEEDBACK_LIMIT = 6;
 const SURVIVAL_ENTRY_RISE_MS = 680;
 const SURVIVAL_ENTRY_SETTLE_MS = 140;
@@ -594,6 +592,7 @@ export class TetrisRenderer {
   private readonly carrierFaces = new Map<number, readonly Matrix[]>();
   private mutationClockMs = 0;
   private previousBoard: GameState['board'] | null = null;
+  private previousCarriers: GameState['mutationCarriers'] = [];
   private options: RenderOptions = {
     reducedMotion: false,
     modeSwitch: false,
@@ -774,6 +773,7 @@ export class TetrisRenderer {
     this.drawPreviews(state, layout);
     this.updateSnapshot(state, layout, app);
     this.previousBoard = state.board;
+    this.previousCarriers = state.mutationCarriers;
   }
 
   getSnapshot(): RendererSnapshot {
@@ -1074,6 +1074,14 @@ export class TetrisRenderer {
       : 0;
 
     this.drawCommittedOrdinaryMultiLineClearBodies(graphics, layout);
+
+    // Keep the old stack visible if a prior item is finishing. New playable pieces
+    // and fast drops always draw in front of the outgoing board.
+    if (state.mode === 'sprint') {
+      const chain = this.mutationFlash?.chainSurface ? this.mutationFlash
+        : this.mutationFlashQueue.find(request => request.chainSurface);
+      if (chain) this.drawMutationChainClear(graphics, chain, layout);
+    }
 
     state.board.forEach((row, boardY) => {
       if (boardY < VISIBLE_START_ROW) return;
@@ -2057,7 +2065,9 @@ export class TetrisRenderer {
     // The value belongs above every sparkle, including the tail of a previous activation.
     const reward = this.mutationFlash?.item === 'multiplier';
     if (reward) this.drawMutationParticles(mutationGraphics, layout);
-    if (this.mutationFlash) this.drawMutationActivationEffect(mutationGraphics, this.mutationFlash, layout);
+    if (this.mutationFlash && this.mutationFlash.bombOutcome !== 'chain-clear') {
+      this.drawMutationActivationEffect(mutationGraphics, this.mutationFlash, layout);
+    }
     if (!reward) this.drawMutationParticles(mutationGraphics, layout);
     this.drawOrdinaryMultiLineClearCueFaces(graphics, layout);
     this.drawOrdinaryLineClearRewardTails(graphics, layout);
@@ -3290,11 +3300,6 @@ export class TetrisRenderer {
     const anchorY = layout.y + (minY + maxY + 1) * layout.cell / 2;
     const strokeWidth = Math.max(1, layout.cell * 0.06);
 
-    if (flash.item === 'bomb' && flash.bombOutcome === 'chain-clear') {
-      this.drawMutationChainClear(graphics, flash, layout);
-      return;
-    }
-
     if (this.options.reducedMotion) {
       if (flash.item === 'freeze') {
         const sourceCells = [...cells]
@@ -3676,6 +3681,7 @@ export class TetrisRenderer {
 
   private clearMutationVisualState(): void {
     this.carrierFaces.clear();
+    this.previousCarriers = [];
     this.mutationFields.clear();
     this.mutationFlashQueue.length = 0;
     this.pendingBombClearOutcome = null;
@@ -3733,10 +3739,11 @@ export class TetrisRenderer {
       score: request.score,
       particlesEmitted: this.options.reducedMotion || request.item !== 'bomb',
       particlePreviousBoard: request.previousBoard,
+      chainSurface: request.chainSurface,
+      chainPlan,
       triggerColumns: this.mutationColumnsFor(request.triggerCells),
       bombOutcome: request.bombOutcome,
       blastRows: request.blastRows,
-      chainOriginCells: request.chainOriginCells,
       chainTriggerRows: request.chainTriggerRows,
     };
     if (request.bombOutcome) this.pendingBombClearOutcome = null;
@@ -3762,6 +3769,7 @@ export class TetrisRenderer {
     const timeline = createMutationChainTimeline(nextPlan.durationMs, nextPlan.revealMs);
     timeline.advance(progress * timeline.duration);
     flash.timeline = timeline;
+    flash.chainPlan = nextPlan;
     flash.elapsed = timeline.elapsed;
     flash.duration = timeline.duration;
   }
@@ -4221,12 +4229,13 @@ export class TetrisRenderer {
         triggerCells: event.triggerCells ?? [],
         multiplierFactor: event.multiplierFactor ?? 2,
         score: event.score,
-        previousBoard,
+        previousBoard: event.bombOutcome === 'chain-clear' ? null : previousBoard,
+        chainSurface: previousBoard && event.bombOutcome === 'chain-clear'
+          ? captureChainSurface(previousBoard, this.previousCarriers, this.carrierFaces,
+              event.chainOriginCells, event.chainTriggerRows)
+          : null,
         bombOutcome: event.item === 'bomb' ? event.bombOutcome : null,
         blastRows: event.item === 'bomb' ? event.blastRows : [],
-        chainOriginCells: event.item === 'bomb' && event.bombOutcome === 'chain-clear'
-          ? event.chainOriginCells
-          : [],
         chainTriggerRows: event.item === 'bomb' && event.bombOutcome === 'chain-clear'
           ? event.chainTriggerRows
           : [],
@@ -4236,107 +4245,53 @@ export class TetrisRenderer {
 
   private drawMutationChainClear(
     graphics: Graphics,
-    flash: MutationFlash,
+    flash: MutationFlash | MutationFlashRequest,
     layout: BoardLayout,
   ): void {
-    const board = flash.particlePreviousBoard;
-    if (!board) return;
-    const token = MUTATION_VFX_TOKENS.bomb;
-    const plan = mutationChainPresentationPlan(flash.chainTriggerRows, this.options.reducedMotion);
-    const visibleOriginCells = flash.chainOriginCells
-      .filter((cell) => cell.y >= VISIBLE_START_ROW && cell.y < BOARD_HEIGHT)
-      .map((cell) => ({ x: cell.x, y: cell.y - VISIBLE_START_ROW }));
-
-    for (const { row, distance, startMs } of plan.rowBeats) {
-      const progress = flash.elapsed < startMs
-        ? 0
-        : Math.min(1, (flash.elapsed - startMs) / plan.fadeMs);
-      const cellAlpha = flash.elapsed < startMs ? 1 : Math.max(0, 1 - progress);
-      for (let x = 0; x < BOARD_WIDTH; x += 1) {
-        const material = board[row]?.[x];
-        if (!material || cellAlpha <= 0) continue;
-        this.drawCellGroups(
-          graphics,
-          [{ x, y: row - VISIBLE_START_ROW }],
-          material,
-          cellAlpha,
-          { originX: layout.x, originY: layout.y, unit: layout.cell },
-        );
+    const surface = flash.chainSurface;
+    if (!surface) return;
+    const plan = 'chainPlan' in flash ? flash.chainPlan : null;
+    const time = 'elapsed' in flash ? flash.elapsed : 0;
+    if (plan && time >= plan.durationMs) return;
+    const reduced = this.options.reducedMotion;
+    const base = { originX: layout.x, originY: layout.y, unit: layout.cell, offsetY: 0 };
+    const cuts: ChainCut[] = [];
+    for (const group of surface.groups) {
+      const options = group.faces ? { ...base, faces: group.faces } : base;
+      const draw = (cells: Cell[], alpha: number) => {
+        if (group.item) {
+          this.drawMutationPieceMaterial(graphics, cells, group.type, group.item, alpha, 'settled', options);
+        } else {
+          this.drawCellGroups(graphics, cells, group.type, alpha, options);
+        }
+      };
+      if (!plan || time < plan.revealMs) {
+        draw(group.cells, 1);
+        continue;
       }
-      if (flash.elapsed < startMs) continue;
-      const alpha = Math.max(0, 1 - progress);
-      if (alpha <= 0) continue;
-      const rowY = layout.y + (row - VISIBLE_START_ROW) * layout.cell;
-      const occupiedColumns = Array.from({ length: BOARD_WIDTH }, (_, x) => x)
-        .filter((x) => board[row]?.[x]);
-      const anchorColumns = occupiedColumns.length > 0
-        ? [...new Set([
-            occupiedColumns[0]!,
-            occupiedColumns[Math.floor((occupiedColumns.length - 1) / 2)]!,
-            occupiedColumns.at(-1)!,
-          ])]
-        : [Math.floor(BOARD_WIDTH / 2)];
-      const localProgress = this.options.reducedMotion ? 0 : progress;
-      const rowCenterY = rowY + layout.cell * .5;
-      for (let index = 0; index < anchorColumns.length; index += 1) {
-        const column = anchorColumns[index]!;
-        const centerX = layout.x + (column + .5) * layout.cell;
-        const seed = (row * 17 + column * 11 + index * 7) % 19;
-        const coreScale = 1 - localProgress * .22;
-        const radius = layout.cell * (.43 + (seed % 3) * .044 + localProgress * .17);
-        const burst = BLAST_OUTLINE.map((position, i) => (
-          (i % 2 === 0 ? centerX : rowCenterY) + (position - 12) * radius / 12
-        ));
-        graphics.poly(burst).fill({
-          color: distance === 0 ? token.palette.highlight : token.palette.primary,
-          alpha: (distance === 0 ? .95 : .8) * alpha,
-        });
-        graphics
-          .circle(centerX, rowCenterY, layout.cell * (.135 + (seed % 2) * .018) * coreScale)
-          .fill({ color: distance === 0 ? token.palette.primary : token.palette.highlight, alpha: .96 * alpha });
-        if (this.options.reducedMotion) continue;
-        const ringRadius = layout.cell * (.44 + localProgress * .47 + (seed % 3) * .025);
-        graphics
-          .circle(centerX, rowCenterY, ringRadius)
-          .stroke({
-            color: token.palette.highlight,
-            alpha: (distance === 0 ? .72 : .48) * alpha,
-            width: Math.max(1, layout.cell * .055),
-          });
-        const fragmentProgress = Math.sin(localProgress * Math.PI);
-        for (let fragment = 0; fragment < 3; fragment += 1) {
-          const direction = ((seed + fragment * 6) % 18) / 18 * Math.PI * 2;
-          const travel = layout.cell * (.18 + fragmentProgress * (.34 + fragment * .07));
-          this.drawMutationFragment(
-            graphics,
-            centerX + Math.cos(direction) * travel,
-            rowCenterY + Math.sin(direction) * travel * .62,
-            layout.cell * (.15 + fragment * .025),
-            layout.cell * .07,
-            direction + localProgress * .9,
-            fragment === 1 ? token.palette.highlight : token.palette.primary,
-            .68 * alpha,
-          );
+      const intact: Cell[] = [];
+      for (const cell of group.cells) {
+        const beat = plan.rowBeats[cell.y]!;
+        const elapsed = time - beat.startMs;
+        if (elapsed >= plan.fadeMs) continue;
+        if (elapsed < (reduced ? 0 : plan.beatMs * chainDelay(cell.x, surface.originX))) {
+          intact.push(cell);
+        } else if (reduced) {
+          const alpha = 1 - elapsed / plan.fadeMs;
+          draw([cell], alpha);
+          graphics.roundRect(layout.x + cell.x * layout.cell, layout.y + cell.y * layout.cell,
+            layout.cell, layout.cell, 1.5)
+            .fill({ color: MUTATION_VFX_TOKENS.bomb.palette.highlight, alpha: .32 * alpha });
+        } else {
+          const material = group.item ? this.mutationMaterial(group.item) : this.materialFor(group.type);
+          cuts.push({ cell, material, elapsed });
         }
       }
+      if (intact.length) draw(intact, 1);
     }
-
-    if (flash.elapsed < plan.revealMs && visibleOriginCells.length > 0) {
-      this.drawMutationPieceMaterial(
-        graphics,
-        visibleOriginCells,
-        'T',
-        'bomb',
-        1,
-        'settled',
-        {
-          originX: layout.x,
-          originY: layout.y,
-          unit: layout.cell,
-          scale: 1 + (1 - flash.elapsed / plan.revealMs) * .06,
-        },
-      );
-    }
+    if (reduced || !plan) return;
+    drawChainCuts(graphics, layout, plan, surface.originX, cuts);
+    drawChainLight(graphics, layout, plan, time, surface.originX, surface.originRow);
   }
 
   private advanceEffects(deltaMs: number): void {
