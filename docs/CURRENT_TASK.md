@@ -2,6 +2,9 @@
 
 ## T53 · Clearer Bomb attacks · 2026-12-16
 
+Local QA passed for source `5708979f` and evidence `c04f729d`.
+Review `ce255710` covers both Bomb sounds. Publication remains paused.
+
 From `16e641b2`, the player finds the new sounds muffled. Give
 both impacts a distinct snap and a lighter low end, preserving
 the pitched character of the surrounding effects. The coordinator

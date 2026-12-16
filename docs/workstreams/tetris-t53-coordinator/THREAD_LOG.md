@@ -50,3 +50,14 @@ Evidence checkpoint
 - `docs/workstreams/tetris-t53-coordinator/THREAD_LOG.md`
 
 No blocker. Next step is independent QA. Local review only.
+
+## 2026-12-16 · Local closeout
+
+Read the verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md` at
+`ce25571067227ab25dd4820c6f5d8a864f816272`. Local QA passed on source `5708979f`
+and evidence `c04f729d`. Rechecked all six recorded hashes.
+Removed audition drafts, temporary scripts and frames. The 18
+inherited working changes remain. This checkpoint covers this
+log, the T53 status in `docs/CURRENT_TASK.md` and
+`docs/logs/CHANGELOG.md`. No blocker. The next step is player
+review on their device. No push or deployment.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-16 — T53 · Clearer Bomb attacks
+
+- Added a short snap to both Bomb hits, trimmed the bass and
+  brought out the sound of individual chips. Kept the action
+  pitches, gain settings and visual timing. [Compare the mixes](../evidence/t53/before-after.wav)
+  or [listen in play](../evidence/t53/TetraMorph-in-play.mp4).
+- Source `5708979f` passed typecheck, 830 tests with 17 skipped
+  and the build. Vite flagged a 657.57 kB main chunk. Local QA
+  `ce255710` reviewed the [16 playback cases](../evidence/t53/verification.json)
+  and [sound bank](../../licenses/audio/t53-bomb.json).
+  Publication remains paused.
+
 ## 2026-12-16 — T52 · Bomb sounds follow the game’s action cues
 
 - The ordinary Bomb starts with the hard-drop tones and a short
