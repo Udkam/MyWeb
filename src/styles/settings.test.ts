@@ -31,6 +31,11 @@ describe('Settings', () => {
     expect(themesCss).not.toContain('.settings-console__tabs');
   });
 
+  it('keeps the hover frame on other buttons and suppresses tap highlights on the two switches', () => {
+    expect(settingsCss).toMatch(/\.settings-console button:hover:not\(:disabled, \.audio-toggle, \.motion-toggle\)\s*\{[^}]*box-shadow: inset/);
+    expect(settingsCss).toMatch(/\.settings-console :is\(\.audio-toggle, \.motion-toggle\)\s*\{\s*-webkit-tap-highlight-color: transparent;/);
+  });
+
   it('keeps palette choices side by side and rearranges long English pace names', () => {
     expect(themesCss).toMatch(/\.visual-theme-control > div\s*\{[^}]*grid-template-columns:\s*repeat\(3,/);
     expect(themesCss).not.toMatch(/\.visual-theme-control > div\s*\{[^}]*grid-template-columns:\s*minmax/);
