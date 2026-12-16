@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-17 — T55 · Bomb attack and level
+
+- Kept the T54 instruments and added one 70 ms burst to each
+  impact. At unchanged game volume, the first 100 ms gained
+  5.7 dB for ordinary and 5.2 dB for chain. [Compare the two versions](../evidence/t55/before-after.wav)
+  or [listen in play](../evidence/t55/TetraMorph-in-play.mp4).
+- Source `58b9e79f` passed typecheck, 830 tests with 17 skipped
+  and the build. Vite flagged a 657.73 kB main chunk. Local QA
+  `92fa38d5` reviewed the [16 playback cases](../evidence/t55/verification.json)
+  and the [unchanged sound bank](../../licenses/audio/t54-bomb.json).
+  Publication remains paused.
+
 ## 2026-12-17 — T54 · Shared game instruments
 
 - Both Bomb effects use the hard-drop and Multiplier voices with

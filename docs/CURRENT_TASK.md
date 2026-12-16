@@ -2,6 +2,9 @@
 
 ## T55 · Bomb attack and level · 2026-12-17
 
+Local QA passed for source `58b9e79f` and evidence `7bf5061b`.
+Review `92fa38d5` covers both Bomb sounds. Publication remains paused.
+
 From `e5527dbd`, the player wants a little more explosive force
 and more volume on top of the current instruments. The coordinator
 owns Bomb playback and direct audio tests. Keep the T54 bank, restore
