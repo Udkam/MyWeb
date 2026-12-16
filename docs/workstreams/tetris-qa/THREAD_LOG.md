@@ -1,5 +1,24 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T52-QA-001 · Both Bomb cues pass local mix review
+
+- Reviewed `c7f2da5eee1e7c9d1c8366bc41109370de4b0235..66740c402044b303f6fd74bd64921c8a5230833a`
+  and direct evidence child `ec5bcbd3c797a6dcc185225afd2e9bd95425da91`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Listened to the gameplay WAV and both comparisons. The ordinary hit
+  decays quickly and the chain adds a distinct rise. The bank, restored
+  takes and sole CC0 Studio sample match their hashes. The fallback
+  shares the rotation and drop pitches and schedules one voice.
+- Checked all 16 recorded cases including missing assets, reduced motion,
+  mute and cancel. Normal hits stay at 220 and 88 ms within 600 ms.
+  WAV and decoded AAC align at zero shift. Compared with T50, window
+  energy fell by 2.44 and 3.26 dB. The line clear is byte-identical.
+  Outside the allowed windows one chain sample differs by one PCM16 unit.
+- Used `git log`, `git diff --check`, `git diff`, `git show`, read-only
+  Node checks, `ffprobe` and `ffmpeg`. Reused Ego results, typecheck,
+  53 targeted and 830 full passes, 17 skips and build with size warning.
+- No blocker. Keep local for player feedback. Publication remains paused.
+
 ## 2026-12-16 — T51-QA-001 · Ordinary Bomb fragments pass local review
 
 - Reviewed `90a49b7f454287c62f2c83dac193b31a1430d3a3..da63de66a689858b2e9ded47444787c2512ff57c`
