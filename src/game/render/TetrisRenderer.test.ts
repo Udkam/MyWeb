@@ -2494,37 +2494,25 @@ describe('Endgame undo presentation reset', () => {
     ))).toBe(false);
   });
 
-  it('accelerates suspended grains only while falling and pulses the actual supporting cell', async () => {
+  it('keeps the gravity material static during descent, landing and reduced motion', async () => {
     const { Texture } = await import('pixi.js');
     const renderer = new TetrisRendererClass();
     const internals = renderer as unknown as RendererInternals;
     Object.assign(internals, { tiles: { mutation: Texture.WHITE } });
-    const draw = (role: MutationMaterialRole, unit = 32) => {
+    const draw = (role: MutationMaterialRole) => {
       const recorder = createGraphicsRecorder();
-      internals.drawMutationPieceMaterial(recorder.graphics, [{ x: 0, y: 0 }], 'T', 'collapse', 1,
-        role, { originX: 0, originY: 0, unit });
-      return recorder.operations.filter(o => o.kind === 'fill'
-        && [0xffffff, 0xffc7fc, 0xffddff].includes((o.options as { color: number }).color));
+      internals.drawMutationPieceMaterial(recorder.graphics, [{ x: 0, y: 0 }], 'J', 'collapse', 1,
+        role, { originX: 0, originY: 0, unit: 32, active: role === 'active' });
+      return recorder.operations;
     };
-    const sample = (time: number) => {
-      Object.assign(internals, { mutationClockMs: time });
-      const recorder = createGraphicsRecorder();
-      internals.drawMutationPieceMaterial(recorder.graphics, [{ x: 0, y: 0 }], 'I', 'collapse', 1,
-        'active', { originX: 0, originY: 0, unit: 32 });
-      return recorder.operations.find(op => op.kind === 'segment')!.values[3]!;
-    };
-    const [a, b, c] = [80, 200, 320].map(sample);
-    expect(b!).toBeGreaterThan(a!);
-    expect(c! - b!).toBeGreaterThan(b! - a!);
-    expect(draw('active')).toHaveLength(3);
-    expect(draw('active', 8)).toHaveLength(0);
-    for (const role of ['ghost', 'next', 'settled', 'clear'] as const) expect(draw(role)).toHaveLength(0);
-    internals.lockPulse = { cells: [{ x: 0, y: VISIBLE_START_ROW }], piece: 'T', strength: 1, duration: 100, elapsed: 5 };
-    expect(draw('settled')).toHaveLength(1);
-    internals.lockPulse.cells[0]!.y++;
-    expect(draw('settled')).toHaveLength(0);
+    const moving = draw('active'), resting = draw('settled');
+    internals.advanceEffects(237);
+    expect(draw('active')).toEqual(moving);
+    internals.lockPulse = { cells: [{ x: 0, y: VISIBLE_START_ROW }], piece: 'J', strength: 1, duration: 100, elapsed: 10 };
+    expect(draw('settled')).toEqual(resting);
     renderer.setOptions({ reducedMotion: true });
-    expect(draw('active')).toHaveLength(0);
+    expect(draw('active')).toEqual(moving);
+    expect(draw('settled')).toEqual(resting);
   });
 
   it('gives each rotated gravity cell its own upright crop away from the other materials', async () => {
