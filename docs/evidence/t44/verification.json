@@ -1,0 +1,5340 @@
+{
+  "source": "88554286501d665869899b9eca048451957e1e2a",
+  "base": "3e60b0c9059186b9b6542c98e2afc1bb8a816d8c",
+  "created": "2026-12-16T03:29:13.310Z",
+  "gates": {
+    "typecheck": "pass",
+    "unit": {
+      "passed": 819,
+      "skipped": 17
+    },
+    "build": "pass, 654.88 kB entry (198.65 kB gzip), Vite size warning",
+    "smoke": {
+      "scenes": [
+        {
+          "name": "desktop",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "desktop",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "mobile",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "mobile",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 390,
+          "scroll": 390
+        },
+        {
+          "name": "landscape",
+          "mode": "classic",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "survival",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "mutation",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        },
+        {
+          "name": "landscape",
+          "mode": "endgame/t3r-shaft-01",
+          "canvas": 1,
+          "width": 844,
+          "scroll": 844
+        }
+      ],
+      "errors": []
+    }
+  },
+  "method": {
+    "browser": "Ego Lite on loopback. Viewport emulation, no hardware touch claim. No production route.",
+    "homeLayouts": [
+      "width",
+      "height",
+      "headingWidth",
+      "headingTop",
+      "toolsBottom",
+      "gapBeforeCards",
+      "gapBelowCards",
+      "violations (tools, margin, width, buttons under 44px)"
+    ],
+    "normalList": [
+      "elapsedMs rounded",
+      "particlesEmitted",
+      "activeParticleCount",
+      "visibleLockedCells"
+    ],
+    "app": "Game QA clock and actions in /play/mutation. No forced board or activations. ArrowLeft and Space exercised after the clear. App captures are board PNGs. Result data cross-checked against render_game_to_text.",
+    "replay": "Separate seeded Core dispatch through the shipping TetrisRenderer. One 360 × 720 board, next slot outside capture. l/r move, t clockwise, d hard drop. Tick through clear and spawn. Render earlier cues to completion, advance final cue to the indicated times. -1 denotes the locked stack before activation. Only selected samples have saved PNGs.",
+    "gallery": "23 static originals, two cues, zero running animations. Overview shows the header and first section with a center crop of the result."
+  },
+  "home": {
+    "source": "88554286501d665869899b9eca048451957e1e2a",
+    "origin": "http://127.0.0.1:4318",
+    "recorded": "2026-12-16T03:20:22.132Z",
+    "results": [
+      {
+        "desktop": {
+          "title": "TetraMorph",
+          "theme": "sunstone",
+          "lang": "zh-CN",
+          "svg": "block",
+          "text": "inset(50%)",
+          "buttons": [
+            "经典",
+            "生存",
+            "异变",
+            "残局"
+          ],
+          "canvases": 0
+        },
+        "measured": {
+          "title": "TetraMorph",
+          "theme": "sunstone",
+          "lang": "zh-CN",
+          "svg": "block",
+          "text": "inset(50%)",
+          "buttons": [
+            "经典",
+            "生存",
+            "异变",
+            "残局"
+          ],
+          "canvases": 0
+        },
+        "layouts": [
+          [
+            320,
+            480,
+            274,
+            75,
+            56,
+            28,
+            15,
+            []
+          ],
+          [
+            360,
+            640,
+            324,
+            103,
+            56,
+            33,
+            75,
+            []
+          ],
+          [
+            375,
+            667,
+            338,
+            107,
+            56,
+            34,
+            79,
+            []
+          ],
+          [
+            390,
+            844,
+            351,
+            185,
+            56,
+            35,
+            158,
+            []
+          ],
+          [
+            412,
+            915,
+            371,
+            207,
+            56,
+            37,
+            180,
+            []
+          ],
+          [
+            432,
+            876,
+            389,
+            175,
+            56,
+            39,
+            147,
+            []
+          ],
+          [
+            540,
+            720,
+            418,
+            76,
+            56,
+            42,
+            49,
+            []
+          ],
+          [
+            768,
+            1024,
+            594,
+            102,
+            56,
+            60,
+            75,
+            []
+          ],
+          [
+            820,
+            1180,
+            620,
+            162,
+            56,
+            62,
+            134,
+            []
+          ],
+          [
+            1024,
+            768,
+            611,
+            99,
+            66,
+            44,
+            97,
+            []
+          ],
+          [
+            1280,
+            800,
+            637,
+            103,
+            66,
+            45,
+            101,
+            []
+          ],
+          [
+            1366,
+            768,
+            611,
+            99,
+            66,
+            44,
+            97,
+            []
+          ],
+          [
+            1536,
+            864,
+            638,
+            134,
+            66,
+            46,
+            132,
+            []
+          ],
+          [
+            1920,
+            1080,
+            638,
+            242,
+            66,
+            46,
+            240,
+            []
+          ],
+          [
+            2560,
+            1080,
+            638,
+            242,
+            66,
+            46,
+            240,
+            []
+          ],
+          [
+            320,
+            320,
+            200,
+            67,
+            50,
+            14,
+            65,
+            []
+          ],
+          [
+            390,
+            390,
+            244,
+            82,
+            50,
+            17,
+            80,
+            []
+          ],
+          [
+            320,
+            350,
+            200,
+            83,
+            50,
+            14,
+            80,
+            []
+          ],
+          [
+            360,
+            450,
+            253,
+            75,
+            56,
+            25,
+            14,
+            []
+          ],
+          [
+            440,
+            480,
+            275,
+            112,
+            50,
+            20,
+            110,
+            []
+          ],
+          [
+            500,
+            500,
+            312,
+            105,
+            50,
+            22,
+            103,
+            []
+          ],
+          [
+            504,
+            440,
+            315,
+            74,
+            50,
+            22,
+            72,
+            []
+          ],
+          [
+            520,
+            540,
+            313,
+            77,
+            56,
+            31,
+            17,
+            []
+          ],
+          [
+            560,
+            320,
+            246,
+            56,
+            50,
+            18,
+            34,
+            []
+          ],
+          [
+            568,
+            320,
+            306,
+            52,
+            52,
+            17,
+            52,
+            []
+          ],
+          [
+            640,
+            360,
+            345,
+            58,
+            52,
+            19,
+            58,
+            []
+          ],
+          [
+            700,
+            520,
+            378,
+            127,
+            52,
+            21,
+            127,
+            []
+          ],
+          [
+            702,
+            520,
+            378,
+            127,
+            52,
+            21,
+            127,
+            []
+          ],
+          [
+            740,
+            360,
+            399,
+            39,
+            52,
+            22,
+            39,
+            []
+          ],
+          [
+            812,
+            375,
+            422,
+            39,
+            52,
+            24,
+            39,
+            []
+          ],
+          [
+            844,
+            390,
+            439,
+            40,
+            52,
+            24,
+            40,
+            []
+          ],
+          [
+            896,
+            414,
+            466,
+            43,
+            52,
+            26,
+            42,
+            []
+          ],
+          [
+            960,
+            540,
+            430,
+            70,
+            66,
+            31,
+            68,
+            []
+          ],
+          [
+            1000,
+            500,
+            539,
+            60,
+            52,
+            30,
+            60,
+            []
+          ],
+          [
+            1080,
+            720,
+            573,
+            93,
+            66,
+            41,
+            91,
+            []
+          ],
+          [
+            936,
+            418,
+            471,
+            43,
+            52,
+            26,
+            43,
+            []
+          ],
+          [
+            1024,
+            512,
+            552,
+            61,
+            52,
+            31,
+            61,
+            []
+          ],
+          [
+            960,
+            320,
+            360,
+            33,
+            52,
+            20,
+            33,
+            []
+          ]
+        ]
+      },
+      {
+        "desktop": {
+          "title": "TetraMorph",
+          "theme": "mineral-mist",
+          "lang": "zh-CN",
+          "svg": "block",
+          "text": "inset(50%)",
+          "buttons": [
+            "经典",
+            "生存",
+            "异变",
+            "残局"
+          ],
+          "canvases": 0
+        },
+        "measured": {
+          "title": "TetraMorph",
+          "theme": "mineral-mist",
+          "lang": "en",
+          "svg": "block",
+          "text": "inset(50%)",
+          "buttons": [
+            "Classic",
+            "Survival",
+            "Mutation",
+            "Endgame"
+          ],
+          "canvases": 0
+        },
+        "layouts": [
+          [
+            320,
+            480,
+            274,
+            75,
+            56,
+            28,
+            15,
+            []
+          ],
+          [
+            360,
+            640,
+            324,
+            103,
+            56,
+            33,
+            75,
+            []
+          ],
+          [
+            375,
+            667,
+            338,
+            107,
+            56,
+            34,
+            79,
+            []
+          ],
+          [
+            390,
+            844,
+            351,
+            185,
+            56,
+            35,
+            158,
+            []
+          ],
+          [
+            412,
+            915,
+            371,
+            207,
+            56,
+            37,
+            180,
+            []
+          ],
+          [
+            432,
+            876,
+            389,
+            175,
+            56,
+            39,
+            147,
+            []
+          ],
+          [
+            540,
+            720,
+            418,
+            76,
+            56,
+            42,
+            49,
+            []
+          ],
+          [
+            768,
+            1024,
+            594,
+            102,
+            56,
+            60,
+            75,
+            []
+          ],
+          [
+            820,
+            1180,
+            620,
+            162,
+            56,
+            62,
+            134,
+            []
+          ],
+          [
+            1024,
+            768,
+            611,
+            99,
+            66,
+            44,
+            97,
+            []
+          ],
+          [
+            1280,
+            800,
+            637,
+            103,
+            66,
+            45,
+            101,
+            []
+          ],
+          [
+            1366,
+            768,
+            611,
+            99,
+            66,
+            44,
+            97,
+            []
+          ],
+          [
+            1536,
+            864,
+            638,
+            134,
+            66,
+            46,
+            132,
+            []
+          ],
+          [
+            1920,
+            1080,
+            638,
+            242,
+            66,
+            46,
+            240,
+            []
+          ],
+          [
+            2560,
+            1080,
+            638,
+            242,
+            66,
+            46,
+            240,
+            []
+          ],
+          [
+            320,
+            320,
+            200,
+            67,
+            50,
+            14,
+            65,
+            []
+          ],
+          [
+            390,
+            390,
+            244,
+            82,
+            50,
+            17,
+            80,
+            []
+          ],
+          [
+            320,
+            350,
+            200,
+            83,
+            50,
+            14,
+            80,
+            []
+          ],
+          [
+            360,
+            450,
+            253,
+            75,
+            56,
+            25,
+            14,
+            []
+          ],
+          [
+            440,
+            480,
+            275,
+            112,
+            50,
+            20,
+            110,
+            []
+          ],
+          [
+            500,
+            500,
+            312,
+            105,
+            50,
+            22,
+            103,
+            []
+          ],
+          [
+            504,
+            440,
+            315,
+            74,
+            50,
+            22,
+            72,
+            []
+          ],
+          [
+            520,
+            540,
+            313,
+            77,
+            56,
+            31,
+            17,
+            []
+          ],
+          [
+            560,
+            320,
+            246,
+            56,
+            50,
+            18,
+            34,
+            []
+          ],
+          [
+            568,
+            320,
+            306,
+            52,
+            52,
+            17,
+            52,
+            []
+          ],
+          [
+            640,
+            360,
+            345,
+            58,
+            52,
+            19,
+            58,
+            []
+          ],
+          [
+            700,
+            520,
+            378,
+            127,
+            52,
+            21,
+            127,
+            []
+          ],
+          [
+            702,
+            520,
+            378,
+            127,
+            52,
+            21,
+            127,
+            []
+          ],
+          [
+            740,
+            360,
+            399,
+            39,
+            52,
+            22,
+            39,
+            []
+          ],
+          [
+            812,
+            375,
+            422,
+            39,
+            52,
+            24,
+            39,
+            []
+          ],
+          [
+            844,
+            390,
+            439,
+            40,
+            52,
+            24,
+            40,
+            []
+          ],
+          [
+            896,
+            414,
+            466,
+            43,
+            52,
+            26,
+            42,
+            []
+          ],
+          [
+            960,
+            540,
+            430,
+            70,
+            66,
+            31,
+            68,
+            []
+          ],
+          [
+            1000,
+            500,
+            539,
+            60,
+            52,
+            30,
+            60,
+            []
+          ],
+          [
+            1080,
+            720,
+            573,
+            93,
+            66,
+            41,
+            91,
+            []
+          ],
+          [
+            936,
+            418,
+            471,
+            43,
+            52,
+            26,
+            43,
+            []
+          ],
+          [
+            1024,
+            512,
+            552,
+            61,
+            52,
+            31,
+            61,
+            []
+          ],
+          [
+            960,
+            320,
+            360,
+            33,
+            52,
+            20,
+            33,
+            []
+          ]
+        ]
+      },
+      {
+        "desktop": {
+          "title": "TetraMorph",
+          "theme": "deep-tide",
+          "lang": "zh-CN",
+          "svg": "block",
+          "text": "inset(50%)",
+          "buttons": [
+            "经典",
+            "生存",
+            "异变",
+            "残局"
+          ],
+          "canvases": 0
+        },
+        "measured": {
+          "title": "TetraMorph",
+          "theme": "deep-tide",
+          "lang": "zh-CN",
+          "svg": "block",
+          "text": "inset(50%)",
+          "buttons": [
+            "经典",
+            "生存",
+            "异变",
+            "残局"
+          ],
+          "canvases": 0
+        },
+        "layouts": [
+          [
+            320,
+            480,
+            274,
+            75,
+            56,
+            28,
+            15,
+            []
+          ],
+          [
+            360,
+            640,
+            324,
+            103,
+            56,
+            33,
+            75,
+            []
+          ],
+          [
+            375,
+            667,
+            338,
+            107,
+            56,
+            34,
+            79,
+            []
+          ],
+          [
+            390,
+            844,
+            351,
+            185,
+            56,
+            35,
+            158,
+            []
+          ],
+          [
+            412,
+            915,
+            371,
+            207,
+            56,
+            37,
+            180,
+            []
+          ],
+          [
+            432,
+            876,
+            389,
+            175,
+            56,
+            39,
+            147,
+            []
+          ],
+          [
+            540,
+            720,
+            418,
+            76,
+            56,
+            42,
+            49,
+            []
+          ],
+          [
+            768,
+            1024,
+            594,
+            102,
+            56,
+            60,
+            75,
+            []
+          ],
+          [
+            820,
+            1180,
+            620,
+            162,
+            56,
+            62,
+            134,
+            []
+          ],
+          [
+            1024,
+            768,
+            611,
+            99,
+            66,
+            44,
+            97,
+            []
+          ],
+          [
+            1280,
+            800,
+            637,
+            103,
+            66,
+            45,
+            101,
+            []
+          ],
+          [
+            1366,
+            768,
+            611,
+            99,
+            66,
+            44,
+            97,
+            []
+          ],
+          [
+            1536,
+            864,
+            638,
+            134,
+            66,
+            46,
+            132,
+            []
+          ],
+          [
+            1920,
+            1080,
+            638,
+            242,
+            66,
+            46,
+            240,
+            []
+          ],
+          [
+            2560,
+            1080,
+            638,
+            242,
+            66,
+            46,
+            240,
+            []
+          ],
+          [
+            320,
+            320,
+            200,
+            67,
+            50,
+            14,
+            65,
+            []
+          ],
+          [
+            390,
+            390,
+            244,
+            82,
+            50,
+            17,
+            80,
+            []
+          ],
+          [
+            320,
+            350,
+            200,
+            83,
+            50,
+            14,
+            80,
+            []
+          ],
+          [
+            360,
+            450,
+            253,
+            75,
+            56,
+            25,
+            14,
+            []
+          ],
+          [
+            440,
+            480,
+            275,
+            112,
+            50,
+            20,
+            110,
+            []
+          ],
+          [
+            500,
+            500,
+            312,
+            105,
+            50,
+            22,
+            103,
+            []
+          ],
+          [
+            504,
+            440,
+            315,
+            74,
+            50,
+            22,
+            72,
+            []
+          ],
+          [
+            520,
+            540,
+            313,
+            77,
+            56,
+            31,
+            17,
+            []
+          ],
+          [
+            560,
+            320,
+            246,
+            56,
+            50,
+            18,
+            34,
+            []
+          ],
+          [
+            568,
+            320,
+            306,
+            52,
+            52,
+            17,
+            52,
+            []
+          ],
+          [
+            640,
+            360,
+            345,
+            58,
+            52,
+            19,
+            58,
+            []
+          ],
+          [
+            700,
+            520,
+            378,
+            127,
+            52,
+            21,
+            127,
+            []
+          ],
+          [
+            702,
+            520,
+            378,
+            127,
+            52,
+            21,
+            127,
+            []
+          ],
+          [
+            740,
+            360,
+            399,
+            39,
+            52,
+            22,
+            39,
+            []
+          ],
+          [
+            812,
+            375,
+            422,
+            39,
+            52,
+            24,
+            39,
+            []
+          ],
+          [
+            844,
+            390,
+            439,
+            40,
+            52,
+            24,
+            40,
+            []
+          ],
+          [
+            896,
+            414,
+            466,
+            43,
+            52,
+            26,
+            42,
+            []
+          ],
+          [
+            960,
+            540,
+            430,
+            70,
+            66,
+            31,
+            68,
+            []
+          ],
+          [
+            1000,
+            500,
+            539,
+            60,
+            52,
+            30,
+            60,
+            []
+          ],
+          [
+            1080,
+            720,
+            573,
+            93,
+            66,
+            41,
+            91,
+            []
+          ],
+          [
+            936,
+            418,
+            471,
+            43,
+            52,
+            26,
+            43,
+            []
+          ],
+          [
+            1024,
+            512,
+            552,
+            61,
+            52,
+            31,
+            61,
+            []
+          ],
+          [
+            960,
+            320,
+            360,
+            33,
+            52,
+            20,
+            33,
+            []
+          ]
+        ]
+      }
+    ],
+    "contrast": {
+      "title": "TetraMorph",
+      "theme": "sunstone",
+      "lang": "zh-CN",
+      "svg": "none",
+      "text": "none",
+      "buttons": [
+        "经典",
+        "生存",
+        "异变",
+        "残局"
+      ],
+      "canvases": 0
+    }
+  },
+  "keyboard": {
+    "source": "88554286501d665869899b9eca048451957e1e2a",
+    "origin": "http://127.0.0.1:4318",
+    "recorded": "2026-12-16T03:20:41.436Z",
+    "title": [
+      [
+        "TetraMorph",
+        false
+      ]
+    ],
+    "choice": "开始 生存"
+  },
+  "results": [
+    {
+      "mode": "race",
+      "name": "生存时间",
+      "status": "game-over",
+      "elapsedTicks": 2576,
+      "score": 6,
+      "lines": 0,
+      "readback": [
+        "race",
+        "game-over",
+        6,
+        0
+      ],
+      "value": "0:42",
+      "bar": "none",
+      "rule": "0.8px",
+      "canvas": 1,
+      "board": [
+        342,
+        684
+      ],
+      "viewport": [
+        1280,
+        800
+      ],
+      "panel": [
+        392,
+        212.2624969482422,
+        496,
+        375.4750061035156
+      ],
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "mode": "race",
+      "name": "生存时间",
+      "status": "game-over",
+      "elapsedTicks": 2576,
+      "score": 6,
+      "lines": 0,
+      "readback": [
+        "race",
+        "game-over",
+        6,
+        0
+      ],
+      "value": "0:42",
+      "bar": "none",
+      "rule": "0.8px",
+      "canvas": 1,
+      "board": [
+        322.9250183105469,
+        645.8500366210938
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "panel": [
+        16.875,
+        471.125,
+        366.3999938964844,
+        356
+      ],
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "mode": "race",
+      "name": "生存时间",
+      "status": "game-over",
+      "elapsedTicks": 2576,
+      "score": 6,
+      "lines": 0,
+      "readback": [
+        "race",
+        "game-over",
+        6,
+        0
+      ],
+      "value": "0:42",
+      "bar": "none",
+      "rule": "0.8px",
+      "canvas": 1,
+      "board": [
+        160.1999969482422,
+        320.3999938964844
+      ],
+      "viewport": [
+        844,
+        390
+      ],
+      "panel": [
+        174,
+        67.4000015258789,
+        496,
+        255.60000610351562
+      ],
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "mode": "marathon",
+      "name": "消行",
+      "status": "game-over",
+      "elapsedTicks": 298,
+      "score": 208,
+      "lines": 0,
+      "readback": [
+        "marathon",
+        "game-over",
+        208,
+        0
+      ],
+      "value": "0",
+      "bar": "none",
+      "rule": "0.8px",
+      "canvas": 1,
+      "board": [
+        352,
+        704
+      ],
+      "viewport": [
+        1366,
+        820
+      ],
+      "panel": [
+        435.20001220703125,
+        191.46250915527344,
+        496,
+        437.07501220703125
+      ],
+      "visible": true,
+      "overflow": 0
+    },
+    {
+      "mode": "sprint",
+      "name": "得分",
+      "status": "game-over",
+      "elapsedTicks": 475,
+      "score": 5268,
+      "lines": 20,
+      "readback": [
+        "sprint",
+        "game-over",
+        5268,
+        20
+      ],
+      "value": "5,268",
+      "bar": "none",
+      "rule": "0.8px",
+      "canvas": 1,
+      "board": [
+        352,
+        704
+      ],
+      "viewport": [
+        1366,
+        820
+      ],
+      "panel": [
+        435.20001220703125,
+        222.2624969482422,
+        496,
+        375.4750061035156
+      ],
+      "visible": true,
+      "overflow": 0
+    }
+  ],
+  "exits": [
+    [
+      "/",
+      0
+    ],
+    [
+      "/",
+      0
+    ],
+    [
+      "/",
+      0
+    ]
+  ],
+  "actual": {
+    "normal": {
+      "source": "88554286501d665869899b9eca048451957e1e2a",
+      "origin": "http://127.0.0.1:4318",
+      "recorded": "2026-12-16T03:23:22.313Z",
+      "initial": {
+        "seed": 4145651858,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 0,
+        "lines": 0,
+        "score": 0,
+        "active": "L",
+        "last": null,
+        "freezeTicks": 0,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1
+      },
+      "plan": [
+        "rrrrd",
+        "d",
+        "lllld",
+        "rrrd",
+        "rrrrd",
+        "rd",
+        "ttrrrrd",
+        "tld",
+        "rd",
+        "tllllld",
+        "rd",
+        "rrrd",
+        "tlld",
+        "d",
+        "trrrrd",
+        "tld",
+        "tttllld"
+      ],
+      "frames": {
+        "before": {
+          "rows": [
+            33,
+            34
+          ],
+          "old": 68
+        },
+        "list": [
+          [
+            0,
+            false,
+            0,
+            68
+          ],
+          [
+            8,
+            false,
+            0,
+            68
+          ],
+          [
+            25,
+            false,
+            0,
+            68
+          ],
+          [
+            33,
+            false,
+            0,
+            68
+          ],
+          [
+            42,
+            false,
+            0,
+            68
+          ],
+          [
+            50,
+            false,
+            0,
+            68
+          ],
+          [
+            58,
+            false,
+            0,
+            68
+          ],
+          [
+            67,
+            false,
+            0,
+            68
+          ],
+          [
+            75,
+            false,
+            0,
+            68
+          ],
+          [
+            83,
+            false,
+            0,
+            68
+          ],
+          [
+            92,
+            false,
+            0,
+            68
+          ],
+          [
+            100,
+            false,
+            0,
+            68
+          ],
+          [
+            108,
+            false,
+            0,
+            68
+          ],
+          [
+            117,
+            false,
+            0,
+            68
+          ],
+          [
+            125,
+            false,
+            0,
+            68
+          ],
+          [
+            133,
+            false,
+            0,
+            68
+          ],
+          [
+            142,
+            false,
+            0,
+            68
+          ],
+          [
+            150,
+            false,
+            0,
+            68
+          ],
+          [
+            158,
+            false,
+            0,
+            68
+          ],
+          [
+            167,
+            false,
+            0,
+            68
+          ],
+          [
+            175,
+            false,
+            0,
+            68
+          ],
+          [
+            183,
+            false,
+            0,
+            68
+          ],
+          [
+            192,
+            false,
+            0,
+            68
+          ],
+          [
+            200,
+            false,
+            0,
+            68
+          ],
+          [
+            208,
+            false,
+            0,
+            68
+          ],
+          [
+            217,
+            false,
+            0,
+            68
+          ],
+          [
+            225,
+            true,
+            42,
+            35
+          ],
+          [
+            233,
+            true,
+            42,
+            35
+          ],
+          [
+            242,
+            true,
+            42,
+            35
+          ],
+          [
+            250,
+            true,
+            42,
+            35
+          ],
+          [
+            258,
+            true,
+            42,
+            35
+          ],
+          [
+            267,
+            true,
+            42,
+            35
+          ],
+          [
+            300,
+            true,
+            42,
+            35
+          ],
+          [
+            308,
+            true,
+            42,
+            35
+          ],
+          [
+            317,
+            true,
+            42,
+            35
+          ],
+          [
+            325,
+            true,
+            42,
+            35
+          ],
+          [
+            333,
+            true,
+            42,
+            35
+          ],
+          [
+            342,
+            true,
+            42,
+            35
+          ],
+          [
+            350,
+            true,
+            42,
+            35
+          ],
+          [
+            358,
+            true,
+            42,
+            35
+          ],
+          [
+            367,
+            true,
+            42,
+            35
+          ],
+          [
+            375,
+            true,
+            42,
+            35
+          ],
+          [
+            383,
+            true,
+            42,
+            35
+          ],
+          [
+            392,
+            true,
+            42,
+            35
+          ],
+          [
+            400,
+            true,
+            42,
+            35
+          ],
+          [
+            408,
+            true,
+            42,
+            35
+          ],
+          [
+            417,
+            true,
+            42,
+            35
+          ],
+          [
+            425,
+            true,
+            42,
+            35
+          ],
+          [
+            433,
+            true,
+            42,
+            35
+          ],
+          [
+            442,
+            true,
+            42,
+            35
+          ],
+          [
+            450,
+            true,
+            42,
+            35
+          ],
+          [
+            458,
+            true,
+            42,
+            35
+          ],
+          [
+            467,
+            true,
+            42,
+            35
+          ],
+          [
+            475,
+            true,
+            42,
+            35
+          ],
+          [
+            483,
+            true,
+            42,
+            35
+          ],
+          [
+            492,
+            true,
+            42,
+            35
+          ],
+          [
+            500,
+            true,
+            42,
+            35
+          ],
+          [
+            508,
+            true,
+            42,
+            35
+          ],
+          [
+            517,
+            true,
+            42,
+            35
+          ],
+          [
+            525,
+            true,
+            42,
+            35
+          ],
+          [
+            533,
+            true,
+            42,
+            35
+          ],
+          [
+            542,
+            true,
+            42,
+            35
+          ],
+          [
+            550,
+            true,
+            42,
+            35
+          ],
+          [
+            558,
+            true,
+            42,
+            35
+          ],
+          [
+            567,
+            true,
+            42,
+            35
+          ],
+          [
+            575,
+            true,
+            42,
+            35
+          ],
+          [
+            583,
+            true,
+            42,
+            35
+          ],
+          [
+            592,
+            true,
+            42,
+            35
+          ],
+          [
+            600,
+            true,
+            42,
+            35
+          ],
+          [
+            608,
+            true,
+            40,
+            35
+          ],
+          [
+            617,
+            true,
+            39,
+            35
+          ]
+        ],
+        "after": 35
+      },
+      "end": {
+        "seed": 4145651858,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 17,
+        "lines": 4,
+        "score": 936,
+        "active": "J",
+        "last": "multiplier",
+        "freezeTicks": 600,
+        "gravityPieces": 0,
+        "multiplier": 2,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 15,
+        "canvases": 1
+      }
+    },
+    "chain": {
+      "source": "88554286501d665869899b9eca048451957e1e2a",
+      "origin": "http://127.0.0.1:4318",
+      "recorded": "2026-12-16T03:22:42.535Z",
+      "initial": {
+        "seed": 301275193,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 0,
+        "lines": 0,
+        "score": 0,
+        "active": "O",
+        "last": null,
+        "freezeTicks": 0,
+        "gravityPieces": 0,
+        "multiplier": 1,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1
+      },
+      "plan": [
+        "lllld",
+        "ld",
+        "rrd",
+        "ttlld",
+        "rd",
+        "ttrd",
+        "trrrd",
+        "tlllld",
+        "ld",
+        "trrrd",
+        "rrd",
+        "ttld",
+        "tlllld",
+        "trd",
+        "llld",
+        "tlllld",
+        "ttrrd",
+        "tld",
+        "ld",
+        "trrrd",
+        "rrd",
+        "lld",
+        "rd",
+        "rrrd",
+        "rd",
+        "lld",
+        "tlllld",
+        "trrrrd",
+        "rd",
+        "trrrd",
+        "tlllld",
+        "ld",
+        "rd",
+        "tlld",
+        "tlllld",
+        "rrrrd",
+        "trrrrd",
+        "ttrrd",
+        "lllld",
+        "tlld",
+        "llld",
+        "trrrrd"
+      ],
+      "actual": [
+        {
+          "name": "app-chain-41",
+          "on": {
+            "name": "chain",
+            "duration": 600,
+            "elapsed": 8.39999999999418,
+            "columns": [
+              0,
+              1,
+              9
+            ]
+          },
+          "placement": 42,
+          "series": [
+            {
+              "ms": 67,
+              "duration": 600,
+              "phases": [
+                "chain-propagation"
+              ],
+              "pixels": {
+                "width": 433,
+                "height": 866
+              },
+              "particles": 0,
+              "file": "app-chain-41-01.png"
+            }
+          ]
+        }
+      ],
+      "end": {
+        "seed": 301275193,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 42,
+        "lines": 20,
+        "score": 5054,
+        "active": "T",
+        "last": "freeze",
+        "freezeTicks": 600,
+        "gravityPieces": 0,
+        "multiplier": 4,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1
+      },
+      "resumed": {
+        "carriers": 0,
+        "occupied": 0,
+        "active": 3,
+        "queue": [],
+        "particles": 0,
+        "lines": 20,
+        "score": 5054
+      },
+      "moved": 2,
+      "more": {
+        "seed": 301275193,
+        "mode": "sprint",
+        "status": "playing",
+        "pieceCount": 43,
+        "lines": 20,
+        "score": 5092,
+        "active": "S",
+        "last": "freeze",
+        "freezeTicks": 565,
+        "gravityPieces": 0,
+        "multiplier": 4,
+        "bedrock": 0,
+        "rocks": [],
+        "warning": [],
+        "particles": 0,
+        "canvases": 1
+      }
+    }
+  },
+  "frames": {
+    "blast": {
+      "source": "88554286501d665869899b9eca048451957e1e2a",
+      "reduced": false,
+      "moves": [
+        "llld",
+        "ld",
+        "tlld",
+        "llld",
+        "rrd",
+        "rrd",
+        "tttd",
+        "rrd",
+        "trrrd",
+        "trrd",
+        "tlllld",
+        "tlld",
+        "rrrd",
+        "ttrrrd",
+        "tttllld",
+        "td",
+        "tttlld",
+        "tttd",
+        "rd",
+        "rrrd",
+        "td",
+        "rrrd",
+        "tttlld",
+        "trrd",
+        "rd",
+        "rd",
+        "tttrrrd",
+        "tlld",
+        "tld",
+        "tllllld",
+        "trrrrd"
+      ],
+      "seed": 174541854,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 300,
+        "rowsRemoved": 3,
+        "triggerCells": [
+          {
+            "x": 7,
+            "y": 28
+          },
+          {
+            "x": 6,
+            "y": 29
+          },
+          {
+            "x": 7,
+            "y": 29
+          },
+          {
+            "x": 8,
+            "y": 29
+          }
+        ],
+        "blastRows": [
+          28,
+          29,
+          30
+        ],
+        "participatingBombCount": 1,
+        "bombOutcome": "blast"
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "......LL..",
+          ".....OOL..",
+          ".....OOL..",
+          "...JJSSZ..",
+          "..JJSSZZS.",
+          "..JJ.ZZTSS",
+          "IJJIZZTTTS",
+          "ILLIZSSOO.",
+          "IJLISS.OO.",
+          "IJLITILLL.",
+          "JJTTTILOO.",
+          "JJTTTISOO.",
+          "J.TLLISSI.",
+          "JSSZLZZSI.",
+          "SSZZLJZZI.",
+          ".TZOOJJJI.",
+          "TTTOOIIII."
+        ],
+        "carriers": [
+          {
+            "id": 1,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 39
+              },
+              {
+                "x": 6,
+                "y": 39
+              },
+              {
+                "x": 7,
+                "y": 39
+              },
+              {
+                "x": 8,
+                "y": 39
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 37
+              },
+              {
+                "x": 5,
+                "y": 38
+              },
+              {
+                "x": 6,
+                "y": 38
+              },
+              {
+                "x": 7,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 6,
+                "y": 34
+              },
+              {
+                "x": 6,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 36
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 0,
+                "y": 34
+              },
+              {
+                "x": 1,
+                "y": 34
+              },
+              {
+                "x": 0,
+                "y": 35
+              },
+              {
+                "x": 0,
+                "y": 36
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 2,
+                "y": 33
+              },
+              {
+                "x": 2,
+                "y": 34
+              },
+              {
+                "x": 3,
+                "y": 34
+              },
+              {
+                "x": 2,
+                "y": 35
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 4,
+                "y": 32
+              },
+              {
+                "x": 3,
+                "y": 33
+              },
+              {
+                "x": 4,
+                "y": 33
+              },
+              {
+                "x": 4,
+                "y": 34
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 7,
+                "y": 30
+              },
+              {
+                "x": 8,
+                "y": 30
+              },
+              {
+                "x": 7,
+                "y": 31
+              },
+              {
+                "x": 8,
+                "y": 31
+              }
+            ]
+          },
+          {
+            "id": 8,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 7,
+                "y": 28
+              },
+              {
+                "x": 6,
+                "y": 29
+              },
+              {
+                "x": 7,
+                "y": 29
+              },
+              {
+                "x": 8,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 2,
+                "y": 27
+              },
+              {
+                "x": 2,
+                "y": 28
+              },
+              {
+                "x": 1,
+                "y": 29
+              },
+              {
+                "x": 2,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 7,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 27
+              },
+              {
+                "x": 7,
+                "y": 27
+              },
+              {
+                "x": 6,
+                "y": 28
+              }
+            ]
+          },
+          {
+            "id": 11,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 5,
+                "y": 24
+              },
+              {
+                "x": 6,
+                "y": 24
+              },
+              {
+                "x": 5,
+                "y": 25
+              },
+              {
+                "x": 6,
+                "y": 25
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 3,
+                "y": 26
+              },
+              {
+                "x": 4,
+                "y": 26
+              },
+              {
+                "x": 3,
+                "y": 27
+              },
+              {
+                "x": 3,
+                "y": 28
+              }
+            ]
+          }
+        ],
+        "lines": 0,
+        "score": 766,
+        "rows": [
+          29
+        ]
+      },
+      "after": {
+        "score": 1106,
+        "lines": 3,
+        "occupied": 98
+      },
+      "records": [
+        {
+          "ms": -1,
+          "phase": "line-clear",
+          "canvasCount": 1,
+          "active": null,
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 180,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 180,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": true,
+                "complete": false,
+                "progress": 0.6,
+                "value": 1.09935168
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              },
+              {
+                "id": "shockwave",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": false,
+            "triggerColumns": [
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "blast-01.png"
+        },
+        {
+          "ms": 233,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 233,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "impact",
+                "active": true,
+                "complete": false,
+                "progress": 0.09285714285714286,
+                "value": 0.000800655976676385
+              },
+              {
+                "id": "shockwave",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "blast-02.png"
+        },
+        {
+          "ms": 278,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 278,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "impact",
+                "active": true,
+                "complete": false,
+                "progress": 0.4142857142857143,
+                "value": 0.0711049562682216
+              },
+              {
+                "id": "shockwave",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "blast-03.png"
+        },
+        {
+          "ms": 346,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 346,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "impact",
+                "active": true,
+                "complete": false,
+                "progress": 0.9,
+                "value": 0.7290000000000001
+              },
+              {
+                "id": "shockwave",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "blast-04.png"
+        },
+        {
+          "ms": 495,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 495,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "shockwave",
+                "active": true,
+                "complete": false,
+                "progress": 0.5192307692307693,
+                "value": 0.8888754551661356
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 810,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "multiplier",
+            "elapsedMs": 0,
+            "durationMs": 320,
+            "phases": [
+              {
+                "id": "score-pop",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 2.220446049250313e-16
+              },
+              {
+                "id": "spark-tail",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              1,
+              2,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        }
+      ]
+    },
+    "chain": {
+      "source": "88554286501d665869899b9eca048451957e1e2a",
+      "reduced": false,
+      "moves": [
+        "llld",
+        "d",
+        "lld",
+        "rrrd",
+        "rd",
+        "tlllld",
+        "ttld",
+        "tttrrrd",
+        "ttd",
+        "trrrd",
+        "ttllld",
+        "rrd",
+        "ld",
+        "trrd",
+        "llld",
+        "tlld",
+        "td",
+        "ttld",
+        "ttrrd",
+        "trrrd",
+        "rd",
+        "ld",
+        "ttd",
+        "trrd",
+        "trrrrd",
+        "tlllld",
+        "tllld",
+        "tttrrrrd",
+        "tllllld",
+        "d",
+        "rrrd",
+        "rd",
+        "tllld",
+        "llld",
+        "tlld",
+        "ld",
+        "ttld",
+        "tlllld",
+        "ttrrrd",
+        "rrd",
+        "tlllld",
+        "trrrrd"
+      ],
+      "seed": 174600611,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 900,
+        "rowsRemoved": 16,
+        "triggerCells": [
+          {
+            "x": 5,
+            "y": 35
+          },
+          {
+            "x": 6,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          },
+          {
+            "x": 5,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 27
+          },
+          {
+            "x": 7,
+            "y": 27
+          }
+        ],
+        "blastRows": [
+          27,
+          28,
+          29
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 9,
+        "chainOriginCells": [
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          }
+        ],
+        "chainTriggerRows": [
+          28
+        ]
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          ".I........",
+          ".ILLL.....",
+          ".ILOOZZ.S.",
+          ".ISOO.ZZSS",
+          "JJSSZZTTTS",
+          "JOOSTZZTL.",
+          "JOOTTTLLL.",
+          "IJJJJJSLL.",
+          "IJZOOJSSL.",
+          "IJZOOOOSL.",
+          "IZLLLOO.I.",
+          "TZLZSJJJI.",
+          "TTZZSSSJI.",
+          "TTZOOSSSI.",
+          "TTTOOZZSI.",
+          "TTTJJJZZI."
+        ],
+        "carriers": [
+          {
+            "id": 2,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 1,
+                "y": 37
+              },
+              {
+                "x": 0,
+                "y": 38
+              },
+              {
+                "x": 1,
+                "y": 38
+              },
+              {
+                "x": 2,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 3,
+                "y": 35
+              },
+              {
+                "x": 2,
+                "y": 36
+              },
+              {
+                "x": 3,
+                "y": 36
+              },
+              {
+                "x": 2,
+                "y": 37
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 35
+              },
+              {
+                "x": 6,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 36
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 6,
+                "y": 31
+              },
+              {
+                "x": 6,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 0,
+                "y": 31
+              },
+              {
+                "x": 0,
+                "y": 32
+              },
+              {
+                "x": 0,
+                "y": 33
+              },
+              {
+                "x": 0,
+                "y": 34
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 4,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 29
+              },
+              {
+                "x": 6,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 8,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 1,
+                "y": 31
+              },
+              {
+                "x": 2,
+                "y": 31
+              },
+              {
+                "x": 1,
+                "y": 32
+              },
+              {
+                "x": 1,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 2,
+                "y": 27
+              },
+              {
+                "x": 2,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 2,
+                "y": 25
+              },
+              {
+                "x": 3,
+                "y": 25
+              },
+              {
+                "x": 4,
+                "y": 25
+              },
+              {
+                "x": 2,
+                "y": 26
+              }
+            ]
+          },
+          {
+            "id": 11,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 0,
+                "y": 28
+              },
+              {
+                "x": 1,
+                "y": 28
+              },
+              {
+                "x": 0,
+                "y": 29
+              },
+              {
+                "x": 0,
+                "y": 30
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 6,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 28
+              },
+              {
+                "x": 8,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 13,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 27
+              },
+              {
+                "x": 7,
+                "y": 27
+              }
+            ]
+          }
+        ],
+        "lines": 4,
+        "score": 2222,
+        "rows": [
+          28
+        ]
+      },
+      "after": {
+        "score": 3162,
+        "lines": 20,
+        "occupied": 0
+      },
+      "records": [
+        {
+          "ms": -1,
+          "phase": "line-clear",
+          "canvasCount": 1,
+          "active": null,
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 80,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 80,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.13333333333333333,
+                "value": 0.13333333333333333
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": false,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "chain-01.png"
+        },
+        {
+          "ms": 147,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 147,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.245,
+                "value": 0.245
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "chain-02.png"
+        },
+        {
+          "ms": 245,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 245,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.4083333333333333,
+                "value": 0.4083333333333333
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "chain-03.png"
+        },
+        {
+          "ms": 365,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 365,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.6083333333333333,
+                "value": 0.6083333333333333
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 500,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 500,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.8333333333333334,
+                "value": 0.8333333333333334
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 600,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "freeze",
+            "elapsedMs": 0,
+            "durationMs": 320,
+            "phases": [
+              {
+                "id": "frost-bind",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              },
+              {
+                "id": "shard-release",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "chain-06.png"
+        }
+      ]
+    },
+    "edge": {
+      "source": "88554286501d665869899b9eca048451957e1e2a",
+      "reduced": false,
+      "moves": [
+        "rrrrd",
+        "d",
+        "rrrd",
+        "tlld",
+        "rrrrd",
+        "d",
+        "rrrd",
+        "d",
+        "tllld",
+        "trrd",
+        "trrrrd",
+        "rd",
+        "lld",
+        "tlld",
+        "ld",
+        "td",
+        "trrrrd",
+        "tlllld",
+        "tlld",
+        "trrrd",
+        "tttrrd",
+        "d",
+        "tlld",
+        "tlllld"
+      ],
+      "seed": 174894396,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 300,
+        "rowsRemoved": 3,
+        "triggerCells": [
+          {
+            "x": 1,
+            "y": 30
+          },
+          {
+            "x": 0,
+            "y": 31
+          },
+          {
+            "x": 1,
+            "y": 31
+          },
+          {
+            "x": 0,
+            "y": 32
+          }
+        ],
+        "blastRows": [
+          31,
+          32,
+          33
+        ],
+        "participatingBombCount": 1,
+        "bombOutcome": "blast"
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..JJ......",
+          "..JIIII...",
+          ".ZJZSLLT..",
+          "ZZZZSSLTT.",
+          "ZIZOOSLTJJ",
+          ".ITOOSSZJI",
+          ".ITTSSZZJI",
+          ".ITLOOZSSI",
+          ".LLLOOSSTI",
+          ".JJZOOJTTT",
+          ".JZZOOJJJL",
+          ".JZIIIILLL"
+        ],
+        "carriers": [
+          {
+            "id": 1,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 8,
+                "y": 36
+              },
+              {
+                "x": 7,
+                "y": 37
+              },
+              {
+                "x": 8,
+                "y": 37
+              },
+              {
+                "x": 9,
+                "y": 37
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 1,
+                "y": 37
+              },
+              {
+                "x": 2,
+                "y": 37
+              },
+              {
+                "x": 1,
+                "y": 38
+              },
+              {
+                "x": 1,
+                "y": 39
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 7,
+                "y": 33
+              },
+              {
+                "x": 6,
+                "y": 34
+              },
+              {
+                "x": 7,
+                "y": 34
+              },
+              {
+                "x": 6,
+                "y": 35
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 4,
+                "y": 30
+              },
+              {
+                "x": 4,
+                "y": 31
+              },
+              {
+                "x": 5,
+                "y": 31
+              },
+              {
+                "x": 5,
+                "y": 32
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 5,
+                "y": 30
+              },
+              {
+                "x": 6,
+                "y": 30
+              },
+              {
+                "x": 6,
+                "y": 31
+              },
+              {
+                "x": 6,
+                "y": 32
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 3,
+                "y": 29
+              },
+              {
+                "x": 4,
+                "y": 29
+              },
+              {
+                "x": 5,
+                "y": 29
+              },
+              {
+                "x": 6,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 1,
+                "y": 30
+              },
+              {
+                "x": 0,
+                "y": 31
+              },
+              {
+                "x": 1,
+                "y": 31
+              },
+              {
+                "x": 0,
+                "y": 32
+              }
+            ]
+          }
+        ],
+        "lines": 0,
+        "score": 686,
+        "rows": [
+          32
+        ]
+      },
+      "after": {
+        "score": 1026,
+        "lines": 3,
+        "occupied": 68
+      },
+      "records": [
+        {
+          "ms": -1,
+          "phase": "line-clear",
+          "canvasCount": 1,
+          "active": null,
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 200,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 200,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": true,
+                "complete": false,
+                "progress": 0.8,
+                "value": 1.04645056
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              },
+              {
+                "id": "shockwave",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": false,
+            "triggerColumns": [
+              0,
+              1
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 262,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 262,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "impact",
+                "active": true,
+                "complete": false,
+                "progress": 0.3,
+                "value": 0.027
+              },
+              {
+                "id": "shockwave",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "edge-02.png"
+        },
+        {
+          "ms": 360,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 360,
+            "durationMs": 620,
+            "phases": [
+              {
+                "id": "warning",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "pulse",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              },
+              {
+                "id": "shockwave",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        }
+      ]
+    },
+    "low": {
+      "source": "88554286501d665869899b9eca048451957e1e2a",
+      "reduced": false,
+      "moves": [
+        "rrrrd",
+        "rd",
+        "llld",
+        "llld",
+        "ld",
+        "rrrrd",
+        "ttld",
+        "trd",
+        "tlllld",
+        "trrd",
+        "trd",
+        "tttrrrrrd",
+        "ld",
+        "ld",
+        "rrd",
+        "tttrrrrd",
+        "llld"
+      ],
+      "seed": 174306826,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 1800,
+        "rowsRemoved": 4,
+        "triggerCells": [
+          {
+            "x": 6,
+            "y": 37
+          },
+          {
+            "x": 7,
+            "y": 37
+          },
+          {
+            "x": 6,
+            "y": 38
+          },
+          {
+            "x": 7,
+            "y": 38
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 8,
+            "y": 36
+          },
+          {
+            "x": 8,
+            "y": 37
+          },
+          {
+            "x": 8,
+            "y": 38
+          },
+          {
+            "x": 1,
+            "y": 37
+          },
+          {
+            "x": 2,
+            "y": 37
+          },
+          {
+            "x": 0,
+            "y": 38
+          },
+          {
+            "x": 1,
+            "y": 38
+          }
+        ],
+        "blastRows": [
+          37,
+          38,
+          39
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 4,
+        "chainOriginCells": [
+          {
+            "x": 6,
+            "y": 37
+          },
+          {
+            "x": 7,
+            "y": 37
+          },
+          {
+            "x": 6,
+            "y": 38
+          },
+          {
+            "x": 7,
+            "y": 38
+          }
+        ],
+        "chainTriggerRows": [
+          38
+        ]
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          ".......LL.",
+          ".SSOO.OOL.",
+          "SSJOOSOOLL",
+          ".ZJJJSSILL"
+        ],
+        "carriers": [
+          {
+            "id": 4,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 6,
+                "y": 37
+              },
+              {
+                "x": 7,
+                "y": 37
+              },
+              {
+                "x": 6,
+                "y": 38
+              },
+              {
+                "x": 7,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 7,
+                "y": 36
+              },
+              {
+                "x": 8,
+                "y": 36
+              },
+              {
+                "x": 8,
+                "y": 37
+              },
+              {
+                "x": 8,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 1,
+                "y": 37
+              },
+              {
+                "x": 2,
+                "y": 37
+              },
+              {
+                "x": 0,
+                "y": 38
+              },
+              {
+                "x": 1,
+                "y": 38
+              }
+            ]
+          }
+        ],
+        "lines": 4,
+        "score": 780,
+        "rows": [
+          38
+        ]
+      },
+      "after": {
+        "score": 2660,
+        "lines": 8,
+        "occupied": 0
+      },
+      "records": [
+        {
+          "ms": -1,
+          "phase": "line-clear",
+          "canvasCount": 1,
+          "active": null,
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 80,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 80,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.13333333333333333,
+                "value": 0.13333333333333333
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": false,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 141,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 141,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.235,
+                "value": 0.235
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "low-02.png"
+        },
+        {
+          "ms": 222,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 222,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.37,
+                "value": 0.37
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 400,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 400,
+            "durationMs": 600,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.6666666666666666,
+                "value": 0.6666666666666666
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 600,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": null,
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "low-05.png"
+        }
+      ]
+    },
+    "reduced": {
+      "source": "88554286501d665869899b9eca048451957e1e2a",
+      "reduced": true,
+      "moves": [
+        "llld",
+        "d",
+        "lld",
+        "rrrd",
+        "rd",
+        "tlllld",
+        "ttld",
+        "tttrrrd",
+        "ttd",
+        "trrrd",
+        "ttllld",
+        "rrd",
+        "ld",
+        "trrd",
+        "llld",
+        "tlld",
+        "td",
+        "ttld",
+        "ttrrd",
+        "trrrd",
+        "rd",
+        "ld",
+        "ttd",
+        "trrd",
+        "trrrrd",
+        "tlllld",
+        "tllld",
+        "tttrrrrd",
+        "tllllld",
+        "d",
+        "rrrd",
+        "rd",
+        "tllld",
+        "llld",
+        "tlld",
+        "ld",
+        "ttld",
+        "tlllld",
+        "ttrrrd",
+        "rrd",
+        "tlllld",
+        "trrrrd"
+      ],
+      "seed": 174600611,
+      "trigger": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 900,
+        "rowsRemoved": 16,
+        "triggerCells": [
+          {
+            "x": 5,
+            "y": 35
+          },
+          {
+            "x": 6,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          },
+          {
+            "x": 5,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 27
+          },
+          {
+            "x": 7,
+            "y": 27
+          }
+        ],
+        "blastRows": [
+          27,
+          28,
+          29
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 9,
+        "chainOriginCells": [
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          }
+        ],
+        "chainTriggerRows": [
+          28
+        ]
+      },
+      "pre": {
+        "grid": [
+          "..........",
+          "..........",
+          "..........",
+          "..........",
+          ".I........",
+          ".ILLL.....",
+          ".ILOOZZ.S.",
+          ".ISOO.ZZSS",
+          "JJSSZZTTTS",
+          "JOOSTZZTL.",
+          "JOOTTTLLL.",
+          "IJJJJJSLL.",
+          "IJZOOJSSL.",
+          "IJZOOOOSL.",
+          "IZLLLOO.I.",
+          "TZLZSJJJI.",
+          "TTZZSSSJI.",
+          "TTZOOSSSI.",
+          "TTTOOZZSI.",
+          "TTTJJJZZI."
+        ],
+        "carriers": [
+          {
+            "id": 2,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 1,
+                "y": 37
+              },
+              {
+                "x": 0,
+                "y": 38
+              },
+              {
+                "x": 1,
+                "y": 38
+              },
+              {
+                "x": 2,
+                "y": 38
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 3,
+                "y": 35
+              },
+              {
+                "x": 2,
+                "y": 36
+              },
+              {
+                "x": 3,
+                "y": 36
+              },
+              {
+                "x": 2,
+                "y": 37
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 35
+              },
+              {
+                "x": 6,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 35
+              },
+              {
+                "x": 7,
+                "y": 36
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 6,
+                "y": 31
+              },
+              {
+                "x": 6,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 32
+              },
+              {
+                "x": 7,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 6,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 0,
+                "y": 31
+              },
+              {
+                "x": 0,
+                "y": 32
+              },
+              {
+                "x": 0,
+                "y": 33
+              },
+              {
+                "x": 0,
+                "y": 34
+              }
+            ]
+          },
+          {
+            "id": 7,
+            "item": "multiplier",
+            "cells": [
+              {
+                "x": 4,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 28
+              },
+              {
+                "x": 5,
+                "y": 29
+              },
+              {
+                "x": 6,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 8,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 1,
+                "y": 31
+              },
+              {
+                "x": 2,
+                "y": 31
+              },
+              {
+                "x": 1,
+                "y": 32
+              },
+              {
+                "x": 1,
+                "y": 33
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 2,
+                "y": 27
+              },
+              {
+                "x": 2,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 28
+              },
+              {
+                "x": 3,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 10,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 2,
+                "y": 25
+              },
+              {
+                "x": 3,
+                "y": 25
+              },
+              {
+                "x": 4,
+                "y": 25
+              },
+              {
+                "x": 2,
+                "y": 26
+              }
+            ]
+          },
+          {
+            "id": 11,
+            "item": "collapse",
+            "cells": [
+              {
+                "x": 0,
+                "y": 28
+              },
+              {
+                "x": 1,
+                "y": 28
+              },
+              {
+                "x": 0,
+                "y": 29
+              },
+              {
+                "x": 0,
+                "y": 30
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "item": "freeze",
+            "cells": [
+              {
+                "x": 6,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 28
+              },
+              {
+                "x": 8,
+                "y": 28
+              },
+              {
+                "x": 7,
+                "y": 29
+              }
+            ]
+          },
+          {
+            "id": 13,
+            "item": "bomb",
+            "cells": [
+              {
+                "x": 5,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 26
+              },
+              {
+                "x": 6,
+                "y": 27
+              },
+              {
+                "x": 7,
+                "y": 27
+              }
+            ]
+          }
+        ],
+        "lines": 4,
+        "score": 2222,
+        "rows": [
+          28
+        ]
+      },
+      "after": {
+        "score": 3162,
+        "lines": 20,
+        "occupied": 0
+      },
+      "records": [
+        {
+          "ms": -1,
+          "phase": "line-clear",
+          "canvasCount": 1,
+          "active": null,
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 50,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 50,
+            "durationMs": 360,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.1388888888888889,
+                "value": 0.1388888888888889
+              },
+              {
+                "id": "impact",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 150,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 150,
+            "durationMs": 360,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.4166666666666667,
+                "value": 0.4166666666666667
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          },
+          "file": "reduced-02.png"
+        },
+        {
+          "ms": 250,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "bomb",
+            "elapsedMs": 250,
+            "durationMs": 360,
+            "phases": [
+              {
+                "id": "chain-propagation",
+                "active": true,
+                "complete": false,
+                "progress": 0.6944444444444444,
+                "value": 0.6944444444444444
+              },
+              {
+                "id": "impact",
+                "active": false,
+                "complete": true,
+                "progress": 1,
+                "value": 1
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              2,
+              3,
+              5,
+              6,
+              7
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        },
+        {
+          "ms": 360,
+          "phase": "active",
+          "canvasCount": 1,
+          "active": {
+            "item": "freeze",
+            "elapsedMs": 0,
+            "durationMs": 320,
+            "phases": [
+              {
+                "id": "frost-bind",
+                "active": true,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              },
+              {
+                "id": "shard-release",
+                "active": false,
+                "complete": false,
+                "progress": 0,
+                "value": 0
+              }
+            ],
+            "particlesEmitted": true,
+            "triggerColumns": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ]
+          },
+          "output": {
+            "width": 360,
+            "height": 720
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "blast": {
+      "matched": [
+        "seed",
+        "moves",
+        "pre",
+        "trigger",
+        "after"
+      ],
+      "against": "ce5e8de1f0cb66d31fe04dcd20de6871d76dc058"
+    },
+    "chain": {
+      "matched": [
+        "seed",
+        "moves",
+        "pre",
+        "trigger",
+        "after"
+      ],
+      "against": "79a50991d5e4cc60b1db437516d2927fa4277b0e"
+    },
+    "low": {
+      "matched": [
+        "seed",
+        "moves",
+        "pre",
+        "trigger",
+        "after"
+      ],
+      "against": "79a50991d5e4cc60b1db437516d2927fa4277b0e"
+    },
+    "reduced": {
+      "matched": [
+        "seed",
+        "moves",
+        "pre",
+        "trigger",
+        "after"
+      ],
+      "against": "chain at normal motion"
+    }
+  },
+  "audio": {
+    "format": "Direct pre-mix synthesis. Mono PCM16 at 48000 Hz. Chain starts on row 39. Leading silence preserved.",
+    "browserMetadata": [
+      [
+        "blast.wav",
+        0.476,
+        4
+      ],
+      [
+        "chain.wav",
+        0.6,
+        4
+      ]
+    ],
+    "blast.wav": {
+      "beatStartsMs": [
+        220
+      ],
+      "peak": 0.09738847613334656,
+      "samples": 22848,
+      "durationMs": 476
+    },
+    "chain.wav": {
+      "beatStartsMs": [
+        88,
+        108,
+        128,
+        148,
+        168,
+        188,
+        208,
+        228,
+        248,
+        268,
+        288,
+        308,
+        328,
+        348,
+        368,
+        388,
+        408,
+        428,
+        448,
+        468
+      ],
+      "peak": 0.1599999964237213,
+      "samples": 28800,
+      "durationMs": 600
+    }
+  },
+  "events": {
+    "home": {
+      "recorded": "2026-12-16T03:20:22.137Z",
+      "issues": []
+    },
+    "results": {
+      "recorded": "2026-12-16T03:21:37.148Z",
+      "issues": []
+    },
+    "played": {
+      "recorded": "2026-12-16T03:22:42.538Z",
+      "issues": []
+    },
+    "exit": {
+      "recorded": "2026-12-16T03:22:42.933Z",
+      "issues": []
+    },
+    "normalapp": {
+      "recorded": "2026-12-16T03:23:22.315Z",
+      "issues": []
+    },
+    "leave": {
+      "recorded": "2026-12-16T03:25:51.008Z",
+      "issues": []
+    },
+    "replay": {
+      "recorded": "2026-12-16T03:26:19.299Z",
+      "issues": []
+    },
+    "gallery": {
+      "recorded": "2026-12-16T03:28:07.222Z",
+      "issues": []
+    },
+    "cues": {
+      "recorded": "2026-12-16T03:28:28.727Z",
+      "issues": []
+    }
+  },
+  "assets": {
+    "app-blast.png": {
+      "bytes": 275789,
+      "sha256": "4f432ada85dbf624254f44a661286042209aa32e6ef6d4fda26c170908e7f248",
+      "size": [
+        541,
+        1083
+      ]
+    },
+    "app-chain-41-01.png": {
+      "bytes": 295659,
+      "sha256": "07ea791eb023ac970682bb3805242005929303c4c7b5169aab05aa29cf21940e",
+      "size": [
+        433,
+        866
+      ]
+    },
+    "blast-01.png": {
+      "bytes": 267873,
+      "sha256": "d77fc8c52201a14b1c47c7d3363bc8c80e7d07b4b3c460ea0b32e4197845fb4d",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "blast-02.png": {
+      "bytes": 222942,
+      "sha256": "8bb7f725f92119e3d7986a34a4608555ec81e837ddd970297df9a2025f8b273a",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "blast-03.png": {
+      "bytes": 231348,
+      "sha256": "1e19336cdcbf2e309f93df8101ed77c70ce6ee33f6d1a34aee38ce080a8731e4",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "blast-04.png": {
+      "bytes": 234521,
+      "sha256": "33c602363108c489124dc2a30372958f4e9eea2fbcce4bae4e76ca2fdfc7a23e",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "blast.wav": {
+      "bytes": 45740,
+      "sha256": "389f65232ab8e763114b94a3b5a159fce667586e2fefcb89a42c5f1263e9fd54"
+    },
+    "chain-01.png": {
+      "bytes": 272372,
+      "sha256": "8dd02dfbcea0f4d524ad4c45f5eb6957ddd50fac25ebba0fe3c02752fa53efa9",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "chain-02.png": {
+      "bytes": 281650,
+      "sha256": "f0b2b8137ac3d826cd17a2860551f268931201067cea6a4a6548fcee8b950a9f",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "chain-03.png": {
+      "bytes": 190576,
+      "sha256": "7e1d6373b4192e60677437f4f722bb48cfecc6f25048ec60cf8cf9998fb6e037",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "chain-06.png": {
+      "bytes": 18610,
+      "sha256": "2c7fba9974616043d55a22269d5d571b328f7af67f0d369208090c1569c5cc4d",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "chain.wav": {
+      "bytes": 57644,
+      "sha256": "7f4eb65293c5fc2a94201ef0eed68dcb05b61d8b22106742f008c3e862bfbd3a"
+    },
+    "edge-02.png": {
+      "bytes": 163635,
+      "sha256": "7143e10ebbd9040694a50b75b7e14a7acd95577a47ba785f62e5df6acd76731f",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "home-deep-tide.png": {
+      "bytes": 125512,
+      "sha256": "e57b08b6ba89b6a4a18a1dbcd9cc0069080b1eb4c2733946c432f486512633a0",
+      "size": [
+        1440,
+        900
+      ]
+    },
+    "home-en.png": {
+      "bytes": 76737,
+      "sha256": "69cf1c2abfb297f637399d16a179d015a50171ce377583d40a8a87cacdfa1121",
+      "size": [
+        844,
+        390
+      ]
+    },
+    "home-mineral-mist.png": {
+      "bytes": 125310,
+      "sha256": "75d50ab85db72bbe255f39c5e914e2fd7c8b47f5aa8c70eb1f4f36439e4fe52d",
+      "size": [
+        1440,
+        900
+      ]
+    },
+    "home-phone.png": {
+      "bytes": 69020,
+      "sha256": "abb6c29bbca5804e333b2ac953b8ef4d874720303fbba6b0615cc4bdf8df6edf",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "home-small.png": {
+      "bytes": 50139,
+      "sha256": "4f34be3db591081f24e5812addb20bdb564e4e6f84a656fe2cc96b6120b80067",
+      "size": [
+        320,
+        480
+      ]
+    },
+    "home-sunstone.png": {
+      "bytes": 125030,
+      "sha256": "40a8239d9583c6dbac4142f7a5dd09c3d983058afb6b4f819c7286768365d55f",
+      "size": [
+        1440,
+        900
+      ]
+    },
+    "index.html": {
+      "bytes": 6903,
+      "sha256": "3ea6eedb5e80312eb62d93e7992d9bc5bfdebb5a7c5fb43bd1989a93c56e7556"
+    },
+    "low-02.png": {
+      "bytes": 67975,
+      "sha256": "b65f0f2930536026386a5379a2ebaf1f2453c38b6f6c69314ce1b66bd632a61c",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "low-05.png": {
+      "bytes": 13968,
+      "sha256": "1c970d716a48aa09db9138ddedf744e97697ae39239183a3adad3bce917c2319",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "overview.png": {
+      "bytes": 145286,
+      "sha256": "4096fa96be7573e5918636c28d67bf592693c26fff8b9a01407603f5e2ed3d99",
+      "size": [
+        1245,
+        580
+      ]
+    },
+    "reduced-02.png": {
+      "bytes": 205813,
+      "sha256": "9ea25084823e53a5d2514d68587387433877c4276b9171da36886f77f9eeb491",
+      "size": [
+        360,
+        720
+      ]
+    },
+    "result-classic.png": {
+      "bytes": 97090,
+      "sha256": "29378774eab43b591fbff3b0704a548d86b1a713127e855cb6da17c53c6d185c",
+      "size": [
+        1366,
+        820
+      ]
+    },
+    "result-mutation.png": {
+      "bytes": 105949,
+      "sha256": "6c3dda0f52fcb92213d6e9f5120ef16a8e213d07a71da565193a4f8b24ce0b2a",
+      "size": [
+        1366,
+        820
+      ]
+    },
+    "result-phone.png": {
+      "bytes": 66972,
+      "sha256": "cf8a66a0bdf72122b5a2c179df41752d8cda2b23074ab4ebf92eae705fc6c4f9",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "result-short.png": {
+      "bytes": 57593,
+      "sha256": "c3d4521011e1d931b781ca207d758943a208387cc14bb993a8cf0931e026baa2",
+      "size": [
+        844,
+        390
+      ]
+    },
+    "result-survival.png": {
+      "bytes": 132570,
+      "sha256": "5e7f5b5ca51ecdf2ba942b2d4464f3540a760f17309c8fb356212c61e8108414",
+      "size": [
+        1280,
+        800
+      ]
+    }
+  }
+}

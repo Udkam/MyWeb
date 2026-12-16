@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TetraMorph · 首页、结算与炸弹</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121720;color:#fbf7ed;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;color-scheme:dark}
+main{width:min(1160px,93%);margin:0 auto;padding:24px 0 54px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2{margin:0;line-height:1.4;font-size:25px}
+h1{font-weight:800;letter-spacing:-.5px;font-size:27px}
+h1 i{display:inline-block;width:15px;height:15px;background:#67c9ff;margin:0 10px 1px 2px;border:2px solid #c9f0ff;transform:rotate(9deg);box-shadow:inset -3px -3px 0 #299ad6}
+header span,figcaption,p,footer{color:#c4d0df;font-size:15px}
+section{padding-top:28px;margin-top:40px;border-top:1px solid #34404e}
+section>div{display:grid;align-items:start;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+.hero{margin:0;padding:0;border:0}
+.hero div{grid-template-columns:1.65fr 1fr}
+figure{margin:0;min-width:0}
+img{display:block;width:100%;height:auto;border-radius:10px}
+.hero figure+figure a{display:block;position:relative;aspect-ratio:32/33}
+.hero figure+figure img{position:absolute;height:100%;object-fit:cover}
+figcaption{padding:8px 0 0}
+a{color:#91d5ff;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #84d3ff;outline-offset:3px}
+.strip div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.narrow div{grid-template-columns:repeat(3,minmax(0,1fr))}
+audio{width:min(100%,294px);height:40px}
+p{margin:12px 0}
+footer{padding-top:44px}
+@media(max-width:730px){
+ main{width:92%;padding-top:15px}
+ h1{font-size:22px}
+ header span,figcaption,p,footer{font-size:13px}
+ .hero div,.pair div{grid-template-columns:1fr}
+ .strip div,.narrow div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero figure+figure a{aspect-ratio:1.8}
+ .hero figure+figure img{object-fit:cover}
+ header{gap:4px}
+ section>div{gap:12px}
+}
+</style>
+<main>
+<header><h1><i aria-hidden="true"></i>TetraMorph</h1><span>首页与结算　/　炸弹特效与试听</span></header>
+<section class="hero"><div><figure><a href="home-sunstone.png"><img alt="首页 · 蓝色方块嵌进字母 o" src="home-sunstone.png"></a><figcaption>首页 · 蓝色方块嵌进字母 o</figcaption></figure>
+<figure><a href="result-survival.png"><img alt="生存结算 · 数字下方已去掉短横线" src="result-survival.png"></a><figcaption>生存结算 · 数字下方已去掉短横线</figcaption></figure></div></section>
+<section class="strip"><header><h2>普通爆炸</h2><audio controls preload="none" aria-label="普通爆炸音效" src="blast.wav"></audio></header><p>起爆前保留原来的堆叠。第 220 毫秒，方块随爆点碎开，冲击波沿消除行向两边扩散。</p><div><figure><a href="blast-01.png"><img alt="180 ms · 蓄力" src="blast-01.png"></a><figcaption>180 ms · 蓄力</figcaption></figure>
+<figure><a href="blast-02.png"><img alt="233 ms · 起爆" src="blast-02.png"></a><figcaption>233 ms · 起爆</figcaption></figure>
+<figure><a href="blast-03.png"><img alt="278 ms · 扩散" src="blast-03.png"></a><figcaption>278 ms · 扩散</figcaption></figure>
+<figure><a href="blast-04.png"><img alt="346 ms · 余波" src="blast-04.png"></a><figcaption>346 ms · 余波</figcaption></figure></div></section>
+<section class="strip"><header><h2>连锁清屏</h2><audio controls preload="none" aria-label="连锁清屏音效" src="chain.wav"></audio></header><p>从触发行向上下两端推进。起爆、扩散和收尾总共 0.6 秒，爆点靠近边缘时也一样。</p><div><figure><a href="chain-01.png"><img alt="80 ms · 聚光" src="chain-01.png"></a><figcaption>80 ms · 聚光</figcaption></figure>
+<figure><a href="chain-02.png"><img alt="147 ms · 双向扩散" src="chain-02.png"></a><figcaption>147 ms · 双向扩散</figcaption></figure>
+<figure><a href="chain-03.png"><img alt="245 ms · 逐行碎裂" src="chain-03.png"></a><figcaption>245 ms · 逐行碎裂</figcaption></figure>
+<figure><a href="chain-06.png"><img alt="600 ms · 清屏完成" src="chain-06.png"></a><figcaption>600 ms · 清屏完成</figcaption></figure></div></section>
+<section class="strip"><header><h2>不同落点与动效设置</h2></header><p>前两张取自实际对局，后两张用相同的游戏渲染器定时取帧。</p><div><figure><a href="app-blast.png"><img alt="普通爆炸 · 四行消除" src="app-blast.png"></a><figcaption>普通爆炸 · 四行消除</figcaption></figure>
+<figure><a href="app-chain-41-01.png"><img alt="连锁起爆前 · 第 42 块" src="app-chain-41-01.png"></a><figcaption>连锁起爆前 · 第 42 块</figcaption></figure>
+<figure><a href="edge-02.png"><img alt="普通爆炸 · 靠近左壁" src="edge-02.png"></a><figcaption>普通爆炸 · 靠近左壁</figcaption></figure>
+<figure><a href="reduced-02.png"><img alt="减少动态效果 · 原位淡出" src="reduced-02.png"></a><figcaption>减少动态效果 · 原位淡出</figcaption></figure></div></section>
+<section class="pair"><header><h2>首页配色</h2></header><div><figure><a href="home-deep-tide.png"><img alt="深色主题" src="home-deep-tide.png"></a><figcaption>深色主题</figcaption></figure>
+<figure><a href="home-mineral-mist.png"><img alt="浅色主题" src="home-mineral-mist.png"></a><figcaption>浅色主题</figcaption></figure></div></section>
+<section class="pair"><header><h2>结算面板</h2></header><div><figure><a href="result-classic.png"><img alt="经典 · 消行" src="result-classic.png"></a><figcaption>经典 · 消行</figcaption></figure>
+<figure><a href="result-mutation.png"><img alt="异变 · 得分" src="result-mutation.png"></a><figcaption>异变 · 得分</figcaption></figure></div></section>
+<section class="pair"><header><h2>横屏布局</h2></header><div><figure><a href="home-en.png"><img alt="英文首页" src="home-en.png"></a><figcaption>英文首页</figcaption></figure>
+<figure><a href="result-short.png"><img alt="生存结算" src="result-short.png"></a><figcaption>生存结算</figcaption></figure></div></section>
+<section class="narrow"><header><h2>竖屏布局</h2></header><div><figure><a href="home-small.png"><img alt="320 × 480" src="home-small.png"></a><figcaption>320 × 480</figcaption></figure>
+<figure><a href="home-phone.png"><img alt="390 × 844" src="home-phone.png"></a><figcaption>390 × 844</figcaption></figure>
+<figure><a href="result-phone.png"><img alt="生存结算" src="result-phone.png"></a><figcaption>生存结算</figcaption></figure></div></section>
+<footer>点击截图可查看原图。两段试听由游戏合成器直接导出，未混入背景音乐或应用游戏音量设置。<br>本地版本 88554286　·　<a href="verification.json">查看测试记录</a></footer>
+</main>
+</html>
