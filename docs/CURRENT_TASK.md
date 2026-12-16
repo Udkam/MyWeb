@@ -9,10 +9,10 @@ original ImageGen art for all four Mutation tiles, falling rocks and wall.
 Use science-fiction materials with no lettering, weights or explosive packs.
 Retain score feedback and original piece geometry. Give each of the four
 cells a distinct face within its material, including after rotation. Use
-one shared black hole across each four-cell gravity piece, with light drawn
-inward. Keep the four rock faces free of drawn cracks and retain the wall.
-Cover effects, instructions
-and previews. Include the audio teardown race observed in T41-R1. Scope
+four dense violet faces with the visual weight low in the material.
+Keep the four rock faces free of drawn cracks and retain the wall.
+Cover effects, instructions and previews. Include the audio teardown
+race observed in T41-R1. Scope
 covers bundled assets and provenance, renderer, UI and AudioEngine,
 plus direct tests. Preserve rules, records, touch, reduced motion and the
 shared Pixi resource lifetime. Compare with the original, then run final

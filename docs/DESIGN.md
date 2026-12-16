@@ -35,8 +35,8 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   transparent SVG and 16/32/64 PNG favicons. Shared deterministic generator geometry.
 - Single gameplay canvas: React owns composition/lifecycle; PixiJS owns board rendering.
 - Mutation cells have square, translucent science-fiction surfaces. Represent
-  freeze with fractured ice, supergravity with one deep violet gravitational
-  lens shared by the four cells of a piece, blast
+  freeze with fractured ice, supergravity with dense violet material and a
+  low highlight across the foot of each cell, blast
   with a radial rupture and doubling with split light. Each piece uses four
   related faces on the ordinary bevel, outline and seam geometry. Keep their
   identity through rotation, landing and clear. Use the same art in Next
