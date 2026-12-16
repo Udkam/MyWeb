@@ -1,0 +1,1446 @@
+{
+  "source": "15ee58b95787943c1e6759cc8e360321ab8b94e6",
+  "base": "743de1f4325e83ea5fb7b6db27cedaec3cb4f109",
+  "assets": {
+    "TetraMorph-GHI.mp4": {
+      "bytes": 2624388,
+      "sha256": "6162b443eb49233d2aee8fe5ff2d4d567782b7854cb20c54f0808017de1e3796"
+    },
+    "GHI.wav": {
+      "bytes": 921644,
+      "sha256": "bfc137800c778689a8dfb1bfcbd643792bbf2ce3eca881f35fd5ac7b884c91e3"
+    },
+    "TetraMorph-in-play.mp4": {
+      "bytes": 1775318,
+      "sha256": "d5542fabf190c659ed120130193bdd27354e34e2bb5b15bf8c276f5e0801b75e"
+    },
+    "TetraMorph-in-play.wav": {
+      "bytes": 921644,
+      "sha256": "169125cdc9a7821e437cef37942e1fbe97fc6380f561d02003db89537ec4de12"
+    },
+    "context.png": {
+      "bytes": 231048,
+      "sha256": "6a9876a0fbbe64d654f56ac992bbd275c3f89fcea1552cbb6ac815457a6a3966"
+    }
+  },
+  "manifest": "licenses/audio/t50-bomb.json",
+  "shipped": {
+    "path": "dist/assets/bomb-blast-Cgz7Q0kB.wav",
+    "bytes": 85676,
+    "sha256": "e3d38c81c36febc945b1c656f0c1be346fcd84ebddd5801c110839f76883214d"
+  },
+  "gates": {
+    "typecheck": "pass",
+    "targeted": 53,
+    "tests": 829,
+    "skipped": 17,
+    "build": "pass with Vite main chunk size warning (655.93 kB)"
+  },
+  "method": "Ego Lite. First used normal keyboard controls on the Mutation route, then simulated the T44 moves through Core. Three separate seeded excerpts: the low seed at piece 11 with an ordinary clear, then blast and chain. Inputs in each excerpt are indexed by 60 Hz tick, mapped to t clockwise rotation, l left, r right and d hard drop. Ended pre-roll at spawn and ticked during play. Captured all Pixi frames and fed each actual event batch, including the other items, to the AudioEngine at the corresponding time using an OfflineAudioContext suspended at render-quantum boundaries. The adapter supplies the play-state and the throttling clock. No added volume changes. PCM is taken before hardware playback. The earlier GHI audition is separate.",
+  "app": {
+    "source": "15ee58b95787943c1e6759cc8e360321ab8b94e6",
+    "recorded": "2026-12-16T05:26:03.331Z",
+    "app": {
+      "mode": "sprint",
+      "route": "/play/mutation",
+      "seed": 2366586110,
+      "status": "playing",
+      "pieces": 1,
+      "canvas": 1,
+      "requests": [
+        [
+          "http://127.0.0.1:4323/src/assets/audio/t50/bomb-blast.wav?import&url",
+          "script",
+          444
+        ],
+        [
+          "http://127.0.0.1:4323/src/assets/audio/t50/bomb-blast.wav",
+          "fetch",
+          85676
+        ]
+      ],
+      "overflow": 0
+    },
+    "exit": [
+      "/",
+      0
+    ],
+    "issues": []
+  },
+  "mix": {
+    "source": "15ee58b95787943c1e6759cc8e360321ab8b94e6",
+    "recorded": "2026-12-16T05:25:37.513Z",
+    "normal": {
+      "key": "blast",
+      "seed": 174541854,
+      "pieces": 31,
+      "bomb": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 300,
+        "rowsRemoved": 3,
+        "triggerCells": [
+          {
+            "x": 7,
+            "y": 28
+          },
+          {
+            "x": 6,
+            "y": 29
+          },
+          {
+            "x": 7,
+            "y": 29
+          },
+          {
+            "x": 8,
+            "y": 29
+          }
+        ],
+        "blastRows": [
+          28,
+          29,
+          30
+        ],
+        "participatingBombCount": 1,
+        "bombOutcome": "blast"
+      },
+      "score": 1106,
+      "lines": 3
+    },
+    "chain": {
+      "key": "chain",
+      "seed": 174600611,
+      "pieces": 42,
+      "bomb": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 900,
+        "rowsRemoved": 16,
+        "triggerCells": [
+          {
+            "x": 5,
+            "y": 35
+          },
+          {
+            "x": 6,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          },
+          {
+            "x": 5,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 27
+          },
+          {
+            "x": 7,
+            "y": 27
+          }
+        ],
+        "blastRows": [
+          27,
+          28,
+          29
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 9,
+        "chainOriginCells": [
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          }
+        ],
+        "chainTriggerRows": [
+          28
+        ]
+      },
+      "score": 3162,
+      "lines": 20
+    },
+    "results": [
+      {
+        "event": "blast",
+        "rate": 44100,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.16771267354488373,
+          "rms": 0.02383615575961324,
+          "frames": 28800,
+          "rate": 48000,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.16771267354488373,
+          "tail": 0.00659679900854826,
+          "firstMs": 220.08333333333334,
+          "lastMs": 453.4791666666667
+        },
+        "out": {
+          "peak": 0.24983885884284973,
+          "rms": 0.03335877891715257,
+          "frames": 29988,
+          "rate": 44100,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.24983885884284973,
+          "tail": 0.009940952993929386,
+          "firstMs": 226.05442176870747,
+          "lastMs": 459.8412698412698
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 44100,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.14314380288124084,
+          "rms": 0.025709873585158288,
+          "frames": 27984,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.14314380288124084,
+          "tail": 0.03829992190003395,
+          "firstMs": 88.08333333333333,
+          "lastMs": 532.8958333333334
+        },
+        "out": {
+          "peak": 0.20373907685279846,
+          "rms": 0.03509145948582247,
+          "frames": 29988,
+          "rate": 44100,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.20373907685279846,
+          "tail": 0.05704307556152344,
+          "firstMs": 94.08163265306122,
+          "lastMs": 539.047619047619
+        }
+      },
+      {
+        "event": "blast",
+        "rate": 48000,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.16776084899902344,
+          "rms": 0.02384101760051354,
+          "frames": 28800,
+          "rate": 48000,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.16776084899902344,
+          "tail": 0.006597524043172598,
+          "firstMs": 220.08333333333334,
+          "lastMs": 453.4583333333333
+        },
+        "out": {
+          "peak": 0.24997898936271667,
+          "rms": 0.03337020342828044,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.24997898936271667,
+          "tail": 0.009942009113729,
+          "firstMs": 226.08333333333334,
+          "lastMs": 459.8541666666667
+        },
+        "wavSha256": "52ce3e7557264b39a971d939473cf6a0fbd44af5c6127f25c4eda895611def2d"
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.14315707981586456,
+          "rms": 0.025714232979378835,
+          "frames": 27984,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.14315707981586456,
+          "tail": 0.03830964118242264,
+          "firstMs": 88.10416666666667,
+          "lastMs": 532.8958333333334
+        },
+        "out": {
+          "peak": 0.20380450785160065,
+          "rms": 0.035099350293728966,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.20380450785160065,
+          "tail": 0.05708486586809158,
+          "firstMs": 94.10416666666667,
+          "lastMs": 539.0625
+        },
+        "wavSha256": "c4273ff9ba6ae48e2d5cf0cd4b84955a38e95f1705a04c87bfd4010b2a9087dc"
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "reduced",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.1103861853480339,
+          "rms": 0.025155652999023663,
+          "frames": 17280,
+          "rate": 48000,
+          "hitMs": 50,
+          "before": 0,
+          "attack": 0.1103861853480339,
+          "tail": 0.029597720131278038,
+          "firstMs": 50.104166666666664,
+          "lastMs": 359.8333333333333
+        },
+        "out": {
+          "peak": 0.1327812671661377,
+          "rms": 0.025306224929055297,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 50,
+          "before": 0,
+          "attack": 0.1327812671661377,
+          "tail": 0.04410330578684807,
+          "firstMs": 56.104166666666664,
+          "lastMs": 365.875
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "half",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.14315707981586456,
+          "rms": 0.025714232979378835,
+          "frames": 27984,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.14315707981586456,
+          "tail": 0.03830964118242264,
+          "firstMs": 88.10416666666667,
+          "lastMs": 532.8958333333334
+        },
+        "out": {
+          "peak": 0.10193600505590439,
+          "rms": 0.01755101204492926,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.10193600505590439,
+          "tail": 0.02854243293404579,
+          "firstMs": 94.10416666666667,
+          "lastMs": 537.7708333333334
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "mute",
+        "count": 0,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": null,
+        "out": {
+          "peak": 0,
+          "rms": 0,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0,
+          "tail": 0,
+          "firstMs": null,
+          "lastMs": null
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "cancel",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.14315707981586456,
+          "rms": 0.025714232979378835,
+          "frames": 27984,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.14315707981586456,
+          "tail": 0.03830964118242264,
+          "firstMs": 88.10416666666667,
+          "lastMs": 532.8958333333334
+        },
+        "out": {
+          "peak": 0,
+          "rms": 0,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0,
+          "tail": 0,
+          "firstMs": null,
+          "lastMs": null
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "missing",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.1599999964237213,
+          "rms": 0.020019028728182623,
+          "frames": 27984,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.1599999964237213,
+          "tail": 0.10654368251562119,
+          "firstMs": 88.02083333333333,
+          "lastMs": 579.25
+        },
+        "out": {
+          "peak": 0.22679448127746582,
+          "rms": 0.02731890196313995,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.22679448127746582,
+          "tail": 0.15875981748104095,
+          "firstMs": 94.02083333333333,
+          "lastMs": 585.2916666666666
+        }
+      },
+      {
+        "event": "blast",
+        "rate": 48000,
+        "mode": "reduced",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.1192966103553772,
+          "rms": 0.02234382977899158,
+          "frames": 14880,
+          "rate": 48000,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.1192966103553772,
+          "tail": 0,
+          "firstMs": 220.08333333333334,
+          "lastMs": 309.8958333333333
+        },
+        "out": {
+          "peak": 0.17776283621788025,
+          "rms": 0.022480030812932355,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.17776283621788025,
+          "tail": 0,
+          "firstMs": 226.08333333333334,
+          "lastMs": 315.9166666666667
+        }
+      },
+      {
+        "event": "low",
+        "rate": 48000,
+        "mode": "geometry",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.14315707981586456,
+          "rms": 0.025599601850733966,
+          "frames": 28704,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.14315707981586456,
+          "tail": 0.03981554135680199,
+          "firstMs": 88.10416666666667,
+          "lastMs": 532.8958333333334
+        },
+        "out": {
+          "peak": 0.20380450785160065,
+          "rms": 0.0353939975575285,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 88,
+          "before": 0,
+          "attack": 0.20380450785160065,
+          "tail": 0.05932879447937012,
+          "firstMs": 94.10416666666667,
+          "lastMs": 539.0625
+        }
+      },
+      {
+        "event": "edge",
+        "rate": 48000,
+        "mode": "geometry",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.16776084899902344,
+          "rms": 0.023962387606170785,
+          "frames": 28800,
+          "rate": 48000,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.16776084899902344,
+          "tail": 0.006597490981221199,
+          "firstMs": 220.08333333333334,
+          "lastMs": 453.5833333333333
+        },
+        "out": {
+          "peak": 0.24997898936271667,
+          "rms": 0.03354008465419446,
+          "frames": 32640,
+          "rate": 48000,
+          "hitMs": 220,
+          "before": 0,
+          "attack": 0.24997898936271667,
+          "tail": 0.009871491231024265,
+          "firstMs": 226.08333333333334,
+          "lastMs": 459.8541666666667
+        }
+      }
+    ],
+    "issues": []
+  },
+  "stream": {
+    "fps": 60,
+    "frames": 576,
+    "width": 540,
+    "height": 1080,
+    "seconds": 9.6,
+    "video": "H.264",
+    "audio": "AAC mono 48 kHz"
+  },
+  "av": [
+    {
+      "key": "line",
+      "label": "普通消行",
+      "startMs": 0,
+      "onsetMs": 466.667,
+      "frames": 108,
+      "audioSha256": "35dc42cb3ea792a845767387cb1b1c2ac2821a35015c423feb9305890180dab4",
+      "shiftSamples": 0,
+      "similarity": 0.99989,
+      "boardPixelError": 1.015
+    },
+    {
+      "key": "blast",
+      "label": "普通爆炸",
+      "startMs": 1800,
+      "onsetMs": 3220,
+      "frames": 234,
+      "audioSha256": "6a0c4daf40acb3f15ccf0b034fa9ab0d194fc9528345908a744441cbc0e8341c",
+      "matchesPrototype": true,
+      "shiftSamples": 0,
+      "similarity": 0.999982,
+      "boardPixelError": 2.5
+    },
+    {
+      "key": "chain",
+      "label": "连锁清屏",
+      "startMs": 5700,
+      "onsetMs": 6988,
+      "frames": 234,
+      "audioSha256": "9545a86bd1f27e105b276f03a0b4d22c8234a519f2d2bc9c9875b3bd708b000b",
+      "matchesPrototype": true,
+      "shiftSamples": 0,
+      "similarity": 0.999983,
+      "boardPixelError": 2.412
+    }
+  ],
+  "scenes": {
+    "line": {
+      "key": "line",
+      "seed": 174306826,
+      "count": 108,
+      "begin": {
+        "score": 450,
+        "lines": 2,
+        "type": "S"
+      },
+      "inputs": {
+        "12": "t",
+        "20": "r",
+        "28": "d",
+        "62": "t",
+        "72": "t",
+        "82": "t"
+      },
+      "history": [
+        {
+          "f": 40,
+          "item": "line",
+          "score": 524,
+          "lines": 3
+        }
+      ],
+      "target": [
+        524,
+        3
+      ],
+      "finish": [
+        "playing",
+        524,
+        3
+      ],
+      "events": [
+        [
+          12,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          20,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          28,
+          [
+            "hard-dropped",
+            "piece-locked",
+            "clear-started"
+          ]
+        ],
+        [
+          40,
+          [
+            "lines-cleared"
+          ]
+        ],
+        [
+          62,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          72,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          76,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          82,
+          [
+            "piece-rotated"
+          ]
+        ]
+      ],
+      "pcmDelta": null,
+      "audio": {
+        "key": "line",
+        "bank": "mix",
+        "recorded": [
+          [
+            12,
+            0.2
+          ],
+          [
+            20,
+            0.3333333333333333
+          ],
+          [
+            28,
+            0.4666666666666667
+          ],
+          [
+            40,
+            0.6666666666666666
+          ],
+          [
+            62,
+            1.0346666666666666
+          ],
+          [
+            72,
+            1.2
+          ],
+          [
+            76,
+            1.2666666666666666
+          ],
+          [
+            82,
+            1.368
+          ]
+        ],
+        "requests": [
+          "/src/assets/audio/t37/studio-progress-step.ogg",
+          "/src/assets/audio/t37/studio-start.ogg",
+          "/src/assets/audio/t37/freeze-ice-cubes-hq.ogg",
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "peak": 0.33915090560913086,
+        "file": "play-mix-line.wav"
+      },
+      "maxDriftMs": 1.3333333333334085,
+      "visibleBombFrames": []
+    },
+    "blast": {
+      "key": "blast",
+      "seed": 174541854,
+      "count": 234,
+      "begin": {
+        "score": 730,
+        "lines": 0,
+        "type": "I"
+      },
+      "inputs": {
+        "8": "t",
+        "12": "l",
+        "16": "l",
+        "20": "l",
+        "24": "l",
+        "28": "l",
+        "32": "d",
+        "40": "t",
+        "44": "r",
+        "48": "r",
+        "52": "r",
+        "56": "r",
+        "60": "d",
+        "181": "t",
+        "190": "l",
+        "197": "l",
+        "208": "d"
+      },
+      "history": [
+        {
+          "f": 72,
+          "item": "bomb",
+          "score": 1106,
+          "lines": 3,
+          "same": true
+        },
+        {
+          "f": 72,
+          "item": "multiplier",
+          "score": 1106,
+          "lines": 3,
+          "same": false
+        },
+        {
+          "f": 72,
+          "item": "collapse",
+          "score": 1106,
+          "lines": 3,
+          "same": false
+        },
+        {
+          "f": 72,
+          "item": "freeze",
+          "score": 1106,
+          "lines": 3,
+          "same": false
+        }
+      ],
+      "target": [
+        1106,
+        3
+      ],
+      "finish": [
+        "playing",
+        1118,
+        3
+      ],
+      "events": [
+        [
+          8,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          12,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          16,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          20,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          24,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          28,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          32,
+          [
+            "hard-dropped",
+            "piece-locked"
+          ]
+        ],
+        [
+          40,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          44,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          48,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          52,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          56,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          60,
+          [
+            "hard-dropped",
+            "piece-locked",
+            "clear-started"
+          ]
+        ],
+        [
+          72,
+          [
+            "lines-cleared",
+            "mutation-activated",
+            "mutation-activated",
+            "mutation-activated",
+            "mutation-activated"
+          ]
+        ],
+        [
+          120,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          168,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          181,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          190,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          197,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          208,
+          [
+            "hard-dropped",
+            "piece-locked"
+          ]
+        ]
+      ],
+      "pcmDelta": {
+        "previousSource": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+        "previousWavSha256": "a720a06e5f757e49c63670f071ebecaf499b838e807b946e548faf2820bf9a1a",
+        "firstChangedMs": 1426.0208333333333,
+        "lastChangedMs": 1743.0208333333333,
+        "unchangedBeforeAndAfter": true
+      },
+      "audio": {
+        "key": "blast",
+        "bank": "mix",
+        "recorded": [
+          [
+            8,
+            0.13333333333333333
+          ],
+          [
+            12,
+            0.2
+          ],
+          [
+            16,
+            0.26666666666666666
+          ],
+          [
+            20,
+            0.3333333333333333
+          ],
+          [
+            24,
+            0.4
+          ],
+          [
+            28,
+            0.4666666666666667
+          ],
+          [
+            32,
+            0.5333333333333333
+          ],
+          [
+            40,
+            0.6666666666666666
+          ],
+          [
+            44,
+            0.7333333333333333
+          ],
+          [
+            48,
+            0.8
+          ],
+          [
+            52,
+            0.8666666666666667
+          ],
+          [
+            56,
+            0.9333333333333333
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            72,
+            1.2
+          ],
+          [
+            120,
+            2
+          ],
+          [
+            168,
+            2.8
+          ],
+          [
+            181,
+            3.018666666666667
+          ],
+          [
+            190,
+            3.168
+          ],
+          [
+            197,
+            3.2853333333333334
+          ],
+          [
+            208,
+            3.466666666666667
+          ]
+        ],
+        "requests": [
+          "/src/assets/audio/t37/studio-progress-step.ogg",
+          "/src/assets/audio/t37/studio-start.ogg",
+          "/src/assets/audio/t37/freeze-ice-cubes-hq.ogg",
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "peak": 0.42669427394866943,
+        "file": "play-mix-blast.wav"
+      },
+      "maxDriftMs": 2.000000000000224,
+      "visibleBombFrames": [
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108
+      ]
+    },
+    "chain": {
+      "key": "chain",
+      "seed": 174600611,
+      "count": 234,
+      "begin": {
+        "score": 2198,
+        "lines": 4,
+        "type": "I"
+      },
+      "inputs": {
+        "8": "t",
+        "12": "l",
+        "16": "l",
+        "20": "l",
+        "24": "l",
+        "28": "d",
+        "40": "t",
+        "44": "r",
+        "48": "r",
+        "52": "r",
+        "56": "r",
+        "60": "d",
+        "181": "t",
+        "190": "l",
+        "197": "l",
+        "208": "d"
+      },
+      "history": [
+        {
+          "f": 72,
+          "item": "bomb",
+          "score": 3162,
+          "lines": 20,
+          "same": true
+        },
+        {
+          "f": 72,
+          "item": "freeze",
+          "score": 3162,
+          "lines": 20,
+          "same": false
+        },
+        {
+          "f": 72,
+          "item": "multiplier",
+          "score": 3162,
+          "lines": 20,
+          "same": false
+        },
+        {
+          "f": 72,
+          "item": "collapse",
+          "score": 3162,
+          "lines": 20,
+          "same": false
+        }
+      ],
+      "target": [
+        3162,
+        20
+      ],
+      "finish": [
+        "playing",
+        3192,
+        20
+      ],
+      "events": [
+        [
+          8,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          12,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          16,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          20,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          24,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          28,
+          [
+            "hard-dropped",
+            "piece-locked"
+          ]
+        ],
+        [
+          40,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          44,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          48,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          52,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          56,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          60,
+          [
+            "hard-dropped",
+            "piece-locked",
+            "clear-started"
+          ]
+        ],
+        [
+          72,
+          [
+            "lines-cleared",
+            "mutation-activated",
+            "mutation-activated",
+            "mutation-activated",
+            "mutation-activated"
+          ]
+        ],
+        [
+          120,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          168,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          181,
+          [
+            "piece-rotated"
+          ]
+        ],
+        [
+          190,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          197,
+          [
+            "piece-moved"
+          ]
+        ],
+        [
+          208,
+          [
+            "hard-dropped",
+            "piece-locked"
+          ]
+        ]
+      ],
+      "pcmDelta": {
+        "previousSource": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+        "previousWavSha256": "467c73cf6786e30998eeefa41074ce356c220f76e7ae8cc2d67af3fba095e04b",
+        "firstChangedMs": 1294.0208333333333,
+        "lastChangedMs": 1788.1458333333333,
+        "unchangedBeforeAndAfter": true
+      },
+      "audio": {
+        "key": "chain",
+        "bank": "mix",
+        "recorded": [
+          [
+            8,
+            0.13333333333333333
+          ],
+          [
+            12,
+            0.2
+          ],
+          [
+            16,
+            0.26666666666666666
+          ],
+          [
+            20,
+            0.3333333333333333
+          ],
+          [
+            24,
+            0.4
+          ],
+          [
+            28,
+            0.4666666666666667
+          ],
+          [
+            40,
+            0.6666666666666666
+          ],
+          [
+            44,
+            0.7333333333333333
+          ],
+          [
+            48,
+            0.8
+          ],
+          [
+            52,
+            0.8666666666666667
+          ],
+          [
+            56,
+            0.9333333333333333
+          ],
+          [
+            60,
+            1
+          ],
+          [
+            72,
+            1.2
+          ],
+          [
+            120,
+            2
+          ],
+          [
+            168,
+            2.8
+          ],
+          [
+            181,
+            3.018666666666667
+          ],
+          [
+            190,
+            3.168
+          ],
+          [
+            197,
+            3.2853333333333334
+          ],
+          [
+            208,
+            3.466666666666667
+          ]
+        ],
+        "requests": [
+          "/src/assets/audio/t37/studio-progress-step.ogg",
+          "/src/assets/audio/t37/studio-start.ogg",
+          "/src/assets/audio/t37/freeze-ice-cubes-hq.ogg",
+          "/src/assets/audio/t50/bomb-blast.wav"
+        ],
+        "peak": 0.42669427394866943,
+        "file": "play-mix-chain.wav"
+      },
+      "maxDriftMs": 2.000000000000224,
+      "visibleBombFrames": [
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106
+      ]
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,192 @@
+{
+  "source": "f67cc50c56d3db3f50c934f7a7ee107ef45ab2f1",
+  "licenseFile": "licenses/audio/CC0-1.0.txt",
+  "sources": [
+    {
+      "author": "NenadSimic",
+      "title": "Muffled Distant Explosion",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/muffled-distant-explosion",
+      "url": "https://opengameart.org/sites/default/files/NenadSimic%20-%20Muffled%20Distant%20Explosion.wav",
+      "sha256": "13a0bf75af94ec6d332bc71cba489b573466e05c4b17288158b3d683b41de39f",
+      "items": [
+        {
+          "layer": -1,
+          "name": "drum.wav",
+          "sha256": "13a0bf75af94ec6d332bc71cba489b573466e05c4b17288158b3d683b41de39f"
+        }
+      ]
+    },
+    {
+      "author": "Kenney",
+      "title": "Sci-Fi Sounds",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/sci-fi-sounds",
+      "url": "https://opengameart.org/sites/default/files/sci-fi_sounds.zip",
+      "sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
+      "items": [
+        {
+          "layer": 19,
+          "name": "Audio/explosionCrunch_000.ogg",
+          "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69"
+        },
+        {
+          "layer": 20,
+          "name": "Audio/explosionCrunch_001.ogg",
+          "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576"
+        },
+        {
+          "layer": 21,
+          "name": "Audio/explosionCrunch_002.ogg",
+          "sha256": "be2b8ddc62e4a24c91e2e77793de98549ce216faf2f323a917e7d6f34321ff97"
+        },
+        {
+          "layer": 22,
+          "name": "Audio/explosionCrunch_003.ogg",
+          "sha256": "8c7197bb3a1c504690319c3abe0e62a5423ee246dd70caab57963d0b7aa8144f"
+        },
+        {
+          "layer": 23,
+          "name": "Audio/explosionCrunch_004.ogg",
+          "sha256": "9c3a1c73cadf0de5d5a578b31a264f20b1ac7cb6ec9bbd34a203f58402ea5390"
+        },
+        {
+          "layer": 49,
+          "name": "Audio/lowFrequency_explosion_000.ogg",
+          "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343"
+        },
+        {
+          "layer": 50,
+          "name": "Audio/lowFrequency_explosion_001.ogg",
+          "sha256": "cdda50600a4928f2f1b8371224d53c171ac799c1cf2c30b11999508985250b3b"
+        }
+      ]
+    },
+    {
+      "author": "rubberduck",
+      "title": "25 CC0 bang / firework SFX",
+      "license": "CC0-1.0",
+      "page": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+      "url": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+      "sha256": "c0c9ecc11e2dc0d190f0cced755569858234b8528286bc83becb6314c663407f",
+      "items": [
+        {
+          "layer": 100,
+          "name": "bang_01.ogg",
+          "sha256": "5f4c32527a74b73c1ba9f5914bb7881f96068f29435be241c4de7c9020e3e638"
+        },
+        {
+          "layer": 102,
+          "name": "bang_03.ogg",
+          "sha256": "b823f53557ca9702f57b3f9e997fc92d5b87da99d464309d14199aabf2d620c4"
+        },
+        {
+          "layer": 108,
+          "name": "bang_09.ogg",
+          "sha256": "ca0c121adbcbf3d0af366d03ace49a4e018e7157c7f35348c63918fa34afbc46"
+        },
+        {
+          "layer": 111,
+          "name": "cannon_02.ogg",
+          "sha256": "716392af61b29dabe637c2616091207f390d25357aae3d4c625df5dfea7e961d"
+        }
+      ]
+    }
+  ],
+  "decision": "Player rejected G, H and I and asked for a better fit with the other game sounds. The audition is separate from the game.",
+  "layers": {
+    "G": [
+      19,
+      100,
+      102,
+      50,
+      22,
+      49,
+      21
+    ],
+    "H": [
+      20,
+      108,
+      -1,
+      49,
+      22,
+      111,
+      23
+    ],
+    "I": [
+      102,
+      22,
+      50,
+      20
+    ]
+  },
+  "edits": "Trim, tune and filter CC0 low impacts and short breaks. Layer with original decaying tones. The preview used the actual game gain, compression and clock at the T49 revision, with different pairs supplied to the asset loader.",
+  "takes": [
+    {
+      "version": "G0",
+      "start": 0.0,
+      "peak": 0.190032958984375,
+      "weightedDb": -30.896,
+      "gain": 1,
+      "sourceSha256": "1761eddbfdbaf1ffd30ba8a2da7a2e878a1206fdc6d6fa62ae26dbd9b0f7f576",
+      "browserSha256": "ae48dd8d1e2785f9d88efbd44c92b7f3c7acb9c13ebcd409d6f24ea3d704fdf1",
+      "shiftSamples": 0,
+      "correlation": 0.99998
+    },
+    {
+      "version": "G1",
+      "start": 1.6,
+      "peak": 0.175811767578125,
+      "weightedDb": -29.474,
+      "gain": 1,
+      "sourceSha256": "d7414516de4bc196531a049ef9513ecff4a49c06c19be548b15a6ad4e9a7d3dd",
+      "browserSha256": "b8aba8a61dff9627e661afd4afe3c9ec3d8a021d013b1b9dd362608d1cb27eb0",
+      "shiftSamples": 0,
+      "correlation": 0.99998
+    },
+    {
+      "version": "H0",
+      "start": 3.2,
+      "peak": 0.135498046875,
+      "weightedDb": -30.906,
+      "gain": 1,
+      "sourceSha256": "74343895279346c57e201426cae9ca3b197b1c920e551447f4c9a1312fbe9c32",
+      "browserSha256": "0e7285edbb8274ae39b1672311ac1d8dd815f9fa2a75353b643344f2b6377663",
+      "shiftSamples": 0,
+      "correlation": 0.99999
+    },
+    {
+      "version": "H1",
+      "start": 4.8,
+      "peak": 0.142974853515625,
+      "weightedDb": -29.466,
+      "gain": 1,
+      "sourceSha256": "ed20a18597ca346f7e4ab8990b714fab5fbe44b68ccae71b1c083d86de3a9b7e",
+      "browserSha256": "28b3d280e7b32fc48e538258ffae7c2e8aa43e16fd9d110e29a1e373520d465a",
+      "shiftSamples": 0,
+      "correlation": 0.99999
+    },
+    {
+      "version": "I0",
+      "start": 6.4,
+      "peak": 0.1649169921875,
+      "weightedDb": -30.898,
+      "gain": 1,
+      "sourceSha256": "e3f9a06aefab0051d10ab3e7025becac116429931d92c23c8871143e0acb7660",
+      "browserSha256": "6078156f2f53455d9cd9c2202fbab51317e314cd6720224954b3117a8375b9ae",
+      "shiftSamples": 0,
+      "correlation": 0.99999
+    },
+    {
+      "version": "I1",
+      "start": 8.0,
+      "peak": 0.1434326171875,
+      "weightedDb": -29.511,
+      "gain": 1,
+      "sourceSha256": "7f15e89a7a3c719837c9186a9e92d9a912ed2a9df3aea0141af8f36d5285ec51",
+      "browserSha256": "a03e5c556f1f6dcd16b24b680abfda88d93aa0f98e54e759bf637e52b567414f",
+      "shiftSamples": 0,
+      "correlation": 0.99999
+    }
+  ]
+}
