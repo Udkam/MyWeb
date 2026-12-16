@@ -34,8 +34,10 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
   bright top, cobalt side, dark side, thin cold-white ridges. Dark Apple background;
   transparent SVG and 16/32/64 PNG favicons. Shared deterministic generator geometry.
 - Single gameplay canvas: React owns composition/lifecycle; PixiJS owns board rendering.
-- Each Mutation carrier is an object at board and preview sizes. Use cracked
-  translucent ice, a metal weight, a square cartoon bomb and paired gold bars.
+- Each Mutation cell is a square object filling its grid position, even in
+  the small Next preview. Use translucent ice, dense metal, a square cartoon
+  bomb with a lit corner and cut gold. Use verified CC0 artwork for these
+  and the square rock tiles. Keep originals local and record adaptations.
   Keep the surface free of pictograms. Show earned factors on activation.
   Each activation originates in its actual event, with separate cues for frost,
   accelerating gravity, fracture and multiplier. Keep synthetic damped fracture
