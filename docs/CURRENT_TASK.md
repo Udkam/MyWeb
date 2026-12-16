@@ -2,6 +2,9 @@
 
 ## T43 · Bomb chain clear · 2026-12-16
 
+Local QA passed for source `79a50991` and static evidence `87e5a730`.
+Review `7b0ec7b7` covers propagation and the return to play. No deployment.
+
 The Tetris coordinator owns the local renderer change from 9ae9c705.
 Redesign only the full-board Mutation chain. Keep the normal blast,
 block art, simulation, input, scoring, queue and shared audio timing.

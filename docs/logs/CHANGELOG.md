@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-16 — T43 · Mutation chain clear
+
+- A Bomb chain starts at the trigger rows and splits the stack in
+  both directions. Each piece keeps its own finish until it breaks.
+  Empty space carries a soft glint at the sides of the well. The
+  incoming piece stays in front. Reduced motion fades rows in place.
+- Ordinary blasts, scoring and sound timing are unchanged. Replaying
+  the same low stack gave the same score and empty board. A second
+  game accepted movement and a hard drop after two separate rows fired.
+- Source `79a50991` passed typecheck, 816 tests with 17 skipped, the
+  production build and 12 smoke scenes. Vite flags the 651.02 kB main
+  script. The [static gallery](../evidence/t43/index.html) and the
+  build remain local.
+
 ## 2026-12-16 — T42 · Original piece finish and static crystal faces
 
 - Restored the original facets, outlines and colours in the well, queue

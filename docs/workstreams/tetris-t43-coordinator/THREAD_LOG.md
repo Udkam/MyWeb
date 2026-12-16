@@ -50,3 +50,13 @@
 
 No blocker. Next step is independent review of the candidate and the
 direct evidence commit. Retain only the local build and stills.
+
+## 2026-12-16 · Local closeout
+
+Read the independent QA report and `docs/workstreams/tetris-qa/THREAD_LOG.md`
+at `7b0ec7b7`. Review passed for source `79a50991` and direct evidence
+`87e5a730` with no blocker. Kept the source, build and static evidence.
+Closed the task browser and local server and removed the temporary
+captures and scripts. The final checkpoint touches this log,
+`docs/logs/CHANGELOG.md` and the T43 status in `docs/CURRENT_TASK.md`.
+Next step is local player review. No push or deployment.
