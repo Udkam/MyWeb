@@ -1,5 +1,23 @@
 # Tetris Independent QA Log
 
+## 2026-12-16 — T53-QA-001 · Clearer Bomb attacks pass local review
+
+- Reviewed `16e641b24be5ddd71c25f203f1db75c5095c659b..5708979fa0da85546bfc06d807dfcfc20aa3cacf`
+  and direct evidence child `c04f729da8fc7c58b85d08af6671375cee9dbaec`.
+  QA changed only `docs/workstreams/tetris-qa/THREAD_LOG.md`.
+- Heard a sharper break in both gameplay comparisons. Across the first
+  20 ms after output latency, the 900 Hz to below 5 kHz energy share rose
+  from 1.98% to 18.97% for the blast and 0.84% to 18.82% for the chain.
+  Gains are unchanged. Both restored takes and the CC0 source match.
+- Checked 16 cases including the brighter single-voice fallback, reduced
+  motion, mute and cancel. Normal starts remain 220 and 88 ms. Both fit
+  within 600 ms. The MP4 audio aligns with the WAV. The line cue matches
+  T52 exactly. Outside the hit windows one chain sample differs by one unit.
+- Used `git log`, `git diff`, `git diff --check`, `git show`, `ffprobe`,
+  `ffmpeg` and read-only Node and Python checks. Reused Ego results,
+  typecheck, 53 targeted and 830 full passes, 17 skips and build with
+  size warning. No blocker. Keep local for player feedback. No publication.
+
 ## 2026-12-16 — T52-QA-001 · Both Bomb cues pass local mix review
 
 - Reviewed `c7f2da5eee1e7c9d1c8366bc41109370de4b0235..66740c402044b303f6fd74bd64921c8a5230833a`
