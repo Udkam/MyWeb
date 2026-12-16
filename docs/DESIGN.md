@@ -5,9 +5,15 @@ iterations live in [the historical design record](archive/2026-09-22/DESIGN.md).
 
 ## Identity and visual direction
 
-- Public name: plain-text TetraMorph; original visual system, no commercial trade dress.
+- Public name: TetraMorph. Keep the name as a single text heading.
+  Use original geometric lettering on the home screen. The initial T
+  fits four cells together in the style of the mode illustrations.
+  Keep the title static and readable in all themes and forced colours.
+  Avoid commercial trade dress.
+- Present the main score or survival time without an accent bar below
+  the number. Keep the dividers between supporting metrics and records.
 - Three quiet colour grounds, with original graphic illustrations for the four
-  game modes. Keep the plain title and spatial navigation. Each entry uses only
+  game modes. Keep spatial navigation. Each entry uses only
   the selected language, without a keyboard legend. Show the focus ring without
   bleaching the artwork when a pointer moves. Keep first-entry rules separate.
   Home shortcuts and settings share preferences. Use clear grouped controls,

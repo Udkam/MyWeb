@@ -1,5 +1,20 @@
 # Current status — TetraMorph
 
+## T44 · Home lettering and results · 2026-12-16
+
+The Tetris coordinator owns two local UI changes from 3e60b0c9.
+Remove the small accent bar directly under the final score or time
+in all layouts. Preserve the metric, supporting rule and ranking.
+Give the home heading original, game-specific lettering with a T
+piece. Retain the real TetraMorph heading, language choices, cover
+geometry, input, motion preferences and all scoring behaviour.
+Scope is the result and navigation styles, home heading and its
+artwork, plus direct tests. Check light and dark themes, short and
+narrow screens and the transition from play to results and home.
+Capture static browser evidence under docs/evidence/t44 and record
+the T44 coordinator log. Run final gates and independent QA.
+Retain the build and evidence locally. No push or deployment.
+
 ## T43 · Bomb chain clear · 2026-12-16
 
 Local QA passed for source `79a50991` and static evidence `87e5a730`.
