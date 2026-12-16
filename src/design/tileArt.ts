@@ -6,20 +6,26 @@ import shelf from '../assets/tiles/shelf.webp';
 /** Original artwork. Use the same source coordinates in SVG previews and Pixi. */
 export const tileArt = { mutation, slate, shelf };
 export const sheetUnits = 1254;
-const materials = ['freeze', 'collapse', 'bomb', 'multiplier'] as const;
 export interface FaceFrame { x: number; y: number; size: number }
 
-// Sample inside the bright outer trim. The board supplies its own bevel and seams.
-export const itemFrames = Object.fromEntries(materials.map((item, row) => [
-  item, Array.from({ length: 4 }, (_, column) => {
-    // The gravity row has fine seams, with most of the refraction near the foot.
-    const inset = item === 'collapse' ? 8 : 20;
-    return {
-      x: 11 + inset + column * 308, y: 11 + inset + row * 308, size: 308 - 2 * inset,
-    };
-  }),
-])) as Record<MutationItem, FaceFrame[]>;
+// One uninterrupted field occupies the top left quadrant. The lens centre in
+// the artwork is slightly off the geometric centre. Keep it on the piece axis.
+export const lens = { x: 310, y: 311, unit: 178, barUnit: 150 };
+export const lensIcon = { x: 170, y: 171, size: 280 };
 
-export const stoneFrames = Array.from({ length: 4 }, (_, index) => ({
-  x: 16 + (index % 2) * 627, y: 16 + Math.floor(index / 2) * 627, size: 595,
+const row = (y: number) => [31, 339, 647, 955].map(x => ({ x, y, size: 268 }));
+export const itemFrames: Record<MutationItem, FaceFrame[]> = {
+  freeze: [{ x: 658, y: 31 }, { x: 966, y: 31 }, { x: 647, y: 344 }, { x: 955, y: 344 }]
+    .map(cell => ({ ...cell, size: 268 })),
+  // The square piece samples four touching quadrants of the field.
+  collapse: [0, 1, 2, 3].map(i => ({
+    x: lens.x - (1 - i % 2) * lens.unit,
+    y: lens.y - (1 - Math.floor(i / 2)) * lens.unit, size: lens.unit,
+  })),
+  bomb: row(647),
+  multiplier: row(955),
+};
+
+export const stoneFrames = [0, 1, 2, 3].map(index => ({
+  x: index % 2 ? 632 : 27, y: index > 1 ? 635 : 25, size: 591,
 }));

@@ -11,7 +11,7 @@ import {
   Texture,
   type Ticker,
 } from 'pixi.js';
-import { faceOrder, itemMatrices, loadTileTextures, stoneMatrices, type TileTextures } from './tileTextures';
+import { itemMatrices, loadTileTextures, pieceMatrices, sharedLens, stoneMatrices, type TileTextures } from './tileTextures';
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -155,7 +155,7 @@ interface OrdinaryMultiLineClearCueCell {
   material: BoardMaterial;
   rowOrder: number;
   mutationItem: MutationItem | null;
-  face: number;
+  face: Matrix | undefined;
   endgameTarget: boolean;
 }
 
@@ -287,7 +287,7 @@ interface GroupDrawOptions {
   active?: boolean;
   ghost?: boolean;
   material?: PieceMaterial;
-  faces?: ReadonlyMap<Cell, number>;
+  faces?: ReadonlyMap<Cell, Matrix>;
   art?: { item: MutationItem; strength: number };
 }
 
@@ -591,7 +591,7 @@ export class TetrisRenderer {
   private particleCursor = 0;
   private particleSeed = 0x4d555441;
   private tiles: TileTextures | null = null;
-  private readonly carrierFaces = new Map<number, readonly number[]>();
+  private readonly carrierFaces = new Map<number, readonly Matrix[]>();
   private mutationClockMs = 0;
   private previousBoard: GameState['board'] | null = null;
   private options: RenderOptions = {
@@ -1277,10 +1277,10 @@ export class TetrisRenderer {
         scale: rotationScale,
       };
       if (activeMutationItem) {
-        const order = faceOrder(drawableActive.type, drawableActive.rotation);
+        const order = pieceMatrices(activeMutationItem, drawableActive.type, drawableActive.rotation);
         activeOptions.faces = new Map(visibleActiveCells.map(cell => {
           const index = activeCells.findIndex(c => c.x === cell.x && c.y === cell.y + VISIBLE_START_ROW);
-          return [cell, order[index] ?? index];
+          return [cell, order[index]!];
         }));
         this.drawMutationPieceMaterial(
           graphics,
@@ -1354,8 +1354,8 @@ export class TetrisRenderer {
     const carrierId = state.mode === 'sprint' && state.active && state.mutationActiveCarrier
       ? state.mutationActiveCarrier.id
       : null;
-    if (carrierId !== null && state.active) {
-      this.carrierFaces.set(carrierId, faceOrder(state.active.type, state.active.rotation));
+    if (carrierId !== null && state.active && state.mutationActiveCarrier) {
+      this.carrierFaces.set(carrierId, pieceMatrices(state.mutationActiveCarrier.item, state.active.type, state.active.rotation));
     }
     if (carrierId === this.activeMutationCarrierId) return;
     this.activeMutationCarrierId = carrierId;
@@ -1378,7 +1378,7 @@ export class TetrisRenderer {
     }
     for (const carrier of state.mutationCarriers) {
       const order = this.carrierFaces.get(carrier.id);
-      const faces = new Map<Cell, number>();
+      const faces = new Map<Cell, Matrix>();
       const stableByMaterial = new Map<BoardMaterial, Cell[]>();
       const transitioningCells: Array<{
         cell: Cell;
@@ -1398,7 +1398,7 @@ export class TetrisRenderer {
         );
         if (sample?.complete) continue;
         const visibleCell = { x: cell.x, y: cell.y - VISIBLE_START_ROW };
-        faces.set(visibleCell, order?.[index] ?? index);
+        faces.set(visibleCell, order?.[index] ?? itemMatrices[carrier.item][index]!);
         if (sample?.active) {
           transitioningCells.push({
             cell: visibleCell,
@@ -1465,7 +1465,7 @@ export class TetrisRenderer {
     this.drawCellGroups(graphics, cells, type, alpha, {
       ...options,
       material,
-      faces: options.faces ?? new Map(cells.map((cell, index) => [cell, index])),
+      faces: options.faces ?? new Map(cells.map((cell, index) => [cell, itemMatrices[item][index]!])),
       art: { item, strength: MUTATION_MATERIAL_STRENGTH[role] },
     });
   }
@@ -1686,10 +1686,10 @@ export class TetrisRenderer {
       if (atlas && options.art) {
         const { item, strength } = options.art;
         for (const entry of geometry) {
-          const variant = options.faces?.get(entry.cell) ?? 0;
+          const matrix = options.faces!.get(entry.cell)!;
           graphics.roundRect(entry.x, entry.y, size, size, radius)
-            .fill({ texture: atlas, textureSpace: 'local', matrix: itemMatrices[item][variant],
-              alpha: alpha * strength });
+            .fill({ texture: atlas, textureSpace: 'local', matrix,
+              alpha: alpha * (item === 'collapse' ? .97 : strength) });
         }
       }
       const faceSignalSegments: Array<[number, number, number, number]> = [];
@@ -1811,6 +1811,13 @@ export class TetrisRenderer {
         Math.min(CELL_STYLE.seamLipAlpha, alpha),
         seamLipWidth,
       );
+      if (options.art?.item === 'collapse' && this.tiles?.mutation && options.faces) {
+        const centre = sharedLens(cells, options.faces);
+        if (centre) {
+          graphics.circle(componentX(centre.cx), componentY(centre.cy), scaledUnit * .5)
+            .fill({ texture: this.tiles.mutation, textureSpace: 'local', matrix: centre.crop, alpha });
+        }
+      }
       if (options.active) {
         this.strokeSegments(graphics, [...segments.values()].flat(), material.innerEdge, Math.min(1, alpha), borderWidth);
         return;
@@ -2445,7 +2452,7 @@ export class TetrisRenderer {
           scale: sample.scale,
         };
         if (mutationItem) {
-          drawOptions.faces = new Map([[visibleCell, face]]);
+          if (face) drawOptions.faces = new Map([[visibleCell, face]]);
           this.drawMutationPieceMaterial(
             graphics,
             [visibleCell],
@@ -2617,11 +2624,11 @@ export class TetrisRenderer {
     ));
     if (duplicate) return;
 
-    const mutationItemByCell = new Map<string, { item: MutationItem; face: number }>();
+    const mutationItemByCell = new Map<string, { item: MutationItem; face: Matrix | undefined }>();
     for (const carrier of state.mutationCarriers ?? []) {
       const order = this.carrierFaces.get(carrier.id);
       for (const [index, cell] of carrier.cells.entries()) {
-        mutationItemByCell.set(`${cell.x},${cell.y}`, { item: carrier.item, face: order?.[index] ?? index });
+        mutationItemByCell.set(`${cell.x},${cell.y}`, { item: carrier.item, face: order?.[index] ?? itemMatrices[carrier.item][index]! });
       }
     }
     const endgameTargetCells = new Set(
@@ -2639,7 +2646,7 @@ export class TetrisRenderer {
           material,
           rowOrder,
           mutationItem: mutation?.item ?? null,
-          face: mutation?.face ?? 0,
+          face: mutation?.face,
           endgameTarget: endgameTargetCells.has(`${x},${row}`),
         });
       }
@@ -3068,6 +3075,8 @@ export class TetrisRenderer {
       unit,
     };
     if (mutationItem) {
+      const frames = pieceMatrices(mutationItem, type, 0);
+      drawOptions.faces = new Map(shape.map((cell, index) => [cell, frames[index]!]));
       this.drawMutationPieceMaterial(
         graphics,
         shape,
