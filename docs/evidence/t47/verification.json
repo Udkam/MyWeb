@@ -1,0 +1,830 @@
+{
+  "source": "ecc442a0a868a784389f03b284d0489a653a772b",
+  "base": "f8c7a2f53d4d5228ad38b7a47d3b6f70f3636cb4",
+  "ab": {
+    "meta": {
+      "duration": 7.2,
+      "width": 540,
+      "height": 1080,
+      "fps": 60,
+      "frames": 432,
+      "video": "h264",
+      "audio": "aac",
+      "hz": 48000,
+      "channels": 1
+    },
+    "timing": [
+      {
+        "effect": "blast",
+        "version": "T46",
+        "startMs": 0,
+        "activationMs": 600,
+        "clockImpactMs": 820,
+        "encodingShiftSamples": 0,
+        "audioCorrelation": 0.99982,
+        "boardMeanAbsoluteError": 2.487
+      },
+      {
+        "effect": "blast",
+        "version": "T47",
+        "startMs": 1800,
+        "activationMs": 2400,
+        "clockImpactMs": 2620,
+        "encodingShiftSamples": 0,
+        "audioCorrelation": 0.99965,
+        "boardMeanAbsoluteError": 2.48
+      },
+      {
+        "effect": "chain",
+        "version": "T46",
+        "startMs": 3600,
+        "activationMs": 4200,
+        "clockImpactMs": 4288,
+        "encodingShiftSamples": 0,
+        "audioCorrelation": 0.99987,
+        "boardMeanAbsoluteError": 2.52
+      },
+      {
+        "effect": "chain",
+        "version": "T47",
+        "startMs": 5400,
+        "activationMs": 6000,
+        "clockImpactMs": 6088,
+        "encodingShiftSamples": 0,
+        "audioCorrelation": 0.99752,
+        "boardMeanAbsoluteError": 2.522
+      }
+    ],
+    "checks": {
+      "blast": {
+        "key": "blast",
+        "seed": 174541854,
+        "trigger": {
+          "type": "mutation-activated",
+          "item": "bomb",
+          "durationTicks": 0,
+          "score": 300,
+          "rowsRemoved": 3,
+          "triggerCells": [
+            {
+              "x": 7,
+              "y": 28
+            },
+            {
+              "x": 6,
+              "y": 29
+            },
+            {
+              "x": 7,
+              "y": 29
+            },
+            {
+              "x": 8,
+              "y": 29
+            }
+          ],
+          "blastRows": [
+            28,
+            29,
+            30
+          ],
+          "participatingBombCount": 1,
+          "bombOutcome": "blast"
+        },
+        "pieces": 31,
+        "score": 1106,
+        "lines": 3,
+        "occupied": 98,
+        "board": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 720,
+          "cell": 36
+        },
+        "sourceFrames": 38,
+        "activationClockMs": [
+          0,
+          16.667,
+          33.333,
+          50,
+          66.667,
+          83.333,
+          100,
+          116.667,
+          133.333,
+          150,
+          166.667,
+          183.333,
+          200,
+          216.667,
+          233.333,
+          250,
+          266.667,
+          283.333,
+          300,
+          316.667,
+          333.333,
+          350,
+          366.667,
+          383.333,
+          400,
+          416.667,
+          433.333,
+          450,
+          466.667,
+          483.333,
+          500,
+          516.667,
+          533.333,
+          550,
+          566.667,
+          583.333,
+          600,
+          616.667
+        ],
+        "lastActiveMs": 616.6666666666666,
+        "nextItem": "multiplier",
+        "endsAtMs": 620,
+        "beforePcmWavSha256": "e7adaf0a2882db76506397e4da027d9834345da7c26ce00a2d4f7faddddf07e8"
+      },
+      "chain": {
+        "key": "chain",
+        "seed": 174600611,
+        "trigger": {
+          "type": "mutation-activated",
+          "item": "bomb",
+          "durationTicks": 0,
+          "score": 900,
+          "rowsRemoved": 16,
+          "triggerCells": [
+            {
+              "x": 5,
+              "y": 35
+            },
+            {
+              "x": 6,
+              "y": 35
+            },
+            {
+              "x": 7,
+              "y": 35
+            },
+            {
+              "x": 7,
+              "y": 36
+            },
+            {
+              "x": 2,
+              "y": 27
+            },
+            {
+              "x": 2,
+              "y": 28
+            },
+            {
+              "x": 3,
+              "y": 28
+            },
+            {
+              "x": 3,
+              "y": 29
+            },
+            {
+              "x": 5,
+              "y": 26
+            },
+            {
+              "x": 6,
+              "y": 26
+            },
+            {
+              "x": 6,
+              "y": 27
+            },
+            {
+              "x": 7,
+              "y": 27
+            }
+          ],
+          "blastRows": [
+            27,
+            28,
+            29
+          ],
+          "participatingBombCount": 3,
+          "bombOutcome": "chain-clear",
+          "chainOriginCarrierId": 9,
+          "chainOriginCells": [
+            {
+              "x": 2,
+              "y": 27
+            },
+            {
+              "x": 2,
+              "y": 28
+            },
+            {
+              "x": 3,
+              "y": 28
+            },
+            {
+              "x": 3,
+              "y": 29
+            }
+          ],
+          "chainTriggerRows": [
+            28
+          ]
+        },
+        "pieces": 42,
+        "score": 3162,
+        "lines": 20,
+        "occupied": 0,
+        "board": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 720,
+          "cell": 36
+        },
+        "sourceFrames": 36,
+        "activationClockMs": [
+          0,
+          16.667,
+          33.333,
+          50,
+          66.667,
+          83.333,
+          100,
+          116.667,
+          133.333,
+          150,
+          166.667,
+          183.333,
+          200,
+          216.667,
+          233.333,
+          250,
+          266.667,
+          283.333,
+          300,
+          316.667,
+          333.333,
+          350,
+          366.667,
+          383.333,
+          400,
+          416.667,
+          433.333,
+          450,
+          466.667,
+          483.333,
+          500,
+          516.667,
+          533.333,
+          550,
+          566.667,
+          583.333
+        ],
+        "lastActiveMs": 583.3333333333334,
+        "nextItem": "freeze",
+        "endsAtMs": 600,
+        "beforePcmWavSha256": "754f33e24dca587d0831c8b558477e19ce21473896f7f06e0e90945fba8b84a0"
+      }
+    },
+    "description": "Previous audio code is from the base revision with import locations rebased. Current and previous versions render the exact same event and mix graph at the default volume. Each pair shares the same captureBoardPng frames. Hold the pre-clear board for 600 ms, play the Bomb at 60 Hz, then hold the last Bomb frame. Isolate the Bomb from subsequent item cues. No gain adjustment. Labels and progress only in the preview."
+  },
+  "manifest": "licenses/audio/t46-bomb.json",
+  "shipped": {
+    "path": "dist/assets/bomb-blast-DsFjuzF_.wav",
+    "bytes": 49196,
+    "sha256": "22e9b9f9cdd4616be56c110bb69890d6e09acf20184f5ec3c195b628e1fc7e04"
+  },
+  "method": "Ego Lite. Visited the Mutation route for input and asset check. Separately replayed the blast, chain, edge and low seeds from docs/evidence/t44/verification.json through Core, verifying exact events and results. Fed only the real Bomb event into AudioEngine using a browser OfflineAudioContext with a live-state adapter for prime. Outputs include the game gain and compressor, about 6 ms of compressor latency and ending silence. No hardware playback measurement.",
+  "preview": "48 kHz mono PCM16. Each offline capture lasts 680 ms. both.wav joins blast then chain with 480 ms of silence between files. No extra normalization.",
+  "gates": {
+    "typecheck": "pass",
+    "test": {
+      "passed": 828,
+      "skipped": 17
+    },
+    "build": "pass, 657.68 kB main chunk, Vite warning"
+  },
+  "app": {
+    "source": "ecc442a0a868a784389f03b284d0489a653a772b",
+    "recorded": "2026-12-16T04:21:18.111Z",
+    "app": {
+      "mode": "sprint",
+      "route": "/play/mutation",
+      "seed": 3437708131,
+      "status": "playing",
+      "pieces": 1,
+      "canvas": 1,
+      "requests": [
+        [
+          "http://127.0.0.1:4322/src/assets/audio/t46/bomb-blast.wav?import&url",
+          "script",
+          444
+        ],
+        [
+          "http://127.0.0.1:4322/src/assets/audio/t46/bomb-blast.wav",
+          "fetch",
+          49196
+        ]
+      ],
+      "overflow": 0
+    },
+    "exit": [
+      "/",
+      0
+    ],
+    "issues": []
+  },
+  "mix": {
+    "source": "ecc442a0a868a784389f03b284d0489a653a772b",
+    "recorded": "2026-12-16T04:21:18.848Z",
+    "normal": {
+      "key": "blast",
+      "seed": 174541854,
+      "pieces": 31,
+      "bomb": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 300,
+        "rowsRemoved": 3,
+        "triggerCells": [
+          {
+            "x": 7,
+            "y": 28
+          },
+          {
+            "x": 6,
+            "y": 29
+          },
+          {
+            "x": 7,
+            "y": 29
+          },
+          {
+            "x": 8,
+            "y": 29
+          }
+        ],
+        "blastRows": [
+          28,
+          29,
+          30
+        ],
+        "participatingBombCount": 1,
+        "bombOutcome": "blast"
+      },
+      "score": 1106,
+      "lines": 3
+    },
+    "chain": {
+      "key": "chain",
+      "seed": 174600611,
+      "pieces": 42,
+      "bomb": {
+        "type": "mutation-activated",
+        "item": "bomb",
+        "durationTicks": 0,
+        "score": 900,
+        "rowsRemoved": 16,
+        "triggerCells": [
+          {
+            "x": 5,
+            "y": 35
+          },
+          {
+            "x": 6,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 35
+          },
+          {
+            "x": 7,
+            "y": 36
+          },
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          },
+          {
+            "x": 5,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 26
+          },
+          {
+            "x": 6,
+            "y": 27
+          },
+          {
+            "x": 7,
+            "y": 27
+          }
+        ],
+        "blastRows": [
+          27,
+          28,
+          29
+        ],
+        "participatingBombCount": 3,
+        "bombOutcome": "chain-clear",
+        "chainOriginCarrierId": 9,
+        "chainOriginCells": [
+          {
+            "x": 2,
+            "y": 27
+          },
+          {
+            "x": 2,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 28
+          },
+          {
+            "x": 3,
+            "y": 29
+          }
+        ],
+        "chainTriggerRows": [
+          28
+        ]
+      },
+      "score": 3162,
+      "lines": 20
+    },
+    "results": [
+      {
+        "event": "blast",
+        "rate": 44100,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.15765057504177094,
+          "rms": 0.025452889589970405,
+          "frames": 28800,
+          "rate": 48000,
+          "firstMs": 220.02083333333334,
+          "lastMs": 597.7291666666666
+        },
+        "out": {
+          "peak": 0.228713721036911,
+          "rms": 0.03542639419272113,
+          "frames": 29988,
+          "rate": 44100,
+          "firstMs": 226.00907029478458,
+          "lastMs": 605.124716553288
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 44100,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.17390036582946777,
+          "rms": 0.03374362426896682,
+          "frames": 27984,
+          "rate": 48000,
+          "firstMs": 88.02083333333333,
+          "lastMs": 582.2916666666666
+        },
+        "out": {
+          "peak": 0.2561550438404083,
+          "rms": 0.045776404374086935,
+          "frames": 29988,
+          "rate": 44100,
+          "firstMs": 93.99092970521542,
+          "lastMs": 588.5260770975057
+        }
+      },
+      {
+        "event": "blast",
+        "rate": 48000,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.15402835607528687,
+          "rms": 0.025469082459538092,
+          "frames": 28800,
+          "rate": 48000,
+          "firstMs": 220.02083333333334,
+          "lastMs": 597.7291666666666
+        },
+        "out": {
+          "peak": 0.22951632738113403,
+          "rms": 0.03564900101733937,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 226.02083333333334,
+          "lastMs": 605.1458333333334
+        },
+        "file": "blast.wav"
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "main",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.17392870783805847,
+          "rms": 0.03384481453061913,
+          "frames": 27984,
+          "rate": 48000,
+          "firstMs": 88.02083333333333,
+          "lastMs": 582.2916666666666
+        },
+        "out": {
+          "peak": 0.25620371103286743,
+          "rms": 0.046250965323613585,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 94.02083333333333,
+          "lastMs": 588.6458333333334
+        },
+        "file": "chain.wav"
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "reduced",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.1377570927143097,
+          "rms": 0.027196889237465282,
+          "frames": 17280,
+          "rate": 48000,
+          "firstMs": 50.020833333333336,
+          "lastMs": 359.7291666666667
+        },
+        "out": {
+          "peak": 0.18101675808429718,
+          "rms": 0.027752381291752486,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 56.020833333333336,
+          "lastMs": 365.75
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "half",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.17392870783805847,
+          "rms": 0.03384481453061913,
+          "frames": 27984,
+          "rate": 48000,
+          "firstMs": 88.02083333333333,
+          "lastMs": 582.2916666666666
+        },
+        "out": {
+          "peak": 0.12811341881752014,
+          "rms": 0.02312706234130516,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 94.02083333333333,
+          "lastMs": 588.2916666666666
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "mute",
+        "count": 0,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": null,
+        "out": {
+          "peak": 0,
+          "rms": 0,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": null,
+          "lastMs": null
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "cancel",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.17392870783805847,
+          "rms": 0.03384481453061913,
+          "frames": 27984,
+          "rate": 48000,
+          "firstMs": 88.02083333333333,
+          "lastMs": 582.2916666666666
+        },
+        "out": {
+          "peak": 0,
+          "rms": 0,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": null,
+          "lastMs": null
+        }
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "missing",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.1599999964237213,
+          "rms": 0.020019028728182623,
+          "frames": 27984,
+          "rate": 48000,
+          "firstMs": 88.02083333333333,
+          "lastMs": 579.25
+        },
+        "out": {
+          "peak": 0.22679448127746582,
+          "rms": 0.02731890196313995,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 94.02083333333333,
+          "lastMs": 585.2916666666666
+        }
+      },
+      {
+        "event": "blast",
+        "rate": 48000,
+        "mode": "before",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.14479473233222961,
+          "rms": 0.032096958525676886,
+          "frames": 28800,
+          "rate": 48000,
+          "firstMs": 220.02083333333334,
+          "lastMs": 599.3958333333334
+        },
+        "out": {
+          "peak": 0.2157573699951172,
+          "rms": 0.04492602007632424,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 226.02083333333334,
+          "lastMs": 605.5208333333334
+        },
+        "file": "before-blast.wav"
+      },
+      {
+        "event": "chain",
+        "rate": 48000,
+        "mode": "before",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.16829407215118408,
+          "rms": 0.03629690861167722,
+          "frames": 27984,
+          "rate": 48000,
+          "firstMs": 88.02083333333333,
+          "lastMs": 575.8333333333334
+        },
+        "out": {
+          "peak": 0.23738595843315125,
+          "rms": 0.04969801986938345,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 94.02083333333333,
+          "lastMs": 582.7291666666666
+        },
+        "file": "before-chain.wav"
+      },
+      {
+        "event": "low",
+        "rate": 48000,
+        "mode": "geometry",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.17512910068035126,
+          "rms": 0.03495327276006466,
+          "frames": 28704,
+          "rate": 48000,
+          "firstMs": 88.02083333333333,
+          "lastMs": 597.1458333333334
+        },
+        "out": {
+          "peak": 0.2582426071166992,
+          "rms": 0.048415572612421305,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 94.02083333333333,
+          "lastMs": 603.2916666666666
+        }
+      },
+      {
+        "event": "edge",
+        "rate": 48000,
+        "mode": "geometry",
+        "count": 1,
+        "requests": [
+          "/src/assets/audio/t46/bomb-blast.wav"
+        ],
+        "raw": {
+          "peak": 0.15402835607528687,
+          "rms": 0.02529429412715339,
+          "frames": 28800,
+          "rate": 48000,
+          "firstMs": 220.02083333333334,
+          "lastMs": 599.1666666666666
+        },
+        "out": {
+          "peak": 0.22951632738113403,
+          "rms": 0.03540435035351325,
+          "frames": 32640,
+          "rate": 48000,
+          "firstMs": 226.02083333333334,
+          "lastMs": 605.1666666666666
+        }
+      }
+    ],
+    "issues": []
+  },
+  "assets": {
+    "blast.wav": {
+      "sha256": "008db832e623a5a699965819e78fbe99763c13e8a710f2d2073e3909323ceaae",
+      "durationMs": 680,
+      "bytes": 65324
+    },
+    "chain.wav": {
+      "sha256": "ef5e3e305f277f2ec8a8811e37ef4fe612d8605a93fee36721056f90c3b311d9",
+      "durationMs": 680,
+      "bytes": 65324
+    },
+    "both.wav": {
+      "sha256": "1a4b5410a26e24d0b664b770d447f1a0f89ac76863a83d76cdea836e14dce0ca",
+      "durationMs": 1840,
+      "bytes": 176684
+    },
+    "TetraMorph-AB.mp4": {
+      "sha256": "cb0c21084774323fa471b5e92685bf676abbdcf8c5c0bce701e8cff5987b5107",
+      "bytes": 1750668
+    },
+    "both-frames.png": {
+      "sha256": "557382a89cfd9bfa8d66734c73a21fdbc94a85eeabbdc1401dbab440ad336106",
+      "bytes": 564090
+    }
+  }
+}
