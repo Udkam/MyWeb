@@ -1,5 +1,18 @@
 # Current status — TetraMorph
 
+## T50 · Bomb in gameplay · 2026-12-16
+
+From `743de1f4`, the player found E too bright in play, ruled out
+the three isolated low effects and asked for a closer match to
+the other sounds. The coordinator owns the Bomb bank, provenance,
+catalog, playback comments and related tests. Use a rounded low
+impact, a short break and the existing clear sound. Leave air for
+the other power-ups and keep movement, placement and all timing
+intact. Listen in a sequence of real game events. Include a local
+gameplay clip, check both outcomes, run gates and request independent
+QA. Keep evidence in docs/evidence/t50 and the T50 coordinator log.
+No push or deployment.
+
 ## T49 · Cut amethyst and clear falling pieces · 2026-12-16
 
 Local QA passed for source `f67cc50c` and evidence `e5e2bfde`.
