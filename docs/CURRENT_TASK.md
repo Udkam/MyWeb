@@ -2,6 +2,9 @@
 
 ## T54 · Shared game instruments · 2026-12-16
 
+Local QA passed for source `edd279cc` and evidence `b95369fc`.
+Review `35e4e2c6` covers both Bomb sounds. Publication remains paused.
+
 From `f3d060f3`, the player wants both Bomb sounds to match the
 other game cues. Use the existing drop, Multiplier and line-clear
 voices with a distinct rhythm. Remove the separate noise attack.

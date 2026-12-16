@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-17 — T54 · Shared game instruments
+
+- Both Bomb effects use the hard-drop and Multiplier voices with
+  a light line-clear accent. A short descending phrase distinguishes
+  the impact from the rising Multiplier sound. The chain opens lower
+  and carries the phrase through the clear. The fallback keeps the
+  same notes. [Compare seven sounds](../evidence/t54/TetraMorph-tones.wav)
+  or [watch the seeded replays](../evidence/t54/TetraMorph-in-play.mp4).
+- Source `edd279cc` passed typecheck, 830 tests with 17 skipped
+  and the build. Vite flagged a 657.19 kB main chunk. Local QA
+  `35e4e2c6` reviewed the [16 playback cases](../evidence/t54/verification.json)
+  and [sound bank](../../licenses/audio/t54-bomb.json).
+  Publication remains paused.
+
 ## 2026-12-16 — T53 · Clearer Bomb attacks
 
 - Added a short snap to both Bomb hits, trimmed the bass and

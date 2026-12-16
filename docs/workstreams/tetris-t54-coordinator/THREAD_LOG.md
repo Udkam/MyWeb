@@ -55,3 +55,14 @@ Evidence checkpoint
 - `docs/evidence/t54/TetraMorph-tones.wav`
 
 No blocker. Next step is independent QA. Local review only.
+
+## 2026-12-17 · Local closeout
+
+Read the verdict and `docs/workstreams/tetris-qa/THREAD_LOG.md` at
+`35e4e2c60778d21bf72fcf6cb3b1eae0d34458b4`. Local QA passed on source `edd279cc`
+and evidence `b95369fc`. Rechecked all seven recorded hashes.
+Removed audition drafts, temporary scripts and frames. The 18
+inherited working changes remain. This checkpoint covers this
+log, the T54 status in `docs/CURRENT_TASK.md` and
+`docs/logs/CHANGELOG.md`. No blocker. The next step is player
+review on their device. No push or deployment.
