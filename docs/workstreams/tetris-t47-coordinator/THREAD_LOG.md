@@ -61,3 +61,39 @@
   `docs/evidence/t47/{TetraMorph-AB.mp4,both-frames.png,blast.wav,chain.wav,both.wav,verification.json}`.
 
 No blocker. Next step is independent QA. Local build and previews only.
+
+## 2026-12-16 · T47-R1 · Visible bands
+
+Read the QA report and the independent log at
+`ac17595b0132ce98b09d7bc4f8100a608ec99c41`. QA identified a real
+mismatch when a carrier extended outside the band or distant ordinary
+bursts occurred together. The first mix averaged all carrier cells.
+Contract `ec9e2289` limits this correction to the Bomb mix and its
+inputs. It updates `docs/DESIGN.md` and the T47-R1 section of
+`docs/CURRENT_TASK.md`.
+
+- From the QA commit, source `399ef6abc310a2b37a0d34f62a08826158fc0df9`
+  updates `src/game/audio/{AudioEngine.ts,AudioEngine.test.ts,bombBlockPlayback.ts,bombBlockPlayback.test.ts}`.
+  Select visible, adjacent rows and match each band's own trigger
+  cells. Share fragment gain across those bands, with one attack,
+  one reflection pass and one limiter. No change to the canvas,
+  trigger, timing, chain, input or fallback.
+- `npm.cmd run typecheck` and
+  `npm.cmd run test -- src/game/audio/AudioEngine.test.ts src/game/audio/bombBlockPlayback.test.ts src/animation/mutationChainTimeline.test.ts src/game/core/sprint.test.ts`
+  passed with 77 tests. The initial test rounded down a zero-onset
+  envelope. It now expects the first non-zero sample at 242.854 ms.
+  Final `git diff --check f8c7a2f5 HEAD`, typecheck,
+  `npm.cmd run test` (829 passed, 17 skipped) and `npm.cmd run build`
+  passed. Vite warned about the 658.00 kB main chunk.
+- `node --input-type=module` read both composers from Git and compared
+  sample buffers with T44 event geometry. Both preview seeds and the
+  low chain are bit-identical to the browser candidate at 48 kHz.
+  Reused that browser evidence for these unchanged outputs. The edge
+  test now starts its first chip at 230.208 ms. Compared the separated
+  blast with independently centred dry mixes. Maximum absolute error
+  was below 0.00000003. No additional browser pass for this isolated
+  audio calculation. `docs/evidence/t47/bands.json` supersedes the
+  edge entry of `verification.json` and records PCM hashes.
+  The R1 evidence checkpoint changes only that file and this log.
+
+No outstanding implementation issue. Next step is independent R1 QA.

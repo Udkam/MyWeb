@@ -1,0 +1,65 @@
+{
+  "source": "399ef6abc310a2b37a0d34f62a08826158fc0df9",
+  "comparedAgainst": "ecc442a0a868a784389f03b284d0489a653a772b",
+  "method": "Node 24 executes both commit versions of composeBombBlockEventSamples with the unchanged 48 kHz clip and actual T44 activation and beat data. Hash input is pre-bus mono Float32 PCM. No new browser capture. T47 video and audio are applicable to blast and chain. The edge record from the previous browser pass is superseded here.",
+  "records": {
+    "blast": {
+      "seed": 174541854,
+      "before": "8d2fb4535ed8e972d6c2dd43734a67e4b8614990ad143a10c641547aa89f2b66",
+      "after": "8d2fb4535ed8e972d6c2dd43734a67e4b8614990ad143a10c641547aa89f2b66",
+      "samples": 28800,
+      "identical": true,
+      "peak": 0.15402835607528687,
+      "firstDifferenceMs": null
+    },
+    "chain": {
+      "seed": 174600611,
+      "before": "9e2226ba918aa57c33ec8c3c0b2e59c684e7d6c95edc1c8dfbc18f8744a05290",
+      "after": "9e2226ba918aa57c33ec8c3c0b2e59c684e7d6c95edc1c8dfbc18f8744a05290",
+      "samples": 27984,
+      "identical": true,
+      "peak": 0.17392803728580475,
+      "firstDifferenceMs": null
+    },
+    "edge": {
+      "seed": 174894396,
+      "before": "47ba7aecdb2edf1698e6f7d63f80d6454cf2ffc90df4375ed3096695a4dbb391",
+      "after": "c11bce8cf0e88cbd053a4dcdfa3614ce40aee08464630bd93238cc6d8813ade1",
+      "samples": 28800,
+      "identical": false,
+      "peak": 0.15468475222587585,
+      "firstDifferenceMs": 230.20833333333334
+    },
+    "low": {
+      "seed": 174306826,
+      "before": "4e6623d3b5a1901da27055920e9672a2fd50985d8aa86f8f3073b8abf009d444",
+      "after": "4e6623d3b5a1901da27055920e9672a2fd50985d8aa86f8f3073b8abf009d444",
+      "samples": 28704,
+      "identical": true,
+      "peak": 0.1751287281513214,
+      "firstDifferenceMs": null
+    }
+  },
+  "split": {
+    "triggerCells": [
+      {
+        "x": 3,
+        "y": 30
+      },
+      {
+        "x": 8,
+        "y": 39
+      }
+    ],
+    "blastRows": [
+      29,
+      30,
+      31,
+      38,
+      39
+    ],
+    "method": "Invert the common soft limiter and subtract the three delayed taps to compare the dry mix against the mean of two T47 single-band voices, using the real local clip.",
+    "maxDryErrorAgainstMeanOfSingleBandCues": 2.2351741776893697e-8
+  },
+  "browserEvidence": "verification.json"
+}
