@@ -3249,6 +3249,12 @@ describe('T6 frontend mode binding', () => {
       expect(previewCells).toBe(canonical.board.slice(-12).flat().filter(Boolean).length);
       expect(preview.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
       expect(preview.querySelectorAll('pattern')).toHaveLength(1);
+      expect(preview.querySelectorAll('linearGradient')).toHaveLength(visibleMaterials.size);
+      expect(preview.querySelectorAll('pattern path[fill="none"]')).toHaveLength(2);
+      for (const path of preview.querySelectorAll('path[data-piece-type]:not([data-piece-type="anchor"])')) {
+        const id = path.getAttribute('fill')?.slice(5, -1);
+        expect([...preview.querySelectorAll('linearGradient')].some(node => node.id === id)).toBe(true);
+      }
       expect([...endgameSilhouettePaths(level.id).values()].every((path) =>
         (path.match(/q/g)?.length ?? 0) === 4 * (path.match(/M/g)?.length ?? 0))).toBe(true);
       expect(preview.querySelector('pattern')?.getAttribute('patternUnits')).toBe('userSpaceOnUse');
